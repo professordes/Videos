@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Munros map | Scottish Hill Bagging</title>
+<link rel="stylesheet" href="assets/leaflet.css">
+<link rel="stylesheet" href="assets/map.css">
+<script defer src="assets/leaflet.js"></script>
+<script defer src="assets/munros.js"></script>
+<script defer src="assets/map.js"></script>
+</head>
+<body>
+<header><div class="top"><strong>Scottish Hill Bagging</strong><nav aria-label="Hill lists"><a href="munros.html" aria-current="page">Munros</a><a href="corbetts.html">Corbetts</a></nav></div></header>
+<main class="wrap">
+<div class="heading"><h1>Scotland’s Munros</h1><p id="progress"></p></div>
+<div class="explorer">
+<section class="panel" aria-label="Find a hill">
+<div class="controls">
+<label for="search">Find a hill</label>
+<input id="search" type="search" placeholder="Name or area" autocomplete="off">
+<select id="status" aria-label="Climb status"><option value="all">All hills</option><option value="climbed">Climbed</option><option value="unlogged">No climb recorded</option></select>
+</div>
+<div class="legend"><span><i class="dot done"></i>Climbed</span><span><i class="dot"></i>No climb recorded</span></div>
+<ul id="results" aria-label="Matching hills"></ul>
+</section>
+<div id="map" role="region" aria-label="Interactive map of Scotland’s Munros"></div>
+</div>
+<noscript>Enable JavaScript to use the interactive map.</noscript>
+<footer>Summit names, locations and heights from the <a href="https://www.hill-bagging.co.uk/dobih/downloads/">Database of British and Irish Hills</a>, v18.6, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Climb dates and photos from Des Johnston’s log.</footer>
+</main>
+</body>
+</html>
