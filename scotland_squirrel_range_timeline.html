@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scottish squirrel distribution through time</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1423;--panel:#13233a;--ink:#f4f7fb;--muted:#b9c7d8;--red:#ef615a;--grey:#b5bbc4;--both:#eca64c;--line:#2a3e59}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(150deg,#0b1423,#102643);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;padding:clamp(16px,4vw,48px)}
+main{max-width:1050px;margin:auto}.eyebrow{text-transform:uppercase;letter-spacing:.16em;color:#91b9e8;font-size:.78rem;font-weight:700}h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.08;margin:.5rem 0 1rem;max-width:850px}.intro{color:var(--muted);max-width:790px;font-size:1.06rem}
+.card{margin-top:28px;background:rgba(19,35,58,.92);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,30px);box-shadow:0 24px 70px #0005}.timeline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}.timeline button{font:inherit;font-weight:700;color:#d8e6f5;border:1px solid #48617e;background:#172b45;border-radius:999px;padding:9px 16px;cursor:pointer}.timeline button[aria-pressed="true"]{background:#dcecff;color:#10233b;border-color:#dcecff}.year{margin-left:auto;font-size:clamp(1.15rem,3vw,1.55rem);font-weight:800;color:white}.map-frame{width:min(100%,650px);aspect-ratio:179/198;margin:12px auto 18px;border-radius:12px;background-color:#f5f5f2;background-image:url('https://squirrelaccord.uk/wp-content/uploads/2026/04/UKSA_RSq_GSq_distribution_maps_1945_2010_2017-2022.png');background-repeat:no-repeat;background-size:711.111% auto;background-position:2.55% 66.1%;border:1px solid #d8deea;overflow:hidden}.caption{font-weight:650;font-size:1.05rem;margin:6px 0 4px}.subcaption{color:var(--muted);margin:0}.legend{display:flex;gap:18px;flex-wrap:wrap;color:#d9e3ef;font-size:.93rem;margin:16px 0}.key{display:inline-flex;align-items:center;gap:7px}.swatch{width:14px;height:14px;border-radius:4px;display:inline-block}.swatch.red{background:var(--red)}.swatch.grey{background:var(--grey)}.swatch.both{background:var(--both)}.note{margin-top:24px;padding:16px 18px;background:#0c1b2f;border-left:3px solid #78a9dd;border-radius:8px;color:#cfdae8}.note strong{color:#fff}.source{margin-top:22px;color:var(--muted);font-size:.9rem}.source a{color:#a9d2ff}.footer{margin-top:12px;color:#92a8c1;font-size:.82rem}
+@media(max-width:540px){.year{width:100%;margin:4px 0 0}.map-frame{width:100%;}.card{padding:14px}}
+</style>
+</head>
+<body>
+<main>
+<div class="eyebrow">A recorded-distribution timeline</div>
+<h1>Red and grey squirrels in Scotland</h1>
+<p class="intro">Move through the published snapshots to see how the recorded ranges changed. The map uses red for red-squirrel presence, grey for grey-squirrel presence and amber for overlap.</p>
+<section class="card" aria-label="Interactive squirrel distribution timeline">
+<div class="timeline" role="group" aria-label="Choose map period">
+<button type="button" data-step="0" aria-pressed="true">1945</button>
+<button type="button" data-step="1" aria-pressed="false">2010</button>
+<button type="button" data-step="2" aria-pressed="false">2017–22</button>
+<div class="year" id="yearLabel" aria-live="polite">1945</div>
+</div>
+<div class="map-frame" id="map" role="img" aria-label="Scotland within the 1945 UK squirrel distribution map"></div>
+<p class="caption" id="caption">The earlier distribution snapshot</p>
+<p class="subcaption" id="description">The 1945 map provides a historical reference for the later range changes.</p>
+<div class="legend" aria-label="Map legend">
+<span class="key"><i class="swatch red"></i>Red squirrel recorded</span>
+<span class="key"><i class="swatch grey"></i>Grey squirrel recorded</span>
+<span class="key"><i class="swatch both"></i>Both recorded</span>
+</div>
+<div class="note"><strong>How to read this:</strong> these are distribution snapshots based on recorded presence, not estimates of squirrel numbers or a continuous annual population series. The source compares 1945, 2010 and 2017–22; it does not provide a like-for-like 1970s map. The 2017–22 map is a visualisation of verified sightings, drawn around records with 5–10 km buffers, so it can reflect reporting and survey effort as well as animal distribution.</div>
+<p class="source">Map: <a href="https://squirrelaccord.uk/distribution/" target="_blank" rel="noopener">UK Squirrel Accord, Distribution</a>. The selected view is a crop of the relevant Scotland panel in its published comparison graphic. The page credits the 2017–22 records to partner datasets including Saving Scotland’s Red Squirrels and the Mammal Society.</p>
+<p class="footer">This interactive file needs an internet connection to load the source map image.</p>
+</section>
+</main>
+<script>
+const steps=[
+ {year:'1945',x:'2.55%',caption:'The earlier distribution snapshot',description:'The 1945 map provides a historical reference for the later range changes.',label:'Scotland within the 1945 UK squirrel distribution map'},
+ {year:'2010',x:'20.82%',caption:'A much smaller red-squirrel range',description:'By 2010, grey squirrels occupied a wider area in eastern and southern Scotland, while red-squirrel records were concentrated further north and in remaining local strongholds.',label:'Scotland within the 2010 UK squirrel distribution map'},
+ {year:'2017–22',x:'39%',caption:'Recent recorded distribution',description:'The latest published snapshot shows red-squirrel strongholds alongside substantial grey-squirrel presence in central and southern Scotland, with some areas of overlap.',label:'Scotland within the 2017–22 UK squirrel distribution map'}
+];
+const map=document.getElementById('map'),year=document.getElementById('yearLabel'),caption=document.getElementById('caption'),description=document.getElementById('description');
+document.querySelectorAll('[data-step]').forEach(button=>button.addEventListener('click',()=>{const i=Number(button.dataset.step),s=steps[i];map.style.backgroundPosition=`${s.x} 66.1%`;map.setAttribute('aria-label',s.label);year.textContent=s.year;caption.textContent=s.caption;description.textContent=s.description;document.querySelectorAll('[data-step]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)))}));
+</script>
+</body>
+</html>
