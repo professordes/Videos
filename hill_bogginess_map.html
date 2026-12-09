@@ -6,6 +6,21 @@
 <title>Munro &amp; Corbett Bogginess Explorer</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f6f3;color:#17334c;font:15px system-ui,sans-serif}header{background:#112a42;color:#fff;padding:25px max(18px,4vw)}h1{margin:0;font-size:clamp(1.5rem,3vw,2.25rem)}p{line-height:1.55}header p{margin:7px 0 0;color:#dbe7ed}main{max-width:1500px;margin:auto;padding:18px max(12px,3vw)}.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:12px}label{display:grid;gap:4px;font-weight:650}input,select,button{font:inherit;color:inherit}input,select{background:white;border:1px solid #9bafbb;border-radius:5px;padding:7px;max-width:100%}button{cursor:pointer}button:focus-visible,summary:focus-visible{outline:3px solid #ac6c27;outline-offset:2px}.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,1fr);gap:14px}.panel,.map-card,details{background:white;border:1px solid #cbd6da;border-radius:8px;overflow:hidden}.panel,details{padding:14px}.map-card{align-self:start}.map{position:relative;height:clamp(430px,70vh,780px);overflow:hidden;background:#e0edf2;touch-action:none;cursor:grab}.map.drag{cursor:grabbing}canvas{width:100%;height:100%;display:block}.pin{position:absolute;width:14px;height:14px;transform:translate(-50%,-50%);border:0;background:transparent;padding:0}.pin::after{content:"";position:absolute;inset:3px;border-radius:50%;border:1px solid #1b3544;background:var(--pin)}.pin.corbett::after{border-radius:0;transform:rotate(45deg);inset:4px}.pin:hover,.pin[aria-pressed=true],.pin:focus-visible{z-index:2}.pin:hover::after,.pin[aria-pressed=true]::after{inset:1px;box-shadow:0 0 0 2px white}.zoom{position:absolute;z-index:3;top:10px;left:10px;display:flex;gap:4px}.zoom button{background:#fff;border:1px solid #aabdc9;border-radius:4px;padding:4px 9px}.north{position:absolute;top:10px;right:14px;font-weight:bold;pointer-events:none}.legend{padding:10px 13px;display:grid;gap:5px}.ramp{height:9px;border-radius:4px;background:linear-gradient(to right,#f4e4aa,#d3ae66,#ab7842,#785256,#472747)}.ends{display:flex;justify-content:space-between}.small{font-size:.82rem;color:#405a6c}.panel h2{margin:0 0 6px;font-size:1.18rem}.panel h3{margin:18px 0 8px}.rankings{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rankings ol{padding-left:23px;margin:0}.rankings button,.search-list button{padding:4px 2px;text-align:left;background:none;border:0;text-decoration:underline;text-underline-offset:2px}.rankings small{display:block}.search-list{max-height:148px;overflow:auto;margin-bottom:10px}.search-list button{display:block}.stats{border-collapse:collapse;width:100%;font-size:.87rem}.stats th,.stats td{padding:5px;border-bottom:1px solid #e2e9eb;text-align:right}.stats th:first-child{text-align:left}.stats caption{text-align:left;font-weight:650;margin:8px 0}details{margin-top:14px}summary{cursor:pointer;font-weight:700}a{color:#205b83}@media(max-width:760px){.layout{grid-template-columns:1fr}.map{height:60vh;min-height:360px}.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.controls label{min-width:0}.controls label:first-child,.controls label:last-child{grid-column:1/-1}.controls select,.controls input{width:100%;min-width:0}}
+
+.weights{min-width:0;margin:0 0 14px;padding:11px 14px 12px;border:1px solid #cbd6da;border-radius:8px;background:white}
+.weights legend{padding:0 5px;font-weight:700}
+.weight-labels{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:.88rem}
+.weight-labels span{white-space:nowrap}.weight-labels b{font-variant-numeric:tabular-nums}
+.weight-bottom{display:flex;gap:10px;align-items:center}.weight-reset{background:white;border:1px solid #aabdc9;border-radius:4px;padding:4px 8px;white-space:nowrap;font-size:.82rem}
+.weight-slider{--low:50%;--high:75%;position:relative;flex:1;min-width:0;height:44px}
+.weight-track{position:absolute;inset:18px 11px auto;height:8px;border-radius:6px;background:linear-gradient(to right,#597644 0 var(--low),#b78a4e var(--low) var(--high),#477b99 var(--high) 100%)}
+.weight-slider input{appearance:none;-webkit-appearance:none;position:absolute;inset:0;width:100%;height:44px;margin:0;padding:0;border:0;background:transparent;pointer-events:none}
+.weight-slider input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;pointer-events:auto;width:22px;height:22px;border:2px solid #17334c;border-radius:50%;background:white;cursor:ew-resize}
+.weight-slider input::-moz-range-thumb{pointer-events:auto;width:18px;height:18px;border:2px solid #17334c;border-radius:50%;background:white;cursor:ew-resize}
+.weight-slider #peat-end{transform:translateY(-7px)}
+.weight-slider #terrain-end{transform:translateY(7px)}
+.weight-slider input:focus-visible{outline:2px solid #ac6c27;outline-offset:-5px}
+.weights p{margin:0}
 </style>
 </head>
 <body>
@@ -18,6 +33,24 @@
 <label>Hill type <select id="kind"><option value="">All hills</option><option>Munro</option><option>Corbett</option></select></label>
 <label>Search summits <input id="search" type="search" placeholder="Hill name or region"></label>
 </div>
+
+<fieldset class="weights">
+  <legend>Composite index weights</legend>
+  <div class="weight-labels">
+    <span>Peatland <b id="peat-weight">50%</b></span>
+    <span>Gentle terrain <b id="terrain-weight">25%</b></span>
+    <span>Climatic wetness <b id="climate-weight">25%</b></span>
+  </div>
+  <div class="weight-bottom">
+    <div class="weight-slider" id="weight-slider">
+      <div class="weight-track" aria-hidden="true"></div>
+      <input id="peat-end" type="range" min="0" max="100" value="50" aria-label="Boundary between peatland and gentle terrain" aria-describedby="weight-help">
+      <input id="terrain-end" type="range" min="0" max="100" value="75" aria-label="Boundary between gentle terrain and climatic wetness" aria-describedby="weight-help">
+    </div>
+    <button type="button" class="weight-reset" id="reset-weights">Reset weights</button>
+  </div>
+  <p class="small" id="weight-help">Move either handle to redistribute weight between adjacent components. The total is always 100%.</p>
+</fieldset>
 <div class="layout">
 <div class="map-card">
 <div class="map" id="map" role="region" aria-label="Interactive summit map">
@@ -35,8 +68,8 @@
 </aside>
 </div>
 <details><summary>How the index works and what the map can show</summary><h3>Composite susceptibility index</h3>
-<p><strong>Index = 0.50 × priority peatland + 0.25 × gentle terrain + 0.25 × climatic wetness.</strong> All components are on a 0–100 scale. Peatland is the percentage of classified soil in the 2 km disk mapped as classes 1 or 2. Gentle terrain is the percentage of usable 50 m slope cells in the same disk at or below 10°. Climatic wetness averages the percentile ranks of annual precipitation and annual days with at least 1 mm of precipitation across the 504 summits. Tied values receive their average rank. Ranks are scaled as 100 × (rank − 1) ÷ (number of valid values − 1).</p>
-<p>The weights and 10° cutoff are modelling choices. The index is uncalibrated. The composite always uses the 2 km buffer and annual climate. A composite is unavailable if a component is missing or fewer than 80% of classified-soil cell centres in the 2 km disk have valid slopes.</p>
+<p><strong>Index = peatland weight × priority peatland + terrain weight × gentle terrain + climate weight × climatic wetness.</strong> All components are on a 0–100 scale. Peatland is the percentage of classified soil in the 2 km disk mapped as classes 1 or 2. Gentle terrain is the percentage of usable 50 m slope cells in the same disk at or below 10°. Climatic wetness averages the percentile ranks of annual precipitation and annual days with at least 1 mm of precipitation across the 504 summits. Tied values receive their average rank. Ranks are scaled as 100 × (rank − 1) ÷ (number of valid values − 1).</p>
+<p>The starting weights are 50%, 25% and 25%. The slider adjusts them in one-point steps. Weights and the 10° cutoff are modelling choices. The index is uncalibrated. The composite always uses the 2 km buffer and annual climate. A composite is unavailable when a component with positive weight is missing. The terrain component requires valid slopes for at least 80% of classified-soil cell centres in the 2 km disk. A zero-weight component contributes zero.</p>
 <h3>What the layers measure</h3>
 <ul>
 <li><strong>Peatland.</strong> NatureScot polygons are intersected with British National Grid summit disks. Class percentages use the full disk, including unmapped areas. The classified-soil denominator is the union of classes 0–5 and excludes non-soil, unknown and unmapped areas. Class 5 indicates peat soil with no peatland habitat recorded. The planning-scale map predicts classes from historical soil and vegetation surveys and cannot resolve individual paths, peat depth, restored patches or current ground conditions.</li>
@@ -265,9 +298,44 @@ $("minus").onclick=()=>changeZoom(1/1.5);
 $("reset").onclick=()=>{zoom=1;panX=0;panY=0;draw();};
 for (const [,label] of metrics) $("metric").append(make("option",label));
 for (const id of ["metric","radius","period","kind","search"]) $(id).addEventListener("input",update);
+
+const peatEnd = $("peat-end"), terrainEnd = $("terrain-end");
+function applyWeights(changed) {
+  let first = peatEnd.valueAsNumber;
+  let second = terrainEnd.valueAsNumber;
+  if (first > second) {
+    if (changed === peatEnd) peatEnd.value = first = second;
+    else terrainEnd.value = second = first;
+  }
+  const weights = [first, second - first, 100 - second];
+  const [peat, terrain, climate] = weights;
+  $("peat-weight").textContent = peat + "%";
+  $("terrain-weight").textContent = terrain + "%";
+  $("climate-weight").textContent = climate + "%";
+  $("weight-slider").style.setProperty("--low", first + "%");
+  $("weight-slider").style.setProperty("--high", second + "%");
+  peatEnd.setAttribute("aria-valuetext", peat + "% peatland, " + terrain + "% gentle terrain");
+  terrainEnd.setAttribute("aria-valuetext", terrain + "% gentle terrain, " + climate + "% climatic wetness");
+  for (const hill of hills) {
+    const values = [hill.peat_component, hill.terrain_component, hill.climate_component];
+    hill.bog_index = values.some((value, i) => weights[i] > 0 && !Number.isFinite(value))
+      ? null
+      : values.reduce((total, value, i) => total + (value ?? 0) * weights[i] / 100, 0);
+  }
+  update();
+}
+for (const handle of [peatEnd, terrainEnd]) {
+  handle.addEventListener("input", () => applyWeights(handle));
+}
+$("reset-weights").onclick = () => {
+  peatEnd.value = 50;
+  terrainEnd.value = 75;
+  applyWeights();
+};
+
 relief.addEventListener("load",draw);
 new ResizeObserver(draw).observe(map);
-update();
+applyWeights();
 </script>
 </body>
 </html>
