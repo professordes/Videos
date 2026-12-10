@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TASEP Simulator</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#131e31;--ink:#edf3fc;--muted:#aabbd3;--border:#2b3b55;--cyan:#70ead8;--amber:#ffc783;--purple:#c6afff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}main{max-width:1270px;margin:auto;padding:32px 24px 44px}h1,h2,p{margin:0}h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.045em}h2{font-size:17px;letter-spacing:-.015em}.sub,small,.caption{color:var(--muted)}.sub{margin:4px 0 22px}.card{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:17px;min-width:0}.controls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}.control span{display:flex;justify-content:space-between;gap:8px;font-weight:650}.control output,.num{font-variant-numeric:tabular-nums}input[type=range]{width:100%;margin:8px 0 0;accent-color:var(--cyan)}button,select{font:inherit;background:#1d2d45;color:var(--ink);border:1px solid #405372;border-radius:8px;padding:6px 11px}button{cursor:pointer}button:hover{background:#304764}button:disabled{opacity:.48;cursor:default}button.primary{background:var(--cyan);color:#09221e;border-color:transparent;font-weight:700}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:3px}.toolbar,.presets{display:flex;align-items:center;flex-wrap:wrap;gap:7px}.toolbar{margin-top:16px}.toolbar label{margin-left:auto}.layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(295px,1fr);gap:14px;margin:14px 0}.stack{display:grid;gap:14px;align-content:start}.endpoints,.heading{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.endpoints{font-size:13px;margin-top:6px}.endpoints span:first-child{color:var(--cyan)}.endpoints span:last-child{color:var(--amber)}canvas{width:100%;display:block}.heading{margin-bottom:8px}#phase{cursor:crosshair}#history{height:244px}#profile{height:180px}#lane{height:65px}.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:11px}.metric{background:var(--bg);border-radius:9px;padding:9px 11px}.metric strong{display:block;font-size:21px}.caption{font-size:13px;margin-top:7px}.presets{margin-top:12px}.presets button{font-size:13px}.phaseName{font-size:19px;margin:4px 0;font-weight:750}details summary{cursor:pointer}details p{margin-top:8px}a{color:var(--cyan)}@media(max-width:800px){.layout{grid-template-columns:1fr}.controls{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:470px){main{padding:18px 10px}.card{padding:12px}.controls{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar label{margin-left:0}.heading small{text-align:right}}
+</style>
+<main>
+<h1>TASEP simulator</h1>
+<p class="sub">Open boundaries · continuous-time random sequential dynamics</p>
+<section class="card" aria-label="Simulation controls">
+<div class="controls">
+<label class="control"><span>Entry α <output id="oa"></output></span><input id="a" type="range" min="0" max="3" step=".01" value=".25"></label>
+<label class="control"><span>Exit β <output id="ob"></output></span><input id="b" type="range" min="0" max="3" step=".01" value=".8"></label>
+<label class="control"><span>Bulk hop p <output id="op"></output></span><input id="p" type="range" min=".1" max="3" step=".05" value="1"></label>
+<label class="control"><span>Sites L <output id="on"></output></span><input id="n" type="range" min="20" max="500" step="1" value="120"></label>
+<label class="control"><span>Playback <output id="os"></output></span><input id="s" type="range" min=".25" max="60" step=".25" value="8"></label>
+</div>
+<div class="toolbar">
+<button id="play" class="primary">Pause</button><button id="step">Step one event</button><button id="reset">Reset lattice</button><button id="clear">Clear averages</button>
+<label>Initial state <select id="initial"><option value="phase">Phase-based</option><option value="empty">Empty</option><option value="half">Random half-filled</option><option value="full">Full</option></select></label>
+</div>
+</section>
+<div class="layout">
+<div class="stack">
+<section class="card">
+<div class="heading"><h2>Live lattice</h2><small id="clock"></small></div>
+<div class="endpoints"><span>Entry →</span><span>→ Exit</span></div>
+<canvas id="lane" role="img" aria-label="Live occupancy of the one-dimensional lattice"></canvas>
+<p class="caption">Each dot is one site. Bright dots are particles. Amber flashes mark recent hops.</p>
+</section>
+<section class="card">
+<div class="heading"><h2>Space–time history</h2><small>Newest row at the bottom ↓</small></div>
+<canvas id="history" role="img" aria-label="Space-time plot of particle occupancy"></canvas>
+<p class="caption" id="historyLabel"></p>
+</section>
+<section class="card">
+<div class="heading"><h2>Mean density profile</h2><small>Time-weighted occupancy by site</small></div>
+<canvas id="profile" role="img" aria-label="Measured density across the lattice"></canvas>
+</section>
+</div>
+<div class="stack">
+<section class="card">
+<h2>Phase diagram</h2>
+<canvas id="phase" role="img" aria-label="Thermodynamic phase diagram in alpha over p and beta over p"></canvas>
+<p class="caption">Click the diagram to set α and β. The marker tracks the selected rates.</p>
+<div class="presets"><button data-rates=".25,.8">Low density</button><button data-rates=".8,.25">High density</button><button data-rates=".8,.8">Maximal current</button><button data-rates=".25,.25">Coexistence</button></div>
+</section>
+<section class="card">
+<h2 id="phaseTitle" class="phaseName"></h2>
+<p class="caption" id="phaseInfo"></p>
+<div class="metrics">
+<div class="metric"><small>Instantaneous density</small><strong id="rho" class="num"></strong></div>
+<div class="metric"><small>Mean lattice density</small><strong id="mean" class="num"></strong></div>
+<div class="metric"><small>Measured current</small><strong id="current" class="num"></strong></div>
+<div class="metric"><small>Theoretical current</small><strong id="expected" class="num"></strong></div>
+</div>
+<p class="caption" id="window"></p>
+</section>
+</div>
+</div>
+<details class="card"><summary>Model and measurements</summary>
+<p>Particles enter an empty first site at rate α, hop right into an empty neighbour at rate p, and leave the occupied last site at rate β. Independent Poisson attempts produce exact continuous-time dynamics. Playback controls simulation time per real second.</p>
+<p>The diagram shows the infinite-lattice phases. The theoretical current is p r(1−r), with r = min(α/p, β/p, ½). Measured current counts hops across the central bond per unit simulation time. Rate changes preserve the lattice and restart measurements. Changing L or the initial state resets the lattice. Phase-based initialization samples the bulk density independently at each site, using a central density jump on the coexistence line. Allow relaxation before clearing averages to measure steady-state behaviour.</p>
+<p><a href="https://doi.org/10.1088/0305-4470/26/7/011">Derrida, Evans, Hakim &amp; Pasquier (1993), exact stationary solution</a></p>
+</details>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const sliders = ['a','b','p','n','s'];
+const ROWS = 144;
+const SAMPLE = 0.5;
+let alpha, beta, hop, size, cells, sum, since, flash, count, sectionHops;
+let time, start, nextEvent, nextSample, trail, head, rows, historyImage, historyCanvas;
+let running = true, lastFrame, lastPaint = -Infinity;
+const openRandom = () => 1 - Math.random();
+const near = (a,b) => Math.abs(a-b) < 1e-9;
+
+function phase() {
+  const a = alpha / hop, b = beta / hop;
+  if (a === 0 && b === 0) return ['Closed ends','The total occupancy is conserved. The eventual configuration packs particles at the right edge.',null];
+  if (near(a,b) && a < .5) return ['Coexistence line','A fluctuating shock separates densities '+a.toFixed(2)+' and '+(1-a).toFixed(2)+'.',null];
+  if (a < .5 && a < b) return ['Low density','Entry sets the bulk density, ρ = α/p = '+a.toFixed(3)+'.',a];
+  if (b < .5 && b < a) return ['High density','Exit sets the bulk density, ρ = 1 − β/p = '+(1-b).toFixed(3)+'.',1-b];
+  if (near(Math.min(a,b),.5)) return ['Critical boundary','The bulk density is ½ and the current reaches p/4.',.5];
+  return ['Maximal current','The bulk hopping rate sets the current, and the bulk density is ½.',.5];
+}
+function readControls() {
+  for (const id of sliders) {
+    const value = +$(id).value;
+    $('o'+id).textContent = id === 'n' ? value : id === 's' ? value+'×' : value.toFixed(2);
+  }
+  alpha = +$('a').value;
+  beta = +$('b').value;
+  hop = +$('p').value;
+  size = +$('n').value;
+}
+function schedule() {
+  const total = alpha + beta + (size-1)*hop;
+  nextEvent = time - Math.log(openRandom())/total;
+}
+function snapshot() {
+  trail.set(cells,head*size);
+  head = (head+1)%ROWS;
+  rows = Math.min(rows+1,ROWS);
+}
+function clearMeasurements() {
+  start = time;
+  sectionHops = 0;
+  sum = new Float64Array(size);
+  since = new Float64Array(size).fill(time);
+}
+function clearHistory() {
+  trail = new Uint8Array(size*ROWS);
+  head = rows = 0;
+  snapshot();
+  nextSample = time+SAMPLE;
+}
+function reset() {
+  time = 0;
+  count = 0;
+  cells = new Uint8Array(size);
+  flash = new Float64Array(size).fill(-Infinity);
+  const mode = $('initial').value;
+  const [name,,density] = phase();
+  for (let i=0;i<size;i++) {
+    let probability = {empty:0, half:.5, full:1, phase:density ?? .5}[mode];
+    if (mode === 'phase' && name === 'Coexistence line') probability = i < size/2 ? alpha/hop : 1-alpha/hop;
+    cells[i] = Math.random() < probability ? 1 : 0;
+    count += cells[i];
+  }
+  historyCanvas = document.createElement('canvas');
+  historyCanvas.width = size;
+  historyCanvas.height = ROWS;
+  historyImage = historyCanvas.getContext('2d').createImageData(size,ROWS);
+  clearMeasurements();
+  clearHistory();
+  schedule();
+}
+function setSite(i,value) {
+  sum[i] += cells[i]*(time-since[i]);
+  since[i] = time;
+  cells[i] = value;
+  if (value) flash[i] = time;
+}
+function attempt() {
+  const bulk = (size-1)*hop;
+  const draw = Math.random()*(bulk+alpha+beta);
+  if (draw < bulk) {
+    const i = Math.floor(draw/hop);
+    if (!cells[i] || cells[i+1]) return false;
+    setSite(i,0);
+    setSite(i+1,1);
+    if (i === Math.floor(size/2)-1) sectionHops++;
+  } else if (draw < bulk+alpha) {
+    if (cells[0]) return false;
+    setSite(0,1);
+    count++;
+  } else {
+    if (!cells[size-1]) return false;
+    setSite(size-1,0);
+    count--;
+  }
+  return true;
+}
+function advance(target,single=false) {
+  while (Math.min(nextSample,nextEvent) <= target) {
+    if (nextSample < nextEvent) {
+      snapshot();
+      nextSample += SAMPLE;
+    } else {
+      time = nextEvent;
+      const moved = attempt();
+      schedule();
+      if (single && moved) return true;
+    }
+  }
+  time = target;
+  return false;
+}
+function canMove() {
+  if ((alpha > 0 && !cells[0]) || (beta > 0 && cells[size-1])) return true;
+  return cells.some((value,i) => value && cells[i+1] === 0);
+}
+
+function canvas(id) {
+  const el = $(id), w = el.clientWidth, h = el.clientHeight;
+  const scale = window.devicePixelRatio || 1;
+  const pw = Math.round(w*scale), ph = Math.round(h*scale);
+  if (el.width !== pw || el.height !== ph) {el.width=pw;el.height=ph;}
+  const ctx = el.getContext('2d');
+  ctx.setTransform(scale,0,0,scale,0,0);
+  ctx.clearRect(0,0,w,h);
+  return {ctx,w,h};
+}
+function label(ctx,value,x,y,align='left',color='#aabbd3') {
+  ctx.font='12px system-ui';
+  ctx.fillStyle=color;
+  ctx.textAlign=align;
+  ctx.fillText(value,x,y);
+}
+function drawLane() {
+  const {ctx,w,h}=canvas('lane');
+  const dx=(w-12)/size;
+  ctx.fillStyle='#0b1220';
+  ctx.fillRect(0,7,w,34);
+  ctx.fillStyle='#2b3b55';
+  ctx.fillRect(6,23,w-12,2);
+  for (let i=0;i<size;i++) {
+    if (!cells[i] && dx < 3) continue;
+    ctx.fillStyle = cells[i] ? (time-flash[i] < .25 ? '#ffc783' : '#70ead8') : '#475a74';
+    ctx.beginPath();
+    ctx.ellipse(6+(i+.5)*dx,24,Math.min(dx*.39,6),cells[i] ? 6 : 2.4,0,0,2*Math.PI);
+    ctx.fill();
+  }
+  label(ctx,'1',6,h-4);
+  label(ctx,String(size),w-6,h-4,'right');
+}
+function drawHistory() {
+  const {ctx,w,h}=canvas('history');
+  const pixels=historyImage.data;
+  for (let j=0;j<ROWS;j++) {
+    const valid = j >= ROWS-rows;
+    const row = ((head+j)%ROWS)*size;
+    for (let i=0;i<size;i++) {
+      const k=(j*size+i)*4;
+      const filled=valid && trail[row+i];
+      pixels[k]=filled?82:11;
+      pixels[k+1]=filled?203:18;
+      pixels[k+2]=filled?192:32;
+      pixels[k+3]=255;
+    }
+  }
+  historyCanvas.getContext('2d').putImageData(historyImage,0,0);
+  ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(historyCanvas,32,3,w-39,h-24);
+  if (rows>1) label(ctx,((rows-1)*SAMPLE)+'',27,h-22-(rows-1)*(h-24)/ROWS+9,'right');
+  label(ctx,'0',27,h-23,'right');
+  label(ctx,'1',32,h-5);
+  label(ctx,'Site',w/2,h-5,'center');
+  label(ctx,String(size),w-7,h-5,'right');
+  $('historyLabel').textContent='Vertical scale shows simulation time before the latest sampled row. Rows are sampled every '+SAMPLE+' time units.';
+}
+function drawProfile(density,dt) {
+  const {ctx,w,h}=canvas('profile');
+  const left=36, top=10, width=w-47, height=h-36;
+  for (const y of [0,.5,1]) {
+    const py=top+(1-y)*height;
+    ctx.fillStyle='#30415d';
+    ctx.fillRect(left,py,width,1);
+    label(ctx,y.toFixed(1),left-6,py+4,'right');
+  }
+  if (density !== null) {
+    ctx.setLineDash([5,4]);
+    ctx.strokeStyle='#ffc783';
+    ctx.beginPath();
+    ctx.moveTo(left,top+(1-density)*height);
+    ctx.lineTo(left+width,top+(1-density)*height);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    label(ctx,'Bulk prediction',left+width-5, density < .9 ? top+(1-density)*height-6 : top+(1-density)*height+15,'right','#ffc783');
+  }
+  if (dt>0) {
+    ctx.strokeStyle='#70ead8';
+    ctx.lineWidth=1.5;
+    ctx.beginPath();
+    for (let i=0;i<size;i++) {
+      const rho=(sum[i]+cells[i]*(time-since[i]))/dt;
+      const x=left+width*i/(size-1), y=top+(1-rho)*height;
+      if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+  }
+  label(ctx,'1',left,h-5);
+  label(ctx,'Site',left+width/2,h-5,'center');
+  label(ctx,String(size),left+width,h-5,'right');
+}
+let phaseBounds;
+function drawPhase() {
+  $('phase').style.height = Math.min($('phase').clientWidth,330)+'px';
+  const {ctx,w,h}=canvas('phase');
+  const a=alpha/hop,b=beta/hop;
+  const limit=Math.max(1,Math.ceil(Math.max(a,b)*2)/2);
+  const L=42,B=h-39,W=w-55,H=h-55;
+  phaseBounds={L,B,W,H,limit};
+  const X=x=>L+x*W/limit, Y=y=>B-y*H/limit;
+  function polygon(points,color) {
+    ctx.beginPath();
+    points.forEach(([x,y],i)=>i?ctx.lineTo(X(x),Y(y)):ctx.moveTo(X(x),Y(y)));
+    ctx.closePath();
+    ctx.fillStyle=color;
+    ctx.fill();
+  }
+  polygon([[0,0],[.5,.5],[.5,limit],[0,limit]],'#20524f');
+  polygon([[0,0],[limit,0],[limit,.5],[.5,.5]],'#604736');
+  polygon([[.5,.5],[limit,.5],[limit,limit],[.5,limit]],'#443c66');
+  ctx.strokeStyle='#c1cbe1';
+  ctx.lineWidth=1;
+  ctx.beginPath();
+  ctx.moveTo(X(0),Y(limit));ctx.lineTo(X(0),Y(0));ctx.lineTo(X(limit),Y(0));
+  ctx.moveTo(X(0),Y(0));ctx.lineTo(X(.5),Y(.5));ctx.lineTo(X(.5),Y(limit));
+  ctx.moveTo(X(.5),Y(.5));ctx.lineTo(X(limit),Y(.5));ctx.stroke();
+  for (const v of [0,.5,limit]) {
+    label(ctx,String(v),X(v),B+15,'center');
+    if (v) label(ctx,String(v),L-5,Y(v)+4,'right');
+  }
+  label(ctx,'α/p',L+W/2,h-5,'center');
+  label(ctx,'β/p',0,11);
+  if (limit<=2) {
+    label(ctx,'LD',X(.25),Y((limit+.5)/2),'center','#c2fff4');
+    label(ctx,'HD',X((limit+.5)/2),Y(.25),'center','#ffe0be');
+  }
+  label(ctx,'MC',X((limit+.5)/2),Y((limit+.5)/2),'center','#ece2ff');
+  ctx.beginPath();ctx.arc(X(a),Y(b),6,0,2*Math.PI);
+  ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#0b1220';ctx.lineWidth=2;ctx.stroke();
+}
+function paint() {
+  const dt=time-start;
+  const [name,info,density]=phase();
+  const r=Math.min(alpha/hop,beta/hop,.5);
+  let occupancy=0;
+  for (let i=0;i<size;i++) occupancy+=sum[i]+cells[i]*(time-since[i]);
+  $('phaseTitle').textContent=name;
+  $('phaseInfo').textContent=info;
+  $('clock').textContent='t = '+time.toFixed(1)+' · '+count+' / '+size+' sites filled';
+  $('rho').textContent=(count/size).toFixed(3);
+  $('mean').textContent=dt>0 ? (occupancy/(dt*size)).toFixed(3) : '—';
+  $('current').textContent=dt>0 ? (sectionHops/dt).toFixed(3) : '—';
+  $('expected').textContent=(hop*r*(1-r)).toFixed(3);
+  $('window').textContent='Averaging over '+dt.toFixed(1)+' time units · current in particles per time unit';
+  $('step').disabled=running || !canMove();
+  drawLane();drawHistory();drawProfile(density,dt);drawPhase();
+}
+function changeRates() {
+  readControls();
+  clearMeasurements();
+  clearHistory();
+  flash.fill(-Infinity);
+  schedule();
+  paint();
+}
+for (const id of ['a','b','p']) $(id).oninput=changeRates;
+$('s').oninput=readControls;
+$('n').oninput=()=>{readControls();reset();paint();};
+$('initial').onchange=$('reset').onclick=()=>{reset();paint();};
+$('clear').onclick=()=>{clearMeasurements();paint();};
+$('play').onclick=()=>{
+  running=!running;
+  $('play').textContent=running?'Pause':'Run';
+  lastFrame=undefined;
+  paint();
+};
+$('step').onclick=()=>{
+  while (!advance(time+10,true)) {}
+  paint();
+};
+document.querySelectorAll('[data-rates]').forEach(button=>{
+  button.onclick=()=>{
+    const [a,b]=button.dataset.rates.split(',').map(Number);
+    $('a').value=(a*hop).toFixed(2);$('b').value=(b*hop).toFixed(2);
+    changeRates();
+  };
+});
+$('phase').onclick=event=>{
+  const {L,B,W,H,limit}=phaseBounds;
+  const rect=$('phase').getBoundingClientRect();
+  const x=(event.clientX-rect.left-L)/W;
+  const y=(B-event.clientY+rect.top)/H;
+  if (x<0 || x>1 || y<0 || y>1) return;
+  $('a').value=Math.min(3,x*limit*hop).toFixed(2);
+  $('b').value=Math.min(3,y*limit*hop).toFixed(2);
+  changeRates();
+};
+function frame(now) {
+  if (running && lastFrame !== undefined) advance(time+Math.min(.05,(now-lastFrame)/1000)*+$('s').value);
+  lastFrame=now;
+  if (running && now-lastPaint>32) {paint();lastPaint=now;}
+  requestAnimationFrame(frame);
+}
+readControls();
+reset();
+paint();
+window.addEventListener('resize',paint);
+requestAnimationFrame(frame);
+</script>
