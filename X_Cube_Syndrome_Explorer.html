@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>X-cube · Syndrome explorer</title>
+<style>
+:root{color-scheme:dark;--bg:#10141b;--panel:#171e29;--line:#303c4d;--text:#f0f4fb;--muted:#aab9cc;--cyan:#64e3e1;--gold:#ffc47f;--violet:#c9a8ff}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 20% 0%,#1e2b3b 0,var(--bg) 52%);color:var(--text);font:15px/1.55 system-ui,sans-serif}
+main{max-width:1390px;margin:auto;padding:32px clamp(14px,4vw,62px) 48px}
+header{margin-bottom:22px}.kicker{color:var(--cyan);font:600 12px/1.4 ui-monospace,monospace;letter-spacing:.13em;text-transform:uppercase}
+h1{font-size:clamp(31px,5vw,57px);letter-spacing:-.055em;line-height:1.04;margin:8px 0 10px;font-weight:730}
+h2{font-size:19px;letter-spacing:-.02em;margin:0}p{margin:0 0 10px}.muted{color:var(--muted)}
+nav,.toolbar,.chips,.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+nav{margin-bottom:14px}
+button,select{font:inherit;color:var(--text);background:#202a38;border:1px solid #435167;border-radius:8px;padding:6px 11px;cursor:pointer}
+button:hover,select:hover{background:#2b3a4e}button:disabled{opacity:.45;cursor:default}
+button[aria-selected="true"],.primary{background:var(--cyan);color:#10252a;border-color:var(--cyan);font-weight:650}.primary:hover,button[aria-selected="true"]:hover{background:#a1f4f3}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(325px,1fr);gap:14px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.head,.inside{padding:14px 16px}.head{border-bottom:1px solid var(--line)}
+.scene{position:relative;background:radial-gradient(ellipse at 50% 50%,#1e2f46,#101925 80%)}
+canvas{display:block;width:100%;height:clamp(310px,48vw,540px);touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}.scene-controls{position:absolute;top:10px;right:10px;display:flex;gap:5px}.scene-controls button{background:#182332e8;font-size:12px;padding:4px 8px}
+.legend{display:flex;flex-wrap:wrap;gap:10px 18px;padding:9px 16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--muted);font-size:13px}.swatch{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+label{font-size:13px;color:var(--muted)} select{padding:4px 7px;margin-left:4px}input{accent-color:var(--cyan)}
+.timeline{display:flex;gap:12px;align-items:center;margin-top:12px}.timeline input{flex:1;min-width:0}.count{color:var(--cyan);font:600 13px ui-monospace,monospace;min-width:62px;text-align:right}
+.stack{display:grid;gap:14px}.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.stat{background:#111925;border-radius:8px;padding:8px 9px;color:var(--muted);font-size:12px}.stat strong{display:block;font:650 clamp(19px,2.4vw,28px)/1.2 ui-monospace,monospace;color:var(--text);white-space:nowrap}
+#plot{display:block;width:100%;height:auto;overflow:visible}.orders{display:grid;gap:5px;margin-top:9px}.orders button{text-align:left;display:flex;justify-content:space-between;gap:8px;font-size:13px}.orders button[aria-pressed="true"]{border-color:var(--cyan);background:#233e49}
+.energyline{font:600 12px ui-monospace,monospace;white-space:nowrap}.hint,#proof{font-size:13px;color:var(--muted)}
+.chips{gap:5px;margin:5px 0}.chip{border:1px solid #405268;border-radius:6px;padding:3px 7px;font:12px ui-monospace,monospace}
+details{padding:10px 16px;margin-top:14px}summary{cursor:pointer;font-weight:650}details p{max-width:100ch;margin:9px 0;color:var(--muted)}a{color:var(--cyan)}
+[hidden]{display:none!important}
+@media(max-width:860px){.layout{grid-template-columns:1fr}canvas{height:clamp(330px,62vw,510px)}}@media(max-width:430px){main{padding-top:22px}.head,.inside{padding:12px}.timeline{gap:6px}.toolbar{gap:5px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="kicker">Fracton topological order</div><h1>X-cube syndrome explorer</h1><p class="muted">Grow a Pauli operator one edge at a time. Watch the defects move and compare the energy along different paths.</p></header>
+<nav role="tablist" aria-label="Operator type"><button id="membraneTab" role="tab" aria-selected="true">Membrane · fractons</button><button id="lineTab" role="tab" aria-selected="false">String · lineons</button></nav>
+<div class="layout">
+<section class="card" aria-label="Lattice and playback">
+<div class="head toolbar">
+<span id="membraneSettings">
+<label>Width <select id="width" aria-label="Membrane width"></select></label>
+<label>Height <select id="height" aria-label="Membrane height"></select></label>
+</span>
+<span id="lineSettings" hidden>
+<label>Axis <select id="axis"><option value="0">x</option><option value="1">y</option><option value="2">z</option></select></label>
+<label>Length <select id="length" aria-label="String length"></select></label>
+</span>
+<label><input type="checkbox" id="planes" checked> Show parity planes</label>
+</div>
+<div class="scene"><canvas id="lattice" aria-label="Projected cubic lattice showing operator support and stabilizer defects"></canvas>
+<div class="scene-controls"><button id="rotateLeft" aria-label="Rotate view left">↶</button><button id="rotateUp" aria-label="Tilt view">Tilt</button><button id="rotateRight" aria-label="Rotate view right">↷</button><button id="viewReset">Reset view</button></div></div>
+<div class="legend"><span><i class="swatch" style="background:var(--cyan)"></i><span id="operatorLegend">Applied Z edge</span></span><span><i class="swatch" style="background:var(--gold)"></i><span id="defectLegend">Cube defect</span></span><span><i class="swatch" style="background:var(--violet)"></i><span id="guideLegend">Occupied x slices</span></span><span>Drag to rotate</span></div>
+<div class="inside">
+<div class="actions"><button class="primary" id="play">Play</button><button id="restart">Start</button><button id="prev" aria-label="Previous step">−1</button><button id="next" aria-label="Next step">+1</button><button id="end">Finish</button></div>
+<div class="timeline"><label for="step">Edge flips</label><input id="step" type="range" min="0" max="16" value="7"><output class="count" id="stepLabel" for="step"></output></div>
+</div>
+</section>
+<div class="stack">
+<section class="card inside" aria-labelledby="energyTitle">
+<h2 id="energyTitle">Energy along the path</h2>
+<div class="stats"><div class="stat"><strong id="energy"></strong>ΔE at step</div><div class="stat"><strong id="defects"></strong><span id="defectLabel">Fractons</span></div><div class="stat"><strong id="peak"></strong>Peak ΔE</div></div>
+<svg id="plot" viewBox="0 0 340 162" role="img" aria-label="Energy profiles with one curve per ordering"></svg>
+<div class="orders" id="orders" aria-label="Growth order"></div>
+<p id="proof" style="margin:10px 0"></p>
+<button id="csv">Download energy data (CSV)</button>
+</section>
+<section class="card inside" aria-labelledby="parityTitle">
+<h2 id="parityTitle">Plane parity</h2>
+<p class="hint" id="parityText"></p>
+<div id="parity"></div>
+<p class="hint" id="parityStatus" style="margin:7px 0 0"></p>
+</section>
+</div>
+</div>
+<details class="card"><summary>Model and barrier calculation</summary>
+<p>The model uses an 8×8×8 periodic cubic lattice with one qubit per edge. The view crops to the active region. The Hamiltonian is H = −J ∑<sub>c</sub>A<sub>c</sub> − J ∑<sub>v,μ</sub>B<sub>v</sub><sup>μ</sup> with J &gt; 0. A<sub>c</sub> is the product of X on the 12 edges of cube c. B<sub>v</sub><sup>μ</sup> is the product of Z on the four edges meeting v in the plane normal to μ. The initial state has every stabilizer eigenvalue +1. Each violation costs 2J.</p>
+<p>Each Z on a vertical edge toggles its four incident cubes. The membrane lies on the dual xy lattice, so its elementary squares cross vertical edges. An X on an edge parallel to x toggles B<sup>y</sup> and B<sup>z</sup> at both endpoints, with cyclic permutations for the other directions. A lineon therefore costs 4J, and a string with a gap can carry extra endpoints. The step index counts applied Pauli operators.</p>
+<p>For a support subset S, let e(S) be twice its violated-stabilizer count in units of J. The minimum peak over all once-per-edge orderings is computed by M(∅)=0 and M(S)=max[e(S), min<sub>i∈S</sub> M(S∖{i})]. The explorer stores a predecessor for each subset and traces back an attaining order. A 4×4 membrane gives 65,536 subsets.</p>
+<p>For a rectangle with both sides at least two, each pair of target fractons is separated by at least two cube spacings along some axis, including with periodic distances. Immediately before the first appearance of this target cube syndrome, the last cube-changing single-edge Pauli must have toggled four cubes, at most one of them a target corner. The preceding syndrome therefore has at least six cube defects. A row sweep attains six, proving a minimum peak of 12J even with off-support detours. For a strip or straight string, the final energy of 8J is a lower bound attained by contiguous growth. Peak ΔE is measured from the initial ground state. Subtract 8J for the excess over the target energy.</p>
+<p><a href="https://arxiv.org/abs/1603.04442">Vijay, Haah and Fu · Fracton Topological Order, Generalized Lattice Gauge Theory, and Duality (2016)</a></p>
+</details>
+</main>
+<script>
+'use strict';
+
+const L = 8;
+const AXES = ['x', 'y', 'z'];
+const ORIGIN = [2, 2, 3];
+const ORDER_COLORS = ['#c9a8ff', '#ffc47f', '#64e3e1'];
+
+function toggle(map, key, value) {
+  if (map.has(key)) map.delete(key);
+  else map.set(key, value);
+}
+
+function shift(point, axis, delta) {
+  const result = [...point];
+  result[axis] = (result[axis] + delta + L) % L;
+  return result;
+}
+
+function cubeNeighbors(edge) {
+  const [a,b] = [0,1,2].filter(axis => axis !== edge.axis);
+  const neighbors = [];
+  for (const u of [0,-1])
+    for (const v of [0,-1])
+      neighbors.push(shift(shift(edge.start,a,u),b,v));
+  return neighbors;
+}
+
+function vertexNeighbors(edge) {
+  const endpoints = [edge.start, shift(edge.start,edge.axis,1)];
+  return endpoints.flatMap(point => [0,1,2].filter(normal => normal !== edge.axis)
+    .map(normal => ({point,normal})));
+}
+
+function defectWeights(membrane, edges, width) {
+  // Each mask encodes the changed stabilizers within the selected support's neighborhood.
+  const masks = edges.map((edge,i) => {
+    if (!membrane) return (1 << i) | (1 << (i+1)); // two crosses per occupied endpoint
+    const u = i % width;
+    const v = Math.floor(i / width);
+    const stride = width + 1;
+    const at = u + v * stride;
+    return (1 << at) | (1 << (at+1)) | (1 << (at+stride)) | (1 << (at+stride+1));
+  });
+  const weights = new Uint8Array(1 << edges.length);
+  const syndromes = new Uint32Array(weights.length);
+  for (let mask=1;mask<weights.length;mask++) {
+    const bit = mask & -mask;
+    let bits = syndromes[mask] = syndromes[mask ^ bit] ^ masks[31-Math.clz32(bit)];
+    let count = 0;
+    while (bits) { bits &= bits-1; count++; }
+    weights[mask] = count * (membrane ? 2 : 4);
+  }
+  return weights;
+}
+
+function minimax(energy) {
+  const best = new Uint8Array(energy.length);
+  const predecessor = new Int8Array(energy.length);
+  for (let mask=1;mask<energy.length;mask++) {
+    let minimum = Infinity;
+    for (let bits=mask;bits;bits &= bits-1) {
+      const bit = bits & -bits;
+      const previous = best[mask ^ bit];
+      if (previous < minimum) {
+        minimum = previous;
+        predecessor[mask] = 31-Math.clz32(bit);
+      }
+    }
+    best[mask] = Math.max(energy[mask],minimum);
+  }
+  const order = [];
+  for (let mask=energy.length-1;mask;mask ^= 1 << predecessor[mask])
+    order.push(predecessor[mask]);
+  return order.reverse();
+}
+
+function buildModel(membrane,width,height,axis) {
+  const size = width*height;
+  const sweep = Array.from({length:size},(_,i)=>i);
+  const edges = sweep.map(i => {
+    if (membrane) return {axis:2,start:[ORIGIN[0]+i%width,ORIGIN[1]+Math.floor(i/width),ORIGIN[2]]};
+    const start = [2,2,2];
+    start[axis] += i;
+    return {axis,start};
+  });
+  const scattered = [...sweep].sort((a,b) => {
+    const parity = i => (i % width + Math.floor(i/width)) % 2;
+    return parity(a)-parity(b) || a-b;
+  });
+  const weights = defectWeights(membrane,edges,width);
+  const titles = [membrane ? 'Row sweep' : 'Contiguous growth',membrane ? 'Checkerboard first' : 'Alternating edges','Exact minimax'];
+  const sequences = [sweep,scattered,minimax(weights)].map((order,i)=>{
+    let mask=0;
+    const profile = [0,...order.map(index => weights[mask |= 1<<index])];
+    return {title:titles[i],color:ORDER_COLORS[i],order,profile,peak:Math.max(...profile)};
+  });
+  return {membrane,width,height,axis,edges,sequences};
+}
+
+function frame(model,order,step) {
+  const cubes = new Map();
+  const crosses = new Map();
+  const applied = order.slice(0,step).map(i=>model.edges[i]);
+  for (const edge of applied) {
+    if (model.membrane) {
+      for (const cube of cubeNeighbors(edge)) toggle(cubes,cube.join(),cube);
+    } else {
+      for (const cross of vertexNeighbors(edge))
+        toggle(crosses,cross.point.join()+','+cross.normal,cross);
+    }
+  }
+  const vertices = new Map();
+  for (const {point,normal} of crosses.values()) {
+    const key = point.join();
+    if (!vertices.has(key)) vertices.set(key,{point,normals:[]});
+    vertices.get(key).normals.push(normal);
+  }
+  const planes = [new Map(),new Map(),new Map()];
+  const count = (axis,index) => planes[axis].set(index,(planes[axis].get(index) || 0)+1);
+  for (const point of cubes.values()) point.forEach((index,axis)=>count(axis,index));
+  for (const {point,normal} of crosses.values()) count(normal,point[normal]);
+  return {applied,cubes:[...cubes.values()],vertices:[...vertices.values()],crosses:[...crosses.values()],planes,energy:2*(cubes.size+crosses.size)};
+}
+
+const byId = id => document.getElementById(id);
+const canvas = byId('lattice');
+const ctx = canvas.getContext('2d');
+const plot = byId('plot');
+const slider = byId('step');
+let camera = {yaw:-0.68,pitch:0.81};
+let membrane = true;
+let model, current, step = 7, chosen = 1, timer;
+let drag;
+
+function range(count,first=0) {
+  return Array.from({length:count},(_,i)=>i+first);
+}
+
+function setOptions(id,from,to,value) {
+  const select = byId(id);
+  for (const number of range(to-from+1,from)) select.add(new Option(number,number));
+  select.value = value;
+}
+
+function stopPlayback() {
+  clearInterval(timer);
+  timer = undefined;
+  byId('play').textContent = 'Play';
+}
+
+function configure(reset=true) {
+  stopPlayback();
+  const width = +(membrane ? byId('width').value : byId('length').value);
+  const height = membrane ? +byId('height').value : 1;
+  model = buildModel(membrane,width,height,+byId('axis').value);
+  if (reset) step=0;
+  slider.max=model.edges.length;
+  byId('membraneTab').setAttribute('aria-selected',membrane);
+  byId('lineTab').setAttribute('aria-selected',!membrane);
+  byId('membraneSettings').hidden=!membrane;
+  byId('lineSettings').hidden=membrane;
+  byId('operatorLegend').textContent=membrane?'Applied Z edge':'Applied X edge';
+  byId('defectLegend').textContent=membrane?'Cube defect':'Lineon (two cross defects)';
+  byId('guideLegend').textContent=membrane?'Occupied x slices':'Occupied cross planes';
+  byId('defectLabel').textContent=membrane?'Fractons':'Lineons';
+  byId('parityText').textContent=membrane
+    ? 'Every coordinate slice has an even number of violated cube terms. The view highlights occupied x slices.'
+    : 'For each μ, every plane normal to μ has an even number of violated cross terms B with that normal. The view highlights the occupied planes.';
+  const best = model.sequences[2].peak;
+  byId('proof').textContent = best === 12
+    ? 'Exact minimum peak 12J. Immediately before the four corners first appear, there must be at least six cube defects. The final energy is 8J.'
+    : 'Exact minimum peak 8J. Contiguous growth attains the final energy throughout all nonempty steps.';
+  const orders = byId('orders');
+  orders.replaceChildren();
+  model.sequences.forEach((sequence,i)=>{
+    const button=document.createElement('button');
+    button.type='button';
+    const name=document.createElement('span');
+    const dot=document.createElement('i');
+    dot.className='swatch';
+    dot.style.background=sequence.color;
+    name.append(dot,sequence.title);
+    const energy=document.createElement('span');
+    energy.className='energyline';
+    energy.textContent='Peak '+sequence.peak+'J';
+    button.append(name,energy);
+    button.addEventListener('click',()=>{chosen=i;stopPlayback();render();});
+    orders.append(button);
+  });
+  render();
+}
+
+function makeSvg(name,attributes,content) {
+  const element=document.createElementNS('http://www.w3.org/2000/svg',name);
+  for (const [key,value] of Object.entries(attributes)) element.setAttribute(key,value);
+  if (content !== undefined) element.textContent=content;
+  return element;
+}
+
+function drawPlot() {
+  const left=36, right=328, top=18, bottom=128;
+  const size=model.edges.length;
+  const ceiling=Math.max(...model.sequences.map(sequence=>sequence.peak),8);
+  const spacing=ceiling > 24 ? 8 : 4;
+  const upper=spacing*Math.ceil(ceiling/spacing);
+  const x=i=>left+(right-left)*i/size;
+  const y=e=>bottom-(bottom-top)*e/upper;
+  plot.replaceChildren();
+  for (let e=0;e<=upper;e+=spacing) {
+    plot.append(makeSvg('line',{x1:left,y1:y(e),x2:right,y2:y(e),stroke:'#334359'}));
+    plot.append(makeSvg('text',{x:left-7,y:y(e)+3,'text-anchor':'end',fill:'#aab9cc','font-size':10},e));
+  }
+  for (const i of [...new Set([0,Math.round(size/2),size])])
+    plot.append(makeSvg('text',{x:x(i),y:143,'text-anchor':'middle',fill:'#aab9cc','font-size':10},i));
+  plot.append(makeSvg('text',{x:5,y:11,fill:'#aab9cc','font-size':10},'ΔE/J'));
+  plot.append(makeSvg('text',{x:180,y:158,'text-anchor':'middle',fill:'#aab9cc','font-size':10},'Single-edge Pauli flips'));
+  plot.append(makeSvg('line',{x1:x(step),x2:x(step),y1:top,y2:bottom,stroke:'#d5e1f1','stroke-opacity':.5,'stroke-dasharray':'2 3'}));
+  const layering=[...model.sequences.keys()].filter(i=>i!==chosen).concat(chosen);
+  for (const i of layering) {
+    const sequence=model.sequences[i];
+    const points=sequence.profile.map((energy,k)=>x(k)+','+y(energy)).join(' ');
+    plot.append(makeSvg('polyline',{points,fill:'none',stroke:sequence.color,'stroke-width':i===chosen?2.8:1.8,'stroke-opacity':i===chosen?1:.76,'stroke-dasharray':i===2?'3 4':'none','stroke-linecap':'round','stroke-linejoin':'round'}));
+  }
+  plot.append(makeSvg('circle',{cx:x(step),cy:y(current.energy),r:4.6,fill:model.sequences[chosen].color,stroke:'#111925','stroke-width':1.5}));
+  plot.setAttribute('aria-label',model.sequences.map(sequence=>sequence.title+' peaks at '+sequence.peak+'J').join('. '));
+}
+
+function drawParity() {
+  const parity=byId('parity');
+  parity.replaceChildren();
+  for (const [axis,counts] of current.planes.entries()) {
+    const row=document.createElement('div');row.className='chips';
+    const caption=document.createElement('span');caption.className='chip';
+    caption.textContent=AXES[axis]+' planes';row.append(caption);
+    for (const [index,count] of [...counts].sort(([a],[b])=>a-b)) {
+      const chip=document.createElement('span');chip.className='chip';
+      chip.textContent=AXES[axis]+'='+index+(model.membrane?'+½':'')+' · '+count;
+      row.append(chip);
+    }
+    if (!counts.size) {
+      const none=document.createElement('span');none.className='hint';
+      none.textContent='All empty';row.append(none);
+    }
+    parity.append(row);
+  }
+  const even=current.planes.every(counts=>[...counts.values()].every(n=>n%2===0));
+  byId('parityStatus').textContent=(even?'All slice counts even.':'Odd slice count detected.')+
+    (model.membrane?'':' '+current.crosses.length+' violated cross terms.');
+}
+
+function drawScene() {
+  if (!current) return;
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  if (!w || !h) return;
+  const ratio=Math.min(window.devicePixelRatio || 1,2);
+  const pixelWidth=Math.round(w*ratio),pixelHeight=Math.round(h*ratio);
+  if (canvas.width!==pixelWidth || canvas.height!==pixelHeight) {
+    canvas.width=pixelWidth;canvas.height=pixelHeight;
+  }
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+  ctx.clearRect(0,0,w,h);
+  const {yaw,pitch}=camera;
+  const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  const lo = model.membrane ? [1,1,2] : [1,1,1];
+  const hi = model.membrane ? [model.width+2,model.height+2,5] : [3,3,3];
+  if (!model.membrane) hi[model.axis]=Math.min(L-1,model.width+3);
+  const center=lo.map((low,i)=>(low+hi[i])/2);
+  const diameter=Math.hypot(...hi.map((high,i)=>high-lo[i]));
+  const scale=Math.min(w,h)*.88/diameter;
+  const project=point=>{
+    const [x,y,z]=point.map((coord,i)=>coord-center[i]);
+    const u=cy*x-sy*y;
+    const v=sy*x+cy*y;
+    return {x:w/2+scale*u,y:h*.51+scale*(sp*v-cp*z),depth:cp*v+sp*z};
+  };
+  const line=(a,b,stroke,width=1)=>{
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+    ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke();
+  };
+  const polygon=(points,fill,stroke)=>{
+    ctx.beginPath();
+    points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+    ctx.closePath();ctx.fillStyle=fill;ctx.fill();
+    ctx.lineWidth=1;ctx.strokeStyle=stroke;ctx.stroke();
+  };
+  const grid=[];
+  for (let x=lo[0];x<=hi[0];x++)
+    for (let y=lo[1];y<=hi[1];y++)
+      for (let z=lo[2];z<=hi[2];z++) {
+        const point=[x,y,z];
+        for (const axis of [0,1,2]) if (point[axis]<hi[axis]) {
+          grid.push([project(point),project(shift(point,axis,1))]);
+        }
+      }
+  for (const [a,b] of grid) line(a,b,'rgba(135,170,214,.21)',.8);
+  if (byId('planes').checked) {
+    const drawnAxes=model.membrane?[0]:[0,1,2];
+    for (const axis of drawnAxes) for (const index of current.planes[axis].keys()) {
+      const [a,b]=[0,1,2].filter(other=>other!==axis);
+      const corners=[[0,0],[1,0],[1,1],[0,1]].map(([u,v])=>{
+        const point=[...lo];point[axis]=index+(model.membrane ? .5 : 0);
+        point[a]=u?hi[a]:lo[a];point[b]=v?hi[b]:lo[b];return project(point);
+      });
+      polygon(corners,'rgba(164,124,246,.10)','rgba(192,152,255,.43)');
+    }
+  }
+  for (const edge of model.edges) {
+    const a=project(edge.start),b=project(shift(edge.start,edge.axis,1));
+    line(a,b,'rgba(92,211,214,.23)',3);
+  }
+  if (model.membrane) for (const edge of current.applied) {
+    const [x,y,z]=edge.start;
+    const face=[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]].map(([u,v])=>project([x+u,y+v,z+.5]));
+    polygon(face,'rgba(69,197,200,.25)','rgba(115,244,235,.76)');
+  }
+  for (const edge of current.applied) {
+    const a=project(edge.start),b=project(shift(edge.start,edge.axis,1));
+    line(a,b,'rgba(104,235,228,.35)',7);line(a,b,'#79f9eb',2.7);
+  }
+  const points=model.membrane ? current.cubes.map(cube=>cube.map(coord=>coord+.5)) : current.vertices.map(vertex=>vertex.point);
+  const markers=points.map(project).sort((a,b)=>a.depth-b.depth);
+  for (const p of markers) {
+    const radius=Math.max(5,Math.min(9,scale*.13));
+    ctx.beginPath();ctx.arc(p.x,p.y,radius+5,0,Math.PI*2);ctx.fillStyle='rgba(255,158,74,.21)';ctx.fill();
+    ctx.beginPath();
+    if (model.membrane) ctx.arc(p.x,p.y,radius,0,Math.PI*2);
+    else {
+      ctx.moveTo(p.x,p.y-radius-1);ctx.lineTo(p.x+radius+1,p.y);
+      ctx.lineTo(p.x,p.y+radius+1);ctx.lineTo(p.x-radius-1,p.y);ctx.closePath();
+    }
+    ctx.fillStyle='#ffbc76';ctx.fill();ctx.strokeStyle='#ffdfb8';ctx.lineWidth=1.2;ctx.stroke();
+  }
+  const zero=project(lo);
+  ctx.font='600 12px ui-monospace,monospace';
+  for (const [axis,color] of ['#f3a69e','#9cebba','#a3c3fa'].entries()) {
+    const p=project(shift(lo,axis,1));
+    line(zero,p,color,1.75);
+    ctx.fillStyle=color;ctx.fillText(AXES[axis],p.x+4,p.y-3);
+  }
+}
+
+function render() {
+  const sequence=model.sequences[chosen];
+  current=frame(model,sequence.order,step);
+  slider.value=step;
+  slider.setAttribute('aria-valuetext',step+' of '+model.edges.length+' edge flips');
+  byId('stepLabel').textContent=step+' / '+model.edges.length;
+  byId('energy').textContent=current.energy+'J';
+  byId('defects').textContent=model.membrane?current.cubes.length:current.vertices.length;
+  byId('peak').textContent=sequence.peak+'J';
+  byId('prev').disabled=step===0;
+  byId('next').disabled=step===model.edges.length;
+  for (const [i,button] of [...byId('orders').children].entries()) button.setAttribute('aria-pressed',chosen===i);
+  drawScene();
+  drawPlot();
+  drawParity();
+}
+
+function seek(next) {
+  stopPlayback();
+  step=Math.max(0,Math.min(next,model.edges.length));
+  render();
+}
+
+function setMode(next) {
+  if (membrane!==next) {
+    membrane=next;
+    configure();
+  }
+}
+
+byId('membraneTab').addEventListener('click',()=>setMode(true));
+byId('lineTab').addEventListener('click',()=>setMode(false));
+document.querySelector('[role=tablist]').addEventListener('keydown',event=>{
+  if (event.key==='ArrowLeft' || event.key==='ArrowRight') {
+    event.preventDefault();
+    setMode(!membrane);
+    byId(membrane?'membraneTab':'lineTab').focus();
+  }
+});
+for (const id of ['width','height','axis','length']) byId(id).addEventListener('change',()=>configure());
+byId('planes').addEventListener('change',drawScene);
+byId('restart').addEventListener('click',()=>seek(0));
+byId('prev').addEventListener('click',()=>seek(step-1));
+byId('next').addEventListener('click',()=>seek(step+1));
+byId('end').addEventListener('click',()=>seek(model.edges.length));
+slider.addEventListener('input',()=>seek(+slider.value));
+byId('play').addEventListener('click',()=>{
+  if (timer) { stopPlayback();return; }
+  if (step===model.edges.length) seek(0);
+  byId('play').textContent='Pause';
+  timer=setInterval(()=>{
+    step++;
+    if (step===model.edges.length) stopPlayback();
+    render();
+  },420);
+});
+
+byId('viewReset').addEventListener('click',()=>{camera={yaw:-.68,pitch:.81};drawScene();});
+byId('rotateLeft').addEventListener('click',()=>{camera.yaw-=.3;drawScene();});
+byId('rotateRight').addEventListener('click',()=>{camera.yaw+=.3;drawScene();});
+byId('rotateUp').addEventListener('click',()=>{camera.pitch=camera.pitch>1.25?.35:camera.pitch+.2;drawScene();});
+canvas.addEventListener('pointerdown',event=>{
+  if (!event.isPrimary || event.button!==0) return;
+  drag={x:event.clientX,y:event.clientY,id:event.pointerId};
+  canvas.setPointerCapture(event.pointerId);
+});
+canvas.addEventListener('pointermove',event=>{
+  if (drag?.id!==event.pointerId) return;
+  camera.yaw+=(event.clientX-drag.x)*.009;
+  camera.pitch=Math.max(-1.47,Math.min(1.47,camera.pitch+(event.clientY-drag.y)*.009));
+  drag.x=event.clientX;drag.y=event.clientY;
+  drawScene();
+});
+canvas.addEventListener('lostpointercapture',()=>{drag=undefined;});
+new ResizeObserver(drawScene).observe(canvas);
+
+byId('csv').addEventListener('click',()=>{
+  const geometry=model.membrane?'membrane_'+model.width+'x'+model.height:'string_'+AXES[model.axis]+'_'+model.width;
+  const rows=['geometry,ordering,step,edge_axis,edge_x,edge_y,edge_z,delta_E_over_J,fractons,lineons,violated_cross_terms'];
+  for (const sequence of model.sequences)
+    for (const [step,energy] of sequence.profile.entries()) {
+      const state=frame(model,sequence.order,step);
+      const edge=state.applied.at(-1);
+      const location=edge?[AXES[edge.axis],...edge.start]:['','','',''];
+      rows.push([geometry,sequence.title,step,...location,energy,state.cubes.length,state.vertices.length,state.crosses.length].join(','));
+    }
+  const url=URL.createObjectURL(new Blob([rows.join('\r\n')+'\r\n'],{type:'text/csv'}));
+  const link=document.createElement('a');
+  link.href=url;link.download='X_cube_'+geometry+'_energy.csv';
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+
+setOptions('width',1,4,4);
+setOptions('height',1,4,4);
+setOptions('length',1,5,5);
+configure(false);
+</script>
+</body>
+</html>
