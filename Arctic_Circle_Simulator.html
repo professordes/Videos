@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Arctic Circle · Aztec Diamond Simulator</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --page: #10171e; --panel: #18222b; --edge: #2b3a46;
+    --ink: #f1f4f6; --muted: #afbec9; --accent: #91e0d1;
+    --north: #68c9cc; --south: #688be8; --west: #e8a652; --east: #e77983;
+    font-family: system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); }
+  main { max-width: 1120px; margin: auto; padding: 30px clamp(16px, 4vw, 42px) 36px; }
+  h1 { margin: 0; font-family: Georgia, serif; font-weight: 400; font-size: clamp(2.55rem, 6vw, 4.5rem); letter-spacing: -.045em; }
+  header p { color: var(--muted); margin: .55rem 0 1.45rem; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 18px; align-items: start; }
+  figure { margin: 0; min-width: 0; border: 1px solid var(--edge); border-radius: 16px; overflow: hidden; background: #131d26; }
+  .plot { position: relative; }
+  canvas { width: 100%; aspect-ratio: 1; display: block; }
+  figcaption { border-top: 1px solid var(--edge); color: var(--muted); padding: 11px 16px; font-size: .84rem; display: flex; flex-wrap: wrap; gap: 5px 18px; }
+  figcaption span { white-space: nowrap; }
+  .card { background: var(--panel); border: 1px solid var(--edge); border-radius: 16px; padding: 16px; }
+  .card + .card { margin-top: 12px; }
+  h2 { font-size: .96rem; margin: 0 0 12px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 9px; }
+  .buttons { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 7px; margin-top: 10px; }
+  button, select { font: inherit; font-size: .84rem; color: var(--ink); background: #24333f; border: 1px solid #405463; border-radius: 8px; padding: 8px 9px; }
+  button { cursor: pointer; min-height: 39px; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:disabled { opacity: .48; cursor: default; }
+  button.primary { color: #12292a; background: var(--accent); border-color: var(--accent); font-weight: 700; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .field { font-size: .87rem; }
+  .field + .field { margin-top: 12px; }
+  label, output { font-size: .86rem; }
+  output { color: var(--accent); font-variant-numeric: tabular-nums; }
+  input { accent-color: var(--accent); }
+  input[type="range"] { display: block; width: 100%; margin: 7px 0 0; }
+  input[type="checkbox"] { width: 16px; height: 16px; margin: 0 7px 0 0; vertical-align: middle; }
+  .rule { border-top: 1px solid var(--edge); margin: 14px 0; }
+  .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 8px; font-size: .84rem; color: var(--muted); }
+  .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .note { color: var(--muted); font-size: .84rem; line-height: 1.53; margin: 10px 0 0; }
+  .help { color: var(--muted); font-size: .9rem; line-height: 1.55; margin-top: 14px; }
+  details summary { color: var(--ink); cursor: pointer; }
+  details p { max-width: 78ch; margin: 7px 0 0; }
+  a { color: var(--accent); }
+  @media (max-width: 760px) {
+    .layout { grid-template-columns: 1fr; }
+    .card + .card { margin-top: 10px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>The arctic circle</h1>
+    <p>Uniform random domino tilings of an Aztec diamond</p>
+  </header>
+  <div class="layout">
+    <figure>
+      <div class="plot">
+        <canvas id="plot" role="img" aria-label="Aztec diamond with four domino types"></canvas>
+      </div>
+      <figcaption>
+        <span id="count"></span>
+        <span id="changes"></span>
+      </figcaption>
+    </figure>
+    <aside aria-label="Simulation controls">
+      <section class="card">
+        <h2>Domino shuffling</h2>
+        <div class="row">
+          <label for="order">Displayed order</label>
+          <output id="orderValue" for="order"></output>
+        </div>
+        <input id="order" type="range" min="1" max="96" value="96">
+        <div class="buttons">
+          <button class="primary" id="play">Replay</button>
+          <button id="back" aria-label="Previous order">−1</button>
+          <button id="step" aria-label="Next order">+1</button>
+        </div>
+        <div class="rule"></div>
+        <div class="field">
+          <div class="row">
+            <label for="target">Maximum order</label>
+            <output id="targetValue" for="target"></output>
+          </div>
+          <input id="target" type="range" min="8" max="144" value="96" step="4">
+        </div>
+        <div class="field row">
+          <label for="speed">Growth speed</label>
+          <select id="speed">
+            <option value="260">Slow</option>
+            <option value="90" selected>Medium</option>
+            <option value="22">Fast</option>
+          </select>
+        </div>
+        <div class="field row">
+          <button id="sample">New sample</button>
+          <span id="sampleNumber" aria-live="polite">Sample 1</span>
+        </div>
+      </section>
+      <section class="card">
+        <h2>Domino headings</h2>
+        <div class="legend" aria-label="Domino colour key">
+          <span><i class="swatch" style="background:var(--north)"></i>North · horizontal</span>
+          <span><i class="swatch" style="background:var(--south)"></i>South · horizontal</span>
+          <span><i class="swatch" style="background:var(--west)"></i>West · vertical</span>
+          <span><i class="swatch" style="background:var(--east)"></i>East · vertical</span>
+        </div>
+        <div class="rule"></div>
+        <div class="field"><label><input id="circle" type="checkbox" checked>Show limiting circle</label></div>
+        <div class="field"><label><input id="outline" type="checkbox" checked>Draw domino outlines</label></div>
+        <div class="field"><label><input id="fixed" type="checkbox" checked>Keep diamond size fixed</label></div>
+        <p class="note">With fixed size, you see the pattern emerge in rescaled coordinates. Turn it off to watch the diamond expand.</p>
+      </section>
+    </aside>
+  </div>
+  <details class="help" open>
+    <summary>How the circle forms</summary>
+    <p>Each round removes adjacent pairs of dominoes that point towards each other, slides the survivors by one lattice spacing along their headings, and fills every empty 2 × 2 block using a fair coin to choose between two horizontal and two vertical dominoes. Each order has a uniform distribution over its tilings. Consecutive frames show one coupled growth history.</p>
+    <p>At large order, the four corners freeze into regular brickwork while different domino types coexist in the centre. The dashed circle has radius <i>n</i>/√2 in lattice units and marks the predicted boundary in the large-<i>n</i> limit. The jagged interface in a single finite sample fluctuates around it.</p>
+    <p><a href="https://arxiv.org/abs/math/9801068">Jockusch, Propp and Shor, <i>Random Domino Tilings and the Arctic Circle Theorem</i></a></p>
+  </details>
+</main>
+<script>
+"use strict";
+
+// Tiles are packed as (left/top x, left/top y, heading).
+const NORTH = 0, SOUTH = 1, WEST = 2, EAST = 3;
+const DX = [0, 0, -1, 1], DY = [-1, 1, 0, 0];
+const heading = (x, y, order, vertical) =>
+  ((x + y + order) & 1) ? (vertical ? WEST : NORTH) : (vertical ? EAST : SOUTH);
+
+function shuffle(previous, order, coin = Math.random) {
+  const old = previous.tiles;
+  const width = 2 * order;
+  const index = (x, y) => (y + order) * width + x + order;
+  const occupied = new Int32Array(width * width);
+  const deleted = new Uint8Array(old.length / 3);
+  let removed = 0;
+
+  for (let i = 0; i < old.length; i += 3) {
+    const [x, y, d] = old.subarray(i, i + 3);
+    const cell = index(x, y);
+    occupied[cell] = i + 1;
+    occupied[cell + (d < WEST ? 1 : width)] = i + 1;
+  }
+  // A collision can only start with the upper or left tile of a 2 × 2 block.
+  for (let i = 0; i < old.length; i += 3) {
+    const [x, y, d] = old.subarray(i, i + 3);
+    if (d !== SOUTH && d !== EAST) continue;
+    const nx = x + DX[d], ny = y + DY[d];
+    const neighbour = occupied[index(nx, ny)] - 1;
+    if (neighbour >= 0 && old[neighbour] === nx && old[neighbour + 1] === ny &&
+        old[neighbour + 2] === d - 1) {
+      deleted[i / 3] = deleted[neighbour / 3] = 1;
+      removed++;
+    }
+  }
+
+  occupied.fill(0);
+  const tiles = new Int16Array(3 * order * (order + 1));
+  let length = 0;
+  function place(x, y, d) {
+    if (d !== heading(x, y, order, d >= WEST)) throw new Error("Invalid domino heading");
+    const cell = index(x, y);
+    const other = cell + (d < WEST ? 1 : width);
+    if (occupied[cell] || occupied[other]) throw new Error("Overlapping dominoes");
+    occupied[cell] = occupied[other] = 1;
+    tiles[length++] = x;
+    tiles[length++] = y;
+    tiles[length++] = d;
+  }
+  for (let i = 0; i < old.length; i += 3) {
+    if (deleted[i / 3]) continue;
+    const [x, y, d] = old.subarray(i, i + 3);
+    place(x + DX[d], y + DY[d], d);
+  }
+
+  // The first remaining hole cell in row-major order must be the
+  // top-left of its block in the unique decomposition into 2 × 2 holes.
+  let created = 0;
+  for (let y = -order; y < order; y++) {
+    const span = order - (y < 0 ? -y - 1 : y);
+    for (let x = -span; x < span; x++) {
+      if (occupied[index(x, y)]) continue;
+      if (coin() < 0.5) {
+        place(x, y, NORTH);
+        place(x, y + 1, SOUTH);
+      } else {
+        place(x, y, WEST);
+        place(x + 1, y, EAST);
+      }
+      created++;
+    }
+  }
+  if (length !== tiles.length || created - removed !== order) {
+    throw new Error("Invalid shuffling round");
+  }
+  return {tiles, removed, created};
+}
+
+const byId = id => document.getElementById(id);
+const canvas = byId("plot");
+const ctx = canvas.getContext("2d");
+const orderInput = byId("order");
+const targetInput = byId("target");
+const playButton = byId("play");
+const colors = ["--north", "--south", "--west", "--east"].map(name =>
+  getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+);
+const formatter = new Intl.NumberFormat("en");
+const initialHistory = () => [{tiles: new Int16Array(0), removed: 0, created: 0}];
+let history = initialHistory();
+let order = Number(orderInput.value);
+let target = Number(targetInput.value);
+let sample = 1;
+let timer = null;
+
+function getFrame(n) {
+  while (history.length <= n) {
+    history.push(shuffle(history.at(-1), history.length));
+  }
+  return history[n];
+}
+
+function draw() {
+  const {tiles} = getFrame(order);
+  const {width, height} = canvas.getBoundingClientRect();
+  if (width < 1 || height < 1) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  const pixels = Math.round(width * dpr);
+  if (canvas.width !== pixels || canvas.height !== pixels) {
+    canvas.width = canvas.height = pixels;
+  }
+  const centre = pixels / 2;
+  const extent = byId("fixed").checked ? order : target;
+  const scale = 0.456 * pixels / extent;
+  const tiled = byId("outline").checked && scale / dpr >= 1.65;
+  ctx.clearRect(0, 0, pixels, pixels);
+  for (let i = 0; i < tiles.length; i += 3) {
+    const x = centre + tiles[i] * scale;
+    const y = centre + tiles[i + 1] * scale;
+    const d = tiles[i + 2];
+    const w = d < WEST ? 2 * scale : scale;
+    const h = d < WEST ? scale : 2 * scale;
+    ctx.fillStyle = colors[d];
+    if (tiled) {
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = "rgba(15, 25, 34, 0.48)";
+      ctx.lineWidth = Math.min(0.6 * dpr, scale * 0.16);
+      ctx.strokeRect(x, y, w, h);
+    } else {
+      // Round shared edges once so there are no raster seams.
+      const px = Math.round(x), py = Math.round(y);
+      ctx.fillRect(px, py, Math.round(x + w) - px, Math.round(y + h) - py);
+    }
+  }
+  if (byId("circle").checked) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(centre, centre, scale * order / Math.SQRT2, 0, 2 * Math.PI);
+    ctx.strokeStyle = "rgba(10, 17, 23, .75)";
+    ctx.lineWidth = 3.1 * dpr;
+    ctx.stroke();
+    ctx.setLineDash([5 * dpr, 4 * dpr]);
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 1.35 * dpr;
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function update() {
+  const {tiles, removed, created} = getFrame(order);
+  orderInput.max = target;
+  orderInput.value = order;
+  byId("orderValue").textContent = `${order} / ${target}`;
+  byId("targetValue").textContent = target;
+  byId("count").textContent = `${formatter.format(tiles.length / 3)} dominoes`;
+  byId("changes").textContent = `Last round: ${formatter.format(removed)} pairs removed · ${formatter.format(created)} pairs added`;
+  byId("sampleNumber").textContent = `Sample ${sample}`;
+  canvas.setAttribute("aria-label", `Random Aztec diamond tiling of order ${order}`);
+  playButton.textContent = timer !== null ? "Pause" : order === target ? "Replay" : "Play";
+  byId("back").disabled = order <= 1;
+  byId("step").disabled = order >= target;
+  draw();
+}
+
+function pause() {
+  clearInterval(timer);
+  timer = null;
+}
+
+function play() {
+  timer = setInterval(() => {
+    order++;
+    if (order >= target) pause();
+    update();
+  }, Number(byId("speed").value));
+}
+
+playButton.addEventListener("click", () => {
+  if (timer !== null) {
+    pause();
+  } else {
+    if (order === target) order = 1;
+    play();
+  }
+  update();
+});
+byId("speed").addEventListener("change", () => {
+  if (timer === null) return;
+  pause();
+  play();
+});
+byId("back").addEventListener("click", () => {
+  pause();
+  order = Math.max(1, order - 1);
+  update();
+});
+byId("step").addEventListener("click", () => {
+  pause();
+  order = Math.min(target, order + 1);
+  update();
+});
+orderInput.addEventListener("input", () => {
+  pause();
+  order = Number(orderInput.value);
+  update();
+});
+targetInput.addEventListener("input", () => {
+  byId("targetValue").textContent = targetInput.value;
+});
+targetInput.addEventListener("change", () => {
+  pause();
+  const atEnd = order === target;
+  target = Number(targetInput.value);
+  order = atEnd ? target : Math.min(order, target);
+  update();
+});
+byId("sample").addEventListener("click", () => {
+  pause();
+  history = initialHistory();
+  sample++;
+  update();
+});
+["circle", "outline", "fixed"].forEach(id => byId(id).addEventListener("change", draw));
+new ResizeObserver(draw).observe(canvas);
+update();
+</script>
+</body>
+</html>
