@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ABC Model Simulator</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#131e31;--ink:#edf3fc;--muted:#aabbd3;--border:#31415d;--a:#65e6d1;--b:#ffc778;--c:#c4a9ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}main{max-width:1250px;margin:auto;padding:30px 22px 44px}h1,h2,p{margin:0}h1{font-size:clamp(32px,5vw,48px);letter-spacing:-.045em}h2{font-size:17px}.sub,small,.note{color:var(--muted)}.sub{margin:5px 0 20px}.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px;min-width:0}.controls,.metrics{display:grid;gap:12px}.controls{grid-template-columns:repeat(4,minmax(0,1fr))}.control span{display:flex;justify-content:space-between;gap:5px;font-weight:650;margin-bottom:5px}.control input,.control select{width:100%}input{accent-color:var(--a)}button,select{font:inherit;background:#1d2d45;color:var(--ink);border:1px solid #465978;border-radius:8px;padding:6px 10px}button{cursor:pointer}button:hover{background:#304764}button:disabled{opacity:.48;cursor:default}button.primary{background:var(--a);color:#092620;border-color:transparent;font-weight:700}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--b);outline-offset:3px}.toolbar,.legend,.heading{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.toolbar{margin-top:13px}.toolbar label:first-of-type{margin-left:auto}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;margin:14px 0}.stack{display:grid;gap:14px;align-content:start}.heading{justify-content:space-between}.legend{justify-content:center;gap:22px;margin-top:4px}.legend span:before{content:'';display:inline-block;width:.7em;height:.7em;background:var(--species);border-radius:50%;margin-right:.4em}.note{font-size:13px;margin-top:9px}.metrics{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:13px}.metric{background:var(--bg);border-radius:8px;padding:8px 9px}.metric strong{display:block;font-size:19px;font-variant-numeric:tabular-nums}.metric small{display:block}canvas{width:100%;display:block}#ring{height:clamp(285px,38vw,490px)}#history{height:260px;margin-top:8px}#order{height:147px;margin-top:8px}details p{margin-top:7px}summary{cursor:pointer}a{color:var(--a)}@media(max-width:850px){.layout{grid-template-columns:1fr}.toolbar label:first-of-type{margin-left:0}}@media(max-width:570px){main{padding:18px 10px}.controls{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:11px}}
+</style>
+</head>
+<body>
+<main>
+<h1>ABC model simulator</h1>
+<p class="sub">Three species exchange places on a ring. Every site is occupied.</p>
+<section class="card" aria-label="Simulation controls">
+<div class="controls">
+<label class="control"><span>Bias mode</span><select id="mode"><option value="fixed">Fixed q</option><option value="weak">Weak asymmetry</option></select></label>
+<label class="control" id="fixed"><span>Exchange rate q <output id="oq"></output></span><input id="q" type="range" min="0" max="1" step=".01" value=".45"></label>
+<label class="control" id="weak" hidden><span>Bias β <output id="obeta"></output></span><input id="beta" type="range" min="0" max="40" step=".1" value="15"></label>
+<label class="control"><span>Sites L <output id="on"></output></span><input id="n" type="range" min="30" max="600" step="3" value="120"></label>
+<label class="control"><span>Playback <output id="ospeed"></output></span><input id="speed" type="range" min="-1" max="4" step=".1" value="1.3" aria-label="Playback speed on a logarithmic scale"></label>
+</div>
+<div class="toolbar">
+<button id="play" class="primary">Pause</button>
+<button id="step">Step one swap</button>
+<button id="reset">Reset ring</button>
+<label>Initial state <select id="initial"><option value="random">Random mixture</option><option value="ordered">Three domains</option></select></label>
+<label>History span <select id="span"><option value="24">24 time units</option><option value="240" selected>240 time units</option><option value="2400">2,400 time units</option><option value="24000">24,000 time units</option></select></label>
+</div>
+<p class="note" id="regime"></p>
+</section>
+<div class="layout">
+<section class="card">
+<div class="heading"><h2>Live ring</h2><small>Site 1 at top · clockwise indexing</small></div>
+<canvas id="ring" role="img" aria-label="Live circular lattice coloured by particle species"></canvas>
+<div class="legend" aria-label="Species key">
+<span style="--species:var(--a)">A</span><span style="--species:var(--b)">B</span><span style="--species:var(--c)">C</span>
+</div>
+<div class="metrics">
+<div class="metric"><small>Simulation time</small><strong id="time"></strong></div>
+<div class="metric"><small>Domain walls</small><strong id="walls"></strong></div>
+<div class="metric"><small>Fourier order</small><strong id="amplitude"></strong></div>
+</div>
+</section>
+<div class="stack">
+<section class="card">
+<div class="heading"><h2>Space–time history</h2><small>Newest row at the bottom ↓</small></div>
+<canvas id="history" role="img" aria-label="Species history on the unwrapped ring"></canvas>
+<p class="note">The two edges are neighbours on the ring. The vertical axis gives time before the newest sample.</p>
+</section>
+<section class="card">
+<div class="heading"><h2>Fourier order over time</h2><small>Same window as the history above</small></div>
+<canvas id="order" role="img" aria-label="History of first Fourier mode order parameter"></canvas>
+</section>
+</div>
+</div>
+<details class="card"><summary>Exchange rules and measurements</summary>
+<p>On a clockwise bond, AB → BA, BC → CB, and CA → AC occur at rate q. Their reverse exchanges occur at rate 1. Each species occupies exactly L/3 sites. An independent rate-one Poisson clock on each bond proposes exchanges, which are accepted with the stated rates.</p>
+<p>In weak-asymmetry mode q = exp(−β/L). For equal species populations the thermodynamic critical value is β<sub>c</sub> = 2π√3 ≈ 10.88. A finite ring fluctuates on either side of this threshold. Its long-time ordering can take much longer to emerge than local exchanges.</p>
+<p>Domain walls count bonds joining unlike species. Fourier order uses the root-mean-square magnitude of the three first density Fourier modes, normalized to 1 for three pure domains. Translation of the configuration around the ring leaves this quantity unchanged.</p>
+<p><a href="https://arxiv.org/abs/cond-mat/0209674">Clincy, Derrida &amp; Evans (2003), Phase Transition in the ABC Model</a></p>
+</details>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const colors = ['#65e6d1','#ffc778','#c4a9ff'];
+const rgb = [[101,230,209],[255,199,120],[196,169,255]];
+const rows = 144;
+const threshold = 2*Math.PI*Math.sqrt(3);
+const formatter = new Intl.NumberFormat('en-GB',{maximumFractionDigits:1});
+let size, species, neighbours, cosines, sines, real, imaginary, maxMode;
+let q, playback, interval, time, nextEvent, nextSample, walls, swaps, lastBond;
+let history, order, head, length, raster, pixels;
+let running = true, lastFrame, lastPaint = -Infinity;
+
+function readControls() {
+  size = +$('n').value;
+  const weak = $('mode').value === 'weak';
+  const beta = +$('beta').value;
+  q = weak ? Math.exp(-beta/size) : +$('q').value;
+  playback = Math.round(10**(+$('speed').value)*10)/10;
+  interval = +$('span').value/(rows-1);
+  $('fixed').hidden = weak;
+  $('weak').hidden = !weak;
+  $('oq').textContent = (+$('q').value).toFixed(2);
+  $('obeta').textContent = beta.toFixed(1);
+  $('on').textContent = size;
+  $('ospeed').textContent = formatter.format(playback)+'×';
+  const phase = Math.abs(beta-threshold)<.03 ? 'near critical' : beta<threshold ? 'below critical' : 'above critical';
+  if (weak) {
+    $('regime').textContent = 'q = '+q.toFixed(5)+' · β '+phase+' (βc ≈ 10.88) · L² = '+formatter.format(size**2)+' time units';
+  } else {
+    $('regime').textContent = 'AB → BA, BC → CB, CA → AC at rate '+q.toFixed(2)+' · Reverse exchanges at rate 1';
+  }
+}
+function schedule() {
+  nextEvent = time - Math.log(1-Math.random())/size;
+}
+function amplitude() {
+  let power = 0;
+  for (let i=0;i<3;i++) power += real[i]**2+imaginary[i]**2;
+  return Math.min(1,Math.sqrt(power/3)/maxMode);
+}
+function sample() {
+  history.set(species,head*size);
+  order[head] = amplitude();
+  head = (head+1)%rows;
+  length = Math.min(rows,length+1);
+}
+function resetHistory() {
+  history = new Uint8Array(size*rows);
+  order = new Float64Array(rows);
+  head = length = 0;
+  nextSample = time+interval;
+  sample();
+}
+function reset() {
+  time = swaps = walls = 0;
+  lastBond = -1;
+  species = Uint8Array.from({length:size},(_,i)=>Math.floor(3*i/size));
+  if ($('initial').value === 'random') {
+    for (let i=size-1;i>0;i--) {
+      const j = Math.floor(Math.random()*(i+1));
+      [species[i],species[j]] = [species[j],species[i]];
+    }
+  }
+  neighbours = Uint16Array.from({length:size},(_,i)=>(i+1)%size);
+  cosines = Float64Array.from({length:size},(_,i)=>Math.cos(2*Math.PI*i/size));
+  sines = Float64Array.from({length:size},(_,i)=>Math.sin(2*Math.PI*i/size));
+  real = new Float64Array(3);
+  imaginary = new Float64Array(3);
+  for (let i=0;i<size;i++) {
+    const type = species[i];
+    real[type] += cosines[i];
+    imaginary[type] += sines[i];
+    walls += +(type !== species[neighbours[i]]);
+  }
+  maxMode = Math.sin(Math.PI/3)/Math.sin(Math.PI/size);
+  raster = document.createElement('canvas');
+  raster.width = size;
+  raster.height = rows;
+  pixels = raster.getContext('2d').createImageData(size,rows);
+  resetHistory();
+  schedule();
+}
+function attempt() {
+  const i = Math.floor(Math.random()*size);
+  const j = neighbours[i];
+  const a = species[i], b = species[j];
+  if (a === b || ((a+1)%3 === b && Math.random() >= q)) return false;
+  const left = species[(i+size-1)%size], right = species[neighbours[j]];
+  walls += +(left !== b) + +(a !== right) - +(left !== a) - +(b !== right);
+  species[i] = b;
+  species[j] = a;
+  const dx = cosines[j]-cosines[i], dy = sines[j]-sines[i];
+  real[a] += dx; real[b] -= dx;
+  imaginary[a] += dy; imaginary[b] -= dy;
+  swaps++;
+  lastBond = i;
+  return true;
+}
+function canSwap() {
+  return species.some((a,i)=>{
+    const b = species[neighbours[i]];
+    return a !== b && (q > 0 || (a+1)%3 !== b);
+  });
+}
+function advance(target,single=false) {
+  // Limit work per frame to keep the controls responsive on slower devices.
+  let attempts = 0;
+  while (Math.min(nextSample,nextEvent) <= target) {
+    if (nextSample < nextEvent) {
+      sample();
+      nextSample += interval;
+    } else {
+      time = nextEvent;
+      const changed = attempt();
+      schedule();
+      if (single && changed) return true;
+      if (++attempts >= 100000) return false;
+    }
+  }
+  time = target;
+  return false;
+}
+function surface(id) {
+  const element = $(id), w = element.clientWidth, h = element.clientHeight;
+  const scale = window.devicePixelRatio || 1;
+  const width = Math.round(scale*w), height = Math.round(scale*h);
+  if (element.width !== width || element.height !== height) {
+    element.width=width;
+    element.height=height;
+  }
+  const ctx = element.getContext('2d');
+  ctx.setTransform(scale,0,0,scale,0,0);
+  ctx.clearRect(0,0,w,h);
+  return {ctx,w,h};
+}
+function label(ctx,text,x,y,align='center',color='#aabbd3',font='12px system-ui') {
+  ctx.font=font;
+  ctx.fillStyle=color;
+  ctx.textAlign=align;
+  ctx.fillText(text,x,y);
+}
+function drawRing() {
+  const {ctx,w,h} = surface('ring');
+  const x=w/2, y=h/2+4, radius=Math.min(w,h)*.395;
+  const angle=2*Math.PI/size;
+  const siteRadius=Math.min(8,radius*angle*.41);
+  ctx.strokeStyle='#2d3e58';
+  ctx.lineWidth=1;
+  ctx.beginPath();
+  ctx.arc(x,y,radius,0,2*Math.PI);
+  ctx.stroke();
+  label(ctx,'1',x,y-radius-14);
+  for (let i=0;i<size;i++) {
+    const sx=x+radius*sines[i], sy=y-radius*cosines[i];
+    ctx.fillStyle=colors[species[i]];
+    if (siteRadius>=1.6) {
+      ctx.beginPath();
+      ctx.arc(sx,sy,siteRadius,0,2*Math.PI);
+      ctx.fill();
+    } else {
+      // Radial marks preserve visibility when adjacent sites are close.
+      ctx.strokeStyle=colors[species[i]];
+      ctx.lineWidth=Math.max(.65,siteRadius*2);
+      ctx.beginPath();
+      ctx.moveTo(x+(radius-4)*sines[i],y-(radius-4)*cosines[i]);
+      ctx.lineTo(x+(radius+4)*sines[i],y-(radius+4)*cosines[i]);
+      ctx.stroke();
+    }
+    if (!running && lastBond>=0 && (i===lastBond || i===neighbours[lastBond])) {
+      ctx.strokeStyle='#ffffff';
+      ctx.lineWidth=1;
+      ctx.beginPath();
+      ctx.arc(sx,sy,siteRadius+4,0,2*Math.PI);
+      ctx.stroke();
+    }
+  }
+  label(ctx,formatter.format(swaps),x,y+3,'center','#edf3fc','bold 25px system-ui');
+  label(ctx,'accepted swaps',x,y+25);
+}
+function drawHistory() {
+  const {ctx,w,h} = surface('history');
+  const left=60, top=8, width=w-left-9, height=h-32;
+  for (let y=0;y<rows;y++) {
+    const offset=((head+y)%rows)*size;
+    for (let i=0;i<size;i++) {
+      const color=y<rows-length ? [11,18,32] : rgb[history[offset+i]];
+      const k=(y*size+i)*4;
+      pixels.data[k]=color[0];
+      pixels.data[k+1]=color[1];
+      pixels.data[k+2]=color[2];
+      pixels.data[k+3]=255;
+    }
+  }
+  raster.getContext('2d').putImageData(pixels,0,0);
+  ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(raster,left,top,width,height);
+  for (const fraction of [0,.5,1]) {
+    label(ctx,formatter.format(fraction*(rows-1)*interval),left-6,top+(1-fraction)*(height-4)+4,'right');
+  }
+  label(ctx,'1',left,h-5,'left');
+  label(ctx,'Clockwise site index',left+width/2,h-5);
+  label(ctx,String(size),left+width,h-5,'right');
+}
+function drawOrder() {
+  const {ctx,w,h}=surface('order');
+  const left=38, top=8, width=w-left-10, height=h-32;
+  for (const value of [0,.5,1]) {
+    const y=top+(1-value)*height;
+    ctx.fillStyle='#31415d';
+    ctx.fillRect(left,y,width,1);
+    label(ctx,String(value),left-6,y+4,'right');
+  }
+  ctx.strokeStyle=colors[0];
+  ctx.lineWidth=1.6;
+  ctx.beginPath();
+  for (let i=rows-length;i<rows;i++) {
+    const x=left+i*width/(rows-1);
+    const y=top+(1-order[(head+i)%rows])*height;
+    if (i===rows-length) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+  label(ctx,formatter.format((rows-1)*interval),left,h-5,'left');
+  label(ctx,'Time before latest sample',left+width/2,h-5);
+  label(ctx,'0',left+width,h-5,'right');
+}
+function paint() {
+  $('time').textContent=formatter.format(time);
+  $('walls').textContent=walls;
+  $('amplitude').textContent=amplitude().toFixed(3);
+  $('step').disabled=running || !canSwap();
+  drawRing();
+  drawHistory();
+  drawOrder();
+}
+function changeBias() {
+  readControls();
+  lastBond=-1;
+  resetHistory();
+  paint();
+}
+for (const id of ['q','beta']) $(id).oninput=changeBias;
+$('mode').onchange=changeBias;
+$('speed').oninput=readControls;
+$('span').onchange=()=>{readControls();resetHistory();paint();};
+$('n').oninput=()=>{readControls();reset();paint();};
+$('initial').onchange=$('reset').onclick=()=>{reset();paint();};
+$('play').onclick=()=>{
+  running=!running;
+  $('play').textContent=running?'Pause':'Run';
+  lastFrame=undefined;
+  paint();
+};
+$('step').onclick=()=>{
+  if (!canSwap()) return;
+  while (!advance(time+5,true)) {}
+  paint();
+};
+function frame(now) {
+  if (running && lastFrame!==undefined) {
+    advance(time+Math.min(.075,(now-lastFrame)/1000)*playback);
+  }
+  lastFrame=now;
+  if (running && now-lastPaint>32) {paint();lastPaint=now;}
+  requestAnimationFrame(frame);
+}
+readControls();
+reset();
+paint();
+window.addEventListener('resize',paint);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
