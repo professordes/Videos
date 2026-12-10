@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Six-Vertex Model · Domain Walls</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --page: #111722; --panel: #192232; --edge: #303c52;
+    --ink: #f1f4f6; --muted: #afbec9; --accent: #91e0d1;
+    --north: #68c9cc; --south: #688be8; --west: #e8a652; --east: #e77983;
+    font-family: system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); }
+  main { max-width: 1050px; margin: auto; padding: 30px clamp(16px, 4vw, 42px) 36px; }
+  h1 { margin: 0; font-family: Georgia, serif; font-weight: 400; font-size: clamp(2.55rem, 6vw, 4.5rem); letter-spacing: -.045em; }
+  header p { color: var(--muted); margin: .55rem 0 1.45rem; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 326px; gap: 18px; align-items: start; }
+  figure { margin: 0; min-width: 0; border: 1px solid var(--edge); border-radius: 16px; overflow: hidden; background: #101925; }
+  .plot { position: relative; }
+  canvas { width: 100%; aspect-ratio: 1; display: block; }
+  figcaption { border-top: 1px solid var(--edge); color: var(--muted); padding: 11px 16px; font-size: .84rem; display: flex; flex-wrap: wrap; gap: 5px 18px; }
+  figcaption span { white-space: nowrap; }
+  .card { background: var(--panel); border: 1px solid var(--edge); border-radius: 16px; padding: 16px; }
+  .card + .card { margin-top: 12px; }
+  h2 { font-size: .96rem; margin: 0 0 12px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 9px; }
+  .buttons { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 7px; margin-top: 10px; }
+  button, select { font: inherit; font-size: .84rem; color: var(--ink); background: #24333f; border: 1px solid #405463; border-radius: 8px; padding: 8px 9px; }
+  button { cursor: pointer; min-height: 39px; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:disabled { opacity: .48; cursor: default; }
+  button.primary { color: #12292a; background: var(--accent); border-color: var(--accent); font-weight: 700; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .field { font-size: .87rem; }
+  .field + .field { margin-top: 12px; }
+  label, output { font-size: .86rem; }
+  output { color: var(--accent); font-variant-numeric: tabular-nums; }
+  input { accent-color: var(--accent); }
+  input[type="range"] { display: block; width: 100%; margin: 7px 0 0; }
+  input[type="checkbox"] { width: 16px; height: 16px; margin: 0 7px 0 0; vertical-align: middle; }
+  .rule { border-top: 1px solid var(--edge); margin: 14px 0; }
+  .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 8px; font-size: .84rem; color: var(--muted); }
+  .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .note { color: var(--muted); font-size: .84rem; line-height: 1.53; margin: 10px 0 0; }
+  .readout { color: var(--muted); font-size: .82rem; font-variant-numeric: tabular-nums; }
+  .readout strong { color: var(--ink); font-weight: 600; }
+  .ellipse-key { display: inline-block; width: 14px; border-top: 2px dashed #fff; vertical-align: 3px; margin-right: 5px; }
+  .help { color: var(--muted); font-size: .9rem; line-height: 1.55; margin-top: 14px; }
+  details summary { color: var(--ink); cursor: pointer; }
+  details p { max-width: 78ch; margin: 7px 0 0; }
+  a { color: var(--accent); }
+  @media (max-width: 760px) {
+    .layout { grid-template-columns: 1fr; }
+    .card + .card { margin-top: 10px; }
+  }
+
+  .controls { display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-top:13px; }
+  .swatch { margin-right: 5px; }
+  .weights { padding: 9px 0 0; color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums; }
+  .note + .note { margin-top: 7px; }
+  .view select { max-width: 64%; }
+  .plot { background: #101925; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>The six-vertex model</h1>
+    <p>Domain-wall boundaries · Paths and frozen corners</p>
+  </header>
+  <div class="layout">
+    <figure>
+      <div class="plot">
+        <canvas id="plot" role="img" aria-label="Six-vertex configuration drawn as paths from top to right"></canvas>
+      </div>
+      <figcaption>
+        <span id="sweeps">0 sweeps</span>
+        <span id="flips"></span>
+        <span id="turns"></span>
+      </figcaption>
+    </figure>
+    <aside aria-label="Simulation controls">
+      <section class="card">
+        <h2>Monte Carlo dynamics</h2>
+        <div class="row field">
+          <label for="size">Lattice size</label>
+          <select id="size">
+            <option value="12">12 × 12</option>
+            <option value="24">24 × 24</option>
+            <option value="40" selected>40 × 40</option>
+            <option value="56">56 × 56</option>
+            <option value="72">72 × 72</option>
+          </select>
+        </div>
+        <div class="row field">
+          <label for="preset">Weights</label>
+          <select id="preset">
+            <option value="free" selected>Free fermion</option>
+            <option value="ice">Square ice</option>
+            <option value="custom">Custom</option>
+          </select>
+        </div>
+        <div id="custom" hidden class="field">
+          <div class="row"><label for="turnWeight">Turn weight <i>c</i></label><output id="cValue" for="turnWeight"></output></div>
+          <input id="turnWeight" type="range" min="0.65" max="1.95" step="0.05" value="1.40">
+        </div>
+        <div class="weights" id="weights"></div>
+        <div class="controls">
+          <button class="primary" id="play">Pause</button>
+          <button id="step">+1 sweep</button>
+          <button id="advance">+1,000 sweeps</button>
+          <button id="reset">Reset paths</button>
+        </div>
+        <div class="row field" style="margin-top:13px">
+          <label for="speed">Playback speed</label>
+          <select id="speed">
+            <option value="1">Slow</option>
+            <option value="16" selected>Medium</option>
+            <option value="80">Fast</option>
+          </select>
+        </div>
+        <p class="note" id="status" role="status">Starting from nested paths.</p>
+      </section>
+      <section class="card">
+        <h2>Display</h2>
+        <div class="row field view">
+          <label for="view">Representation</label>
+          <select id="view">
+            <option value="paths" selected>Paths</option>
+            <option value="arrows">Arrows</option>
+            <option value="types">Vertex types</option>
+          </select>
+        </div>
+        <div class="field"><label><input id="circle" type="checkbox" checked>Free-fermion circle</label></div>
+        <div class="field"><label><input id="tint" type="checkbox" checked>Colour vertex tiles</label></div>
+        <div class="rule"></div>
+        <div class="legend" aria-label="Vertex tile colours">
+          <span><i class="swatch" style="background:#284558"></i>Vertical</span>
+          <span><i class="swatch" style="background:#4a3a50"></i>Horizontal</span>
+          <span><i class="swatch" style="background:#243044"></i>Empty</span>
+          <span><i class="swatch" style="background:#435046"></i>Two paths touch</span>
+          <span><i class="swatch" style="background:#765544"></i>Single turn</span>
+        </div>
+      </section>
+    </aside>
+  </div>
+  <details class="help" open>
+    <summary>How to read the paths</summary>
+    <p>The boundary arrows point inward at the top and bottom and outward at the left and right. Rightward and downward arrows form paths entering from the top and exiting to the right. The two-in, two-out ice rule conserves path occupancy at each vertex. Two paths can touch at a vertex, where the path from above turns right and the path from the left turns down.</p>
+    <p>The Gibbs weight is the product of the vertex weights. Empty and touching vertices have weight <i>a</i> = 1, straight vertices have weight <i>b</i> = 1, and single turns have weight <i>c</i>. The chain chooses random elementary squares and heat-bath resamples the two orientations of an arrow loop whenever a reversal is allowed. One sweep is (N − 1)² attempted square updates.</p>
+    <p>At the symmetric free-fermion point, <i>c</i> = √2, the limiting boundary is the circle inscribed in the square. The evolving configurations are correlated Monte Carlo states. After a reset or a weight change, give the chain time to relax, especially on larger lattices.</p>
+    <p><a href="https://arxiv.org/abs/cond-mat/0502314">Allison and Reshetikhin, <i>Numerical study of the 6-vertex model with domain wall boundary conditions</i></a> · <a href="https://arxiv.org/abs/1612.06758">Lyberg, Korepin and Viti, <i>The density profile of the six vertex model with domain wall boundary conditions</i></a></p>
+  </details>
+</main>
+<script>
+"use strict";
+
+const LEFT = 1, TOP = 2, RIGHT = 4, BOTTOM = 8;
+const EMPTY = 0, FULL = 15, HORIZONTAL = 5, VERTICAL = 10;
+const TURN_RIGHT = 6, TURN_DOWN = 9;
+const isTurn = new Uint8Array(16);
+isTurn[TURN_RIGHT] = isTurn[TURN_DOWN] = 1;
+
+class SixVertex {
+  constructor(n, c) {
+    this.n = n;
+    this.stride = n + 1;
+    this.h = new Uint8Array(this.stride ** 2);
+    this.v = new Uint8Array(this.stride ** 2);
+    this.faces = [];
+    // Nested initial paths turn at row n - 1 - x and run out to the right.
+    for (let x = 0; x < n; x++) {
+      const row = n - 1 - x;
+      for (let y = 0; y <= row; y++) this.v[y * this.stride + x] = 1;
+      for (let j = x + 1; j <= n; j++) this.h[row * this.stride + j] = 1;
+    }
+    for (let y = 0; y < n - 1; y++) {
+      for (let x = 0; x < n - 1; x++) this.faces.push(y * this.stride + x);
+    }
+    this.turns = n;
+    this.sweeps = 0;
+    this.setWeight(c);
+  }
+
+  setWeight(c) {
+    this.c = c;
+    this.chance = Array.from({length: 9}, (_, i) => 1 / (1 + c ** (4 - i)));
+  }
+
+  type(p) {
+    return this.h[p] | (this.v[p] << 1) | (this.h[p + 1] << 2) |
+      (this.v[p + this.stride] << 3);
+  }
+
+  attempt(p, random = Math.random) {
+    const lower = p + this.stride;
+    const top = this.h[p + 1];
+    if (this.v[lower + 1] !== top || this.h[lower + 1] === top ||
+        this.v[lower] === top) return false;
+    const nw = this.type(p), ne = this.type(p + 1);
+    const sw = this.type(lower), se = this.type(lower + 1);
+    const change = isTurn[nw ^ (RIGHT | BOTTOM)] + isTurn[ne ^ (LEFT | BOTTOM)] +
+      isTurn[sw ^ (RIGHT | TOP)] + isTurn[se ^ (LEFT | TOP)] -
+      isTurn[nw] - isTurn[ne] - isTurn[sw] - isTurn[se];
+    if (random() >= this.chance[change + 4]) return false;
+    this.h[p + 1] ^= 1;
+    this.h[lower + 1] ^= 1;
+    this.v[lower] ^= 1;
+    this.v[lower + 1] ^= 1;
+    this.turns += change;
+    return true;
+  }
+
+  sweep(random = Math.random) {
+    let flipped = 0;
+    for (let i = 0; i < this.faces.length; i++) {
+      flipped += Number(this.attempt(this.faces[Math.floor(random() * this.faces.length)], random));
+    }
+    this.sweeps++;
+    return flipped;
+  }
+}
+
+const $ = id => document.getElementById(id);
+const canvas = $("plot");
+const ctx = canvas.getContext("2d");
+const typeColors = {
+  [EMPTY]: "#243044", [FULL]: "#435046", [VERTICAL]: "#284558",
+  [HORIZONTAL]: "#4a3a50", [TURN_RIGHT]: "#765544", [TURN_DOWN]: "#765544"
+};
+const number = new Intl.NumberFormat("en");
+let model = new SixVertex(Number($("size").value), Math.SQRT2);
+let running = true;
+let boost = 0;
+let lastFlips = 0;
+let lastSweepCount = 0;
+let animation = null;
+let lastPaint = 0;
+let status = "Relaxing from nested paths.";
+
+function pathColor(index, n) {
+  return `hsl(${275 - 119 * index / (n - 1)}, 72%, 76%)`;
+}
+
+function drawPaths(origin, cell) {
+  const {n, stride, h, v} = model;
+  ctx.lineWidth = Math.max(1.05, Math.min(3.4, cell * 0.19));
+  for (let start = 0; start < n; start++) {
+    let x = start, y = 0, fromTop = true;
+    ctx.beginPath();
+    ctx.moveTo(origin + (x + 0.5) * cell, origin - 0.31 * cell);
+    ctx.lineTo(origin + (x + 0.5) * cell, origin);
+    while (x < n && y < n) {
+      const p = y * stride + x;
+      const cx = origin + (x + 0.5) * cell, cy = origin + (y + 0.5) * cell;
+      const goRight = Boolean(h[p + 1]) && (fromTop || !v[p + stride]);
+      if (goRight) {
+        if (fromTop) ctx.quadraticCurveTo(cx, cy, cx + cell / 2, cy);
+        else ctx.lineTo(cx + cell / 2, cy);
+        x++;
+        fromTop = false;
+      } else {
+        if (fromTop) ctx.lineTo(cx, cy + cell / 2);
+        else ctx.quadraticCurveTo(cx, cy, cx, cy + cell / 2);
+        y++;
+        fromTop = true;
+      }
+    }
+    if (x === n) ctx.lineTo(origin + (n + 0.31) * cell, origin + (y + 0.5) * cell);
+    ctx.strokeStyle = pathColor(start, n);
+    ctx.stroke();
+  }
+}
+
+function drawArrows(origin, cell) {
+  const {n, h, v, stride} = model;
+  function arrow(x, y, dx, dy, occupied) {
+    const length = cell * 0.28;
+    const head = cell * 0.11;
+    const tipX = x + dx * length, tipY = y + dy * length;
+    ctx.beginPath();
+    ctx.moveTo(x - dx * length, y - dy * length);
+    ctx.lineTo(tipX, tipY);
+    ctx.moveTo(tipX - dx * head - dy * head, tipY - dy * head + dx * head);
+    ctx.lineTo(tipX, tipY);
+    ctx.lineTo(tipX - dx * head + dy * head, tipY - dy * head - dx * head);
+    ctx.strokeStyle = occupied ? "#a9ebdc" : "#a2adc5";
+    ctx.globalAlpha = occupied ? 1 : 0.64;
+    ctx.stroke();
+  }
+  ctx.lineWidth = Math.max(0.85, Math.min(1.7, cell * 0.11));
+  for (let y = 0; y <= n; y++) {
+    for (let x = 0; x <= n; x++) {
+      const p = y * stride + x;
+      if (y < n) arrow(origin + x * cell, origin + (y + 0.5) * cell, h[p] ? 1 : -1, 0, h[p]);
+      if (x < n) arrow(origin + (x + 0.5) * cell, origin + y * cell, 0, v[p] ? 1 : -1, v[p]);
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+function draw() {
+  const width = canvas.getBoundingClientRect().width;
+  if (!width) return;
+  const dpr = Math.min(3, window.devicePixelRatio || 1);
+  const pixels = Math.round(width * dpr);
+  if (canvas.width !== pixels || canvas.height !== pixels) canvas.width = canvas.height = pixels;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const {n, stride} = model;
+  const side = width * 0.88, origin = (width - side) / 2, cell = side / n;
+  const view = $("view").value;
+  ctx.clearRect(0, 0, width, width);
+  ctx.lineJoin = ctx.lineCap = "round";
+  ctx.fillStyle = "#1b2839";
+  ctx.fillRect(origin, origin, side, side);
+  if ($("tint").checked || view === "types") {
+    for (let y = 0; y < n; y++) {
+      for (let x = 0; x < n; x++) {
+        ctx.fillStyle = typeColors[model.type(y * stride + x)];
+        const left = Math.round((origin + x * cell) * dpr) / dpr;
+        const top = Math.round((origin + y * cell) * dpr) / dpr;
+        const right = Math.round((origin + (x + 1) * cell) * dpr) / dpr;
+        const bottom = Math.round((origin + (y + 1) * cell) * dpr) / dpr;
+        ctx.fillRect(left, top, right - left, bottom - top);
+      }
+    }
+  }
+  ctx.strokeStyle = "#76849c";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(origin, origin, side, side);
+  if (view === "paths") drawPaths(origin, cell);
+  if (view === "arrows") drawArrows(origin, cell);
+  if ($("circle").checked && model.c === Math.SQRT2) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(width / 2, width / 2, side / 2, 0, Math.PI * 2);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#142130";
+    ctx.stroke();
+    ctx.setLineDash([5, 5]);
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = "#faf6dd";
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function stats() {
+  $("sweeps").textContent = `${number.format(model.sweeps)} sweeps`;
+  const proposals = model.faces.length * lastSweepCount;
+  $("flips").textContent = proposals ? `${(100 * lastFlips / proposals).toFixed(1)}% recent flips` : "";
+  $("turns").textContent = `${(100 * model.turns / model.n ** 2).toFixed(1)}% single turns`;
+}
+
+function sync() {
+  const selected = $("preset").value;
+  $("custom").hidden = selected !== "custom";
+  $("cValue").textContent = Number($("turnWeight").value).toFixed(2);
+  const delta = 1 - model.c ** 2 / 2;
+  $("weights").textContent = `a = b = 1 · c = ${selected === "free" ? "√2" : model.c.toFixed(2)} · Δ = ${Math.abs(delta) < 1e-12 ? "0" : delta.toFixed(2)}`;
+  $("circle").disabled = selected !== "free";
+  $("tint").disabled = $("view").value === "types";
+  $("play").textContent = running || boost ? "Pause" : "Play";
+  $("status").textContent = status;
+  stats();
+  draw();
+}
+
+function advance(count) {
+  let flips = 0;
+  for (let i = 0; i < count; i++) flips += model.sweep();
+  lastFlips = flips;
+  lastSweepCount = count;
+}
+
+function queueFrame() {
+  if (animation === null && (running || boost)) animation = requestAnimationFrame(frame);
+}
+
+function frame(now) {
+  animation = null;
+  if (!running && !boost) return;
+  const deadline = performance.now() + 12;
+  const goal = boost || Number($("speed").value);
+  lastSweepCount = lastFlips = 0;
+  do {
+    lastFlips += model.sweep();
+    lastSweepCount++;
+  } while (lastSweepCount < goal && performance.now() < deadline);
+  if (boost) {
+    boost -= lastSweepCount;
+    if (!boost) {
+      status = "Advanced 1,000 sweeps.";
+      $("play").textContent = "Play";
+      $("status").textContent = status;
+    }
+  }
+  if (now - lastPaint >= 30 || (!running && !boost)) {
+    lastPaint = now;
+    stats();
+    draw();
+  }
+  queueFrame();
+}
+
+function reset() {
+  model = new SixVertex(Number($("size").value), model.c);
+  boost = 0;
+  lastSweepCount = 0;
+  status = running ? "Relaxing from nested paths." : "Nested starting paths.";
+  sync();
+  queueFrame();
+}
+
+function changeWeight() {
+  const selected = $("preset").value;
+  model.setWeight(selected === "free" ? Math.SQRT2 : selected === "ice" ? 1 : Number($("turnWeight").value));
+  model.sweeps = 0;
+  lastSweepCount = boost = 0;
+  status = "Weights changed. The chain relaxes from the current configuration.";
+  sync();
+  queueFrame();
+}
+
+$("play").addEventListener("click", () => {
+  running = !(running || boost);
+  boost = 0;
+  status = running ? "Monte Carlo updates running." : "Paused.";
+  sync();
+  queueFrame();
+});
+$("step").addEventListener("click", () => {
+  running = false;
+  boost = 0;
+  advance(1);
+  status = "Advanced one sweep.";
+  sync();
+});
+$("advance").addEventListener("click", () => {
+  running = false;
+  boost = 1000;
+  status = "Advancing 1,000 sweeps.";
+  sync();
+  queueFrame();
+});
+$("reset").addEventListener("click", reset);
+$("size").addEventListener("change", reset);
+$("preset").addEventListener("change", changeWeight);
+$("turnWeight").addEventListener("input", () => {
+  $("cValue").textContent = Number($("turnWeight").value).toFixed(2);
+});
+$("turnWeight").addEventListener("change", changeWeight);
+$("view").addEventListener("change", sync);
+for (const id of ["circle", "tint"]) $(id).addEventListener("change", draw);
+new ResizeObserver(draw).observe(canvas);
+sync();
+queueFrame();
+</script>
+</body>
+</html>
