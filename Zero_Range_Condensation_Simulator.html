@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zero-range condensation</title>
+<style>
+:root{color-scheme:dark;--bg:#101820;--panel:#18232d;--edge:#304252;--ink:#edf4f6;--muted:#b0c1cf;--cyan:#77ddcc;--amber:#f5bd72;--pink:#e6a5c5;font:16px system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink)}
+main{max-width:1210px;margin:auto;padding:clamp(16px,4vw,40px)}
+h1{font:400 clamp(2.4rem,6vw,4.4rem)/1.05 Georgia,serif;margin:0;letter-spacing:-.04em}
+header p{color:var(--muted);margin:.6rem 0 1.3rem}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 305px;gap:16px;align-items:start}
+.card{margin:0 0 12px;border-radius:14px;border:1px solid var(--edge);background:var(--panel);padding:14px}
+h2{font-size:.99rem;margin:0 0 10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.controls{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+button,select{font:inherit;font-size:.83rem;min-height:37px;color:var(--ink);background:#253544;border:1px solid #455b6c;border-radius:7px;padding:6px 9px}
+button{cursor:pointer}button:hover{border-color:var(--cyan)}
+.primary{background:var(--cyan);color:#102621;font-weight:700;border-color:var(--cyan)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+input{accent-color:var(--cyan)}input[type=range]{width:100%;display:block;margin:6px 0 11px}
+label,output{font-size:.86rem}output{color:var(--cyan);font-variant-numeric:tabular-nums}
+.field{margin-bottom:11px}.note,.caption,.key{color:var(--muted);font-size:.81rem;line-height:1.45}
+.note{margin:8px 0 0}.caption{margin:9px 0 0;font-variant-numeric:tabular-nums}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.metric{background:#131e29;border:1px solid var(--edge);border-radius:8px;padding:6px 8px;color:var(--muted);font-size:.73rem}
+.metric b{display:block;color:var(--ink);font-size:.98rem;font-variant-numeric:tabular-nums}
+canvas{display:block;width:100%;height:245px}
+.small canvas{height:177px}
+.plots{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+details{color:var(--muted);line-height:1.55;font-size:.9rem}
+summary{color:var(--ink);cursor:pointer}details p{margin:.45rem 0;max-width:90ch}
+a{color:var(--cyan)}.dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+@media(max-width:880px){.layout{grid-template-columns:1fr}.plots{gap:8px}aside{grid-row:2}}
+@media(max-width:590px){.plots{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}canvas{height:205px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Zero-range condensation</h1><p>Particles hop between neighbouring sites on a ring at a rate set by the departure site's occupancy.</p></header>
+<div class="layout">
+<div>
+<section class="card">
+  <h2>Occupancy around the ring</h2>
+  <div class="metrics">
+    <div class="metric">Density <b id="rho"></b></div>
+    <div class="metric">Critical density <b id="critical"></b></div>
+    <div class="metric">Largest site <b id="largest"></b></div>
+    <div class="metric">Mean elsewhere <b id="background"></b></div>
+  </div>
+  <canvas id="occupancy" role="img" aria-label="Occupancies as a bar chart in ring order"></canvas>
+  <p class="caption"><span class="dot" style="background:var(--amber)"></span>Largest site · Site 1 follows the final site on the ring.</p>
+</section>
+<div class="plots">
+<section class="card small">
+  <h2>Largest occupancy over time</h2>
+  <canvas id="trace" role="img" aria-label="The largest occupancy as a function of simulated time"></canvas>
+  <p class="caption" id="excess"></p>
+</section>
+<section class="card small">
+  <h2>Single-site distribution</h2>
+  <canvas id="distribution" role="img" aria-label="Observed occupancy histogram and exact canonical prediction"></canvas>
+  <p class="caption"><span class="dot" style="background:var(--cyan)"></span>Observed &nbsp; <span class="dot" style="background:var(--pink)"></span>Exact equilibrium</p>
+  <p class="caption"><label><input id="average" type="checkbox"> Average snapshots</label> <span id="sampleCount"></span></p>
+</section>
+</div>
+</div>
+<aside class="card" aria-label="Simulation controls">
+  <h2>Parameters</h2>
+  <div class="controls">
+    <button id="fluid">Fluid preset</button><button id="condensed">Condensed preset</button>
+  </div>
+  <div class="row field"><label for="sites">Sites</label><select id="sites"><option>24</option><option selected>48</option><option>72</option><option>96</option></select></div>
+  <div class="row"><label for="density">Particles per site, ρ</label><output for="density" id="densityValue"></output></div>
+  <input id="density" type="range" min="0.25" max="4" value="2.5" step="0.05">
+  <div class="row"><label for="b">Rate parameter, b</label><output for="b" id="bValue"></output></div>
+  <input id="b" type="range" min="1" max="6" value="4" step="0.05">
+  <div class="row"><label for="bias">Right-hop probability</label><output for="bias" id="biasValue"></output></div>
+  <input id="bias" type="range" min="0.5" max="1" value="1" step="0.05">
+  <div class="row field"><label for="initial">Starting occupancy</label><select id="initial"><option value="even">Nearly uniform</option><option value="random">Random</option><option value="pile">One pile</option></select></div>
+  <div class="row field"><label for="speed">Playback speed</label><select id="speed"><option value="600">Slow</option><option value="5500" selected>Medium</option><option value="26000">Fast</option></select></div>
+  <div class="controls">
+    <button class="primary" id="play">Pause</button><button id="step">+10 time units</button><button id="reset">New run</button>
+  </div>
+  <p id="progress" class="note"></p>
+  <p class="note">Changing the density, size or rate parameter starts a new run. Bias changes apply to the current configuration.</p>
+</aside>
+</div>
+<details open>
+<summary>Model and equilibrium prediction</summary>
+<p>A site with <i>k</i> particles releases one at total rate <i>u</i>(<i>k</i>) = 1 + <i>b</i>/<i>k</i> for <i>k</i> ≥ 1. Empty sites do not release particles. The particle jumps one site to the right or left according to the chosen bias. Time is continuous and the total particle count is fixed.</p>
+<p>For <i>b</i> &gt; 2 the critical density is ρ<sub>c</sub> = 1/(<i>b</i> − 2). Above it, the largest site is expected to hold roughly <i>L</i>(ρ − ρ<sub>c</sub>) particles at large <i>L</i>, with finite-size fluctuations. The histogram compares the whole ring, including the largest site, with the exact canonical equilibrium at the displayed size and particle count. Averaging records one snapshot per 20 simulation time units while enabled. Consecutive snapshots can be correlated.</p>
+<p><a href="https://arxiv.org/abs/cond-mat/0501338">Evans and Hanney, <i>Nonequilibrium statistical mechanics of the zero-range process and related models</i></a></p>
+</details>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const bins = 13;
+
+class Ring {
+  constructor(size, mass, b, bias, initial, random = Math.random) {
+    this.size = size;
+    this.mass = mass;
+    this.b = b;
+    this.bias = bias;
+    this.rate = size * (1 + b);
+    this.random = random;
+    this.k = new Int32Array(size);
+    this.time = this.hops = 0;
+    this.next = this.wait();
+    if (initial === "pile") this.k[0] = mass;
+    else if (initial === "random") {
+      for (let j = 0; j < mass; j++) this.k[Math.floor(random() * size)]++;
+    } else {
+      this.k.fill(Math.floor(mass / size));
+      const offset = Math.floor(random() * size);
+      for (let j = 0; j < mass % size; j++) {
+        this.k[(offset + Math.floor(j * size / (mass % size))) % size]++;
+      }
+    }
+  }
+
+  wait() { return -Math.log(1 - this.random()) / this.rate; }
+
+  advanceTo(target) {
+    const {k, size, b, random} = this;
+    while (this.next <= target) {
+      const site = Math.floor(random() * size);
+      const count = k[site];
+      if (count && random() * (1 + b) < 1 + b / count) {
+        const neighbour = (site + (random() < this.bias ? 1 : size - 1)) % size;
+        k[site]--;
+        k[neighbour]++;
+        this.hops++;
+      }
+      this.next += this.wait();
+    }
+    this.time = target;
+  }
+}
+
+// Coefficient recursion for the canonical partition function. Normalise
+// each row by a common factor so it cancels in the single-site marginal.
+function equilibrium(size, mass, b) {
+  const weights = new Float64Array(mass + 1);
+  weights[0] = 1;
+  for (let k = 1; k <= mass; k++) weights[k] = weights[k - 1] / (1 + b / k);
+  let previous = weights.slice(), next = new Float64Array(mass + 1);
+  for (let site = 2; site < size; site++) {
+    let max = 0;
+    for (let n = 0; n <= mass; n++) {
+      let sum = 0;
+      for (let k = 0; k <= n; k++) sum += weights[k] * previous[n - k];
+      next[n] = sum;
+      max = Math.max(max, sum);
+    }
+    for (let n = 0; n <= mass; n++) next[n] /= max;
+    [previous, next] = [next, previous];
+  }
+  const probabilities = new Float64Array(bins);
+  let sum = 0;
+  for (let k = 0; k <= mass; k++) {
+    const weight = weights[k] * previous[mass - k];
+    probabilities[Math.min(k, bins - 1)] += weight;
+    sum += weight;
+  }
+  return probabilities.map(p => p / sum);
+}
+
+let ring, theory, history, lastHistory, accum, samples, nextSample;
+let running = true;
+const format = new Intl.NumberFormat("en", {maximumFractionDigits: 2});
+const cyan = "#77ddcc", amber = "#f5bd72", pink = "#e6a5c5", muted = "#b0c1cf";
+
+function readouts() {
+  $("densityValue").value = Number($("density").value).toFixed(2);
+  $("bValue").value = Number($("b").value).toFixed(2);
+  $("biasValue").value = Number($("bias").value).toFixed(2);
+}
+
+function reset() {
+  readouts();
+  const length = Number($("sites").value);
+  ring = new Ring(length, Math.round(length * Number($("density").value)),
+                  Number($("b").value), Number($("bias").value), $("initial").value);
+  theory = equilibrium(ring.size, ring.mass, ring.b);
+  history = [[0, maximum().value]];
+  lastHistory = 0;
+  clearAverage();
+  draw();
+}
+
+function clearAverage() {
+  accum = new Float64Array(bins);
+  samples = 0;
+  nextSample = ring.time + 20;
+}
+
+function maximum() {
+  let site = 0;
+  for (let i = 1; i < ring.size; i++) if (ring.k[i] > ring.k[site]) site = i;
+  return {site, value: ring.k[site]};
+}
+
+function critical() { return ring.b > 2 ? 1 / (ring.b - 2) : Infinity; }
+function excess() { return Math.max(0, ring.mass - ring.size * critical()); }
+
+function observed() {
+  const out = new Float64Array(bins);
+  for (const k of ring.k) out[Math.min(k, bins - 1)] += 1 / ring.size;
+  return out;
+}
+
+function advance(duration) {
+  const target = ring.time + duration;
+  while ($("average").checked && nextSample <= target) {
+    ring.advanceTo(nextSample);
+    observed().forEach((p, i) => { accum[i] += p; });
+    samples++;
+    nextSample += 20;
+  }
+  ring.advanceTo(target);
+  if (ring.time - lastHistory >= 1 || !running) {
+    history.push([ring.time, maximum().value]);
+    lastHistory = ring.time;
+    // Keep the whole-run history while thinning old points as needed.
+    if (history.length > 630) {
+      history = history.filter((_, index) => index >= 400 || index % 2 === 0);
+    }
+  }
+}
+
+function chart(id, upper) {
+  const canvas = $(id), ctx = canvas.getContext("2d");
+  const {width, height} = canvas.getBoundingClientRect();
+  if (!width || !height) return null;
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  const w = Math.round(width * dpr), h = Math.round(height * dpr);
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w; canvas.height = h;
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+  const left = 36, top = 11, bottom = height - 25, right = width - 10;
+  const y = value => bottom - (bottom - top) * value / upper;
+  ctx.font = "11px system-ui";
+  ctx.textBaseline = "middle";
+  for (let i = 0; i <= 4; i++) {
+    const value = upper * i / 4, py = y(value);
+    ctx.strokeStyle = "#2b3b49";
+    ctx.beginPath(); ctx.moveTo(left, py); ctx.lineTo(right, py); ctx.stroke();
+    ctx.fillStyle = muted;
+    ctx.textAlign = "right"; ctx.fillText(format.format(value), left - 6, py);
+  }
+  function label(text, x, align = "center") {
+    ctx.textAlign = align;
+    ctx.fillStyle = muted;
+    ctx.fillText(text, x, height - 10);
+  }
+  return {ctx, left, right, bottom, y, label};
+}
+
+function draw() {
+  const peak = maximum(), target = excess(), rc = critical();
+  $("rho").textContent = (ring.mass / ring.size).toFixed(2);
+  $("critical").textContent = Number.isFinite(rc) ? format.format(rc) : "∞";
+  $("largest").textContent = peak.value + " · " + Math.round(100 * peak.value / ring.mass) + "%";
+  $("background").textContent = ((ring.mass - peak.value) / (ring.size - 1)).toFixed(2);
+  $("excess").textContent = target > 0
+    ? "Dashed line: predicted excess mass ≈ " + format.format(target)
+    : "No extensive condensate predicted at this density.";
+  $("progress").textContent = "Time " + format.format(ring.time) + " · " + ring.hops.toLocaleString("en") + " hops";
+  $("sampleCount").textContent = $("average").checked ? "(" + samples + " saved)" : "";
+  $("play").textContent = running ? "Pause" : "Play";
+
+  const occupancy = chart("occupancy", Math.max(4, 4 * Math.ceil(peak.value / 4)));
+  if (occupancy) {
+    const {ctx, left, right, bottom, y, label} = occupancy;
+    const dx = (right - left) / ring.size;
+    ring.k.forEach((k, i) => {
+      ctx.fillStyle = i === peak.site ? amber : cyan;
+      ctx.fillRect(left + i * dx + .4, y(k), Math.max(1, dx - .8), bottom - y(k));
+    });
+    label("1", left, "left"); label("site", (left + right) / 2); label(ring.size, right, "right");
+  }
+
+  const line = chart("trace", Math.max(4, 4 * Math.ceil(Math.max(target, ...history.map(p => p[1])) / 4)));
+  if (line) {
+    const {ctx, left, right, y, label} = line;
+    if (target > 0) {
+      ctx.strokeStyle = amber;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(left, y(target)); ctx.lineTo(right, y(target)); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.strokeStyle = cyan; ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    const end = Math.max(1, ring.time);
+    history.forEach(([t, max], i) => {
+      const x = left + (right - left) * t / end;
+      if (i) ctx.lineTo(x, y(max));
+      else ctx.moveTo(x, y(max));
+    });
+    ctx.stroke();
+    label("0", left, "left"); label("time", (left + right) / 2);
+    label(format.format(end), right, "right");
+  }
+
+  const empirical = samples ? accum.map(p => p / samples) : observed();
+  const histogram = chart("distribution", Math.max(.1, Math.ceil(10 * Math.max(...empirical, ...theory)) / 10));
+  if (histogram) {
+    const {ctx, left, right, bottom, y, label} = histogram;
+    const dx = (right - left) / bins;
+    for (let i = 0; i < bins; i++) {
+      const x = left + dx * i;
+      ctx.fillStyle = cyan;
+      ctx.fillRect(x + .1 * dx, y(empirical[i]), .56 * dx, bottom - y(empirical[i]));
+      ctx.fillStyle = pink;
+      ctx.fillRect(x + .69 * dx, y(theory[i]), .23 * dx, bottom - y(theory[i]));
+      if (i % 3 === 0) label(i === bins - 1 ? "12+" : i, x + .5 * dx);
+    }
+  }
+}
+
+for (const id of ["density", "b", "bias"]) $(id).addEventListener("input", readouts);
+for (const id of ["sites", "density", "b", "initial"]) $(id).addEventListener("change", reset);
+$("bias").addEventListener("input", () => { ring.bias = Number($("bias").value); });
+$("average").addEventListener("change", () => { clearAverage(); draw(); });
+$("reset").addEventListener("click", reset);
+$("play").addEventListener("click", () => { running = !running; draw(); });
+$("step").addEventListener("click", () => { running = false; advance(10); draw(); });
+
+function preset(density) {
+  $("sites").value = "48";
+  $("b").value = "4";
+  $("density").value = density;
+  $("bias").value = "1";
+  $("initial").value = "even";
+  running = true;
+  reset();
+}
+$("fluid").addEventListener("click", () => preset("0.35"));
+$("condensed").addEventListener("click", () => preset("2.5"));
+let lastPaint = 0;
+function tick(now) {
+  if (running && now - lastPaint >= 38) {
+    lastPaint = now;
+    advance(Number($("speed").value) / ring.rate);
+    draw();
+  }
+  requestAnimationFrame(tick);
+}
+reset();
+new ResizeObserver(draw).observe(document.querySelector(".layout"));
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
