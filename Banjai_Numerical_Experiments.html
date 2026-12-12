@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Numerical waves and diffusion</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101923;color:#f1f4f8;font:16px/1.5 system-ui,sans-serif;color-scheme:dark}
+main{max-width:1120px;margin:auto;padding:clamp(14px,4vw,42px)}
+h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.1;margin:0 0 12px}h1{font-size:clamp(38px,6vw,68px);letter-spacing:-.04em}h2{font-size:30px}
+p{margin:8px 0 14px;color:#bacbda}nav,.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0}
+button,select{background:#213345;color:inherit;border:1px solid #43566a;border-radius:8px;padding:9px 13px;font:inherit;font-size:14px;cursor:pointer}
+button[aria-pressed=true],.primary{background:#8ce1d4;color:#11272b;border-color:#8ce1d4;font-weight:600}
+button:hover{border-color:#fff}section{background:#172534;border:1px solid #324357;border-radius:16px;padding:clamp(12px,3vw,26px)}
+canvas{display:block;width:100%;border-radius:9px;background:#0d1824}canvas{aspect-ratio:2/1}#pulse{aspect-ratio:2.15/1}
+label{display:flex;align-items:center;gap:8px;font-size:14px}input{accent-color:#82d6ce;min-width:0}input[type=range]{width:clamp(95px,22vw,260px)}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.stats div{padding:9px 13px;flex:1 1 145px;border-radius:8px;background:#101c29;color:#b3c6d7;font-size:13px}
+strong{display:block;color:#f3f6fa;font-size:18px;font-variant-numeric:tabular-nums}a,output{color:#96e6dc}
+details{font-size:14px;margin-top:15px}summary{cursor:pointer}a{display:inline-block;margin-top:9px;font-size:14px}
+.legend{font-size:14px;display:flex;gap:18px;flex-wrap:wrap;margin:10px 0}.warm{color:#ffb680}.cool{color:#81dcf8}.pale{color:#eee7b4}
+@media(max-width:600px){#pulse{aspect-ratio:1.35}canvas{aspect-ratio:1.75}button{padding:8px}nav{gap:5px}.legend{gap:8px}}
+</style>
+<main>
+<h1>Waves and fractional diffusion</h1>
+<p>Three numerical experiments based on the work of Lehel Banjai (Heriot-Watt University) and collaborators</p>
+<nav><button aria-pressed="true">Acoustic scattering</button><button aria-pressed="false">Delayed pulses</button><button aria-pressed="false">Fractional diffusion</button></nav>
+<section>
+<h2>What comes back from the boundary?</h2>
+<p>A pulse strikes a circular inclusion. Switch the outer boundary to see how reflected waves can obscure the scattered field.</p>
+<canvas id="wave" aria-label="Acoustic wave field and receiver history"></canvas>
+<div class="legend"><span class="cool">Blue · negative pressure</span><span class="warm">Coral · positive pressure</span><span class="pale">Gold dot · receiver</span></div>
+<div class="controls"><button class="primary" id="play">Pause</button><button id="restart">Restart</button><button id="step">One step</button>
+<label>Boundary <select id="wall"><option value="sponge">Damping layer</option><option value="fixed">Fixed pressure</option></select></label>
+<label>Interior speed <input type="range" min=".4" max="1.6" value=".6" step=".05" id="speed"><output id="ratio"></output></label>
+<label>Grid <select id="grid"><option>80</option><option selected>144</option><option>224</option></select></label></div>
+<div id="waveInfo" class="stats"></div>
+<details open><summary>Numerical method</summary><p>The background speed is 1. The circular inclusion changes the speed c in u<sub>tt</sub> + 2γu<sub>t</sub> = c²Δu. The initial pressure is a Gaussian at rest. A five-point Laplacian and centred leapfrog update advance the wave. The time step keeps max(c) Δt / Δx = 0.65, below the two-dimensional stability limit 1/√2.</p>
+<p>Banjai’s paper couples interior finite elements to an exterior boundary integral equation using convolution quadrature. This teaching model uses finite differences and a simple absorbing strip over the outer 12% of each side. It illustrates the artificial-boundary problem and the interior time step. Some residual reflection remains. Set the speed to 1 to remove scattering by the inclusion. Each parameter change restarts the pulse.</p></details>
+<a href="https://arxiv.org/abs/2203.00986">Banjai · Implicit/explicit BEM/FEM coupling for acoustic waves ↗</a>
+</section>
+<section hidden>
+<h2>Can a pulse arrive too early?</h2>
+<p>Compare two convolution quadratures with an exactly delayed wave. Increase the carrier frequency on a coarse time grid, then refine the grid.</p>
+<canvas id="pulse" aria-label="Exact and numerical receiver signals against time"></canvas>
+<div class="legend"><span class="pale">Dashed · exact</span><span class="warm">Orange · standard CQ</span><span class="cool">Blue · modified CQ</span></div>
+<div class="controls"><label>Time steps <select id="steps"><option>64</option><option selected>128</option><option>256</option><option>512</option></select></label>
+<label>Frequency <input id="freq" type="range" min="1" max="7" value="4" step=".25"><output id="hz"></output></label>
+<label>Travel time <input id="delay" type="range" min=".5" max="2" value="1.32" step=".01"><output id="travel"></output></label>
+<label><input type="checkbox" id="errors">Show signed errors</label></div>
+<div class="stats" id="pulseInfo"></div>
+<details open><summary>Extracting the travel time</summary><p>For a propagation delay τ, the Laplace transfer function is exp(−τs). Standard BDF2 convolution quadrature substitutes s = (3/2 − 2ζ + ζ²/2)/Δt. The modified version first shifts the discrete signal by m = floor(τ/Δt) steps, then applies CQ to the remaining delay τ − mΔt.</p>
+<p>The input is a cosine under a sin⁴ envelope supported on [0, 1.5] seconds. The vertical dashed line marks the earliest physical arrival. Errors are maxima on the sampled time grid. Try τ = 1.50 s, an exact multiple of every available time step. This isolates one propagation factor from the paper’s acoustic boundary integral method.</p></details>
+<a href="https://arxiv.org/abs/2203.00996">Aldahham &amp; Banjai · Modified convolution quadrature for acoustic scattering ↗</a>
+</section>
+<section hidden>
+<h2>Building a fractional inverse</h2>
+<p>Move the source by clicking the left panel. Vary the exponent and the number of shifted linear systems to see how well quadrature reproduces the spectral solution.</p>
+<canvas id="frac" aria-label="Source, fractional inverse and numerical error on the square"></canvas>
+<div class="controls"><label>Exponent s <input type="range" id="exponent" min=".1" max=".9" step=".05" value=".5"><output id="sval"></output></label>
+<label>Shifted solves <select id="solves"><option>5</option><option selected>13</option><option>25</option><option>49</option><option>97</option><option>193</option></select></label>
+<button id="centre">Centre source</button><label><input type="checkbox" id="ref">Show spectral reference</label></div>
+<div class="stats" id="fracInfo"></div>
+<details open><summary>Balakrishnan integral and sinc quadrature</summary>
+<p>For the positive Dirichlet Laplacian A on a unit square, solve Aˢu = f. The substitution t = exp(y) in the Balakrishnan integral gives</p>
+<p style="font:1.17em Georgia">A⁻ˢf = [sin(πs)/π] ∫<sub>−∞</sub><sup>∞</sup> e<sup>(1−s)y</sup> (A + eʸI)⁻¹ f dy.</p>
+<p>The sum uses y = kh for −M ≤ k ≤ M with h = π√(2/M). Each term solves a shifted reaction–diffusion problem. This experiment diagonalises a 35 × 35 finite-difference grid in a discrete sine basis. The reference applies λ⁻ˢ directly on that same grid, isolating quadrature error. The paper develops hp finite-element methods on polygons. This simplified experiment illustrates its integral discretisation.</p>
+<p>Each image is scaled to its own maximum, from dark blue through turquoise to cream. The right panel always shows the absolute quadrature error. Use the numerical values to compare magnitudes.</p></details>
+<a href="https://arxiv.org/abs/2011.05701">Banjai, Melenk &amp; Schwab · Exponential convergence of hp FEM for spectral fractional diffusion in polygons ↗</a>
+</section>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), pi=Math.PI;
+const tabs=[...document.querySelectorAll("nav button")], panels=[...document.querySelectorAll("section")];
+const cool="#81dcf8", warm="#ffb680", gold="#ffe291";
+let active=0;
+function stats(id,items){
+  $(id).innerHTML=items.map(([label,value])=>'<div>'+label+'<strong>'+value+'</strong></div>').join("");
+}
+function surface(id){
+  const el=$(id),{width:w,height:h}=el.getBoundingClientRect();
+  const d=Math.min(2,window.devicePixelRatio||1);
+  if(el.width!==Math.round(w*d)||el.height!==Math.round(h*d)){
+    el.width=Math.round(w*d);el.height=Math.round(h*d);
+  }
+  const c=el.getContext("2d");
+  c.setTransform(d,0,0,d,0,0);
+  c.clearRect(0,0,w,h);
+  c.fillStyle="#d0dfed";c.textAlign="center";c.font="12px system-ui";
+  return {c,w,h};
+}
+function line(c,points,color,width=1.6,dash=[]){
+  c.beginPath();
+  for(const p of points)c.lineTo(...p);
+  c.lineWidth=width;c.strokeStyle=color;c.setLineDash(dash);c.stroke();c.setLineDash([]);
+}
+function image(values,n,pressure=false){
+  const tile=document.createElement("canvas");
+  tile.width=tile.height=n;
+  const c=tile.getContext("2d"), pixels=c.createImageData(n,n);
+  const scale=pressure ? .13 : Math.max(1e-18,...values);
+  values.forEach((v,i)=>{
+    const t=Math.min(1,Math.abs(v)/scale);
+    const rgb=pressure?(v>0?[12+243*t,25+110*t,40+59*t]:[12+62*t,25+160*t,40+215*t]):
+      [12+55*Math.sqrt(t)+188*t**3,25+218*Math.sqrt(t),40+134*Math.sqrt(t)];
+    pixels.data.set([...rgb,255],4*i);
+  });
+  c.putImageData(pixels,0,0);
+  return tile;
+}
+function chart(c,x,y,w,h,end,amp,title){
+  const X=t=>x+w*t/end,Y=v=>y+h*(1-v/amp)/2;
+  c.fillStyle="#bcd0e0";
+  c.fillText(title,x+w/2,y-13);
+  for(let j=-1;j<=1;j++){
+    const py=Y(j*amp);
+    line(c,[[x,py],[x+w,py]],j?"#304054":"#57687c",1);
+    c.textAlign="right";c.fillText((j*amp).toFixed(2),x-5,py+4);
+  }
+  c.textAlign="center";
+  for(let j=0;j<=4;j++)c.fillText(String(j*end/4),X(j*end/4),y+h+17);
+  return {X,Y};
+}
+let wave, running=true;
+function initWave(){
+  const n=+$("grid").value, speed=+$("speed").value, dx=1/(n-1),dt=.65*dx/Math.max(1,speed);
+  const array=()=>new Float64Array(n*n);
+  const u=array(),previous=array(),factor=array(),damp=array();
+  for(let j=1;j<n-1;j++)for(let i=1;i<n-1;i++){
+    const x=i*dx,y=j*dx,k=j*n+i;
+    const c=Math.hypot(x-.57,y-.5)<.166?speed:1;
+    factor[k]=(c*dt/dx)**2;
+    const edge=Math.min(x,y,1-x,1-y);
+    damp[k]=$("wall").value==="fixed"?0:dt*65*Math.max(0,1-edge/.12)**2;
+    u[k]=Math.exp(-((x-.25)**2+(y-.5)**2)/.0028);
+  }
+  for(let k=n;k<n*n-n;k++)previous[k]=u[k]+.5*factor[k]*(u[k-1]+u[k+1]+u[k-n]+u[k+n]-4*u[k]);
+  wave={n,dt,u,previous,factor,damp,steps:0,signal:[0],receiver:Math.round(.5/dx)*n+Math.round(.81/dx)};
+  $("ratio").value=speed.toFixed(2);
+  drawWave();
+}
+function propagate(){
+  const {u,previous,n,factor,damp,receiver}=wave;
+  for(let k=n;k<n*n-n;k++){
+    const lap=u[k-1]+u[k+1]+u[k-n]+u[k+n]-4*u[k];
+    previous[k]=(2*u[k]-(1-damp[k])*previous[k]+factor[k]*lap)/(1+damp[k]);
+  }
+  wave.u=previous;wave.previous=u;wave.steps++;
+  wave.signal.push(previous[receiver]);
+}
+function drawWave(){
+  const {c,w,h}=surface("wave"),{n,u,steps,dt,receiver,signal}=wave;
+  const size=Math.min(.46*w,h-20),y=(h-size)/2;
+  c.drawImage(image(u,n,true),9,y,size,size);
+  c.beginPath();c.arc(9+.57*size,y+.5*size,.166*size,0,2*pi);
+  c.lineWidth=1.4;c.strokeStyle="#8ca5b8";c.stroke();
+  c.beginPath();c.arc(9+size*(receiver%n+.5)/n,y+size*(Math.floor(receiver/n)+.5)/n,4,0,2*pi);c.fillStyle=gold;c.fill();
+  const x=size+56,amp=Math.max(.15,...signal.map(Math.abs));
+  const {X,Y}=chart(c,x,h*.24,w-x-14,h*.5,2,amp,"Receiver · time");
+  line(c,signal.map((v,i)=>[X(i*dt),Y(v)]),gold);
+  stats("waveInfo",[["Time",(steps*dt).toFixed(3)],["Time step",dt.toFixed(5)],["Receiver pressure",u[receiver].toFixed(4)]]);
+}
+function setRunning(value){running=value;$("play").textContent=running?"Pause":"Play"}
+$("play").onclick=()=>setRunning(!running);
+$("step").onclick=()=>{setRunning(false);if(wave.steps*wave.dt>=2)initWave();propagate();drawWave()};
+$("restart").onclick=()=>{initWave();setRunning(true)};
+$("wall").onchange=$("speed").oninput=$("grid").onchange=initWave;
+
+// Evaluate the generating function on a circle, then invert the discrete transform.
+function cq(input,dt,delay,modified){
+  const N=input.length-1, K=2*N, shift=modified?Math.floor(delay/dt):0;
+  const residual=delay/dt-shift, radius=Math.exp(Math.log(1e-11)/K);
+  const cos=[],sin=[],power=[];
+  for(let j=0;j<K;j++){
+    cos.push(Math.cos(2*pi*j/K));sin.push(Math.sin(2*pi*j/K));power.push(radius**j);
+  }
+  const output=new Float64Array(N+1);
+  for(let j=0;j<K;j++){
+    let real=0,imag=0;
+    for(let k=0;k<=N;k++){
+      const a=input[k]*power[k],index=j*k%K;
+      real+=a*cos[index];imag+=a*sin[index];
+    }
+    const x=radius*cos[j],y=radius*sin[j];
+    const mag=Math.exp(-residual*(1.5-2*x+.5*(x*x-y*y)));
+    const angle=residual*y*(2-x);
+    const re=mag*(real*Math.cos(angle)-imag*Math.sin(angle));
+    const im=mag*(imag*Math.cos(angle)+real*Math.sin(angle));
+    for(let k=0;k<=N-shift;k++){
+      const index=j*k%K;
+      output[k+shift]+=(re*cos[index]+im*sin[index])/(K*power[k]);
+    }
+  }
+  return output;
+}
+function drawPulse(){
+  const n=+$("steps").value, dt=4/n, tau=+$("delay").value, f=+$("freq").value;
+  $("hz").value=f.toFixed(2)+" Hz";$("travel").value=tau.toFixed(2)+" s";
+  const signal=t=>t<0||t>1.5?0:Math.sin(pi*t/1.5)**4*Math.cos(2*pi*f*(t-.75));
+  const input=Array.from({length:n+1},(_,i)=>signal(i*dt));
+  const exact=input.map((_,i)=>signal(i*dt-tau));
+  const curves=[false,true].map(flag=>cq(input,dt,tau,flag));
+  const errors=curves.map(a=>a.map((v,i)=>v-exact[i]));
+  const peaks=errors.map(a=>Math.max(...a.map(Math.abs)));
+  const show=$("errors").checked;
+  const {c,w,h}=surface("pulse");
+  const {X,Y}=chart(c,45,32,w-63,h-62,4,show?Math.max(.02,...peaks)*1.05:1.1,show?"Signed error · time (s)":"Amplitude · time (s)");
+  line(c,[[X(tau),32],[X(tau),h-30]],"#98aabd",1,[3,4]);
+  (show?errors:curves).forEach((a,j)=>line(c,Array.from(a,(v,i)=>[X(i*dt),Y(v)]),j?cool:warm,2));
+  if(!show)line(c,Array.from({length:1001},(_,i)=>[X(i/250),Y(signal(i/250-tau))]),gold,1.5,[5,4]);
+  stats("pulseInfo",[["Δt (s)",dt.toFixed(5)],["Whole steps shifted",Math.floor(tau/dt)],["Max error · standard",peaks[0].toExponential(2)],["Max error · modified",peaks[1].toExponential(2)]]);
+}
+for(const id of ["steps","freq","delay","errors"])$(id).oninput=drawPulse;
+const N=35, cells=N*N;
+const basis=Float64Array.from({length:cells},(_,i)=>Math.sqrt(2/(N+1))*Math.sin(pi*(1+i%N)*(1+Math.floor(i/N))/(N+1)));
+function transform(data){
+  const temp=new Float64Array(cells),result=new Float64Array(cells);
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++)for(let k=0;k<N;k++)
+    temp[i*N+j]+=basis[i*N+k]*data[k*N+j];
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++)for(let k=0;k<N;k++)
+    result[i*N+j]+=temp[i*N+k]*basis[k*N+j];
+  return result;
+}
+let sourceX=.37,sourceY=.45;
+function fractional(s,M){
+  const h=pi*Math.sqrt(2/M);
+  const f=Float64Array.from({length:cells},(_,i)=>{
+    const x=(1+i%N)/(N+1),y=(1+Math.floor(i/N))/(N+1);
+    return Math.exp(-((x-sourceX)**2+(y-sourceY)**2)/.008);
+  });
+  const coeff=transform(f),approx=new Float64Array(cells),exact=new Float64Array(cells);
+  const eigen=k=>4*(N+1)**2*Math.sin(pi*(k+1)/(2*(N+1)))**2;
+  for(let i=0;i<cells;i++){
+    const lambda=eigen(i%N)+eigen(Math.floor(i/N));
+    exact[i]=coeff[i]*lambda**(-s);
+    let sum=0;
+    for(let k=-M;k<=M;k++)sum+=Math.exp((1-s)*k*h)/(lambda+Math.exp(k*h));
+    approx[i]=coeff[i]*h*Math.sin(pi*s)*sum/pi;
+  }
+  const u=transform(approx),ref=transform(exact),err=u.map((v,i)=>Math.abs(v-ref[i]));
+  return {f,u,ref,err,relative:Math.hypot(...err)/Math.hypot(...ref)};
+}
+function drawFrac(){
+  const s=+$("exponent").value, M=(+$("solves").value-1)/2;
+  $("sval").value=s.toFixed(2);
+  const {f,u,ref,err,relative}=fractional(s,M);
+  const {c,w,h}=surface("frac"), size=Math.min(w/3-12,h-48);
+  const reference=$("ref").checked;
+  [f,reference?ref:u,err].forEach((values,i)=>{
+    const x=(i+.5)*w/3;
+    c.drawImage(image(values,N),x-size/2,(h-size)/2+10,size,size);
+    c.fillText(["Source",reference?"Reference":"Quadrature","Absolute error"][i],x,(h-size)/2-5);
+  });
+  stats("fracInfo",[["Reference peak",Math.max(...ref).toPrecision(4)],["Quadrature peak",Math.max(...u).toPrecision(4)],["Relative ℓ² error",relative.toExponential(3)],["Max error",Math.max(...err).toExponential(3)]]);
+}
+$("frac").onclick=e=>{
+  const {width:w,height:h,left,top}=$("frac").getBoundingClientRect();
+  const size=Math.min(w/3-12,h-48),x=(e.clientX-left-w/6)/size+.5,y=(e.clientY-top-h/2-10)/size+.5;
+  if(x>=0&&x<=1&&y>=0&&y<=1){sourceX=x;sourceY=y;drawFrac()}
+};
+$("centre").onclick=()=>{sourceX=sourceY=.5;drawFrac()};
+for(const id of ["exponent","solves","ref"])$(id).oninput=drawFrac;
+const render=[drawWave,drawPulse,drawFrac];
+tabs.forEach((tab,index)=>tab.onclick=()=>{
+  active=index;
+  panels.forEach((panel,i)=>{panel.hidden=i!==index;tabs[i].setAttribute("aria-pressed",String(i===index))});
+  render[index]();
+});
+window.addEventListener("resize",()=>render[active]());
+let last=0;
+function tick(now){
+  if(active===0&&running&&now-last>32){
+    const frames=Math.max(1,Math.round(.012/wave.dt));
+    if(wave.steps*wave.dt>=2)initWave();
+    for(let i=0;i<frames&&wave.steps*wave.dt<2;i++)propagate();
+    drawWave();last=now;
+  }
+  requestAnimationFrame(tick);
+}
+initWave();requestAnimationFrame(tick);
+</script></html>
