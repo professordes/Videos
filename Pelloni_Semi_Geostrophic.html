@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Semi-geostrophic dynamics</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080f1c;color:#edf4ff;font:15px/1.5 system-ui,sans-serif;color-scheme:dark}
+main{max-width:1190px;padding:clamp(14px,3.2vw,42px);margin:auto}
+h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.1;margin:0 0 10px}h1{font-size:clamp(36px,5.4vw,64px);letter-spacing:-.04em}h2{font-size:28px}
+p{margin:8px 0 16px;color:#b7c8db}nav,.buttons{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}
+button,select{background:#1d2b40;border:1px solid #354a65;border-radius:8px;color:inherit;font:inherit;font-size:14px;padding:9px 13px;cursor:pointer}
+button:hover{border-color:#aadce9}button[aria-pressed=true],#play{background:#88ead4;color:#08272c;border-color:#88ead4;font-weight:650}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 295px;gap:18px}
+figure{margin:0;min-width:0}canvas{width:100%;display:block;aspect-ratio:1.42;background:#060d19;border:1px solid #2b425a;border-radius:14px}
+aside{background:#121f31;border:1px solid #293b54;border-radius:14px;padding:17px}
+label{display:flex;align-items:center;justify-content:space-between;gap:7px;margin:10px 0;font-size:14px}
+input{accent-color:#83dfd0}input[type=range]{width:100%;margin:0}
+a,output{color:#8ae4db}figcaption,.note,details{font-size:14px;color:#bacce0;margin:10px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.stats div{border-radius:9px;background:#142136;padding:10px;font-size:12px;color:#afc3dd}
+b{display:block;font-size:clamp(15px,2vw,21px);color:#eef6ff;font-variant-numeric:tabular-nums}
+details{border-top:1px solid #314057;padding-top:14px}summary{cursor:pointer;color:#eef4fc;font-size:16px}
+details p{max-width:95ch}#plot{aspect-ratio:3.4;margin-top:14px}
+@media(max-width:810px){.layout{grid-template-columns:1fr}aside{padding:14px}#plot{max-width:360px}button{padding:8px 10px}}
+</style>
+
+<style>
+#view{aspect-ratio:1.65} #plot{aspect-ratio:2.5} .stats b{font-size:17px}
+[hidden]{display:none!important}aside{padding:15px}#readout{color:#f2cd96}
+</style>
+<main><h1>Semi-geostrophic dynamics</h1>
+<p>Atmospheric instability and optimal transport · Beatrice Pelloni and collaborators</p>
+<nav><button aria-pressed="true">Eady instability</button><button aria-pressed="false">Two rotating masses</button><button aria-pressed="false">Particle flow</button></nav>
+<div class="layout"><figure><canvas id="view" aria-label="Animated semi-geostrophic solution"></canvas>
+<div class="stats" id="stats"></div><figcaption id="caption"></figcaption></figure>
+<aside><h2 id="title"></h2>
+<div class="buttons"><button id="play">Pause</button><button id="reset">Restart</button><button id="step">Step</button></div>
+<label>Speed <select id="pace"><option value=".35">Slow</option><option selected value="1">Normal</option><option value="2">Fast</option></select></label>
+<div id="ead">
+<label>Burger number <output id="buText"></output></label><input aria-label="Burger number" type="range" id="bu" min="0.1" max="1" value="0.25" step=".01">
+<label>Harmonics <select id="harm"><option value="0">Mix of 1–5</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+<label>Time <output id="timeText"></output></label><input type="range" aria-label="Time" id="clock" min="0" max="12" step=".01" value="0">
+</div>
+<div hidden id="two">
+<label>First mass <output id="massText"></output></label><input aria-label="First mass" type="range" id="mass" min=".1" max=".9" step=".01" value=".38">
+<label>Separation / radius <output id="distText"></output></label><input aria-label="Separation" type="range" id="dist" min=".18" max="1.4" step=".01" value=".50">
+<label>Orbit offset <output id="offsetText"></output></label><input aria-label="Orbit offset" type="range" id="offset" min="0" max=".6" step=".01" value=".36">
+<button id="lock">Stationary separation vector</button>
+</div>
+<div id="many" hidden><label>Initial condition <select id="pattern"><option>Spiral</option><option>Two clusters</option><option>Ellipse</option></select></label>
+<label>Particles <select id="number"><option>16</option><option selected>28</option><option>44</option></select></label>
+<label>Trail length <select id="tail"><option value="15">Short</option><option value="120" selected>Long</option><option value="320">Extended</option></select></label>
+</div>
+<p class="note" id="plotTitle"></p><canvas id="plot" aria-label="Diagnostic graph"></canvas><p class="note" id="readout"></p>
+</aside></div><details open><summary>Model, assumptions and sources</summary>
+<div id="explain0"><p>The colour field is a linearised potential-temperature perturbation in a vertical slice, with the top at z = 1 and bottom at z = −1. The horizontal coordinate covers one period. The dimensionless time is scaled so the amplitude evolves as exp(Re σ t). Each harmonic k has κ = kπ Bu/2 and σ² = 2κ coth(2κ) − 1 − κ². Positive σ² gives exponential growth. Negative σ² gives a travelling wave.</p>
+<p>Each mode starts with unit peak amplitude and a fixed phase. The mix adds five such modes. Colour uses a fixed nonlinear scale. White contours mark sign changes. This is the linear instability calculation from the paper’s appendix. Nonlinear front formation and saturation lie outside this model.</p>
+<a href="https://www.sciencedirect.com/science/article/pii/S0021999122006040" id="paper">Egan, Bourne, Cotter, Cullen, Pelloni, Roper &amp; Wilkinson · A new implementation of the geometric method for solving the Eady slice equations ↗</a></div>
+<div id="explain1" hidden><p>Example 6.2 places two point masses in geostrophic space and uniform volume in a ball. Lengths here are measured in ball radii. The left panel is the equatorial section of the three-dimensional partition. If h is the signed cutting-plane offset, the cap mass is m = (2 − 3h + h³)/4. Its centroid lies at r = 3(1 − h²)²/(16m) along the separation vector. The centroid separation is q = r/(1 − m).</p>
+<p>The centre of mass rotates at angular speed 1. The separation vector of length d rotates independently at ω = 1 − q/d. At d = q its direction is fixed, even when the pair moves. The right panel displays both geostrophic paths with a common fixed scale.</p></div>
+<div id="explain2" hidden><p>Each physical cell is a region where |x − zᵢ|² − wᵢ is minimal. We solve for weights that enforce equal areas, then use the cell centroids cᵢ to advance żᵢ = J(zᵢ − cᵢ), where J rotates by 90° anticlockwise. The energy is ½ Σᵢ ∫<sub>Cᵢ</sub>|x − zᵢ|² dx. Drift measures error in a conserved quantity.</p><p>This planar illustration of Lemma 4.2 uses an 80-sided polygon, damped Newton steps and the explicit midpoint method with Δt = 0.028. The initial patterns are illustrative. The geostrophic points are in dual coordinates. Their trails are not physical wind trajectories.</p></div>
+<a id="ref" href="https://arxiv.org/abs/2009.04430" hidden>Bourne, Egan, Pelloni &amp; Wilkinson · Semi-discrete optimal transport methods for the semi-geostrophic equations ↗</a>
+</details></main><script>
+"use strict";
+const $=id=>document.getElementById(id);
+const tabs=[...document.querySelectorAll('nav button')];
+const pi=Math.PI, tau=2*pi;
+const rect=[[0,0],[1.5,0],[1.5,1],[0,1]];
+const disk=Array.from({length:80},(_,i)=>[Math.cos(i*tau/80),Math.sin(i*tau/80)]);
+// Clip a convex polygon to a half-plane. The power comparison is affine in x.
+function clip(poly,a,b,d){
+  const out=[];
+  let p=poly[poly.length-1],prev=a*p[0]+b*p[1]-d;
+  for(const q of poly){
+    const next=a*q[0]+b*q[1]-d;
+    if((prev>0)!==(next>0)){
+      const t=prev/(prev-next);
+      out.push([p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1])]);
+    }
+    if(next<=0)out.push(q);
+    p=q;prev=next;
+  }
+  return out;
+}
+function moments(poly,z){
+  let sum=0,mx=0,my=0,cost=0;
+  for(let j=0;j<poly.length;j++){
+    const p=poly[j],q=poly[(j+1)%poly.length];
+    const a=p[0]-z[0],b=p[1]-z[1],c=q[0]-z[0],d=q[1]-z[1];
+    const cross=a*d-b*c;
+    sum+=cross;mx+=(a+c)*cross;my+=(b+d)*cross;
+    cost+=cross*(a*a+a*c+c*c+b*b+b*d+d*d);
+  }
+  return {poly,area:sum/2,center:[z[0]+mx/(3*sum),z[1]+my/(3*sum)],cost:cost/12};
+}
+function diagram(z,w,domain){
+  const norm=z.map(([x,y],i)=>x*x+y*y-w[i]);
+  const cells=[];
+  for(let i=0;i<z.length;i++){
+    let poly=domain;
+    for(let j=0;j<z.length;j++)if(i!==j){
+      const a=2*(z[j][0]-z[i][0]),b=2*(z[j][1]-z[i][1]),d=norm[j]-norm[i];
+      let cut=false;
+      for(const p of poly)if(a*p[0]+b*p[1]>d){cut=true;break}
+      if(cut)poly=clip(poly,a,b,d);
+      if(poly.length<3)return null;
+    }
+    const cell=moments(poly,z[i]);
+    if(!(cell.area>1e-13))return null;
+    cells.push(cell);
+  }
+  return cells;
+}
+function mismatch(cells,target){
+  return Math.max(...cells.map((cell,i)=>Math.abs(cell.area/target[i]-1)));
+}
+// Derivative of cell area with respect to weights is a graph Laplacian.
+// Pin the last weight to eliminate the additive gauge.
+function direction(z,cells,target){
+  const n=z.length-1;
+  const A=Array.from({length:n},()=>new Float64Array(n+1));
+  for(let i=0;i<n;i++){
+    const {poly,area}=cells[i];
+    A[i][n]=target[i]-area;
+    for(let e=0;e<poly.length;e++){
+      const p=poly[e],q=poly[(e+1)%poly.length];
+      const x=(p[0]+q[0])/2,y=(p[1]+q[1])/2;
+      const power=j=>(x-z[j][0])**2+(y-z[j][1])**2-cells[j].weight;
+      const base=power(i);
+      let best=1e-9,neighbour=-1;
+      for(let j=0;j<=n;j++)if(j!==i){
+        const error=Math.abs(power(j)-base);
+        if(error<best){neighbour=j;best=error}
+      }
+      if(neighbour<0)continue;
+      const r=z[neighbour];
+      const factor=Math.hypot(p[0]-q[0],p[1]-q[1])/(2*Math.hypot(z[i][0]-r[0],z[i][1]-r[1]));
+      A[i][i]+=factor;
+      if(neighbour<n)A[i][neighbour]-=factor;
+    }
+  }
+  for(let i=0;i<n;i++){
+    for(let j=i+1;j<n;j++){
+      const scale=A[j][i]/A[i][i];
+      if(scale)for(let k=i;k<=n;k++)A[j][k]-=scale*A[i][k];
+    }
+  }
+  const delta=new Float64Array(n+1);
+  for(let i=n-1;i>=0;i--){
+    let v=A[i][n];
+    for(let j=i+1;j<n;j++)v-=A[i][j]*delta[j];
+    delta[i]=v/A[i][i];
+  }
+  return delta;
+}
+function balance(z,w,target,domain,tolerance=1e-7){
+  let cells=diagram(z,w,domain);
+  if(!cells){w=z.map(()=>0);cells=diagram(z,w,domain)}
+  if(!cells)throw Error("Empty starting cell");
+  for(let iter=0;iter<35;iter++){
+    const error=mismatch(cells,target);
+    if(error<tolerance)return {cells,w};
+    cells.forEach((cell,i)=>cell.weight=w[i]);
+    const step=direction(z,cells,target);
+    let accepted=false;
+    for(let t=1;t>1e-10;t*=.5){
+      const candidate=w.map((v,i)=>v+t*step[i]);
+      const trial=diagram(z,candidate,domain);
+      if(trial&&mismatch(trial,target)<error){
+        w=candidate;cells=trial;accepted=true;break;
+      }
+    }
+    if(!accepted)break;
+  }
+  throw Error("Area solver stalled");
+}
+function canvas(id){
+  const el=$(id),{width,height}=el.getBoundingClientRect();
+  const d=Math.min(2,window.devicePixelRatio||1);
+  const W=Math.round(width*d),H=Math.round(height*d);
+  if(el.width!==W||el.height!==H){el.width=W;el.height=H}
+  const c=el.getContext("2d");
+  c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,width,height);
+  return {c,width,height};
+}
+let mode=0,time=0,running=true,locked=false,z,cells,w,target,tracks,energies,initialEnergy;
+const dt=.028, mint="#70efcf", gold="#ffc479", paper="#d9e6f9";
+function path(c,points,color,width=1){
+  c.beginPath();for(const p of points)c.lineTo(...p);
+  c.lineWidth=width;c.strokeStyle=color;c.stroke();
+}
+function dot(c,x,y,r,color){
+  c.beginPath();c.arc(x,y,r,0,tau);c.fillStyle=color;c.fill();
+}
+function label(c,x,y,text){
+  c.font="12px system-ui";c.fillStyle=paper;c.textAlign="center";c.fillText(text,x,y);
+}
+function stats(items){
+  $("stats").innerHTML=items.map(([key,v])=>'<div>'+key+'<b>'+v+'</b></div>').join("");
+}
+function chart(values,lo,hi,markers=[]){
+  const {c,width:W,height:H}=canvas("plot");
+  const X=t=>10+(W-20)*t,Y=v=>H-13-(H-26)*(v-lo)/(hi-lo);
+  if(lo<=0&&hi>=0)path(c,[[10,Y(0)],[W-10,Y(0)]],"#466080");
+  path(c,values.map((v,i)=>[X(i/(values.length-1)),Y(v)]),mint,1.8);
+  for(const [x,y] of markers)dot(c,X(x),Y(y),3.5,gold);
+}
+const growth=k=>k===0?0:2*k/Math.tanh(2*k)-1-k*k;
+function eady(){
+  const {c,width:W,height:H}=canvas("view");
+  const bu=+$("bu").value,which=+$("harm").value;
+  const modes=(which?[which]:[1,2,3,4,5]).map(k=>{
+    const a=k*pi*bu/2,d=growth(a),s=Math.sqrt(Math.max(0,d)),f=Math.sqrt(Math.max(0,-d));
+    const b=a/Math.tanh(a)-1;
+    const norm=Math.hypot(b*Math.sinh(a)+f*Math.cosh(a),s*Math.cosh(a));
+    return {k,a,d,s,f,b,norm};
+  });
+  const nx=480,ny=240;
+  const tile=document.createElement("canvas");tile.width=nx;tile.height=ny;
+  const brush=tile.getContext("2d"),image=brush.createImageData(nx,ny);
+  const field=new Float64Array(nx*ny);
+  for(const {k,a,s,f,b,norm} of modes){
+    const sin=[],cos=[];
+    for(let i=0;i<nx;i++){
+      const phase=tau*k*i/nx+.71*k*k-f*time;
+      sin.push(Math.sin(phase));cos.push(Math.cos(phase));
+    }
+    for(let j=0;j<ny;j++){
+      const y=a*(1-2*j/(ny-1)),factor=Math.exp(s*time)/norm;
+      const A=factor*(b*Math.sinh(y)+f*Math.cosh(y)),B=-factor*s*Math.cosh(y);
+      for(let i=0;i<nx;i++)field[j*nx+i]+=A*cos[i]+B*sin[i];
+    }
+  }
+  let peak=0;
+  for(let i=0;i<field.length;i++){
+    const v=field[i],t=Math.asinh(Math.abs(v))/5;
+    peak=Math.max(peak,Math.abs(v));
+    const edge=(i%nx&&v*field[i-1]<0)||(i>=nx&&v*field[i-nx]<0);
+    const a=Math.min(1,Math.sqrt(t)),b=Math.min(1,t*t);
+    image.data[4*i]=edge?230:v>0?13+243*a:9+115*b;
+    image.data[4*i+1]=edge?237:v>0?19+100*a+115*b:22+210*a;
+    image.data[4*i+2]=edge?244:v>0?44+52*b:48+208*a;
+    image.data[4*i+3]=255;
+  }
+  brush.putImageData(image,0,0);c.drawImage(tile,0,0,W,H);
+  $("clock").value=time;$("timeText").value=time.toFixed(2);$("buText").value=bu.toFixed(2);
+  const max=Math.max(...modes.map(m=>m.s));
+  stats([["Growing modes",modes.filter(m=>m.s>0).length+" / "+modes.length],["Max growth rate",max.toFixed(4)],["Peak |θ′|",peak.toFixed(2)]]);
+  const end=Math.max(1.4,...modes.map(m=>m.a*1.05));
+  chart(Array.from({length:241},(_,i)=>growth(end*i/240)),Math.min(-.12,growth(end)),.12,modes.map(m=>[m.a/end,m.d]));
+  $("readout").textContent="κ ranges from 0 to "+end.toFixed(2)+". The growth threshold is κ ≈ 1.19968.";
+}
+function pairData(){
+  const m=+$("mass").value;
+  let lo=-1,hi=1;
+  for(let i=0;i<55;i++){
+    const h=(lo+hi)/2;
+    if((2-3*h+h**3)/4>m)lo=h;else hi=h;
+  }
+  const h=(lo+hi)/2,r=3*(1-h*h)**2/(16*m),q=r/(1-m);
+  const d=locked?q:+$("dist").value;
+  return {m,h,r,q,d,omega:1-q/d};
+}
+function pair(){
+  const {c,width:W,height:H}=canvas("view");
+  const {m,h,r,q,d,omega}=pairData(),offset=+$("offset").value;
+  const R=Math.min(W*.216,H*.395),x=W*.25,y=H*.49,angle=omega*time;
+  $("massText").value=m.toFixed(2);$("distText").value=d.toFixed(3);$("offsetText").value=offset.toFixed(2);
+  if(locked)$("dist").value=d;
+  c.save();c.translate(x,y);c.rotate(-angle);
+  c.beginPath();c.arc(0,0,R,0,tau);c.clip();
+  const grad=c.createRadialGradient(-R*.35,-R*.55,0,0,0,R);
+  grad.addColorStop(0,"#297996");grad.addColorStop(1,"#153453");
+  c.fillStyle=grad;c.fillRect(-R,-R,2*R,2*R);
+  c.fillStyle="#bc6548";c.fillRect(h*R,-R,2*R,2*R);
+  path(c,[[h*R,-R],[h*R,R]],paper,2);
+  dot(c,r*R,0,4,gold);dot(c,(r-q)*R,0,4,mint);c.restore();
+  const pos=(t,j)=>[.75*W+R/1.9*(offset*Math.cos(t)+d*(1-m-j)*Math.cos(omega*t)),y-R/1.9*(offset*Math.sin(t)+d*(1-m-j)*Math.sin(omega*t))];
+  for(const j of [0,1]){
+    const color=j?mint:gold;
+    for(let a=0;a<32;a++){
+      c.globalAlpha=(a+1)/34;
+      path(c,Array.from({length:21},(_,i)=>pos(time-Math.min(time,32)*(1-(a+i/20)/32),j)),color,1.8);
+    }
+    c.globalAlpha=1;
+  }
+  path(c,[pos(time,0),pos(time,1)],"#78889e");
+  for(const j of [0,1])dot(c,...pos(time,j),4+5*Math.sqrt(j?1-m:m),j?mint:gold);
+  label(c,x,H-12,"Physical section");label(c,.75*W,H-12,"Dual trajectories");
+  stats([["Time",time.toFixed(2)],["Centroid gap q",q.toFixed(4)],["Rotation ω",omega.toFixed(4)]]);
+  chart(Array.from({length:201},(_,i)=>1-q/(.18+1.22*i/200)),-3.5,.65,[[(d-.18)/1.22,omega]]);
+  $("readout").textContent="Separation ranges from 0.18 to 1.40. "+(locked?"The separation vector is fixed.":omega<0?"Clockwise relative rotation.":"Anticlockwise relative rotation.");
+}
+function initFlow(){
+  const n=+$("number").value;
+  z=Array.from({length:n},(_,i)=>{
+    const t=(i+.5)/n,a=tau*t;
+    if($("pattern").value==="Two clusters")return [(i%2?.45:-.45)+.24*Math.sqrt(t)*Math.cos(2.4*i),.24*Math.sqrt(t)*Math.sin(2.4*i)];
+    if($("pattern").value==="Ellipse")return [.84*Math.cos(a),.31*Math.sin(a)];
+    return [(.09+.76*t)*Math.cos(3*a),(.09+.76*t)*Math.sin(3*a)];
+  });
+  target=z.map(()=>moments(disk,[0,0]).area/n);
+  ({cells,w}=balance(z,z.map(()=>0),target,disk));
+  tracks=z.map(p=>[p]);initialEnergy=energy();energies=[0];
+}
+function energy(){return cells.reduce((s,c)=>s+c.cost/2,0)}
+function evolve(){
+  const mid=z.map(([x,y],i)=>[x+dt*(cells[i].center[1]-y)/2,y+dt*(x-cells[i].center[0])/2]);
+  const half=balance(mid,w,target,disk);
+  const next=z.map(([x,y],i)=>[x+dt*(half.cells[i].center[1]-mid[i][1]),y+dt*(mid[i][0]-half.cells[i].center[0])]);
+  const end=balance(next,half.w,target,disk);
+  z=next;cells=end.cells;w=end.w;
+  tracks.forEach((v,i)=>{v.push(z[i]);if(v.length>320)v.shift()});
+  energies.push(energy()/initialEnergy-1);if(energies.length>400)energies.shift();
+  time+=dt;
+}
+function flow(){
+  const {c,width:W,height:H}=canvas("view"), R=Math.min(.22*W,.40*H),y=.48*H;
+  const span=Math.max(1.05,...z.map(p=>Math.hypot(...p)+.07));
+  const position=([u,v])=>[W*.75+R*u/span,y-R*v/span];
+  for(let i=0;i<z.length;i++){
+    const colour='hsl('+(172+i*360/z.length)+' 83% 65%)';
+    const poly=cells[i].poly.map(([a,b])=>[W*.25+R*a,y-R*b]);
+    path(c,[...poly,poly[0]],"#081520",2);
+    c.globalAlpha=.8;c.fillStyle=colour;c.fill();c.globalAlpha=1;
+    const [u,v]=cells[i].center;dot(c,W*.25+R*u,y-R*v,1.8,"#17233c");
+    const pts=tracks[i].slice(-Number($("tail").value)).map(position);
+    for(let j=1;j<pts.length;j++){
+      c.globalAlpha=.1+.87*j/pts.length;path(c,[pts[j-1],pts[j]],colour,1.8);
+    }
+    c.globalAlpha=1;c.shadowBlur=9;c.shadowColor=colour;dot(c,...position(z[i]),3.5,colour);c.shadowBlur=0;
+  }
+  label(c,W*.25,H-12,"Equal-area cells");label(c,W*.75,H-12,"Dual trajectories");
+  const amp=Math.max(1e-9,...energies.map(Math.abs));
+  chart(energies.length>1?energies:[0,0],-amp,amp);
+  stats([["Time",time.toFixed(2)],["Energy",energy().toFixed(6)],["Relative drift",energies.at(-1).toExponential(2)]]);
+  $("readout").textContent="Maximum relative area error "+mismatch(cells,target).toExponential(2)+". Plot range ±"+amp.toExponential(1)+".";
+}
+const render=[eady,pair,flow];
+function play(state){running=state;$("play").textContent=state?"Pause":"Play"}
+function restart(){
+  time=0;if(mode===2)initFlow();play(true);render[mode]();
+}
+function select(i){
+  mode=i;
+  tabs.forEach((tab,j)=>{
+    tab.setAttribute("aria-pressed",String(i===j));
+    $(["ead","two","many"][j]).hidden=i!==j;$("explain"+j).hidden=i!==j;
+  });
+  $("ref").hidden=!i;
+  $("title").textContent=["Growing waves","Two frequencies","Equal-mass flow"][i];
+  $("plotTitle").textContent=["Dispersion curve · σ² against κ","Relative rotation ω against d","Relative energy drift · latest 400 steps"][i];
+  $("caption").textContent=["Potential-temperature anomaly · coral is positive, cyan negative. Time runs from 0 to 12 and repeats. Gold markers show the selected harmonics.","A plane cuts a ball into two prescribed volumes. Matching colours link the cap centroids on the left to the masses on the right.","Colour identifies each cell and its corresponding particle. The black dots are cell centroids."][i];
+  restart();
+}
+function advance(t){
+  if(mode===2){
+    try{evolve()}catch(e){play(false);$("readout").textContent="Area solve paused. Restart to recover.";return}
+  }else time=mode===0?(time+t)%12:time+t;
+  render[mode]();
+}
+tabs.forEach((tab,i)=>tab.onclick=()=>select(i));
+$("play").onclick=()=>play(!running);$("reset").onclick=restart;
+$("step").onclick=()=>{play(false);advance(.1)};
+$("clock").oninput=()=>{play(false);time=+$("clock").value;eady()};
+for(const id of ["bu","harm","mass","offset","pattern","number"])$(id).oninput=restart;
+$("dist").oninput=()=>{locked=false;restart()};
+$("lock").onclick=()=>{locked=true;restart()};
+$("tail").onchange=flow;
+let last=0;
+function tick(now){
+  const delay=now-last,pace=+$("pace").value;
+  if(running&&delay>(mode===2?36/pace:33)){
+    last=now;advance(Math.min(delay,80)*pace*(mode===0?.0009:.002));
+  }
+  requestAnimationFrame(tick);
+}
+window.addEventListener("resize",()=>render[mode]());select(0);requestAnimationFrame(tick);
+</script></html>
