@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Optimal transport in motion</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080f1c;color:#edf4ff;font:15px/1.5 system-ui,sans-serif;color-scheme:dark}
+main{max-width:1190px;padding:clamp(14px,3.2vw,42px);margin:auto}
+h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.1;margin:0 0 10px}h1{font-size:clamp(36px,5.4vw,64px);letter-spacing:-.04em}h2{font-size:28px}
+p{margin:8px 0 16px;color:#b7c8db}nav,.buttons{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}
+button,select{background:#1d2b40;border:1px solid #354a65;border-radius:8px;color:inherit;font:inherit;font-size:14px;padding:9px 13px;cursor:pointer}
+button:hover{border-color:#aadce9}button[aria-pressed=true],#play{background:#88ead4;color:#08272c;border-color:#88ead4;font-weight:650}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 295px;gap:18px}
+figure{margin:0;min-width:0}canvas{width:100%;display:block;aspect-ratio:1.42;background:#060d19;border:1px solid #2b425a;border-radius:14px}
+aside{background:#121f31;border:1px solid #293b54;border-radius:14px;padding:17px}
+label{display:flex;align-items:center;justify-content:space-between;gap:7px;margin:10px 0;font-size:14px}
+input{accent-color:#83dfd0}input[type=range]{width:100%;margin:0}
+a,output{color:#8ae4db}figcaption,.note,details{font-size:14px;color:#bacce0;margin:10px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.stats div{border-radius:9px;background:#142136;padding:10px;font-size:12px;color:#afc3dd}
+b{display:block;font-size:clamp(15px,2vw,21px);color:#eef6ff;font-variant-numeric:tabular-nums}
+details{border-top:1px solid #314057;padding-top:14px}summary{cursor:pointer;color:#eef4fc;font-size:16px}
+details p{max-width:95ch}#plot{aspect-ratio:3.4;margin-top:14px}
+@media(max-width:810px){.layout{grid-template-columns:1fr}aside{padding:14px}#plot{max-width:360px}button{padding:8px 10px}}
+</style>
+<main>
+<h1>Optimal transport in motion</h1>
+<p>Three experiments inspired by David Bourne and collaborators · Heriot-Watt University</p>
+<nav><button aria-pressed="true">Hexagonal order</button><button aria-pressed="false">Crystal grains</button><button aria-pressed="false">Geostrophic flow</button></nav>
+<div class="layout">
+<figure>
+<canvas id="view" aria-label="Animated transport cells and their generators"></canvas>
+<div id="stats" class="stats"></div>
+<figcaption id="caption"></figcaption>
+</figure>
+<aside>
+<h2 id="heading"></h2><p id="intro" class="note"></p>
+<div class="buttons"><button id="play">Pause</button><button id="step">Step</button><button id="reset">New run</button></div>
+<div id="hex">
+<label>Number of sites <select id="size"><option>80</option><option selected>180</option><option>320</option></select></label>
+<label>Colour by <select id="colour"><option>Polygon sides</option><option>Cell area</option></select></label>
+</div>
+<div id="grain" hidden>
+<label>Grains <select id="grains"><option>20</option><option selected>48</option><option>80</option></select></label>
+<label for="spread">Area variation <output id="spreadValue"></output></label>
+<input id="spread" type="range" min="0" max="1.6" step=".1" value=".9">
+<label for="transport">Transport fraction <output id="fraction"></output></label>
+<input type="range" id="transport" min="0" max="100" value="0">
+<div class="buttons"><button id="collapse">Move mass</button><button id="rewind">Restore cells</button></div>
+</div>
+<div id="geo" hidden>
+<label>Starting pattern <select id="pattern"><option>Spiral</option><option>Two clusters</option><option>Elliptical ring</option></select></label>
+<label>Coordinates <select id="coords"><option>Both</option><option>Particles</option><option>Cells</option></select></label>
+<label>Trail length <select id="trail"><option value="0">Off</option><option value="40">Short</option><option value="140" selected>Long</option></select></label>
+</div>
+<label>Animation speed <select id="pace"><option value=".4">Slow</option><option value="1" selected>Normal</option><option value="2.5">Fast</option></select></label>
+<label id="pointLabel">Show generators <input type="checkbox" id="points" checked></label>
+<div id="plotName" class="note"></div>
+<canvas id="plot" aria-label="History of the numerical diagnostic"></canvas>
+<p class="note" id="status"></p>
+</aside></div>
+<details open><summary>Mathematics and sources</summary>
+<div id="notes"></div>
+</details></main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const tabs=[...document.querySelectorAll('nav button')];
+const pi=Math.PI, tau=2*pi;
+const rect=[[0,0],[1.5,0],[1.5,1],[0,1]];
+const disk=Array.from({length:80},(_,i)=>[Math.cos(i*tau/80),Math.sin(i*tau/80)]);
+// Clip a convex polygon to a half-plane. The power comparison is affine in x.
+function clip(poly,a,b,d){
+  const out=[];
+  let p=poly[poly.length-1],prev=a*p[0]+b*p[1]-d;
+  for(const q of poly){
+    const next=a*q[0]+b*q[1]-d;
+    if((prev>0)!==(next>0)){
+      const t=prev/(prev-next);
+      out.push([p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1])]);
+    }
+    if(next<=0)out.push(q);
+    p=q;prev=next;
+  }
+  return out;
+}
+function moments(poly,z){
+  let sum=0,mx=0,my=0,cost=0;
+  for(let j=0;j<poly.length;j++){
+    const p=poly[j],q=poly[(j+1)%poly.length];
+    const a=p[0]-z[0],b=p[1]-z[1],c=q[0]-z[0],d=q[1]-z[1];
+    const cross=a*d-b*c;
+    sum+=cross;mx+=(a+c)*cross;my+=(b+d)*cross;
+    cost+=cross*(a*a+a*c+c*c+b*b+b*d+d*d);
+  }
+  return {poly,area:sum/2,center:[z[0]+mx/(3*sum),z[1]+my/(3*sum)],cost:cost/12};
+}
+function diagram(z,w,domain){
+  const norm=z.map(([x,y],i)=>x*x+y*y-w[i]);
+  const cells=[];
+  for(let i=0;i<z.length;i++){
+    let poly=domain;
+    for(let j=0;j<z.length;j++)if(i!==j){
+      const a=2*(z[j][0]-z[i][0]),b=2*(z[j][1]-z[i][1]),d=norm[j]-norm[i];
+      let cut=false;
+      for(const p of poly)if(a*p[0]+b*p[1]>d){cut=true;break}
+      if(cut)poly=clip(poly,a,b,d);
+      if(poly.length<3)return null;
+    }
+    const cell=moments(poly,z[i]);
+    if(!(cell.area>1e-13))return null;
+    cells.push(cell);
+  }
+  return cells;
+}
+function mismatch(cells,target){
+  return Math.max(...cells.map((cell,i)=>Math.abs(cell.area/target[i]-1)));
+}
+// Derivative of cell area with respect to weights is a graph Laplacian.
+// Pin the last weight to eliminate the additive gauge.
+function direction(z,cells,target){
+  const n=z.length-1;
+  const A=Array.from({length:n},()=>new Float64Array(n+1));
+  for(let i=0;i<n;i++){
+    const {poly,area}=cells[i];
+    A[i][n]=target[i]-area;
+    for(let e=0;e<poly.length;e++){
+      const p=poly[e],q=poly[(e+1)%poly.length];
+      const x=(p[0]+q[0])/2,y=(p[1]+q[1])/2;
+      const power=j=>(x-z[j][0])**2+(y-z[j][1])**2-cells[j].weight;
+      const base=power(i);
+      let best=1e-9,neighbour=-1;
+      for(let j=0;j<=n;j++)if(j!==i){
+        const error=Math.abs(power(j)-base);
+        if(error<best){neighbour=j;best=error}
+      }
+      if(neighbour<0)continue;
+      const r=z[neighbour];
+      const factor=Math.hypot(p[0]-q[0],p[1]-q[1])/(2*Math.hypot(z[i][0]-r[0],z[i][1]-r[1]));
+      A[i][i]+=factor;
+      if(neighbour<n)A[i][neighbour]-=factor;
+    }
+  }
+  for(let i=0;i<n;i++){
+    for(let j=i+1;j<n;j++){
+      const scale=A[j][i]/A[i][i];
+      if(scale)for(let k=i;k<=n;k++)A[j][k]-=scale*A[i][k];
+    }
+  }
+  const delta=new Float64Array(n+1);
+  for(let i=n-1;i>=0;i--){
+    let v=A[i][n];
+    for(let j=i+1;j<n;j++)v-=A[i][j]*delta[j];
+    delta[i]=v/A[i][i];
+  }
+  return delta;
+}
+function balance(z,w,target,domain,tolerance=1e-7){
+  let cells=diagram(z,w,domain);
+  if(!cells){w=z.map(()=>0);cells=diagram(z,w,domain)}
+  if(!cells)throw Error("Empty starting cell");
+  for(let iter=0;iter<35;iter++){
+    const error=mismatch(cells,target);
+    if(error<tolerance)return {cells,w};
+    cells.forEach((cell,i)=>cell.weight=w[i]);
+    const step=direction(z,cells,target);
+    let accepted=false;
+    for(let t=1;t>1e-10;t*=.5){
+      const candidate=w.map((v,i)=>v+t*step[i]);
+      const trial=diagram(z,candidate,domain);
+      if(trial&&mismatch(trial,target)<error){
+        w=candidate;cells=trial;accepted=true;break;
+      }
+    }
+    if(!accepted)break;
+  }
+  throw Error("Area solver stalled");
+}
+const info=[
+["Finding a honeycomb","Each site moves to the centre of mass of its cell. Watch defects migrate as the transport cost falls.",
+"Scaled cost · lower is better",
+"Turquoise cells have six sides. Coral marks five or fewer, and violet marks seven or more. Boundary cells are included.",
+'<p>For uniform mass, each point goes to its nearest generator. Lloyd iterations minimise the quadratic cost alternately over assignments and sites. For domain area A, the plot shows N Σᵢ ∫<sub>Cᵢ</sub>|x − zᵢ|² dx / A². Regular hexagons give 5/(18√3) ≈ 0.160375. The dotted line is this asymptotic benchmark. A finite rectangle can retain defects and Lloyd iteration can reach local minima.</p><p>This is the unweighted special case of centroidal power diagrams. Bourne and Cristoferi studied the asymptotic optimality of triangular lattices under mass constraints. The animation illustrates the related hexagonal geometry.</p><a href="https://researchportal.hw.ac.uk/files/23387411/BourneRoper.pdf">Bourne &amp; Roper · Centroidal power diagrams and Lloyd’s algorithm ↗</a><br><a href="https://arxiv.org/abs/2012.12129">Bourne &amp; Cristoferi · Asymptotic optimality of the triangular lattice ↗</a>'],
+["Grains of prescribed area","Set the spread of grain areas. The cells reshape around their generators while retaining their assigned masses. Move mass to see the transport map.",
+"Transport cost · fixed target masses",
+"Colour identifies each grain. The dots are its destinations. At transport fraction 1 all mass in each cell reaches its dot.",
+'<p>A Laguerre cell contains the points where |x − zᵢ|² − wᵢ is smallest. Damped Newton iterations choose the weights to match the prescribed areas. Each shared edge contributes its length divided by twice the distance between generators to the area Jacobian. Each generator then moves to its cell centroid and the weights are recomputed.</p><p>This two-dimensional illustration uses synthetic target areas proportional to exp(αrᵢ), with fixed random rᵢ in [−1,1] and variation α. During transport the diagram is held fixed. Each x in cell i follows (1−t)x + tzᵢ. Statistics refer to the initial cells of that interpolation. The animation represents a transport map, not physical grain growth.</p><a href="https://arxiv.org/abs/1912.07188">Bourne, Kok, Roper &amp; Spanjer · Laguerre tessellations and polycrystalline microstructures ↗</a>'],
+["A rotating transport map","Follow the bright particles in geostrophic coordinates. Their velocities depend on the centroids of equal-area cells in the physical domain.",
+"Quadratic transport energy",
+"Each particle and its cell share a colour. The two coordinate spaces are superimposed in Both view. Trails show recent particle positions.",
+'<p>The model uses żᵢ = J(zᵢ − cᵢ), where J rotates anticlockwise by 90° and cᵢ is the centroid of the equal-mass Laguerre cell. The solver recomputes the optimal weights at each midpoint and endpoint. Motion is perpendicular to the transport displacement. The continuous dynamics conserve ½ Σᵢ ∫<sub>Cᵢ</sub>|x − zᵢ|² dx. The energy drift monitors numerical error.</p><p>This is a planar illustration of the particle equation in Lemma 4.2 of the three-dimensional incompressible theory. The domain is a regular 80-gon approximating a disc. Time and coordinates are dimensionless. The initial patterns are illustrative.</p><a href="https://arxiv.org/abs/2009.04430">Bourne, Egan, Pelloni &amp; Wilkinson · Semi-discrete optimal transport methods for the semi-geostrophic equations ↗</a>']
+];
+let mode=0,z,w,cells,target,raw,tracks,history,steps,base,playing=true,moving=false,progress=0;
+const diskArea=moments(disk,[0,0]).area;
+function sites(n){
+  return Array.from({length:n},(_,i)=>{
+    if(mode!==2)return [.01+1.48*Math.random(),.01+.98*Math.random()];
+    const t=(i+.5)/n,angle=t*tau;
+    if($("pattern").value==="Two clusters"){
+      const r=.24*Math.sqrt(t),a=i*2.4;
+      return [(i%2 ? .45 : -.45)+r*Math.cos(a),r*Math.sin(a)];
+    }
+    if($("pattern").value==="Elliptical ring")return [.84*Math.cos(angle),.31*Math.sin(angle)];
+    const r=.09+.76*t;
+    return [r*Math.cos(3*angle),r*Math.sin(3*angle)];
+  });
+}
+function energy(){
+  const value=cells.reduce((sum,c)=>sum+c.cost,0);
+  return mode===0?value*z.length/2.25:mode===1?value:value/2;
+}
+function newRun(){
+  const n=mode===2?28:Number($(mode===1?"grains":"size").value);
+  z=sites(n);w=z.map(()=>0);raw=z.map(()=>2*Math.random()-1);
+  initialise();
+}
+function initialise(){
+  if(mode===0)cells=diagram(z,w,rect);
+  else{
+    const alpha=+$("spread").value;
+    const weights=raw.map(r=>mode===1?Math.exp(r*alpha):1);
+    const scale=(mode===1?1.5:diskArea)/weights.reduce((a,b)=>a+b);
+    target=weights.map(v=>v*scale);
+    ({cells,w}=balance(z,w,target,mode===1?rect:disk));
+  }
+  tracks=z.map(p=>[p]);steps=0;progress=0;moving=false;playing=true;
+  base=energy();history=[base];$("status").textContent="";
+  draw();
+}
+const dt=.028;
+function rotate(points,parts){
+  return points.map(([x,y],i)=>[parts[i].center[1]-y,x-parts[i].center[0]]);
+}
+function update(){
+  if(mode===2){
+    const v=rotate(z,cells);
+    const mid=z.map(([x,y],i)=>[x+dt*v[i][0]/2,y+dt*v[i][1]/2]);
+    const half=balance(mid,w,target,disk);
+    const velocity=rotate(mid,half.cells);
+    const next=z.map(([x,y],i)=>[x+dt*velocity[i][0],y+dt*velocity[i][1]]);
+    const end=balance(next,half.w,target,disk);
+    z=next;cells=end.cells;w=end.w;
+    tracks.forEach((track,i)=>{track.push(z[i]);if(track.length>140)track.shift()});
+  }else{
+    const next=cells.map(c=>c.center);
+    if(mode===1)({cells,w}=balance(next,w,target,rect));
+    else cells=diagram(next,w,rect);
+    z=next;
+  }
+  steps++;history.push(energy());
+  if(history.length>350)history.shift();
+  if(mode!==2&&steps%250===0)playing=false;
+}
+function canvas(id){
+  const el=$(id),{width,height}=el.getBoundingClientRect();
+  const d=Math.min(2,window.devicePixelRatio||1);
+  const W=Math.round(width*d),H=Math.round(height*d);
+  if(el.width!==W||el.height!==H){el.width=W;el.height=H}
+  const c=el.getContext("2d");
+  c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,width,height);
+  return {c,width,height};
+}
+function plot(){
+  const {c,width,height}=canvas("plot");
+  const low=Math.min(...history,mode===0?5/(18*Math.sqrt(3)):Infinity);
+  const high=Math.max(...history),range=Math.max(high-low,1e-12);
+  const Y=v=>height-9-(v-low)/range*(height-18);
+  if(mode===0){
+    c.strokeStyle="#ffc48c";c.setLineDash([4,4]);c.beginPath();c.moveTo(0,Y(low));c.lineTo(width,Y(low));c.stroke();c.setLineDash([]);
+  }
+  c.beginPath();
+  history.forEach((v,i)=>c.lineTo(7+(width-14)*i/Math.max(1,history.length-1),Y(v)));
+  c.lineWidth=1.7;c.strokeStyle="#82e7d6";c.stroke();
+  c.fillStyle="#98b4c9";c.font="10px system-ui";c.textAlign="right";
+  c.fillText(high.toPrecision(5),width-6,12);c.fillText(low.toPrecision(5),width-6,height-5);
+}
+function draw(){
+  const {c,width,height}=canvas("view"),geo=mode===2;
+  const span=geo?Math.max(1.08,...z.map(p=>Math.hypot(...p)+.08)):1;
+  const scale=geo?height/(2*span):Math.min(width/1.54,height/1.04);
+  const X=x=>width/2+scale*(x-(geo?0:.75));
+  const Y=y=>height/2-scale*(y-(geo?0:.5));
+  function line(points,close=false){
+    c.beginPath();
+    for(const p of points)c.lineTo(X(p[0]),Y(p[1]));
+    if(close)c.closePath();
+  }
+  const coords=$("coords").value,trail=+$("trail").value;
+  const hexCount=cells.filter(cell=>cell.poly.length===6).length;
+  const colourBySides=mode===0&&$("colour").value==="Polygon sides";
+  const colours=cells.map((cell,i)=>{
+    if(geo)return 'hsl('+(i*360/z.length+160)+' 84% 66%)';
+    if(mode===1)return 'hsl('+((i*137.51+195)%360)+' 75% 61%)';
+    if(!colourBySides)return 'hsl('+Math.max(4,Math.min(290,185+100*(1-cell.area*z.length/1.5)))+' 75% 57%)';
+    return cell.poly.length===6?"#39cbb7":cell.poly.length<6?"#ff886a":"#9c83fc";
+  });
+  if(geo){line(disk,true);c.strokeStyle="#44627c";c.stroke()}
+  if(!geo||coords!=="Particles")cells.forEach((cell,i)=>{
+    const centre=z[i],t=mode===1?progress:0;
+    const poly=t?cell.poly.map(([x,y])=>[x+(centre[0]-x)*t,y+(centre[1]-y)*t]):cell.poly;
+    line(poly,true);
+    const gradient=c.createLinearGradient(X(cell.center[0])-.05*scale,Y(cell.center[1])-.06*scale,
+      X(cell.center[0])+.06*scale,Y(cell.center[1])+.05*scale);
+    gradient.addColorStop(0,colours[i]);gradient.addColorStop(1,"#172944");
+    c.globalAlpha=geo&&coords==="Both" ? .39 : 1;
+    c.fillStyle=gradient;c.fill();c.globalAlpha=1;
+    c.lineWidth=geo ? .8 : 1.25;c.strokeStyle=geo?"#7290ac":"#081424";c.stroke();
+  });
+  if(geo&&coords!=="Cells"&&trail){
+    tracks.forEach((track,i)=>{
+      const pts=track.slice(-trail);
+      c.strokeStyle=colours[i];c.lineWidth=1.9;
+      for(let j=1;j<pts.length;j++){
+        c.globalAlpha=.08+.87*j/pts.length;
+        line([pts[j-1],pts[j]]);c.stroke();
+      }
+    });
+    c.globalAlpha=1;
+  }
+  if(geo?coords!=="Cells":$("points").checked||progress>.92){
+    z.forEach(([x,y],i)=>{
+      c.beginPath();c.arc(X(x),Y(y),geo?4.3:mode===1?2.8+progress*2:1.8,0,tau);
+      if(geo){c.shadowBlur=12;c.shadowColor=colours[i]}
+      c.fillStyle=geo||progress>.75?colours[i]:"#fbf9ed";c.fill();
+      c.shadowBlur=0;c.strokeStyle="#0d1a28";c.lineWidth=1;c.stroke();
+    });
+  }
+  const E=energy();
+  const metrics=geo?[["Time",(steps*dt).toFixed(2)],["Energy",E.toFixed(6)],["Relative drift",((E-base)/base).toExponential(2)]]:
+    mode===1?[["Lloyd steps",steps],["Cost",E.toPrecision(5)],["Max relative area error",mismatch(cells,target).toExponential(1)]]:
+    [["Lloyd steps",steps],["Scaled cost",E.toFixed(6)],["Six-sided cells",hexCount+" / "+cells.length]];
+  $("stats").innerHTML=metrics.map(([name,v])=>'<div>'+name+'<b>'+v+'</b></div>').join("");
+  $("play").textContent=playing||moving?"Pause":"Play";
+  $("transport").value=Math.round(100*progress);$("fraction").value=$("transport").value+"%";
+  $("spreadValue").value=Number($("spread").value).toFixed(1);
+  $("caption").textContent=mode===0&&!colourBySides?"Larger cells shift towards warm colours. The dots mark the sites.":info[mode][3];
+  $("status").textContent=geo?"Maximum relative cell area error "+mismatch(cells,target).toExponential(1):
+    mode===0?"Hexagonal benchmark 0.160375 · cost reduction "+(100*(1-E/base)).toFixed(2)+"%":
+    "Largest to smallest target area ratio "+(Math.max(...target)/Math.min(...target)).toFixed(2);
+  plot();
+}
+function select(i){
+  mode=i;
+  tabs.forEach((t,j)=>t.setAttribute("aria-pressed",String(i===j)));
+  ["hex","grain","geo"].forEach((id,j)=>$(id).hidden=i!==j);
+  $("pointLabel").hidden=i===2;$("pointLabel").style.display=i===2?"none":"flex";
+  $("heading").textContent=info[i][0];$("intro").textContent=info[i][1];
+  $("plotName").textContent=info[i][2];$("notes").innerHTML=info[i][4];newRun();
+}
+tabs.forEach((tab,i)=>tab.onclick=()=>select(i));
+$("reset").onclick=newRun;
+$("play").onclick=()=>{
+  if(moving||playing){moving=false;playing=false}
+  else if(progress>0&&progress<1)moving=true;
+  else{progress=0;playing=true}
+  draw();
+};
+function safeUpdate(){
+  try{update();draw()}catch(e){
+    playing=false;draw();$("status").textContent="Solver paused. Start a new run to reset the geometry.";
+  }
+}
+$("step").onclick=()=>{moving=playing=false;progress=0;safeUpdate()};
+$("collapse").onclick=()=>{playing=false;moving=true;if(progress>=1)progress=0;draw()};
+$("rewind").onclick=()=>{progress=0;moving=playing=false;draw()};
+$("transport").oninput=()=>{moving=playing=false;progress=+$("transport").value/100;draw()};
+$("spread").oninput=()=>{$("spreadValue").value=Number($("spread").value).toFixed(1)};
+$("spread").onchange=()=>{w=z.map(()=>0);initialise()};
+for(const id of ["grains","size","pattern"])$(id).onchange=newRun;
+for(const id of ["colour","points","trail","coords"])$(id).onchange=draw;
+let last=0;
+function tick(now){
+  const elapsed=now-last,pace=+$("pace").value;
+  if(moving){
+    progress=Math.min(1,progress+Math.min(60,elapsed)*pace/3200);
+    if(progress===1)moving=false;
+    last=now;draw();
+  }else if(playing&&elapsed>(mode===2?36:155)/pace){
+    last=now;safeUpdate();
+  }
+  requestAnimationFrame(tick);
+}
+window.addEventListener("resize",draw);
+select(0);requestAnimationFrame(tick);
+</script></html>
