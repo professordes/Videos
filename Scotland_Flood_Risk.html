@@ -1,0 +1,114 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flood risk · Scotland</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#132f47;font:14px/1.45 system-ui;display:flex;height:100vh;height:100dvh;background:#e2ebef}
+aside{width:315px;flex:none;overflow:auto;background:#fff;box-shadow:0 0 16px #1233;z-index:1001}
+header{background:#102e47;color:white;padding:20px}h1{font:normal 29px Georgia;margin:7px 0 14px}strong{font-size:11px;letter-spacing:2px;color:#82e4db}
+section{padding:16px 20px;border-bottom:1px solid #dde6eb}h2{font-size:16px;margin:0 0 8px}p{margin:6px 0}small,summary{font-size:12px;color:#496279}a{color:#036677}button,select,input{font:inherit;cursor:pointer;min-width:0;max-width:100%;border:1px solid #c9d6df;border-radius:6px;padding:8px;background:white;color:#153550}
+button{font-weight:600}button:hover,button.active{color:white;background:#086c70;border-color:#086c70}
+.row{display:flex;gap:6px;align-items:center}.row>*{flex:1}form input{width:65%;cursor:text}form button{flex:none!important}select{width:100%;margin:5px 0}label{display:block;margin:6px 0}input{accent-color:#087e80}i{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 6px 0 2px}
+#map{flex:1;background:#dbebf1}#status{font-size:13px;background:#eaf5f5;padding:11px 18px;color:#18515a}summary{cursor:pointer;font-weight:bold}table{width:100%;border-collapse:collapse;font-size:13px}td{border-bottom:1px solid #e4ebee;padding:4px 0}td:last-child{text-align:right;font-weight:bold}b.big{font:28px Georgia;color:#086c70}.leaflet-popup-content{min-width:210px;color:#122f47;font:13px/1.4 system-ui}.leaflet-container .leaflet-control-attribution{font-size:10px}#key{display:flex;margin:12px 0}#key span{flex:1;text-align:center;border-top:9px solid;padding-top:4px;font-size:12px}#detail{display:none}
+@media(max-width:680px){body{flex-direction:column-reverse}aside{width:100%;height:40%;border-radius:13px 13px 0 0}header,section{padding:10px 14px}h1{font-size:20px;margin:0 0 6px}strong{display:none}#status{padding:6px 14px}select,input,button{font-size:16px;padding:5px}}
+</style>
+<aside><header><strong>FLOOD RISK &nbsp; / &nbsp; SCOTLAND</strong><h1>Scotland</h1>
+<form class="row" id="find"><input id="pc" required placeholder="Scottish postcode" aria-label="Scottish postcode"><button>Locate</button></form>
+</header><div id="status" role="status">Loading map… Internet required. Council figures are available below.</div>
+<section><div class="row"><button id="home">Overview</button><button id="switch">Local detail</button></div>
+<select id="jump" aria-label="Go to area"><option value="">Explore a place…</option></select>
+<div id="overview"><h2>Properties in flood risk areas</h2>
+<select id="metric" aria-label="Council statistic"><option value="4">Share of all properties (%)</option><option value="1">Total properties</option><option value="5">River exposure</option><option value="6">Coastal exposure</option><option value="7">Surface water & small streams</option><option value="8">Total projected by 2100</option></select><div id="key"></div>
+<small>SEPA 2025 · 0.5% annual chance scenario. Shading summarises each council. Click an area for counts, then zoom in for flood extents.</small></div>
+<div id="detail"><h2>Modelled flood extents</h2>
+<select id="scenario" aria-label="Annual likelihood"><option>High · 10% per year</option><option selected>Medium · 0.5% per year</option><option>Low · 0.1% per year</option><option>Future · 0.5% per year</option></select>
+<div id="checks"></div><label class="row">Opacity <input type="range" id="alpha" min="10" max="100" value="73"></label>
+<small id="hint"></small></div></section>
+<section><details id="stats"><summary>Compare the 32 councils</summary><select id="area" aria-label="Council"></select><div id="numbers"></div></details>
+<p><small>For area screening only. Unshaded land may still flood. These maps cannot assess an individual building or show current warnings.</small></p>
+<details><summary>Methods, sources & credits</summary>
+<p>Annual exceedance probability describes the modelled event. A 1-in-200 event has a 0.5% chance in any year. It can occur in successive years.</p>
+<p>Future projections differ by source. Rivers use the 2080s, coastal areas 2080 (Outer Hebrides 2100), and surface water 2070. The council projection is SEPA’s separate 2100 assessment.</p>
+<p>Source layers can overlap. Switch layers off to reveal those underneath. Point checks query the selected scenario for all three sources, including hidden layers. A postcode locates an approximate centre via Postcodes.io.</p>
+<a href="https://www.sepa.org.uk/media/2kliy0j5/national-flood-risk-assessment-2025.pdf#page=27">SEPA National Flood Risk Assessment 2025, Table B</a> · <a href="https://map.sepa.org.uk/server/rest/services/Open/Flood_Maps/MapServer">SEPA flood layers</a> · <a href="https://www.sepa.org.uk/media/5zidnja5/sepa_flood_maps_data_attribution_statements.pdf">Full data credits</a> · <a href="https://services1.arcgis.com/ESMARspQHYMw9BZ9/ArcGIS/rest/services/Local_Authority_Districts_December_2024_Boundaries_UK_BUC/FeatureServer/0">ONS council boundaries, Dec 2024 (generalised)</a>
+<p>© SEPA 2025. Contains National Statistics and OS data © Crown copyright and database right 2024. <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</p></details>
+<p><a href="https://www.sepa.org.uk/">SEPA</a> · <a href="https://www.floodlinescotland.org.uk/">Floodline Scotland</a></p></section></aside>
+<div id="map"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const D=[["Aberdeen City", 20400, 18200, 2200, 15, 4900, 100, 17000, 31400, 57.15, -2.1], ["Aberdeenshire", 19800, 13000, 6800, 11, 4800, 800, 16200, 29100, 57.28, -2.38], ["Angus", 6600, 4300, 2300, 9, 2400, 300, 4700, 11500, 56.64, -2.89], ["Argyll & Bute", 12200, 8200, 4000, 18, 3200, 2500, 9100, 17700, 56.41, -5.47], ["City of Edinburgh", 39100, 36500, 2600, 14, 6000, 400, 34700, 64500, 55.953, -3.19], ["Clackmannanshire", 5100, 4500, 600, 18, 1000, 100, 4800, 7500, 56.12, -3.79], ["Comhairle nan Eilean Siar", 1700, 1300, 500, 9, 200, 400, 1300, 3100, 58.21, -6.39], ["Dumfries & Galloway", 19500, 11600, 7900, 17, 6100, 1600, 14400, 27200, 55.07, -3.61], ["Dundee City", 8600, 7400, 1300, 10, 200, 1700, 7400, 13900, 56.46, -2.97], ["East Ayrshire", 8300, 6400, 1900, 12, 2600, 0, 6600, 12500, 55.61, -4.5], ["East Dunbartonshire", 5700, 5000, 700, 11, 1300, 0, 4800, 8800, 55.94, -4.15], ["East Lothian", 7800, 6200, 1600, 12, 3000, 800, 5400, 12400, 55.96, -2.78], ["East Renfrewshire", 4600, 4200, 400, 10, 600, 0, 4300, 6700, 55.77, -4.33], ["Falkirk", 10000, 7800, 2200, 12, 1400, 3300, 6200, 18900, 56, -3.78], ["Fife", 18700, 14800, 3900, 9, 3000, 1100, 15900, 29500, 56.11, -3.16], ["Glasgow City", 52900, 49100, 3800, 15, 6200, 1700, 47800, 82000, 55.86, -4.25], ["Highland", 20600, 13600, 7100, 12, 4600, 2000, 16200, 37000, 57.48, -4.23], ["Inverclyde", 6300, 5500, 800, 15, 800, 800, 5600, 10200, 55.95, -4.76], ["Midlothian", 4300, 3600, 700, 9, 200, 0, 4100, 7200, 55.89, -3.07], ["Moray", 7900, 4800, 3200, 13, 2100, 400, 6100, 13600, 57.65, -3.31], ["North Ayrshire", 8700, 7100, 1600, 10, 2600, 700, 6200, 14700, 55.62, -4.67], ["North Lanarkshire", 18900, 16500, 2300, 11, 900, 0, 18400, 30100, 55.86, -3.98], ["Orkney", 2200, 1500, 800, 13, 100, 400, 1800, 3500, 58.98, -2.96], ["Perth & Kinross", 12700, 8400, 4300, 13, 5400, 300, 8400, 20800, 56.4, -3.43], ["Renfrewshire", 11600, 10400, 1200, 12, 3000, 1500, 9100, 19100, 55.85, -4.43], ["Scottish Borders", 14700, 9500, 5200, 17, 7200, 300, 10000, 20200, 55.62, -2.81], ["Shetland", 1100, 600, 500, 7, 100, 200, 900, 1700, 60.15, -1.14], ["South Ayrshire", 7000, 5200, 1900, 10, 1800, 1100, 4800, 12300, 55.46, -4.63], ["South Lanarkshire", 18600, 15400, 3200, 10, 2500, 0, 17000, 29100, 55.78, -4.04], ["Stirling", 7500, 5600, 1900, 14, 3000, 200, 5200, 12900, 56.12, -3.94], ["West Dunbartonshire", 8400, 7300, 1100, 17, 2600, 2600, 5800, 11900, 55.95, -4.57], ["West Lothian", 7800, 6500, 1300, 8, 800, 0, 7300, 13400, 55.89, -3.52]], city=false, base="https://map.sepa.org.uk/server/rest/services/Open/Flood_Maps/MapServer", ons="https://services1.arcgis.com/ESMARspQHYMw9BZ9/ArcGIS/rest/services/Local_Authority_Districts_December_2024_Boundaries_UK_BUC/FeatureServer/0", $=id=>document.getElementById(id), fmt=x=>x.toLocaleString('en-GB');
+const say=t=>$('status').textContent=t, table=rows=>'<table>'+rows.map(([k,v])=>'<tr><td>'+k+'</td><td>'+v+'</td></tr>').join('')+'</table>';
+function info(d){return '<b class="big">'+fmt(d[1])+'</b> properties · '+d[4]+'%'+table(['Residential','Non-residential','Rivers','Coast','Surface water & streams','Total by 2100'].map((x,i)=>[x,fmt(d[[2,3,5,6,7,8][i]])]))+'<small>Medium scenario · rounded to 100. Sources overlap. Totals count each property once.</small>'}
+D.forEach((d,i)=>$('area').add(new Option(d[0],i)));$('area').value=city?4:15;
+($('area').onchange=()=>$('numbers').innerHTML=info(D[$('area').value]))();
+if(!window.L){say('Map library unavailable. Check your connection. Council data remain available.');$('stats').open=true}
+else {
+const map=L.map('map',{minZoom:4,maxZoom:18,zoomControl:false,zoomSnap:0.25,zoomDelta:1});
+L.control.zoom({position:'topright'}).addTo(map);L.control.scale({imperial:false}).addTo(map);
+const tiles=L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',{subdomains:'abcd',maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · © <a href="https://carto.com/attributions">CARTO</a> · ONS · © SEPA 2025'}).addTo(map);
+tiles.once('tileerror',()=>{map.removeLayer(tiles);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors · ONS · © SEPA 2025'}).addTo(map)});
+const spots=[['Water of Leith · Stockbridge',55.9586,-3.2105],['Leith Shore',55.977,-3.17],['Portobello',55.953,-3.111],['Musselburgh · Esk',55.944,-3.054],['Cramond',55.98,-3.3],['Heriot-Watt · Riccarton',55.91,-3.322],['Queensferry',55.99,-3.398],['Dalkeith',55.895,-3.068],['Livingston',55.89,-3.52],['Haddington',55.956,-2.778]];
+const places=[...(city?spots:[]),...D.map(d=>[d[0],d[9],d[10]])];
+places.forEach((d,i)=>$('jump').add(new Option(d[0],i)));$('jump').onchange=()=>{if($('jump').value!=='')map.setView(places[$('jump').value].slice(1),14);$('jump').value=''};
+const home=()=>city?map.fitBounds([[55.835,-3.48],[56.018,-2.95]]):map.fitBounds([[54.57,-8.7],[60.9,-0.5]],{padding:[8,8]});
+$('home').onclick=home;
+const local=()=>map.getZoom()>=13;
+$('switch').onclick=()=>local()?home():map.setView(!city&&map.getZoom()<7?[55.953,-3.19]:map.getCenter(),13);
+const labels=['Rivers','Surface water & small streams','Coast'],ids=[[0,3,6],[1,4,7],[2,5,8],[9,11,10]],colors=[['005ce6','8400a8','2b9e0f'],['00c5ff','c500ff','4cc900'],['bee8ff','ff73df','abff9e'],['002673','4c0073','00734c']];
+$('checks').innerHTML=labels.map((x,i)=>'<label><input checked type="checkbox" id="c'+i+'"> <i id="sw'+i+'"></i>'+x+'</label>').join('');
+const group=L.layerGroup().addTo(map), shades=['#c1e6ed','#6ac4cc','#2895ab','#235d90','#362f68'];
+let geo=null,failed=false,version=0,clickID=0;
+const request=async url=>{const r=await fetch(url,{signal:AbortSignal.timeout(18000)});if(!r.ok)throw Error();const x=await r.json();if(x.error)throw Error();return x};
+const cuts=m=>m===4?[9,12,15,18]:m===6?[100,500,1000,2000]:m===5?[1000,2500,4000,6000]:[5000,10000,15000,25000];
+function overview(){
+ const m=+$('metric').value,t=cuts(m),color=d=>shades[t.filter(x=>d[m]>=x).length];
+ $('key').innerHTML=shades.map((c,i)=>'<span style="border-color:'+c+'">'+(i?'≥'+fmt(t[i-1]):'&lt;'+fmt(t[0]))+'</span>').join('');
+ function bind(layer,d){layer.bindTooltip(d[0]+' · '+fmt(d[m])+(m===4?'%':''));layer.on('click',e=>{L.DomEvent.stopPropagation(e);L.popup().setLatLng(e.latlng).setContent('<h2>'+d[0]+'</h2>'+info(d)+'<p><button id="go">Zoom to this point</button></p>').openOn(map);$('go').onclick=()=>map.setView(e.latlng,14)})}
+ if(geo)L.geoJSON(geo,{style:f=>({color:'#355974',weight:1,fillColor:color(f.d),fillOpacity:.76,bubblingMouseEvents:false}),onEachFeature:(f,l)=>bind(l,f.d)}).addTo(group);
+ else D.forEach(d=>bind(L.circleMarker(d.slice(9),{radius:8,color:'white',weight:1.5,fillColor:color(d),fillOpacity:1,bubblingMouseEvents:false}).addTo(group),d));
+ say(geo?'Select a council or zoom to level 13 for local flood zones.':failed?'Boundaries unavailable. Dots show council totals at representative towns.':'Loading boundaries · dots represent councils.');
+}
+function draw(){
+ const v=++version,detail=local();group.clearLayers();
+ $('overview').style.display=detail?'none':'block';$('detail').style.display=detail?'block':'none';
+ $('switch').textContent=detail?'Wider view':!city&&map.getZoom()<7?'Edinburgh detail':'Local detail';
+ if(!detail)return overview();
+ const s=$('scenario').selectedIndex,b=map.getBounds(),a=L.CRS.EPSG3857.project(b.getSouthWest()),z=L.CRS.EPSG3857.project(b.getNorthEast()),size=map.getSize();
+ const active=labels.map((_,i)=>i).filter(i=>$('c'+i).checked);
+ labels.forEach((_,i)=>$('sw'+i).style.background='#'+colors[s][i]);
+ $('hint').textContent=(s===3?'Future horizons vary by source. ':'')+'Click a point to check all three sources. Overlapping colours blend.';
+ if(!active.length)return say('All overlays hidden. Click to check a point.');
+ let pending=active.length,errors=[];say('Loading SEPA flood extents…');
+ for(const i of active){
+ const q=new URLSearchParams({bbox:[a.x,a.y,z.x,z.y],bboxSR:3857,imageSR:3857,size:[Math.min(4096,size.x),Math.min(4096,size.y)],dpi:96,transparent:true,format:'png32',layers:'show:'+ids[s][i],f:'image'});
+ const img=L.imageOverlay(base+'/export?'+q,b,{opacity:$('alpha').value/100});
+ let done=false;
+ function finish(ok){if(done||v!==version)return;done=true;if(!ok){errors.push(labels[i]);group.removeLayer(img)}
+ if(!--pending)say(errors.length?'Unavailable · '+errors.join(', ')+'. Click for a separate point check.':'SEPA · '+$('scenario').selectedOptions[0].text+' · click to inspect')}
+ img.once('load',()=>finish(true)).once('error',()=>finish(false)).addTo(group);setTimeout(()=>finish(false),30000);
+ }
+}
+$('alpha').oninput=()=>{if(local())group.eachLayer(l=>l.setOpacity($('alpha').value/100))};
+for(const id of ['metric','scenario','c0','c1','c2'])$(id).onchange=()=>{map.closePopup();draw()};
+map.on('moveend',draw);map.on('zoomstart',()=>map.closePopup());if(city)map.setView([55.956,-3.19],13);else home();
+const names=x=>x.toLowerCase().replace(/islands|and|[^a-z]/g,'');
+request(ons+'/query?'+new URLSearchParams({where:"LAD24CD LIKE 'S12%'",outFields:'LAD24NM,LAD24CD',outSR:4326,geometryPrecision:5,returnGeometry:true,f:'geojson'})).then(g=>{
+ for(const f of g.features){const p=f.properties;f.d=p.LAD24CD==='S12000013'?D[6]:D.find(d=>names(d[0])===names(p.LAD24NM))}
+ if(new Set(g.features.map(f=>f.d)).size!==32||g.features.some(f=>!f.d))throw Error();geo=g;if(!local())draw()
+}).catch(()=>{failed=true;if(!local())draw()});
+async function inspect(p){
+ const token=++clickID,s=$('scenario').selectedIndex;
+ const title='<h2>'+p.lat.toFixed(5)+', '+p.lng.toFixed(5)+'</h2>'+$('scenario').selectedOptions[0].text;
+ const pop=L.popup().setLatLng(p).setContent(title+'<p>Checking SEPA…</p>').openOn(map);
+ const rows=await Promise.all(ids[s].map(async(id,i)=>{
+ const params=new URLSearchParams({geometry:[p.lng,p.lat],geometryType:'esriGeometryPoint',inSR:4326,spatialRel:'esriSpatialRelIntersects',where:'1=1',returnGeometry:false,returnCountOnly:true,f:'json'});
+ try{const x=await request(base+'/'+id+'/query?'+params);if(typeof x.count!=='number')throw Error();return [labels[i],x.count?'Inside':'Outside']}
+ catch{return [labels[i],'Unavailable']}
+ }));
+ if(token===clickID&&map.hasLayer(pop))pop.setContent(title+table(rows)+'<p>Inside / outside the modelled extent at this point. Residual risk remains possible.</p>');
+}
+map.on('click',e=>{if(local())inspect(e.latlng);else map.setView(e.latlng,13)});
+$('find').onsubmit=async e=>{e.preventDefault();let code=$('pc').value.replace(/\s/g,'');say('Locating postcode…');
+ try{let x=(await request('https://api.postcodes.io/postcodes/'+encodeURIComponent(code))).result;if(x.country!=='Scotland'||!x.latitude)throw Error();const p=L.latLng(x.latitude,x.longitude);map.setView(p,16,{animate:false});inspect(p)}
+ catch{say('Could not locate this Scottish postcode. Check the code or use the map.')}}
+}
+</script></html>
