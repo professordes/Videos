@@ -1,0 +1,135 @@
+<!doctype html><html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Malaria landscapes • Ewan Cameron and collaborators</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#08151d;color:#e8f1f1;font:15px/1.5 system-ui}main{width:min(1140px,95%);margin:auto;padding:26px 0 60px}header,nav,.row,.bar,.pair,.controls,.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}small,.tag{font-size:11px;letter-spacing:2px;font-weight:700;color:#73e7d5}.tag{color:#ffd484;letter-spacing:1px}h1{font:normal clamp(37px,5vw,58px) Georgia;margin:6px 0 14px;letter-spacing:-1px}nav button{flex:1;white-space:nowrap}button{color:inherit;background:#142d39;border:1px solid #2c4854;border-radius:8px;padding:10px 15px;cursor:pointer;font:600 14px system-ui}button:hover{border-color:#7cead6}.active,#play{background:#77e3cd;color:#092426}h2{font-size:21px;margin:19px 0 3px}p{margin:4px 0 14px;color:#b5cbd2}article{background:#10242e;border:1px solid #24404b;border-radius:16px;padding:17px}label{flex:1;min-width:160px;color:#c5dade;font-size:14px}output{float:right;color:#ffdb93;font-weight:650}input{accent-color:#71e2cd;width:100%;margin:9px 0 0;cursor:pointer}.pair{align-items:start;margin:12px 0 6px}.panel{flex:1;min-width:0}canvas{display:block;width:100%;border-radius:9px;background:#081a24;cursor:crosshair}.bar{margin:0 2px 7px;font-weight:600}.bar b{font-size:19px;font-variant-numeric:tabular-nums}.legend{font-size:12px;color:#b4cbd2;justify-content:center}.scale{width:190px;height:8px;border-radius:5px;background:linear-gradient(90deg,#182556,#176395,#1db5ad,#b1dc78,#ffbe50,#fc6650,#b92260)}#readout{font-size:13px;color:#cee3e6;text-align:center;min-height:22px;margin-top:7px}#graph{height:138px;margin:8px 0 12px}.row input{flex:1;min-width:80px;margin:0}#when{font-weight:600;min-width:105px;text-align:center}details{margin:15px 0;color:#b5cbd2}summary{cursor:pointer;color:#ecf5f6;font-weight:600;margin-bottom:10px}a{color:#7de2d0}#metric{font-size:14px;color:#ffdb93}#units{color:#b4cbd2;font-size:13px}footer{font-size:13px;color:#91adb9} @media(max-width:680px){.pair{display:block}.panel+.panel{margin-top:12px}article{padding:11px}nav{gap:5px}nav button{font-size:12px;padding:10px 4px}.row input{order:5;flex-basis:100%}.controls{gap:6px}.bar b{font-size:16px}.legend{gap:6px}.scale{width:115px}button{padding:8px 10px}header{gap:2px}}
+</style>
+<main><header><small>EPIDEMIOLOGY &nbsp; / &nbsp; EWAN CAMERON &amp; COLLABORATORS</small><span class=tag>SYNTHETIC DATA · FICTIONAL REGION</span></header>
+<h1>Malaria landscapes</h1>
+<nav><button>01 &nbsp; Surveys</button><button>02 &nbsp; Coverage</button><button>03 &nbsp; Climate</button></nav>
+<h2 id=question></h2><p id=hint></p>
+<article>
+<div class=controls id=controls></div>
+<div class=pair>
+<div class=panel><div class=bar><span id=left></span><b style="color:#73e7d5" id=lval></b></div><canvas id=a width=720 height=432 aria-label="First prevalence map"></canvas></div>
+<div class=panel><div class=bar><span id=right></span><b style="color:#ffcf78" id=rval></b></div><canvas id=b width=720 height=432 aria-label="Comparison prevalence map"></canvas></div>
+</div>
+<div class=legend>Prevalence &nbsp; 0% <div class=scale></div> 60%+</div><div id=readout></div>
+<div class=bar><span id=units></span><span id=metric></span></div>
+<canvas id=graph aria-label="Time series, select a point to navigate"></canvas>
+<div class=row><button id=play>▶ Play</button><button id=restart>Reset</button><button id=step>Step ›</button><input aria-label="Simulation progress" id=seek type=range min=0><span id=when></span></div></article>
+<details><summary>Model, assumptions and interpretation</summary><div id=method></div></details>
+<a id=paper target=_blank rel=noopener></a><p id=context></p>
+<footer>Independent teaching illustrations. All geographic features, coefficients, intervention scenarios and outputs are invented. These examples do not reproduce the authors’ fitted models or provide public health estimates.</footer></main>
+<script>
+const $=s=>document.getElementById(s),{sin,cos,exp,hypot,round,max,min,abs}=Math,seq=(n,f)=>Array.from({length:n},(_,i)=>f(i)),pct=v=>(100*v).toFixed(1)+'%',pp=v=>(v>0?'+':'')+(100*v).toFixed(2)+' pp'
+const cases=[
+['How many surveys reveal a hotspot?','Watch the estimate fill in as surveys arrive. Try a very smooth map and see which pockets of high prevalence disappear.','Underlying prevalence','Survey estimate',[['People per survey',10,200,10,50,''],['Smoothing radius',3,25,1,9,'% of width']], 'Weiss et al. · The Lancet (2025) ↗','10.1016/S0140-6736(25)00038-8','The study mapped global malaria prevalence, incidence and mortality over 2000–22. Here the underlying surface is known, so we can measure reconstruction error directly.',
+'Each white ring marks a survey of n independent Bernoulli observations with the local probability p. Locations are sampled with probability proportional to synthetic population, using a fixed seed. At each pixel, the estimate is the weighted mean of observed proportions with weights exp(−d²/2h²), plus a prior of 15% with weight 0.12. The radius h is a fraction of map width. The prior fills unsampled areas. The graph shows population-weighted root mean squared error in percentage points. Adding a noisy survey can temporarily increase the error.'],
+['What happens when coverage lapses?','Compare uninterrupted protection with a temporary gap starting in month 13. Move the gap duration slider to see how long the curves take to converge.','Continuous coverage','Interrupted coverage',[['Usual coverage',0,100,5,80,'%'],['Relative loss',0,100,5,85,'%'],['Gap duration',1,24,1,12,' months']],'Symons et al. · The Lancet (2025) ↗','10.1016/S0140-6736(25)00805-0','The paper examined the potential impact of the US President’s Malaria Initiative in 2025. This example combines several types of protection into one hypothetical coverage variable.',
+'The monthly target prevalence is logistic(B + 0.6 sin(2πt/12 + 2x) − 1.65 C). Here B denotes background log odds, x is horizontal position and C is coverage. During the shaded interval, coverage in the right panel falls by the selected fraction. Each month prevalence moves 28% of the way towards its target. Both branches begin at the same state. The displayed gap is the right mean minus the left mean in percentage points.'],
+['How do extreme events change the picture?','Compare gradual ecological change with the same change plus temporary disruption to services. Watch the three shaded shock years and the recovery that follows.','Ecological change only','Ecology + disruption',[['Ecological shift',0,100,5,65,'%'],['Disruption strength',0,100,5,90,'%'],['Recovery time',1,6,1,2,' years']],'Symons et al. · Nature (2026) ↗','10.1038/s41586-025-10015-z','The paper separates ecological effects from disruptions associated with extreme weather in Africa. This fictional 25-year scenario illustrates that distinction without predicting future climate.',
+'The ecological log odds are B + e(t/25)(1.5 − 3y), where e is the selected shift as a fraction and y is vertical position from 0 to 1. The direction of change varies across the region. At years 5, 12 and 19, the second scenario adds a localised Gaussian pulse of peak log odds 2.2 times the selected strength. Each decays exponentially with the chosen e-folding time. The logistic function converts log odds to prevalence. Shock dates, locations and intensities are illustrative.']
+]
+const W=120,H=72,cells=[],index=new Int32Array(W*H).fill(-1),logistic=z=>1/(1+exp(-z)),gauss=(x,y,u,v,r)=>exp(-((x-u)**2+.36*(y-v)**2)/(2*r*r))
+let total=0
+for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+ const x=(i+.5)/W,y=(j+.5)/H,X=x-.5,Y=y-.5,theta=Math.atan2(Y,X),rad=hypot(X,Y)
+ if(rad>.443+.042*sin(3*theta)+.038*cos(5*theta)+.021*sin(11*theta)+.012*cos(23*theta)+.008*sin(39*theta)||gauss(x,y,.67,.38,.037)>.57)continue
+ let wet=exp(-((y-.53-.14*sin(8*x))**2)/.007),B=-2.45+1.65*wet+2.3*gauss(x,y,.29,.29,.09)+1.95*gauss(x,y,.73,.72,.095)+1.3*gauss(x,y,.5,.75,.055)+.28*sin(17*x+8*y)+.17*cos(27*y-15*x)
+ let pop=.18+2*gauss(x,y,.4,.56,.12)+3*gauss(x,y,.75,.57,.066)+1.4*gauss(x,y,.3,.29,.055)
+ total+=pop;index[j*W+i]=cells.length;cells.push({x,y,i,j,B,p:logistic(B),pop,cum:total})
+}
+let mode,t,end,timer,frames,sites,focus=-1,params,seed=811
+function random(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
+const vec=f=>Float32Array.from(cells,f),mean=a=>cells.reduce((s,c,i)=>s+c.pop*a[i],0)/total
+function simulate(){
+ params=cases[mode][4].map((s,i)=>{const v=+$('s'+i).value;$('o'+i).textContent=v+s[5];return v})
+ let [u,v,w]=params;frames=[];sites=[];seed=811
+ const truth=vec(c=>c.p),num=vec(()=>.018),den=vec(()=>.12)
+ let A=vec(c=>logistic(c.B-1.65*u/100)),D=A.slice()
+ for(let k=0;k<=end;k++){
+ let error=0
+ if(!mode){
+ const z=random()*total,s=cells.find(c=>c.cum>z);sites.push(s)
+ let obs=0;for(let h=0;h<200;h++){const r=random();if(h<u&&r<s.p)obs++}
+ A=truth;D=vec((c,i)=>{const weight=gauss(c.x,c.y,s.x,s.y,v/100);num[i]+=weight*obs/u;den[i]+=weight;const q=num[i]/den[i];error+=c.pop*(q-c.p)**2;return q})
+ }else if(mode===1){
+ const gap=k>=13&&k<13+w
+ function evolve(a,coverage){return vec((c,i)=>a[i]+.28*(logistic(c.B+.6*sin(k*Math.PI/6+2*c.x)-1.65*coverage)-a[i]))}
+ if(k){A=evolve(A,u/100);D=evolve(D,u/100*(gap?1-v/100:1))}
+ }else{
+ let base=c=>c.B+u/100*k/25*(1.5-3*c.y)
+ A=vec(c=>logistic(base(c)))
+ D=vec(c=>{let z=base(c);for(let [year,x,y] of [[5,.3,.33],[12,.66,.62],[19,.47,.57]])if(k>=year)z+=2.2*v/100*exp((year-k)/w)*gauss(c.x,c.y,x,y,.17);return logistic(z)})
+ }
+ frames.push({A,D,l:mean(A),r:mean(D),err:Math.sqrt(error/total)})
+ }
+ draw()
+}
+const colors=['182556','176395','1db5ad','b1dc78','ffbe50','fc6650','b92260'].map(c=>c.match(/../g).map(x=>parseInt(x,16)))
+const palette=seq(601,i=>{let j=min(5,Math.floor(i/100));return 'rgb('+colors[j].map((x,k)=>round(x+(colors[j+1][k]-x)*(i/100-j))).join(',')+')'})
+function map(id,vals){
+ const ctx=$(id).getContext('2d')
+ ctx.fillStyle='#081a24';ctx.fillRect(0,0,720,432)
+ ctx.fillStyle='#18303a'
+ for(let y=12;y<432;y+=24)for(let x=12;x<720;x+=24)ctx.fillRect(x,y,2,2)
+ cells.forEach(({i,j},m)=>{ctx.fillStyle=palette[min(600,round(1000*vals[m]))];ctx.fillRect(i*6,j*6,6,6)})
+ ctx.beginPath()
+ for(let m=0;m<cells.length;m++){
+ const {i,j}=cells[m],x=i*6,y=j*6,r=j*W+i
+ for(let [adj,sx,sy,ex,ey] of [[index[r-1],x,y,x,y+6],[index[r-W],x,y,x+6,y]]){
+ if(adj>=0&&Math.floor(vals[m]*10)!==Math.floor(vals[adj]*10)){ctx.moveTo(sx,sy);ctx.lineTo(ex,ey)}}
+ }
+ ctx.strokeStyle='#08152544';ctx.lineWidth=1.15;ctx.stroke()
+ function ring(s,r){ctx.beginPath();ctx.arc(s.x*720,s.y*432,r,0,2*Math.PI);ctx.strokeStyle='#08151d';ctx.lineWidth=4;ctx.stroke();ctx.strokeStyle='white';ctx.lineWidth=2;ctx.stroke()}
+ if(!mode&&id==='b')sites.slice(0,t+1).forEach((s,i)=>ring(s,i===t?9:4))
+ if(focus>=0)ring(cells[focus],12)
+}
+const teal='#73e7d5',amber='#ffcf78'
+function graph(){
+ let g=$('graph'),width=g.clientWidth;g.width=2*width;g.height=276
+ let c=g.getContext('2d');c.scale(2,2);c.font='12px system-ui'
+ const X=k=>40+(width-54)*k/end,peak=Math.ceil(100*max(...frames.map(f=>mode?max(f.l,f.r):f.err))/4)*4,Y=a=>109-92*a*100/peak
+ c.fillStyle='#ed9e6524'
+ if(mode===1)c.fillRect(X(12.5),10,X(12.5+params[2])-X(12.5),99)
+ if(mode===2)for(let k of [5,12,19])c.fillRect(X(k-.5),10,X(k+.5)-X(k-.5),99)
+ c.fillStyle='#a5bdc6';c.textAlign='right'
+ for(let j=0;j<=4;j++){let y=109-23*j;c.fillText(peak*j/4+(mode?'%':''),34,y+4);c.fillRect(40,y,width-54,.25)}
+ c.textAlign='center'
+ for(let i=0;i<=end;i+=(mode===1?12:mode===2?5:20)){c.fillText(i+(mode?0:1),X(i),128)}
+ c.strokeStyle='#d7eeec';c.beginPath();c.moveTo(X(t),8);c.lineTo(X(t),110);c.stroke()
+ function curve(key,color){
+ c.strokeStyle=c.fillStyle=color;c.lineWidth=2.3
+ for(let [last,opacity] of [[end,.26],[t,1]]){c.globalAlpha=opacity;c.beginPath();for(let k=0;k<=last;k++)c.lineTo(X(k),Y(frames[k][key]));c.stroke()}
+ c.globalAlpha=1;c.beginPath();c.arc(X(t),Y(frames[t][key]),4,0,7);c.fill()}
+ if(mode){curve('l',teal);curve('r',amber)}else curve('err',teal)
+}
+function draw(){
+ let f=frames[t];$('lval').textContent=pct(f.l);$('rval').textContent=pct(f.r);$('seek').value=t
+ $('when').textContent=['Survey ','Month ','Year '][mode]+(t+(mode?0:1))+' / '+(end+(mode?0:1))
+ $('metric').textContent=mode?'Gap '+pp(f.r-f.l):'RMSE '+(100*f.err).toFixed(2)+' pp'
+ graph();maps()
+}
+function maps(){
+ const f=frames[t];map('a',f.A);map('b',f.D)
+ $('readout').textContent=focus<0?'Map values above are population means. Tap either map to compare a location.':'Selected location   •   '+pct(f.A[focus])+'   vs   '+pct(f.D[focus])+'   ('+pp(f.D[focus]-f.A[focus])+')'
+}
+function pause(){clearInterval(timer);timer=null;$('play').textContent='▶ Play'}
+function move(k){pause();t=min(end,max(0,k));draw()}
+function choose(i){
+ pause();mode=i;end=[80,48,25][i];t=[11,20,12][i];focus=-1
+ const [title,hint,l,r,sliders,paper,doi,description,method]=cases[i]
+ document.querySelectorAll('nav button').forEach((b,j)=>{b.onclick=()=>choose(j);b.className=i===j?'active':''})
+ $('question').textContent=title;$('hint').textContent=hint;$('left').textContent=l;$('right').textContent=r
+ $('paper').textContent=paper;$('paper').href='https://doi.org/'+doi;$('context').textContent=description
+ $('method').textContent=method+' The common baseline is a synthetic landscape of smooth hotspots and a meandering high-prevalence strip. Population weights are fixed throughout. Colours saturate at 60%. pp means percentage points. Faint lines show the remaining trajectory.'
+ $('units').textContent=['Estimation error (pp) · surveys','Mean prevalence · months','Mean prevalence · years'][i]
+ $('controls').innerHTML=sliders.map(([label,a,b,step,v],j)=>`<label>${label}<output id=o${j}></output><input type=range id=s${j} min=${a} max=${b} step=${step} value=${v}></label>`).join('')
+ $('controls').oninput=simulate;$('seek').max=end;simulate()
+}
+$('seek').oninput=e=>move(+e.target.value)
+$('restart').onclick=()=>move(0);$('step').onclick=()=>move((t+1)%(end+1))
+$('play').onclick=()=>{if(timer)return pause();if(t===end)move(0);$('play').textContent='Ⅱ Pause';timer=setInterval(()=>{t++;draw();if(t===end)pause()},[160,280,480][mode])}
+$('graph').onclick=e=>move(round((e.offsetX-40)/($('graph').clientWidth-54)*end))
+for(let id of ['a','b'])$(id).onpointerdown=e=>{let p=$(id).getBoundingClientRect();focus=index[Math.floor((e.clientY-p.top)/p.height*H)*W+Math.floor((e.clientX-p.left)/p.width*W)]??-1;maps()}
+window.onresize=graph;choose(0)
+</script></html>
