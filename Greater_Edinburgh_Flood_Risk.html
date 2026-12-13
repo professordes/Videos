@@ -10,6 +10,7 @@ button{font-weight:600}button:hover,button.active{color:white;background:#086c70
 .row{display:flex;gap:6px;align-items:center}.row>*{flex:1}form input{width:65%;cursor:text}form button{flex:none!important}select{width:100%;margin:5px 0}label{display:block;margin:6px 0}input{accent-color:#087e80}i{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 6px 0 2px}
 #map{flex:1;background:#dbebf1}#status{font-size:13px;background:#eaf5f5;padding:11px 18px;color:#18515a}summary{cursor:pointer;font-weight:bold}table{width:100%;border-collapse:collapse;font-size:13px}td{border-bottom:1px solid #e4ebee;padding:4px 0}td:last-child{text-align:right;font-weight:bold}b.big{font:28px Georgia;color:#086c70}.leaflet-popup-content{min-width:210px;color:#122f47;font:13px/1.4 system-ui}.leaflet-container .leaflet-control-attribution{font-size:10px}#key{display:flex;margin:12px 0}#key span{flex:1;text-align:center;border-top:9px solid;padding-top:4px;font-size:12px}#detail{display:none}
 @media(max-width:680px){body{flex-direction:column-reverse}aside{width:100%;height:40%;border-radius:13px 13px 0 0}header,section{padding:10px 14px}h1{font-size:20px;margin:0 0 6px}strong{display:none}#status{padding:6px 14px}select,input,button{font-size:16px;padding:5px}}
+.street-base{filter:saturate(.24) contrast(.91) brightness(1.06)}
 </style>
 <aside><header><strong>FLOOD RISK &nbsp; / &nbsp; SCOTLAND</strong><h1>Greater Edinburgh</h1>
 <form class="row" id="find"><input id="pc" required placeholder="Scottish postcode" aria-label="Scottish postcode"><button>Locate</button></form>
@@ -44,8 +45,10 @@ if(!window.L){say('Map library unavailable. Check your connection. Council data 
 else {
 const map=L.map('map',{minZoom:4,maxZoom:18,zoomControl:false,zoomSnap:0.25,zoomDelta:1});
 L.control.zoom({position:'topright'}).addTo(map);L.control.scale({imperial:false}).addTo(map);
-const tiles=L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',{subdomains:'abcd',maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · © <a href="https://carto.com/attributions">CARTO</a> · ONS · © SEPA 2025'}).addTo(map);
-tiles.once('tileerror',()=>{map.removeLayer(tiles);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors · ONS · © SEPA 2025'}).addTo(map)});
+const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+  maxZoom:19,className:'street-base',
+  attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ONS · © SEPA 2025'
+}).addTo(map);
 const spots=[['Water of Leith · Stockbridge',55.9586,-3.2105],['Leith Shore',55.977,-3.17],['Portobello',55.953,-3.111],['Musselburgh · Esk',55.944,-3.054],['Cramond',55.98,-3.3],['Heriot-Watt · Riccarton',55.91,-3.322],['Queensferry',55.99,-3.398],['Dalkeith',55.895,-3.068],['Livingston',55.89,-3.52],['Haddington',55.956,-2.778]];
 const places=[...(city?spots:[]),...D.map(d=>[d[0],d[9],d[10]])];
 places.forEach((d,i)=>$('jump').add(new Option(d[0],i)));$('jump').onchange=()=>{if($('jump').value!=='')map.setView(places[$('jump').value].slice(1),14);$('jump').value=''};
