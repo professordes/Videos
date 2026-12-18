@@ -1,0 +1,121 @@
+<!doctype html><html lang="en"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Five charges in four dimensions</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#060f1c;color:#e9f3ff;font:14px system-ui,sans-serif}main{width:min(1160px,97%);margin:18px auto}header,nav,footer,.row{display:flex;align-items:center;flex-wrap:wrap;gap:12px}header,footer,.row{justify-content:space-between}h1{font:normal clamp(26px,3vw,40px) Georgia;margin:4px 0 10px}small,summary{color:#86e6cf;text-transform:uppercase;font-weight:650;font-size:11px;letter-spacing:1.6px}section,nav,footer,details{background:#0d2033;border-radius:12px}nav,footer,details{padding:11px 16px}button,select{border:0;background:#203a52;color:#ecf5ff;cursor:pointer;border-radius:7px;font:inherit;padding:7px 11px}button:hover{background:#31516b}#play{min-width:74px;background:#83e6cb;color:#082337}input{accent-color:#70e4c5;cursor:pointer;vertical-align:middle}#seek{min-width:70px;flex:1}#shift{width:105px}output,.mono{color:#94e9d6;font:14px ui-monospace,monospace}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}section{min-width:0;overflow:hidden}section .row{padding:12px 16px 0}section strong{font-weight:550;font-size:16px}section span{font-size:12px;color:#a4c1db}canvas{width:100%;display:block}canvas:not(#plane){cursor:grab;touch-action:none}canvas:active{cursor:grabbing}p{line-height:1.55;color:#c0d1e3}#hint{margin:9px 4px}summary{cursor:pointer}#checks{padding:12px 6px;color:#a8c4d8}label{white-space:nowrap}#time{min-width:75px}a{color:#92dcec}
+@media(max-width:760px){.grid{grid-template-columns:1fr}nav{gap:8px}section .row{padding:10px 10px 0}body{font-size:13px}section strong{font-size:14px}section span{font-size:11px}}
+</style>
+<main><header><div><small>Quadrupole dynamics　 /　 SO(4)</small><h1>Five charges in four dimensions</h1></div><button id="reset">Restore defaults</button></header>
+<nav><select id="preset" aria-label="Initial geometry"><option value="original">Original five charges</option><option value="pentagon">Regular pentagon</option></select>
+<select id="kernel" aria-label="Area potential"><option value="r">1 / (1 + A²)</option><option value="g">exp(−A²)</option></select>
+<label>Shift y₁ <input id="shift" type="range" min="-.5" max=".5" step=".01" value="0"> <output id="shiftVal"></output></label>
+<label>Trail <select id="trail"><option value="0">Off</option><option value="150">Short</option><option value="440" selected>2.2 units</option><option value="2000">Full</option></select></label>
+<button id="view">Reset views</button></nav>
+<p id="hint"></p>
+<div class="grid">
+<section><div class="row"><strong>01　Centred planar motion</strong><span id="field">Five equal charges</span></div><canvas id="plane"></canvas></section>
+<section><div class="row"><strong>02　Rotating 4-simplex</strong><span>3D projection · drag to turn</span></div><canvas id="simplex"></canvas></section>
+<section><div class="row"><strong style="color:#65ebc6">03　Self-dual spin J₊</strong><span>Drag to turn</span></div><canvas id="plus"></canvas></section>
+<section><div class="row"><strong style="color:#ffb474">04　Anti-self-dual spin J₋</strong><span>Drag to turn</span></div><canvas id="minus"></canvas></section>
+</div>
+<footer><button id="play">Pause</button><button id="start" aria-label="Restart">↺</button><input id="seek" type="range" min="0" max="2000" value="0" aria-label="Time"><output id="time"></output><select id="speed" aria-label="Playback rate"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select><label><input type=checkbox id="repeat" checked> Loop</label><button id="save">CSV ↓</button></footer>
+<div class="row" id="checks"></div>
+<details><summary>Reading the four panels</summary>
+<p>The five equally charged points have Hamiltonian H = Σ f(Aᵢⱼₖ), summed over the ten unordered triples. A is twice the signed triangle area. Each triple contributes f′(A)(rₖ − rⱼ) to ṙᵢ, and cyclically. With centred columns X and Y the three independent components of their Gram matrix G are constant. The radius of either spin is √det(G)/2.</p>
+<p><b>01 → 02.</b> The same labels and colours track each charge. An orthonormal frame U in the centred five-dimensional label space starts with the two Gram–Schmidt directions of X and Y. The other two directions complete the frame. All four columns obey the same skew evolution as X and Y. The five rows of U are a regular 4-simplex of edge √2. Panel 02 drops its fourth coordinate before the camera projection. Edges can shorten on screen. This choice of hidden axes is one possible lift. To recover panel 01, retain the first two columns of U and multiply by the initial triangular scale and shear matrix.</p>
+<p><b>03 → 04.</b> In a fixed Helmert basis form L = X ∧ Y. The self-dual and anti-self-dual parts specify an oriented plane. They omit the rotation within that plane. The white point marks the spin tip, the bright line is the near side of its path and the dim line is on the far side. Drag either sphere to change the viewing angle. Component values use fixed axes.</p>
+<p>Try the exact pentagon and then set the shift to 0.05. The exact polygon rotates with fixed spins. The shift moves vertex 1 before recentring. The displayed diagnostics are absolute errors since the initial frame. Integration uses fourth-order Runge–Kutta with step 0.00125. The CSV contains centred positions, the full frame, both spins, energy and the three independent moments at intervals of 0.005.</p>
+<p>Related work · <a href="https://arxiv.org/abs/2508.14322">Zane and Lucas, Quadrupole-conserving dynamics in the non-commutative plane</a>.</p></details></main>
+<script>
+const $=id=>document.getElementById(id),N=2000,pi=Math.PI,colors=['#ff9671','#f6d16c','#75e7c1','#78c8ff','#bf9bff'],dot=(x,y)=>x.reduce((s,v,i)=>s+v*y[i],0),norm=x=>Math.sqrt(dot(x,x)),arr=(n,f)=>Array.from({length:n},(_,i)=>f(i));
+const B=arr(4,j=>arr(5,i=>(i<=j?1:i===j+1?-j-1:0)/Math.sqrt((j+1)*(j+2))));
+let series=[],gauss=false,pos=0,active=true,dirty=true,last=0,cams,scale,C;
+const col=(y,j)=>arr(5,i=>y[6*i+j]);
+function det(m){if(m.length===1)return m[0][0];return m[0].reduce((s,x,j)=>s+(-1)**j*x*det(m.slice(1).map(r=>r.filter((_,k)=>k!==j))),0)}
+function initial(){
+ let shift=Number($('shift').value),regular=$('preset').value==='pentagon';$('shiftVal').textContent=shift.toFixed(2);gauss=$('kernel').value==='g';
+ $('hint').textContent=regular?(shift===0?'The pentagon turns while both spins stay fixed. Shift the first vertex to disturb this symmetry.':'A displaced vertex changes the oriented plane. Set the shift to zero to recover pure rotation.'):'Compare each numbered charge with the matching simplex vertex. Try the regular pentagon to isolate rotation within a fixed plane.';
+ let p=regular?arr(5,i=>[Math.cos(2*pi*i/5),Math.sin(2*pi*i/5)]):[[-1,-.5],[.25,-.8],[.95,.35],[-.45,1],[.25,.1]];p[0][1]+=shift;
+ let xy=arr(2,k=>{let mean=p.reduce((a,r)=>a+r[k]/5,0);return p.map(r=>r[k]-mean)}),U=[];
+ for(let x of [...xy,...B]){let v=x.slice();for(let w=0;w<2;w++)for(let e of U){let a=dot(e,v);v=v.map((z,i)=>z-a*e[i])}
+ let m=norm(v);if(m>1e-8)U.push(v.map(z=>z/m));if(U.length===4)break}
+ if(det(B.map(b=>U.map(u=>dot(b,u))))<0)U[3]=U[3].map(v=>-v);
+ C=U.slice(0,2).map(u=>xy.map(v=>dot(u,v)));
+ return Float64Array.from(arr(5,i=>[...xy,...U].map(v=>v[i])).flat())
+}
+function rhs(y,energy=false){
+ let d=new Float64Array(30),E=0;
+ for(let i=0;i<18;i+=6)for(let j=i+6;j<24;j+=6)for(let k=j+6;k<30;k+=6){
+ let A=(y[j]-y[i])*(y[k+1]-y[i+1])-(y[j+1]-y[i+1])*(y[k]-y[i]),f=gauss?Math.exp(-A*A):1/(1+A*A),g=-2*A*(gauss?f:f*f);E+=f;
+ for(let h=0;h<6;h++){d[i+h]+=g*(y[k+h]-y[j+h]);d[j+h]+=g*(y[i+h]-y[k+h]);d[k+h]+=g*(y[j+h]-y[i+h])}}
+ return energy?E:d
+}
+function advance(y){
+ const h=.00125,u=rhs(y),v=rhs(y.map((x,i)=>x+h*u[i]/2)),w=rhs(y.map((x,i)=>x+h*v[i]/2)),z=rhs(y.map((x,i)=>x+h*w[i]));
+ return y.map((x,i)=>x+h*(u[i]+2*v[i]+2*w[i]+z[i])/6)
+}
+function measure(y){
+ let x=col(y,0),v=col(y,1),X=B.map(b=>dot(b,x)),Y=B.map(b=>dot(b,v)),L=(i,j)=>X[i]*Y[j]-X[j]*Y[i];
+ let J=[1,-1].map(s=>arr(3,i=>(L((i+1)%3,(i+2)%3)+s*L(i,3))/2));
+ let G=[dot(x,x),dot(x,v),dot(v,v)],R=Math.sqrt(G[0]*G[2]-G[1]**2)/2;
+ return {y,J,G,R,E:rhs(y,true)}
+}
+function init(){
+ let y=initial();series=[];let bound=1.3;
+ for(let i=0;i<=N;i++){series.push(measure(y));for(let j=0;j<30;j+=6)bound=Math.max(bound,Math.abs(y[j]),Math.abs(y[j+1]));if(i<N)for(let r=0;r<4;r++)y=advance(y)}
+ scale=137/bound;restart()
+}
+const canv=['plane','simplex','plus','minus'].map(id=>{let c=$(id);c.width=1200;c.height=640;return c});
+function views(){cams=[[0,0],[.66,.31],[.4,-.32],[.4,-.32]];dirty=true}
+function camera(n){let [a,b]=cams[n],c=Math.cos(a),s=Math.sin(a),u=Math.cos(b),v=Math.sin(b);
+ return ([x,y,z])=>[c*x+s*z,s*v*x+u*y-c*v*z,-s*u*x+v*y+c*u*z]}
+function draw(n,k){
+ let c=canv[n].getContext('2d');c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,600,320);c.lineJoin='round';c.lineCap='round';
+ const line=(p,q,col,w=1)=>{c.beginPath();c.moveTo(...p.slice(0,2));c.lineTo(...q.slice(0,2));c.strokeStyle=col;c.lineWidth=w;c.stroke()};
+ function ball(p,r,fill,border){c.beginPath();c.arc(p[0],p[1],r,0,2*pi);c.fillStyle=fill;c.fill();if(border){c.strokeStyle=border;c.lineWidth=1.2;c.stroke()}}
+ function text(str,x,y,color='#afc4d9',size=14,align='left'){c.textAlign=align;c.textBaseline='middle';c.font=size+'px ui-monospace,monospace';c.fillStyle=color;c.fillText(str,x,y)}
+ let first=Math.max(0,k-Number($('trail').value)),rot=camera(n),r=series[k];
+ if(n<2){
+ let vertex=(t,j)=>{let y=series[t].y,i=6*j;if(!n)return [300+scale*y[i],160-scale*y[i+1],0];
+ let [x,b,z]=rot(y.subarray(i+2,i+5));return [300+155*x,160-155*b,z]};
+ if(!n){for(let i=-3;i<=3;i++){let f=i?'#193348':'#355269';line([300+i*scale,10],[300+i*scale,308],f);line([34,160+i*scale],[566,160+i*scale],f)}
+ text('1',300+scale,174);text('1',282,160-scale)}
+ let points=arr(5,j=>vertex(k,j));
+ if(n)for(let i=0;i<5;i++)for(let j=0;j<i;j++)line(points[i],points[j],'#6b95b7',1.35);
+ for(let j=0;j<5;j++){let p=vertex(first,j);for(let t=first+1;t<=k;t++){let q=vertex(t,j);line(p,q,colors[j],1.7);p=q}}
+ for(let i of [0,1,2,3,4].sort((i,j)=>points[i][2]-points[j][2])){let p=points[i];ball(p,11+1.5*p[2],colors[i],'#ffffff');text(i+1,p[0],p[1]+.6,'#05131f',14,'center')}
+ }else{
+ let color=n===2?'#65ebc6':'#ffb474',R=series[0].R,O=[275,160],rad=139;
+ function project(p){let [x,y,z]=rot(p);return [O[0]+rad*x,O[1]-rad*y,z]}
+ let glow=c.createRadialGradient(227,116,1,275,160,rad);glow.addColorStop(0,'#244b67');glow.addColorStop(1,'#0a1c30');ball(O,rad,glow,'#6085a3');
+ function mesh(fn){let p=project(fn(0));for(let i=1;i<=72;i++){let b=project(fn(i*pi/36));if(b[2]>=0)line(p,b,'#436882',.8);p=b}}
+ for(let h=-.75;h<1;h+=.25){let l=Math.sqrt(1-h*h);mesh(t=>[l*Math.cos(t),h,l*Math.sin(t)])}
+ for(let i=0;i<8;i++){let a=i*pi/8;mesh(t=>[Math.cos(t)*Math.cos(a),Math.sin(t),Math.cos(t)*Math.sin(a)])}
+ let tip=t=>project(series[t].J[n-2].map(x=>x/R)),p=tip(first);
+ for(let t=first+1;t<=k;t++){let b=tip(t);line(p,b,b[2]<0?'#6d89a4':color,b[2]<0?1.6:2.8);p=b}
+ line(O,p,color,2.4);ball(O,3,'#fff');ball(p,6,'white',color);
+ text('COMPONENTS',455,87,'#9ab4cd',12);
+ r.J[n-2].forEach((v,i)=>text('xyz'[i]+'  '+(v>=0?'+':'')+v.toFixed(4),455,115+25*i,color,15));
+ text(p[2]>=0?'Near side':'Far side',455,207,'#abc4da',13);
+ }}
+function render(){
+ let k=Math.round(pos),r=series[k],s=series[0];
+ for(let i=0;i<4;i++)draw(i,k);
+ $('seek').value=k;$('time').textContent='t = '+(k/200).toFixed(3);
+ let err=Math.hypot(...r.G.map((v,i)=>(v-s.G[i])*(i===1?Math.SQRT2:1)));
+ $('checks').innerHTML=[['Radius',s.R.toFixed(6)],['|ΔH|',Math.abs(r.E-s.E).toExponential(2)],['‖ΔG‖ꜰ',err.toExponential(2)],['Max radius error',Math.max(...r.J.map(j=>Math.abs(norm(j)-s.R))).toExponential(2)]].map(([x,v])=>'<span>'+x+'　<output>'+v+'</output></span>').join('')
+}
+canv.forEach((c,n)=>{if(!n)return;let drag=null;c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,...cams[n]]};c.onpointermove=e=>{if(drag){cams[n]=[drag[2]+.012*(e.clientX-drag[0]),drag[3]+.012*(e.clientY-drag[1])];dirty=true}};c.onlostpointercapture=()=>drag=null});
+function play(v){active=v;$('play').textContent=v?'Pause':'Play';last=performance.now()}
+function restart(){pos=0;dirty=true;last=performance.now()}
+$('start').onclick=()=>{restart();play(true)};$('play').onclick=()=>{if(pos>=N)restart();play(!active)};
+$('seek').oninput=()=>{play(false);pos=+$('seek').value;dirty=true};
+$('view').onclick=views;$('trail').onchange=()=>dirty=true;
+$('reset').onclick=()=>{$('preset').value='original';$('kernel').value='r';$('shift').value=0;$('trail').value=440;$('speed').value=1;$('repeat').checked=true;views();init();play(true)};
+$('preset').onchange=()=>{$('shift').value=0;init();play(true)};
+$('shift').oninput=()=>$('shiftVal').textContent=(+$('shift').value).toFixed(2);$('shift').onchange=$('kernel').onchange=()=>{init();play(true)};
+$('save').onclick=()=>{
+ let head=['t',...arr(5,i=>['x'+(i+1),'y'+(i+1),...arr(4,j=>'U'+(i+1)+(j+1))]).flat(),'Jplus_x','Jplus_y','Jplus_z','Jminus_x','Jminus_y','Jminus_z','H','Gxx','Gxy','Gyy'];
+ let csv=[head.join(','),...series.map((r,i)=>[i/200,...r.y,...r.J.flat(),r.E,...r.G].join(','))].join('\n');
+ let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));link.download='Five_Charges_'+$('preset').value+'_'+$('kernel').value+'_'+$('shift').value+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)};
+function tick(t){if(active&&t-last>=25){pos+=Math.min(80,t-last)*.1*Number($('speed').value);last=t;if(pos>=N){if($('repeat').checked)pos=0;else{pos=N;play(false)}}dirty=true}if(dirty){render();dirty=false}requestAnimationFrame(tick)}
+views();init();requestAnimationFrame(tick)
+</script></html>
