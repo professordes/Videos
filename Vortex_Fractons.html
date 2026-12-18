@@ -1,0 +1,114 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Vortices &amp; fractons</title>
+<style>
+*{box-sizing:border-box}body{background:#06111d;color:#eef6ff;margin:0;font:15px system-ui,sans-serif}main{max-width:1210px;width:96%;margin:24px auto}small,summary{font-size:11px;letter-spacing:1.8px;font-weight:650;color:#87e6cf}h1,h2{font:normal 40px Georgia;margin:6px 0 16px}h2{font-size:24px}nav,footer,.row,.legend{display:flex;flex-wrap:wrap;align-items:center;gap:9px}button,select{font:inherit;background:#193047;border:none;color:#dcecfa;border-radius:7px;padding:9px 13px;cursor:pointer}button:hover{background:#2c4963}button.active,#play{color:#071829;background:#86ebd3}article{display:grid;grid-template-columns:minmax(0,1fr) 308px;gap:16px;margin:16px 0}section,aside,details{background:#102235;border-radius:12px;overflow:hidden}aside,details{padding:19px}canvas{display:block;width:100%;background:#081828}footer,.legend{padding:12px 16px;justify-content:space-between}.legend{font-size:13px}input{accent-color:#82ebd3;cursor:pointer;vertical-align:middle}input[type=range]{min-width:56px;flex:1}aside input[type=range]{width:100%;margin:10px 0 16px}.row{justify-content:space-between}output,#stamp,.mono{font:14px ui-monospace,monospace;color:#a0f1df}p{line-height:1.5;color:#c3d5e7}hr{border:none;border-bottom:1px solid #30455a;margin:15px 0}.metric{display:flex;justify-content:space-between;align-items:center;line-height:2}a{color:#88dfef}summary{cursor:pointer}.legend span{white-space:nowrap}#plot{background:#0b1a2b;border-radius:6px;margin-top:9px}#hint{font-size:13px;color:#a7c4d7}#play{min-width:74px}
+@media(max-width:920px){article{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr;gap:18px}hr{display:none}body{font-size:14px}}@media(max-width:570px){aside{display:block}h1{font-size:33px}button,select{padding:7px;font-size:13px}.legend{font-size:12px}}
+</style><main>
+<small>PLANAR HYDRODYNAMICS　 /　 MULTIPOLE CONSERVATION</small><h1>Vortices &amp; fractons</h1>
+<nav id="tabs"><button class="active">Driven collision</button><button>Dipole scattering</button><button>Single vortex</button><button>Opposite signs</button><button>Like signs</button></nav>
+<article><section>
+<div class="legend"><span style="color:#ffab76">+　Anticlockwise</span><span style="color:#67deff">−　Clockwise</span><span id="frame"></span></div>
+<canvas width=1200 height=800 id="view"></canvas>
+<footer><button id="play">Pause</button><button id="reset" aria-label="Restart">↺</button><input id="seek" type=range min=0 max=800 step=1 value=0 aria-label="Time"><span id="stamp"></span><select id="speed" aria-label="Speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select></footer>
+<div class="legend"><label><input type=checkbox checked id="streams"> Streamlines</label><label><input type=checkbox checked id="dots"> Tracers</label><label><input type=checkbox checked id="trails"> Paths</label><label><input type=checkbox checked id="links"> Dipoles</label></div>
+</section><aside><div><h2 id="title"></h2>
+<div id="controls"><div id="strainBox"><div class="row"><label for="strain">Strain rate s</label><output id="sval"></output></div><input id="strain" type=range min=0 max=.4 step=.01 value=.30></div>
+<div id="offsetBox"><div class="row"><label for="offset">Impact offset b</label><output id="oval"></output></div><input id="offset" type=range min=-3 max=3 step=.1 value=0></div>
+<div id="gapBox"><div class="row"><label for="gap">Pair spacing d</label><output id="gval"></output></div><input id="gap" type=range min=1 max=2.4 step=.1 value=1.6></div></div>
+<p id="why"></p><div id="hint"></div></div><div><hr><small>GLOBAL MOMENTS</small>
+<div class="metric">Charge Q <output id="charge"></output></div><div class="metric">Dipole D <output id="dip"></output></div><div class="metric">Trace I <output id="trace"></output></div>
+<canvas width=540 height=160 id="plot"></canvas><p style="margin:6px 0;font-size:13px" id="key"></p><div id="error" class="mono"></div></div></aside></article>
+<details><summary>MODEL, CONTROLS AND THE FRACTON CONNECTION</summary>
+<p>Vorticity plays the role of signed charge. For qᵢ = Γᵢ/(2π), this model evolves each centre by the velocities of the others, qⱼ ẑ × (rᵢ − rⱼ) / (|rᵢ − rⱼ|² + a²). The velocity is regularised at radius a. Colour shows signed vorticity on an asinh scale. White dots are passive particles. Pale curves are short instantaneous streamlines. Dashed segments join opposite signs, using the shorter total pairing in the scattering experiment. These indicate geometry, not permanent bonds.</p>
+<p>In the absence of imposed flow, Q = Σqᵢ, D = Σqᵢrᵢ and I = Σqᵢ|rᵢ|² are conserved. They are moments of the discrete strengths. For a neutral pair D fixes the separation vector. Writing R for its midpoint gives I = 2R·D, so its velocity must be perpendicular to D. With four vortices only the total moments constrain the encounter. This illustrates the mobility restrictions of a traceless scalar-charge fracton theory.</p>
+<p>In the driven experiment two clouds of 37 elements have strengths ±0.65 in total per cloud and a = 0.19. The imposed flow (−sx, sy) gives Ḋ = (−sDₓ, sDᵧ). The camera follows the mean position, and streamlines and particles use that translating frame. Moments use laboratory coordinates. Reflection symmetry keeps I near zero here, although general strain need not conserve it. At s = 0 finite clouds can still deform. Contact is close approach and deformation without viscous annihilation. Other experiments use a = 0.24 and |q| = 1 per vortex.</p>
+<p>Each change of parameters recomputes 800 fourth-order Runge–Kutta steps. Time and length are dimensionless. Scrubbing time reseeds the tracers. The plot covers the complete run, with a white cursor marking the current time. The residual compares D with its predicted value. See <a href="https://doi.org/10.1038/s42005-021-00540-4" target="_blank" rel="noopener">Doshi &amp; Gromov, Vortices as fractons (2021)</a>.</p></details></main>
+<script>
+const $=id=>document.getElementById(id),ctx=$('view').getContext('2d'),chart=$('plot').getContext('2d'),PI=Math.PI;
+const buf=document.createElement('canvas'),W=151,H=101;buf.width=W;buf.height=H;
+const bc=buf.getContext('2d'),im=bc.createImageData(W,H),U=new Float32Array(W*H),V=U.slice();
+let mode=0,historyP,centres,metrics,q,a,s,T,L,step=0,last=0,playing=true,particles=[],dirty=true;
+const names=['Two approaching cores','Partner exchange','Restricted motion','A mobile dipole','A rotating pair'];
+const why=['The strain pushes the cores together. Their separation shrinks because the applied flow changes the dipole moment.','Two neutral dipoles approach. At zero offset they exchange partners and emerge at right angles. The total dipole remains fixed.','A single charge cannot move on its own while conserving its dipole moment. The surrounding fluid still circulates.','The separation vector is fixed. Conservation of the trace I permits translation only perpendicular to that vector.','The centre of circulation and separation stay fixed. The vortices can still rotate about their midpoint.'];
+const hints=['Set s to zero to remove the compression.','Change b to break the mirror symmetry.','Watch the white tracers orbit the fixed centre.','Reduce d to see a faster dipole.','The period is π(d² + a²) in these units.'];
+function vel(x,y,p){
+ let u=-s*x,v=s*y,w=0;
+ for(let j=0;j<q.length;j++){let dx=x-p[2*j],dy=y-p[2*j+1],r=1/(dx*dx+dy*dy+a*a),b=q[j]*r;u-=b*dy;v+=b*dx;w+=2*a*a*b*r}
+ return [u,v,w]
+}
+function rhs(p){let f=new Float64Array(p.length);for(let i=0;i<p.length;i+=2){let v=vel(p[i],p[i+1],p);f[i]=v[0];f[i+1]=v[1]}return f}
+function next(p){let h=T/800,k=rhs(p),l=rhs(p.map((x,i)=>x+h*k[i]/2)),m=rhs(p.map((x,i)=>x+h*l[i]/2)),n=rhs(p.map((x,i)=>x+h*m[i]));return p.map((x,i)=>x+h*(k[i]+2*l[i]+2*m[i]+n[i])/6)}
+function init(){
+ let d=+$('gap').value,b=+$('offset').value,p=[];s=mode===0?+$('strain').value:0;a=mode===0?.19:.24;
+ $('strainBox').hidden=mode!==0;$('offsetBox').hidden=mode!==1;$('gapBox').hidden=mode===0||mode===2;
+ $('sval').textContent=s.toFixed(2);$('oval').textContent=b.toFixed(1);$('gval').textContent=d.toFixed(1);
+ $('title').textContent=names[mode];$('why').textContent=why[mode];$('hint').textContent=hints[mode];$('frame').textContent=mode?'Lab frame':'Translating frame';
+ if(!mode){q=[];for(let sign of [1,-1])for(let r=0;r<=3;r++)for(let j=0;j<Math.max(1,6*r);j++){
+ let f=2*PI*j/Math.max(1,6*r);p.push(sign*(-3+.16*r*Math.cos(f)),.16*r*Math.sin(f));q.push(sign*.65/37)}T=8}
+ if(mode===1){p=[-3.8,(b+d)/2,-3.8,(b-d)/2,3.8,(-b+d)/2,3.8,(-b-d)/2];q=[1,-1,-1,1];T=8*d}
+ if(mode===2){p=[0,0];q=[1];T=8}
+ if(mode===3){p=[-3,d/2,-3,-d/2];q=[1,-1];T=6*d}
+ if(mode===4){p=[-d/2,0,d/2,0];q=[1,1];T=PI*(d*d+a*a)}
+ p=Float64Array.from(p);historyP=[];centres=[];metrics=[];L=mode===1?5.4:mode===2?2.2:mode===4?2.6:3.3;
+ for(let k=0;k<=800;k++){
+ let dx=0,dy=0,I=0,Y=0;
+ for(let j=0;j<q.length;j++){let x=p[2*j],y=p[2*j+1];dx+=q[j]*x;dy+=q[j]*y;I+=q[j]*(x*x+y*y);Y+=y/q.length}
+ metrics.push([dx,dy,I]);let R=mode?p:p.map((x,i)=>i%2?x-Y:x);historyP.push(R);
+ let C=mode?R:[dx/1.3,0,-dx/1.3,0];centres.push(C);
+ for(let i=0;i<R.length;i++)L=Math.max(L,(Math.abs(R[i])+.55)/(i%2?1:1.5));
+ if(k<800)p=next(p)
+ }
+ $('charge').textContent=q.reduce((a,b)=>a+b,0).toFixed(2).replace('-0.00','0.00');
+ $('key').textContent=mode===0?'Dₓ(t)   ·   dashed prediction −3.9 exp(−st)':mode===1?'Distance from +₁ to its original partner':mode===2?'Distance from the origin':mode===3?'Horizontal midpoint position':'Horizontal position of vortex 1';
+ restart()
+}
+function seed(){particles=Array.from({length:630},()=>[Math.random()*150,Math.random()*100])}
+function restart(){step=0;seed();dirty=true;last=performance.now()}
+function chartDraw(k){
+ let series=centres.map((p,i)=>mode===0?metrics[i][0]:mode===1?Math.hypot(p[0]-p[2],p[1]-p[3]):mode===2?Math.hypot(...p):mode===3?(p[0]+p[2])/2:p[0]);
+ let lo=Math.min(0,...series),hi=Math.max(0,...series);if(hi-lo<.01){hi+=.5;lo-=.5}
+ let y=x=>136-112*(x-lo)/(hi-lo);chart.clearRect(0,0,540,160);chart.fillStyle='#bcd0e0';chart.font='21px monospace';chart.fillText(hi.toFixed(1),6,30);chart.fillText(lo.toFixed(1),6,143);
+ function line(fn,color,width){chart.strokeStyle=color;chart.lineWidth=width;chart.beginPath();for(let i=0;i<=800;i++)chart.lineTo(70+i*.57,y(fn(i)));chart.stroke()}
+ line(()=>0,'#4c687d',1);line(i=>series[i],'#5ac9ee',5);
+ if(!mode){chart.setLineDash([9,8]);line(i=>-3.9*Math.exp(-s*T*i/800),'#fff3bc',2);chart.setLineDash([])}
+ chart.fillStyle='white';chart.fillRect(70+.57*k,10,2,140)
+}
+function sample(A,x,y){x=Math.max(0,Math.min(149.99,x));y=Math.max(0,Math.min(99.99,y));let i=(x|0)+W*(y|0),f=x%1,g=y%1;return (1-g)*((1-f)*A[i]+f*A[i+1])+g*((1-f)*A[i+W]+f*A[i+W+1])}
+function draw(k,dt){
+ let p=historyP[k],C=centres[k],scale=50/L,shift=0;
+ if(!mode){let f=rhs(p);for(let i=1;i<f.length;i+=2)shift+=f[i]/q.length}
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+ let h=j*W+i,[u,v,w]=vel((i-75)/scale,(j-50)/scale,p);U[h]=u*scale;V[h]=(v-shift)*scale;
+ let m=Math.min(1,Math.asinh(Math.abs(w))/3);im.data[4*h]=8+m*(w>0?247:10);im.data[4*h+1]=24+m*(w>0?75:162);im.data[4*h+2]=40+m*(w>0?6:210);im.data[4*h+3]=255}
+ bc.putImageData(im,0,0);ctx.setTransform(8,0,0,-8,0,800);ctx.drawImage(buf,-.5,-.5,W,H);
+ if($('streams').checked){ctx.beginPath();for(let i=5;i<151;i+=10)for(let j=2;j<101;j+=5.5)for(let sign of [-1,1]){
+ let x=i,y=j;ctx.moveTo(x,y);for(let n=0;n<16;n++){
+ let u=sample(U,x,y),v=sample(V,x,y),r=Math.hypot(u,v);if(r<.05)break;x+=sign*.34*u/r;y+=sign*.34*v/r;ctx.lineTo(x,y)}}
+ ctx.strokeStyle='#cfefff65';ctx.lineWidth=.135;ctx.stroke()}
+ ctx.fillStyle='#f8ffff';for(let z of particles){
+ let x=z[0],y=z[1];let n=Math.max(1,Math.ceil(dt/.012)),h=dt/n;
+ for(let l=0;l<n;l++){let X=x+.5*h*sample(U,x,y),Y=y+.5*h*sample(V,x,y);x+=h*sample(U,X,Y);y+=h*sample(V,X,Y)}
+ if(x<0||x>150||y<0||y>100){x=Math.random()*150;y=Math.random()*100}
+ z[0]=x;z[1]=y;if($('dots').checked)ctx.fillRect(x-.15,y-.15,.3,.3)}
+ let X=(c,i)=>75+c[2*i]*scale,Y=(c,i)=>50+c[2*i+1]*scale;
+ if($('links').checked&&[0,1,3].includes(mode)){
+ let pairs=[[0,1]];if(mode===1){let dist=(i,j)=>Math.hypot(X(C,i)-X(C,j),Y(C,i)-Y(C,j));pairs=dist(0,1)+dist(2,3)<dist(0,2)+dist(1,3)?[[0,1],[2,3]]:[[0,2],[1,3]]}
+ ctx.setLineDash([.7,.6]);ctx.lineWidth=.22;ctx.strokeStyle='#ffefa4';for(let [i,j] of pairs){ctx.beginPath();ctx.moveTo(X(C,i),Y(C,i));ctx.lineTo(X(C,j),Y(C,j));ctx.stroke()}ctx.setLineDash([])}
+ if(!mode){for(let i=0;i<q.length;i++){ctx.fillStyle=q[i]>0?'#ffcc8acc':'#a0eeffcc';ctx.fillRect(75+p[2*i]*scale-.19,50+p[2*i+1]*scale-.19,.38,.38)}}
+ for(let i=0;i<C.length/2;i++){
+ let pos=mode?q[i]>0:i===0;ctx.strokeStyle=pos?'#ffae73':'#68dcff';ctx.lineWidth=.32;
+ if($('trails').checked){ctx.beginPath();for(let j=0;j<=k;j++)ctx.lineTo(X(centres[j],i),Y(centres[j],i));ctx.stroke()}
+ ctx.beginPath();ctx.arc(X(C,i),Y(C,i),1.8,0,7);ctx.fillStyle='#0a1b2b';ctx.fill();ctx.stroke();ctx.save();ctx.translate(X(C,i),Y(C,i));ctx.scale(1,-1);ctx.fillStyle='white';ctx.font='bold 2.7px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(pos?'+':'−',0,0);ctx.restore()}
+ let [dx,dy,I]=metrics[k],t=T*k/800;let fmt=x=>(Math.abs(x)<.0005?0:x).toFixed(3);
+ $('seek').value=k;$('stamp').textContent='t = '+t.toFixed(2);$('dip').textContent='('+fmt(dx)+', '+fmt(dy)+')';$('trace').textContent=fmt(I);
+ $('error').textContent='D residual  '+Math.hypot(dx-metrics[0][0]*Math.exp(-s*t),dy-metrics[0][1]*Math.exp(s*t)).toExponential(1);chartDraw(k)
+}
+function toggle(){playing=!playing;$('play').textContent=playing?'Pause':'Play';last=performance.now()}
+$('play').onclick=toggle;$('reset').onclick=restart;
+$('seek').oninput=()=>{if(playing)toggle();step=+$('seek').value;seed();dirty=true};
+for(let id of ['streams','dots','trails','links'])$(id).onchange=()=>dirty=true;
+for(let id of ['gap','strain','offset'])$(id).oninput=init;
+[...$('tabs').children].forEach((el,i)=>el.onclick=()=>{mode=i;for(let b of $('tabs').children)b.classList.remove('active');el.classList.add('active');init();if(!playing)toggle()});
+function tick(now){if((playing&&now-last>=30)||dirty){let old=step;if(playing)step+=Math.max(0,Math.min(80,now-last))*.064*Number($('speed').value);last=now;
+ if(step>830){restart();old=0}draw(Math.min(800,Math.round(step)),Math.max(0,Math.min(800,step)-old)*T/800);dirty=false}requestAnimationFrame(tick)}
+init();requestAnimationFrame(tick)
+</script></html>
