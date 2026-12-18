@@ -1,0 +1,179 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Vortex scattering</title>
+<style>
+*{box-sizing:border-box}body{background:#06111d;color:#eef6ff;margin:0;font:15px system-ui,sans-serif}main{max-width:1210px;width:96%;margin:24px auto}small,summary{font-size:11px;letter-spacing:1.8px;font-weight:650;color:#87e6cf}h1,h2{font:normal 40px Georgia;margin:6px 0 16px}h2{font-size:24px}nav,footer,.row,.legend{display:flex;flex-wrap:wrap;align-items:center;gap:9px}button,select{font:inherit;background:#193047;border:none;color:#dcecfa;border-radius:7px;padding:9px 13px;cursor:pointer}button:hover{background:#2c4963}button.active,#play{color:#071829;background:#86ebd3}article{display:grid;grid-template-columns:minmax(0,1fr) 308px;gap:16px;margin:16px 0}section,aside,details{background:#102235;border-radius:12px;overflow:hidden}aside,details{padding:19px}canvas{display:block;width:100%;background:#081828}footer,.legend{padding:12px 16px;justify-content:space-between}.legend{font-size:13px}input{accent-color:#82ebd3;cursor:pointer;vertical-align:middle}input[type=range]{min-width:56px;flex:1}aside input[type=range]{width:100%;margin:10px 0 16px}.row{justify-content:space-between}output,#stamp,.mono{font:14px ui-monospace,monospace;color:#a0f1df}p{line-height:1.5;color:#c3d5e7}hr{border:none;border-bottom:1px solid #30455a;margin:15px 0}.metric{display:flex;justify-content:space-between;align-items:center;line-height:2}a{color:#88dfef}summary{cursor:pointer}.legend span{white-space:nowrap}#plot{background:#0b1a2b;border-radius:6px;margin-top:9px}#hint{font-size:13px;color:#a7c4d7}#play{min-width:74px}
+@media(max-width:920px){article{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr;gap:18px}hr{display:none}body{font-size:14px}}@media(max-width:570px){aside{display:block}h1{font-size:33px}button,select{padding:7px;font-size:13px}.legend{font-size:12px}}
+</style><main><style>
+main{max-width:1230px}article{grid-template-columns:minmax(0,1fr) 295px}aside{padding:15px}aside input[type=range]{margin:4px 0 10px}.metric{font-size:14px}section{align-self:start}#plot{margin-top:5px}#desc{min-height:3em}#chart{padding:14px 18px;background:#0b1b2c}#key{font-size:13px}#title{font-size:22px}nav{margin-bottom:10px}#legend{padding:12px;display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:#bdd3e6}.graph{width:100%;height:auto}a{color:#88dfef}#readout{font:13px monospace;color:#98dec9}#desc{color:#c8ddeb;font-size:14px}button{padding:8px 12px}#models{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#283f56}#models>div{background:#071827;text-align:center;padding:10px 0;color:#a9eadd;font-size:14px}#models output{display:block;padding-top:8px}#models canvas{margin-top:9px}#metrics{padding:6px 0}#params label{font-size:14px}.row span{font-size:13px}#kernel{padding:4px 6px}#caption{color:#9bbacf;font-size:13px;margin:10px 0}summary{line-height:1.6}
+@media(max-width:900px){article{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr;gap:20px}}@media(max-width:560px){aside{display:block}#models{grid-template-columns:1fr}#models canvas{max-width:340px;margin:auto}h1{font-size:30px}}
+</style>
+<small>FRACTON DYNAMICS　 /　 LAB 01</small><h1>Vortex scattering</h1>
+<nav id="tabs"></nav>
+<article><section>
+<canvas width=1200 height=800 id="view"></canvas>
+<div id="legend"><span style="color:#ffac73">● Positive</span><span style="color:#69daff">● Negative</span><label><input type=checkbox id="paths" checked> Paths</label><label><input type=checkbox id="streams" checked> Streamlines</label><label><input type=checkbox id="dots" checked> Tracers</label><label><input type=checkbox id="ids" checked> Labels</label></div>
+<footer><button id="play">Pause</button><button id="reset" aria-label="Restart">↺</button><input type=range min=0 max=800 step=1 value=0 id="seek" aria-label="Time"><span id="stamp"></span><select id="speed" aria-label="Speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select></footer>
+<div id="chart"><div class="row"><small id="plotTitle"></small><span id="key"></span></div><canvas class="graph" width=1000 height=162 id="graph"></canvas><div id="readout"></div></div>
+</section><aside><div><h2 id="title"></h2><div id="params"></div><button id="default">Restore defaults</button><p id="desc"></p></div><div><hr><small id="label"></small><div id="metrics"></div><div id="caption"></div><button id="csv">Export moments ↓</button></div></aside></article>
+<details><summary>METHOD, CONSERVATION LAWS AND SUGGESTED EXPERIMENTS</summary><p>Vortices have q = Γ/(2π) = ±1. The velocity from each is q ẑ × r / (|r|² + a²) at displacement r. The colour represents asinh of signed vorticity, saturated at ±3 on that scale. White tracers use the displayed velocity grid and are reseeded when they leave the frame or when you scrub. The signed moments refer to vortex centres.</p><p>The first pair starts on the right. The offset moves its midpoint vertically and the ratio changes its spacing relative to d. A single-target experiment adds a positive vortex at the origin. In the symmetric experiments the paired centres start on a circle of radius 4. Compare two and three dipoles. For three or more, exact rotational symmetry suppresses the traceless quadrupole. A small offset restores its variation while preserving the trace. Very close encounters can amplify round-off. Inspect residuals and check convergence in the notebook.</p><p>D = Σ qᵢ rᵢ and M = Σ qᵢ rᵢ rᵢᵀ. The trace Mxx + Myy is the angular impulse in this convention. The Frobenius norm squares both diagonal changes and counts the off-diagonal change twice.</p>
+<p>All coordinates and times are dimensionless. The integrator uses 3,200 fourth-order Runge–Kutta steps and retains every fourth step. Plots show the entire run with a moving time cursor. The residuals show changes since t = 0. The CSV includes the moment tensor, Hamiltonian and coordinates of every particle at each saved time.</p>
+<p>Further reading · <a href="https://arxiv.org/abs/2005.03015">Doshi &amp; Gromov, Vortices as fractons</a> · <a href="https://arxiv.org/abs/2508.14322">Zane &amp; Lucas, Quadrupole-conserving dynamics in the non-commutative plane</a>.</p></details>
+</main><script>
+const det=false,$=id=>document.getElementById(id),PI=Math.PI;
+let mode=0,q,T,a=.24,lam=0,gauss=false,L,step=0,last=0,playing=true,dirty=true,particles=[],runs=[],params={};
+const labels=det?['Alternating rectangle','Elliptic triangle','Neutral dipole','Five charges','Six charges']:['Three dipoles','Four dipoles','Two dipoles','Dipole + target','Five dipoles','Six dipoles'];
+const hints=det?[
+'Follow the four corners. In the area model the rectangle changes aspect ratio while the product of its half-widths stays fixed. Try λ = 0.95.',
+'With λ = 1, a single triangle keeps its signed area. Its three vertices trace ellipses. Change the kernel to vary the period.',
+'With only two charges there is no triangle. The pure determinant system is stationary. Decrease λ to restore transverse motion.',
+'All charges have the same sign. Full moment conservation fixes their second-moment ellipse, while individual triangle areas can change.',
+'Three staggered pairs interact through twenty triangles. Compare the paths and check how much the tensor changes at intermediate λ.'
+]:[
+'Three identical dipoles approach at 120° intervals. Follow the numbered vortices through partner exchange. Offset one dipole to break the symmetry.',
+'Four inward dipoles form an eight-vortex encounter. Look for outgoing pairs along the diagonals. Change one spacing to alter the arrival order.',
+'In the centred collision the partners switch. Watch Mxy change even though the trace stays fixed. Try a glancing collision.',
+'The isolated target starts at the origin. Vary the offset to see it displaced or carried away by an outgoing partner.',
+'Five incoming pairs form a ten-vortex encounter. Compare the order of the outgoing labels before and after a small perturbation.',
+'Six incoming dipoles crowd the centre. Vary the core length to probe the sensitivity of close encounters.'
+];
+function slider(id,name,min,max,inc,val){
+ $('params').insertAdjacentHTML('beforeend','<div class="row"><label for="'+id+'">'+name+'</label><output id="'+id+'Val"></output></div><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+inc+'" value="'+val+'">');
+ $(id).oninput=queue
+}
+let task;
+function queue(){clearTimeout(task);task=setTimeout(init,65)}
+function configure(){
+ $('params').innerHTML='';$('title').textContent=det?'Hamiltonian controls':'Incoming geometry';$('desc').textContent=hints[mode];
+ if(det){slider('mix','Area weight λ',0,1,.01,1);slider('pert','Vertical shift of point 1',-.35,.35,.01,0);
+ $('params').insertAdjacentHTML('beforeend','<div class="row" style="margin-bottom:14px"><label for="kernel">Kernel f(A)</label><select id="kernel"><option value="r">1 / (1 + A²)</option><option value="g">exp(−A²)</option></select></div>');$('kernel').value='r';$('kernel').onchange=init}
+ else{slider('offset','Offset of pair 1',-2.8,2.8,.05,mode===3?.35:0);slider('ratio','Pair 1 spacing ratio',.55,1.6,.05,1);slider('gap','Base spacing d',.9,2,.05,1.4);slider('core','Core length a',.16,.5,.01,.24)}
+ init()
+}
+function read(id){let v=+$(id).value;$(id+'Val').textContent=v.toFixed(2);return v}
+function initial(){
+ if(det){
+ lam=read('mix');gauss=$('kernel').value==='g';
+ const [p,Q,end]=[
+ [[-1,-.55,1,-.55,1,.55,-1,.55],[1,-1,1,-1],3],
+ [[-1,-.3,.85,-.3,.15,.6],[1,1,1],15],
+ [[-.55,0,.55,0],[1,-1],4],
+ [[-1,-.5,.25,-.8,.95,.35,-.45,1,.25,.1],[1,1,1,1,1],5],
+ [[-1,-.6,-1,.6,0,-.6,0,.6,1,-.6,1,.6],[1,-1,-1,1,1,-1],.55]][mode];
+ q=Q;T=end;p[1]+=read('pert');return p
+ }
+ let n=[3,4,2,1,5,6][mode],b=read('offset'),d=read('gap'),r=read('ratio'),p=[];q=[];a=read('core');T=8.6*d;
+ for(let j=0;j<n;j++){let x=Math.cos(2*PI*j/n),y=Math.sin(2*PI*j/n);
+ for(let sign of [1,-1]){let h=(j?0:b)-sign*d*(j?1:r)/2;p.push(4*x-h*y,4*y+h*x);q.push(sign)}}
+ if(n===1){p.push(0,0);q.push(1)}return p
+}
+function field(p,l,energy=false){
+ let z=new Float64Array(p.length),E=0;
+ for(let i=0;i<q.length;i++)for(let j=i+1;j<q.length;j++){
+ let x=p[2*i]-p[2*j],y=p[2*i+1]-p[2*j+1],r=x*x+y*y+a*a,w=(1-l)/r;
+ if(energy)E-=.5*(1-l)*q[i]*q[j]*Math.log(r);
+ z[2*i]-=w*y*q[j];z[2*i+1]+=w*x*q[j];z[2*j]+=w*y*q[i];z[2*j+1]-=w*x*q[i];
+ if(l)for(let k=j+1;k<q.length;k++){
+ let u=p[2*k]-p[2*i],v=p[2*k+1]-p[2*i+1],A=y*u-x*v,f=gauss?Math.exp(-A*A):1/(1+A*A),g=-2*l*A*(gauss?f:f*f);
+ E+=l*f;z[2*i]+=g*(u+x)/q[i];z[2*i+1]+=g*(v+y)/q[i];z[2*j]-=g*u/q[j];z[2*j+1]-=g*v/q[j];z[2*k]-=g*x/q[k];z[2*k+1]-=g*y/q[k]
+ }}
+ return energy?E:z
+}
+function solve(x,l){
+ let p=Float64Array.from(x),h=T/3200,P=[],M=[];
+ for(let k=0;k<=3200;k++){
+ if(k%4===0){P.push(p);let dx=0,dy=0,xx=0,xy=0,yy=0;
+ for(let i=0;i<q.length;i++){let a=p[2*i],b=p[2*i+1],c=q[i];dx+=c*a;dy+=c*b;xx+=c*a*a;xy+=c*a*b;yy+=c*b*b;L=Math.max(L,Math.abs(a)/(det?1:1.5),Math.abs(b))}
+ M.push([dx,dy,xx,xy,yy,xx+yy,field(p,l,true)])}
+ if(k===3200)break;
+ let A=field(p,l),B=field(p.map((x,i)=>x+h*A[i]/2),l),C=field(p.map((x,i)=>x+h*B[i]/2),l),D=field(p.map((x,i)=>x+h*C[i]),l);
+ p=p.map((x,i)=>x+h*(A[i]+2*B[i]+2*C[i]+D[i])/6)
+ }
+ let change=M.map(m=>Math.hypot(m[2]-M[0][2],Math.SQRT2*(m[3]-M[0][3]),m[4]-M[0][4]));
+ return {P,M,change}
+}
+function init(){
+ clearTimeout(task);let x=initial();L=1;runs=[solve(x,0)];if(det)runs.push(solve(x,lam));L=L*1.08+(det?.12:.45);
+ if(det)$('rhs').textContent='Mixed model　λ = '+lam.toFixed(2);
+ $('label').textContent=det?'Selected λ · moments':'Signed moments';
+ $('caption').textContent=det?'The two panels use identical starting coordinates, scales and time. Shading marks triangle 1–2–3 when present.':'Colours show signed vorticity. White dots follow the flow. Short curves are instantaneous streamlines.';
+ $('plotTitle').textContent=det?'Tensor change ‖M(t) − M(0)‖ꜰ':'Quadrupole components';
+ $('key').innerHTML=det?'<span style="color:#ffad71">H₂</span>　<span style="color:#6cebd0">Selected λ</span>':'<span style="color:#ffad71">Mxx − Myy</span>　<span style="color:#6cebd0">2Mxy</span>';
+ restart()
+}
+function seed(){particles=Array.from({length:540},()=>[Math.random()*150,Math.random()*100])}
+function restart(){step=0;seed();dirty=true;last=performance.now()}
+const fmt=x=>Math.abs(x)<.000005?'0.00000':x.toFixed(5);
+function diagnostics(k){
+ let R=runs[runs.length-1],m=R.M[k],diff=m.map((x,i)=>x-R.M[0][i]),exp=x=>Math.abs(x).toExponential(2);
+ let rows=[['Q',q.reduce((a,b)=>a+b,0)],['Dₓ',fmt(m[0])],['Dᵧ',fmt(m[1])],['Mxx',fmt(m[2])],['Mxy',fmt(m[3])],['Myy',fmt(m[4])],['Trace',fmt(m[5])],['‖ΔD‖',exp(Math.hypot(diff[0],diff[1]))],['|Δ trace|',exp(diff[5])],['‖ΔM‖ꜰ',exp(R.change[k])],['|ΔH|',exp(diff[6])]];
+ $('metrics').innerHTML=rows.map(([n,v])=>'<div class="metric">'+n+'<output>'+v+'</output></div>').join('');
+ let c=$('graph').getContext('2d'),series=det?runs.map(r=>r.change):[R.M.map(m=>m[2]-m[4]),R.M.map(m=>2*m[3])];
+ let lo=Math.min(0,...series.flat()),hi=Math.max(0,...series.flat());if(hi-lo<1e-7){hi=1;lo=-1}
+ c.clearRect(0,0,1000,162);let X=i=>105+i*1.1,Y=v=>133-110*(v-lo)/(hi-lo);
+ c.fillStyle='#c4d8eb';c.font='20px monospace';c.fillText(hi.toFixed(2),0,30);c.fillText(lo.toFixed(2),0,140);c.fillStyle='#304963';c.fillRect(105,Y(0),880,1);
+ series.forEach((s,j)=>{c.strokeStyle=['#ffad71','#6cebd0'][j];c.lineWidth=3;c.beginPath();s.forEach((x,i)=>c.lineTo(X(i),Y(x)));c.stroke()});
+ c.fillStyle='white';c.fillRect(X(k),7,2,143);
+ $('readout').textContent=det?'Max ‖ΔM‖ over run     H₂  '+exp(Math.max(...series[0]))+'    /    selected  '+exp(Math.max(...series[1])):'Max ‖ΔM‖ over run  '+exp(Math.max(...R.change))+'    /    max |Δ trace|  '+exp(Math.max(...R.M.map(m=>Math.abs(m[5]-R.M[0][5]))));
+ $('stamp').textContent='t = '+(T*k/800).toFixed(2);$('seek').value=k
+}
+const ctx=$('view').getContext('2d'),s=0;
+const buf=document.createElement('canvas'),W=151,H=101;buf.width=W;buf.height=H;
+const bc=buf.getContext('2d'),im=bc.createImageData(W,H),U=new Float32Array(W*H),V=U.slice();function vel(x,y,p){
+ let u=-s*x,v=s*y,w=0;
+ for(let j=0;j<q.length;j++){let dx=x-p[2*j],dy=y-p[2*j+1],r=1/(dx*dx+dy*dy+a*a),b=q[j]*r;u-=b*dy;v+=b*dx;w+=2*a*a*b*r}
+ return [u,v,w]
+}function sample(A,x,y){x=Math.max(0,Math.min(149.99,x));y=Math.max(0,Math.min(99.99,y));let i=(x|0)+W*(y|0),f=x%1,g=y%1;return (1-g)*((1-f)*A[i]+f*A[i+1])+g*((1-f)*A[i+W]+f*A[i+W+1])}
+function fluid(k,dt){
+ let p=runs[0].P[k],scale=50/L,shift=0;
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+ let h=j*W+i,[u,v,w]=vel((i-75)/scale,(j-50)/scale,p);U[h]=u*scale;V[h]=(v-shift)*scale;
+ let m=Math.min(1,Math.asinh(Math.abs(w))/3);im.data[4*h]=8+m*(w>0?247:10);im.data[4*h+1]=24+m*(w>0?75:162);im.data[4*h+2]=40+m*(w>0?6:210);im.data[4*h+3]=255}
+ bc.putImageData(im,0,0);ctx.setTransform(8,0,0,-8,0,800);ctx.drawImage(buf,-.5,-.5,W,H);
+ if($('streams').checked){ctx.beginPath();for(let i=5;i<151;i+=10)for(let j=2;j<101;j+=5.5)for(let sign of [-1,1]){
+ let x=i,y=j;ctx.moveTo(x,y);for(let n=0;n<16;n++){
+ let u=sample(U,x,y),v=sample(V,x,y),r=Math.hypot(u,v);if(r<.05)break;x+=sign*.34*u/r;y+=sign*.34*v/r;ctx.lineTo(x,y)}}
+ ctx.strokeStyle='#cfefff65';ctx.lineWidth=.135;ctx.stroke()}
+ ctx.fillStyle='#f8ffff';for(let z of particles){
+ let x=z[0],y=z[1];let n=Math.max(1,Math.ceil(dt/.012)),h=dt/n;
+ for(let l=0;l<n;l++){let X=x+.5*h*sample(U,x,y),Y=y+.5*h*sample(V,x,y);x+=h*sample(U,X,Y);y+=h*sample(V,X,Y)}
+ if(x<0||x>150||y<0||y>100){x=Math.random()*150;y=Math.random()*100}
+ z[0]=x;z[1]=y;if($('dots').checked)ctx.fillRect(x-.15,y-.15,.3,.3)}
+ markers(ctx,runs[0],k,600,400,8*scale,15)
+}
+function panel(k,index){
+ let c=$(index?'right':'left').getContext('2d'),R=runs[index],p=R.P[k],z=360/L;
+ c.setTransform(1,0,0,1,0,0);c.fillStyle='#091a2b';c.fillRect(0,0,720,720);
+ let X=i=>360+z*p[2*i],Y=i=>360-z*p[2*i+1];
+ c.strokeStyle='#213b50';c.lineWidth=1;c.beginPath();for(let j=-Math.floor(L);j<=L;j++){c.moveTo(0,360+j*z);c.lineTo(720,360+j*z);c.moveTo(360+j*z,0);c.lineTo(360+j*z,720)}c.stroke();
+ if($('mesh').checked){
+ for(let i=0;i<q.length;i++)for(let j=i+1;j<q.length;j++){c.strokeStyle='#628aab80';c.beginPath();c.moveTo(X(i),Y(i));c.lineTo(X(j),Y(j));c.stroke()}
+ if(q.length>=3){c.fillStyle='#68ead524';c.strokeStyle='#91e7dca0';c.lineWidth=2;c.beginPath();for(let i=0;i<3;i++)c.lineTo(X(i),Y(i));c.closePath();c.fill();c.stroke()}}
+ if($('ghost').checked)for(let i=0;i<q.length;i++){c.beginPath();c.arc(360+z*R.P[0][2*i],360-z*R.P[0][2*i+1],12,0,2*PI);c.strokeStyle='#a0bed0';c.lineWidth=2;c.stroke()}
+ markers(c,R,k,360,360,z,17);
+ c.font='19px monospace';c.fillStyle='#b2cadf';c.fillText('±'+L.toFixed(2),15,702);
+ $(index?'rightM':'leftM').textContent='‖ΔM‖ = '+R.change[k].toExponential(2)
+}
+function markers(c,R,k,cx,cy,z,size){
+ c.setTransform(1,0,0,1,0,0);let p=R.P[k];
+ for(let i=0;i<q.length;i++){
+ let col=q[i]>0?'#ffad71':'#65daff',x=cx+z*p[2*i],y=cy-z*p[2*i+1];
+ if($('paths').checked){c.strokeStyle=col;c.lineWidth=2.7;c.beginPath();for(let t=0;t<=k;t++)c.lineTo(cx+z*R.P[t][2*i],cy-z*R.P[t][2*i+1]);c.stroke()}
+ c.fillStyle='#081622';c.strokeStyle=col;c.lineWidth=3;c.beginPath();c.arc(x,y,size,0,2*PI);c.fill();c.stroke();
+ c.fillStyle=col;c.textAlign='center';c.textBaseline='middle';c.font='bold '+(size*1.35)+'px sans-serif';c.fillText(q[i]>0?'+':'−',x,y);
+ if($('ids').checked){c.font='bold 20px sans-serif';c.fillStyle='white';c.lineWidth=4;c.strokeStyle='#081622';c.strokeText(i+1,x+size+10,y-size);c.fillText(i+1,x+size+10,y-size)}
+ }c.textAlign='left';c.textBaseline='alphabetic'
+}
+function draw(k,dt){if(det){panel(k,0);panel(k,1)}else fluid(k,dt);diagnostics(k)}
+$('csv').onclick=()=>{
+ let lines=['lambda,core,kernel,t,Q,Dx,Dy,Mxx,Mxy,Myy,trace,H,'+q.map((v,i)=>'q'+(i+1)).join(',')+','+q.map((v,i)=>'x'+(i+1)+',y'+(i+1)).join(',')];
+ runs.forEach((r,j)=>r.P.forEach((p,k)=>lines.push([j?lam:0,a,gauss?'gaussian':'rational',k*T/800,q.reduce((a,b)=>a+b,0),...r.M[k],...q,...p].join(','))));
+ let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));link.download=(det?'determinants':'vortices')+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1500)
+};
+function toggle(){playing=!playing;$('play').textContent=playing?'Pause':'Play';last=performance.now()}
+$('play').onclick=toggle;$('reset').onclick=restart;$('default').onclick=configure;
+$('seek').oninput=()=>{if(playing)toggle();step=+$('seek').value;seed();dirty=true};
+for(let el of document.querySelectorAll('input[type=checkbox]'))el.onchange=()=>dirty=true;
+labels.forEach((title,i)=>{let b=document.createElement('button');b.textContent=title;if(!i)b.className='active';b.onclick=()=>{mode=i;for(let other of $('tabs').children)other.className='';b.className='active';configure();if(!playing)toggle()};$('tabs').appendChild(b)});
+function tick(now){if((playing&&now-last>=30)||dirty){let old=step;if(playing)step+=Math.max(0,Math.min(80,now-last))*.064*Number($('speed').value);last=now;
+ if(step>830){restart();old=0}draw(Math.min(800,Math.round(step)),Math.max(0,Math.min(800,step)-old)*T/800);dirty=false}requestAnimationFrame(tick)}
+configure();requestAnimationFrame(tick)
+</script></html>
