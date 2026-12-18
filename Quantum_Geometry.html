@@ -1,0 +1,67 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Quantum geometry • Three octahedra</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#091322;color:#e7eff9;font:16px/1.5 system-ui}main{max-width:1130px;margin:auto;padding:3vw}h1,h2,p{margin:0 0 12px}h1{font:normal clamp(31px,5vw,55px) Georgia}small,output,a{color:#60e2cf}small{letter-spacing:2px}button{font:inherit;background:#14263c;color:inherit;border:1px solid #344863;border-radius:7px;padding:7px 12px;margin:3px;cursor:pointer}button:hover,.active{background:#74e5d2;color:#091322}section,article{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}div.panel,article,details{background:#101e31;border:1px solid #243953;border-radius:14px;padding:16px}canvas{width:100%;display:block;touch-action:none;cursor:crosshair}p,summary{color:#bdcee1}label{display:block}input{width:100%;accent-color:#64ddcc}output{float:right;font-variant-numeric:tabular-nums}b{color:#ffcc79}#stats{font-size:18px;margin:12px 0}summary{cursor:pointer}@media(max-width:740px){section,article{grid-template-columns:1fr}body{font-size:14px}}
+</style><main><small>QUANTUM GEOMETRY &nbsp; / &nbsp; INTERACTIVE ATLAS</small><h1>Three octahedra</h1>
+<nav><button onclick="init(0)">01　Single-qubit magic</button><button onclick="init(1)">02　Entangled pairs</button><button onclick="init(2)">03　Bell mixtures</button></nav>
+<article><div><h2 id="heading"></h2><p id="intro"></p><div id="presets"></div></div><div id="controls"></div></article>
+<section><div class=panel><small>01　SPACE　 /　 DRAG TO ROTATE</small><canvas id="space" width=960 height=780></canvas><p id="legend"></p></div>
+<div class=panel><small>02　MAP　 /　 CLICK OR DRAG TO SELECT</small><canvas id="map" width=960 height=780></canvas><p id="key"></p></div></section>
+<div id="stats"></div><details open><summary>Geometry &amp; calculation</summary><p id="notes"></p></details>
+<p style="margin-top:20px">Further reading · <a href="https://arxiv.org/abs/2106.12587">Stabilizer Rényi entropy</a> · <a href="https://arxiv.org/abs/1006.2775">Bell-diagonal geometry</a></p></main>
+<script>
+const $=id=>document.getElementById(id),{sin,cos,PI,abs,sqrt,max,min}=Math,D=PI/180,
+vec=(t,p)=>[sin(t*D)*cos(p*D),sin(t*D)*sin(p*D),cos(t*D)],norm=v=>v.reduce((s,x)=>s+abs(x),0),
+magic=v=>-Math.log2((1+v.reduce((s,x)=>s+x**4,0))/2),
+bell=[[1,-1,1],[-1,1,1],[1,1,-1],[-1,-1,-1]],
+weights=v=>bell.map(w=>(1+w.reduce((s,x,i)=>s+x*v[i],0))/4),
+oct=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],
+fmt=x=>(abs(x)<1e-8?0:x).toFixed(3)
+let mode,a,yaw=.62,pitch=.38,cache='',heat=document.createElement('canvas')
+heat.width=400;heat.height=300
+function init(i){
+mode=i;cache='';document.querySelectorAll('nav button').forEach((b,j)=>b.className=j===i?'active':'')
+$('heading').textContent=['Where does magic survive?','A phase invisible to entanglement','Where does entanglement survive?'][i]
+$('intro').innerHTML=['Mix a pure qubit with white noise. Lower the visibility v until the gold point crosses the stabilizer octahedron.','|ψ⟩ = cos(θ/2)|00⟩ + e<sup>iφ</sup> sin(θ/2)|11⟩. Choose Bell Φ+ and then Bell + π/4. Compare concurrence C and magic M₂.','Mix a Bell state with white noise by reducing v. Then select any physical point in a horizontal slice of the tetrahedron.'][i]
+$('legend').innerHTML=i===2?'Teal edges bound physical states. The inner white octahedron contains all separable states in this family.':'The white vertices are Pauli eigenstates'+(i?' of the encoded qubit. Colour shows M₂ on the pure sphere.':'. The dotted sphere shows pure states.')
+$('key').innerHTML=i===2?'Fixed c<sub>z</sub> slice · teal is separable, violet to gold gives increasing concurrence. Dark points are unphysical. Selecting a point resets v to 1.':i?'Pure-state M₂ in bits · teal 0 to gold log₂(3/2). Each horizontal line has constant concurrence.':'Octahedron excess max(0, ‖r‖₁ − 1) · teal is stabilizer, gold is √3 − 1. White curves trace the boundary at intermediate visibility.'
+$('notes').innerHTML=['ρ = (I + v n·σ)/2 with n a unit vector. Convex mixtures of the six Pauli eigenstates give exactly ‖r‖₁ ≤ 1. The critical visibility is 1/‖n‖₁. Excess is a geometric witness. We only report M₂ for pure states.','A CNOT encodes |ψ₁⟩|0⟩ in the even-parity subspace. This Clifford operation preserves pure-state M₂ = −log₂[(1 + nₓ⁴ + nᵧ⁴ + nᶻ⁴)/2]. The plotted vector n = (⟨XX⟩, ⟨YX⟩, ⟨ZI⟩) belongs to the logical qubit. Either physical qubit has Bloch vector (0,0,cos θ). C = sin θ. The interior octahedron is shown for reference.','ρ = (II + cₓXX + cᵧYY + c<sub>z</sub>ZZ)/4. Bell probabilities are (1 + b·c)/4 for the four vertices b. C = max(0, 2 max p − 1). Every point in the tetrahedron is a mixture of stabilizer states, including the entangled corners. The slice controls use u = (cₓ − cᵧ)/(1 + c<sub>z</sub>), w = (cₓ + cᵧ)/(1 − c<sub>z</sub>), with redundant controls at the endpoints.'][i]
+let rows=i===2?[['Slice c<sub>z</sub>',-1,1],['Φ imbalance u',-1,1],['Ψ imbalance w',-1,1],['Visibility v',0,1]]:[['Polar angle θ',0,180],['Phase φ',0,360],...(i?[]:[['Visibility v',0,1]])]
+$('controls').innerHTML=rows.map(([n,l,h],j)=>'<label>'+n+'<output id=o'+j+'></output><input type=range id=r'+j+' min='+l+' max='+h+' step=any oninput="a['+j+']=+this.value;draw()"></label>').join('')
+let opts=[[['Body diagonal',54.73561,45,1],['T |+⟩',90,45,1],['Noisy',54.73561,45,.55],['Pauli X',90,0,1]],[['Bell + π/4',90,45],['Bell Φ+',90,0],['Product',0,0],['Peak M₂',54.73561,45]],[['Mixture',.55,.94,.3,1],['Bell Φ+',1,1,0,1],['Singlet',-1,0,-1,1],['Centre',0,0,0,1]]][i]
+$('presets').innerHTML=opts.map(([s,...v])=>'<button onclick="a=['+v+'];draw()">'+s+'</button>').join('')
+a=opts[0].slice(1);draw()}
+function point(){let [z,u,w,v]=a;return mode===2?[((1+z)*u+(1-z)*w)/2,((1-z)*w-(1+z)*u)/2,z].map(x=>v*x):vec(z,u).map(x=>mode?x:x*w)}
+function color(q){if(q<0)return '#091322';if(q<1e-9)return '#228983';let A=q<.5?[52,51,112]:[177,91,185],B=q<.5?[177,91,185]:[255,208,101],t=q<.5?2*q:2*q-1;return 'rgb('+A.map((x,j)=>Math.round(x+(B[j]-x)*t))+')'}
+function draw(){
+a.forEach((x,j)=>{$('r'+j).value=x;$('o'+j).value=fmt(x)+(mode!==2&&j<2?'°':'')})
+let r=point(),z=r[2],p=weights(r),n=vec(...a),s=norm(r),C=max(0,2*max(...p)-1)
+$('stats').innerHTML=(mode===2?'c':mode?'n':'r')+' = ('+r.map(fmt).join(', ')+')　<b>'+[ (s>1+1e-9?'Magic':'Stabilizer mixture')+'　v critical = '+fmt(1/norm(n))+(a[2]===1?'　M₂ = '+fmt(magic(n)):''),
+'C = '+fmt(sin(a[0]*D))+'　M₂ = '+fmt(magic(n))+' bits　|rᴬ| = '+fmt(abs(z)),
+'C = '+fmt(C)+'　p(Φ+, Φ−, Ψ+, Ψ−) = '+p.map(fmt).join(' · ')][mode]+'</b>'
+let c=$('space').getContext('2d');c.clearRect(0,0,960,780)
+function proj([x,y,z]){let b=x*sin(yaw)+y*cos(yaw),k=mode===2?196:298;return [480+k*(x*cos(yaw)-y*sin(yaw)),390-k*(z*cos(pitch)-b*sin(pitch)),b*cos(pitch)+z*sin(pitch)]}
+function line(A,B,col,w=2){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(...A.slice(0,2));c.lineTo(...B.slice(0,2));c.stroke()}
+function dot([x,y],size,col){c.fillStyle=col;c.beginPath();c.arc(x,y,size,0,7);c.fill()}
+function edges(V,col){V.forEach((v,j)=>V.slice(j+1).forEach(w=>{if(V===bell||norm(v.map((x,i)=>x+w[i]))>0)line(proj(v),proj(w),col,3)}))}
+if(mode===2){edges(bell,'#49d6c3');let V=[[1,-z,z],[-z,1,z],[-1,z,z],[z,-1,z]].map(proj);c.beginPath();V.forEach(([x,y])=>c.lineTo(x,y));c.closePath();c.fillStyle='#91bcff33';c.fill();c.strokeStyle='#91bcff';c.stroke()}
+else{for(let t=0;t<=180;t+=4)for(let f=0;f<360;f+=4){let v=vec(t,f),P=proj(v);c.globalAlpha=P[2]>0?.22:.85;dot(P,mode?5:3,mode?color(magic(v)/Math.log2(1.5)):'#6bbdd3')}c.globalAlpha=1
+for(let f=0;f<360;f+=2)line(proj(vec(a[0],f)),proj(vec(a[0],f+2)),'#ffcc79aa')}
+edges(oct,'#dbeaf798');oct.forEach((v,j)=>{let [x,y]=proj(v);dot([x,y],8,'white');c.font='25px system-ui';c.fillStyle='white';c.textAlign='center';c.fillText(['+x','−x','+y','−y','+z','−z'][j],x+(x>480?22:-22),y+(y>390?30:-16))})
+line(proj([0,0,0]),proj(r),'#ffca66',6);dot(proj(r),19,'#091322');dot(proj(r),13,'#ffca66')
+c=$('map').getContext('2d');c.clearRect(0,0,960,780)
+let id=mode+':'+(mode===2?z:a[2])
+if(cache!==id){let h=heat.getContext('2d');for(let j=0;j<300;j++)for(let i=0;i<400;i++){
+let x=i/200-1,y=1-j/150,v=vec(j*.6,i*.9),q=mode===2?(abs(x-y)>1+z+1e-8||abs(x+y)>1-z+1e-8?-1:max(0,(abs(x)+abs(y)+abs(z)-1)/2)):mode?magic(v)/Math.log2(1.5):max(0,(norm(v)*a[2]-1)/(sqrt(3)-1))
+h.fillStyle=!mode&&abs(norm(v)*a[2]-1)<.006&&a[2]<.999?'#eeeeff':color(q);h.fillRect(i,j,1,1)}cache=id}
+let W=mode===2?600:800,L=480-W/2
+c.drawImage(heat,L,64,W,600);c.font='25px system-ui';c.fillStyle='#cbd9eb'
+for(let j=0;j<=4;j++){let x=L+W*j/4,y=64+j*150;line([x,64],[x,664],'#ffffff30');line([L,y],[L+W,y],'#ffffff30');c.textAlign='center';c.fillText(mode===2?j/2-1:j*90+'°',x,702);c.textAlign='right';c.fillText(mode===2?1-j/2:j*45+'°',L-10,y+8)}
+c.textAlign='center';c.fillText(mode===2?'cₓ':'Phase φ',480,754);c.fillText(mode===2?'cᵧ    /    c_z = '+fmt(z):'Polar angle θ',480,38)
+let P=mode===2?[480+300*r[0],364-300*r[1]]:[L+W*a[1]/360,64+600*a[0]/180];dot(P,17,'white');dot(P,12,'#091322');dot(P,6,'#ffcc79')}
+for(let el of [$('space'),$('map')]){let x,y;el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);x=e.clientX;y=e.clientY;el.onpointermove(e)};el.onpointermove=e=>{if(!el.hasPointerCapture(e.pointerId))return
+if(el===$('space')){yaw+=(e.clientX-x)/130;pitch+=(e.clientY-y)/130;x=e.clientX;y=e.clientY}
+else{let b=el.getBoundingClientRect(),X=(e.clientX-b.left)*960/b.width,Y=(e.clientY-b.top)*780/b.height,clip=t=>min(1,max(0,t))
+if(mode===2){let z=point()[2],u=(X-480)/300,w=(364-Y)/300;if(abs(u-w)>1+z+.009||abs(u+w)>1-z+.009)return;a=[z,2*clip(.5+.5*(u-w)/(1+z||1))-1,2*clip(.5+.5*(u+w)/(1-z||1))-1,1]}
+else{a[0]=180*clip((Y-64)/600);a[1]=360*clip((X-80)/800)}}draw()}}
+init(0)
+</script></html>
