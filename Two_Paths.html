@@ -1,0 +1,168 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Two paths · A quantum optics laboratory</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#09121e;color:#edf4fa;font:15px/1.5 system-ui,sans-serif;--a:#71efda;--b:#ffbe73;--s:#a5bbce;--l:#2c4056}main{max-width:1250px;margin:auto;padding:20px 3%}header,.flex,nav,.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.top{justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font:normal 36px Georgia,serif;letter-spacing:-1px}h1{font-size:32px}small,.tag{font:600 11px system-ui;letter-spacing:1.65px;text-transform:uppercase;color:var(--a)}header small{margin-left:13px}button,select,summary{font:inherit;cursor:pointer;color:inherit}button,select{border:1px solid #395269;border-radius:8px;padding:9px 13px;background:#182b40;font-size:14px}button:hover,select:hover{border-color:var(--a)}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--b)}button.primary,button[aria-pressed=true]{background:var(--a);border-color:var(--a);color:#0b2230;font-weight:600}nav{border-block:1px solid var(--l);margin:18px 0 23px;gap:0}nav button{flex:auto;border:none;border-radius:0;background:none;color:var(--s);padding:14px 6px;border-bottom:3px solid transparent}nav button[aria-pressed=true]{background:#132938;color:var(--a)}nav span{font:12px monospace;margin-right:8px;opacity:.75}.top p{color:#bdd0de;margin:7px 0 17px}section{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px}.bench,aside,details{border:1px solid var(--l);border-radius:14px;background:#101e2e;overflow:hidden}.bench{background:radial-gradient(ellipse at 50% 25%,#112b3c,#0b1826 78%);display:flex;flex-direction:column;justify-content:center}canvas{width:100%;display:block;height:430px}aside{padding:20px;display:flex;flex-direction:column;gap:16px}h3{font-size:16px}aside p,.note,details p{color:#c1d2e1;font-size:14px}.note{padding:13px 18px;border-top:1px solid var(--l);min-height:68px}label{display:block;font-size:14px}output{float:right;color:var(--a);font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:var(--a);margin:13px 0 0}input[type=checkbox]{accent-color:var(--a)}.flex button{flex:auto}.tip{border-left:2px solid var(--b);padding-left:12px;margin-top:auto}.tip b{color:var(--b)}.math{font:19px/1.6 Georgia;color:var(--a);overflow-wrap:anywhere}details{margin:15px 0;padding:14px 18px}details p{margin-top:8px;max-width:92ch}summary{font-weight:550}a{color:var(--a)}footer{color:var(--s);font-size:13px;padding:5px 0 20px}footer a{display:inline-block;margin-right:14px}#status{color:var(--a);font-size:14px;font-variant-numeric:tabular-nums}.sub{color:var(--s);font-size:13px}#next{background:transparent}strong{color:var(--a)}@media(max-width:850px){section{grid-template-columns:1fr}aside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}aside .tip,aside #status{grid-column:1/-1}canvas{height:390px}}@media(max-width:550px){main{padding:12px}h2{font-size:28px}header small{display:none}nav button{font-size:13px;padding:10px 6px}nav{margin:12px 0}aside{display:flex;align-items:stretch;padding:15px;gap:12px}canvas{height:360px}.note{font-size:13px}section{gap:10px}}
+</style>
+<main><header><div class="flex"><h1>Two paths</h1><small>Quantum optics lab</small></div><button id="next">Next experiment →</button></header>
+<nav id="tabs" aria-label="Experiments"></nav>
+<div class="top"><div><h2 id="title"></h2><p id="question"></p></div></div>
+<section><div class="bench"><canvas id="plot" role="img"></canvas><div class="note" id="note"></div></div><aside id="controls"></aside></section>
+<details id="theory"><summary>Inside the calculation</summary><div id="formula"></div></details>
+<footer>Experimental background &nbsp; <a href="https://doi.org/10.1088/1367-2630/15/3/033018">Bach et al. · electrons</a><a href="https://doi.org/10.1103/PhysRevLett.77.2154">Englert · duality</a><a href="https://arxiv.org/abs/quant-ph/0610241">Jacques et al. · delayed choice</a><a href="https://arxiv.org/abs/quant-ph/9903047">Kim et al. · eraser</a><p>Idealised simulations with sampled events. All calculations run locally. The papers describe real experiments with different apparatus.</p></footer></main>
+<script>
+const $=id=>document.getElementById(id),cv=$('plot'),g=cv.getContext('2d'),pi=Math.PI,A='#71efda',B='#ffbe73',C='#a7b5ff',F='#eef6ff',S='#aac1d5',L='#32485e',rand=Math.random;
+const chapters=[
+['Two slits','One electron at a time','How do isolated impacts build up a pattern with dark gaps?'],
+['Path markers','How much path information?','Can an unread marker change what appears on the screen?'],
+['Interferometer','Two paths, two detectors','Why can a working detector go completely dark?'],
+['Delayed choice','Choose after the split','What can a decision made in flight actually change?'],
+['Quantum eraser','Sort the past without changing it','Can a later measurement reveal fringes in a screen record that is already complete?']];
+let page=0,W,H,angle=0,sep=4,tag=0,slit=2,hits=[],bins=[],running=false,closed=true,counts,stage,mode,clock=0,choice,port,phaseRun=false,prev=0,acc=0,dirty=true,rate=350,overlay=true;
+const pct=x=>(100*x).toFixed(1)+'%',num=x=>x.toLocaleString('en-GB'),rad=()=>angle*pi/180,cos=Math.cos,sin=Math.sin;
+const button=(id,t,primary=false)=>'<button id="'+id+'" class="'+(primary?'primary':'')+'">'+t+'</button>',row=(...a)=>'<div class="flex">'+a.join('')+'</div>',tip=t=>'<p class="tip"><b>Try this</b><br>'+t+'</p>';
+function slider(id,t,v,max,unit='°',min=0,step=1){return '<label>'+t+'<output id="'+id+'V">'+v+unit+'</output><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+v+'"></label>'}
+function bind(id,fn){$(id).onclick=()=>{fn();dirty=true}}
+function slide(id,fn,unit='°'){$(id).oninput=e=>{let x=+e.target.value;$(id+'V').textContent=x+unit;fn(x);dirty=true}}
+function pressed(id,v){$(id).setAttribute('aria-pressed',String(v))}
+function showStatus(t){$('status').innerHTML=t}
+function note(t){$('note').innerHTML=t}
+function theory(eq,text){$('formula').innerHTML='<p class="math">'+eq+'</p><p>'+text+'</p>'}
+function openLab(i){
+page=i;angle=0;tag=0;sep=4;slit=2;running=phaseRun=false;overlay=closed=true;rate=350;acc=0;stage='ready';clock=0;mode='';counts=[[0,0],[0,0]];port=-1;choice=null;
+$('tabs').innerHTML=chapters.map((a,j)=>'<button id="t'+j+'" aria-pressed="'+(i===j)+'"><span>0'+(j+1)+'</span>'+a[0]+'</button>').join('');
+chapters.forEach((a,j)=>bind('t'+j,()=>openLab(j)));$('title').textContent=chapters[i][1];$('question').textContent=chapters[i][2];$('next').textContent=i===4?'Back to slits ↺':'Next experiment →';cv.setAttribute('aria-label',chapters[i][1]+'. '+['Detector impacts and a histogram with probability curve','Interference visibility and optimal path distinguishability','Mach–Zehnder apparatus and two output probabilities','Photon timing and counts by measurement setting','Fixed screen record above two coincidence groups'][i]);
+if(i<2)slitLab();else if(i<4)mziLab();else eraseLab();dirty=true;draw()
+}
+function ink(x,y,t,c=F,size=13,align='left'){g.fillStyle=c;g.textAlign=align;g.font=size+'px system-ui';g.fillText(t,x,y)}
+function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
+function path(p,c,w=1,d=[]){g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.setLineDash(d);g.lineWidth=w;g.strokeStyle=c;g.stroke();g.setLineDash([])}
+function circle(x,y,r,c){g.beginPath();g.arc(x,y,r,0,2*pi);g.fillStyle=c;g.fill()}
+function light(x,y,c,r=4){g.shadowColor=c;g.shadowBlur=13;circle(x,y,r,c);g.shadowBlur=0}
+function size(){let d=Math.min(2,window.devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);dirty=true}
+const env=u=>Math.abs(u)<1e-9?1:(sin(pi*u)/(pi*u))**2,fringe=u=>cos(2*pi*sep*u+rad()),vis=()=>slit===2?cos(tag*pi/180):0;
+const density=u=>env(u)*(1+vis()*fringe(u));
+function sample(er=false){let u;do{u=rand()*3-1.5}while(rand()*(er?1:1+vis())>(er?env(u):density(u)));return [u,rand()]}
+function fresh(n=0){hits=[];bins=Array(108).fill(0);add(n)}
+function add(n){for(let j=0;j<n;j++){let h=sample();hits.push(h);bins[Math.floor((h[0]+1.5)*36)]++}showStatus(num(hits.length)+' detections');dirty=true}
+function slitLab(){
+$('controls').innerHTML=(page===0?row(button('left','A only'),button('right','B only'),button('both','Both'))+slider('gap','Slit spacing d/a',4,8,'',2,.5):slider('tag','Marker angle θ',0,90)+row(button('same','Identical'),button('orth','Orthogonal')))+slider('phi','Relative phase φ',0,360)+row(button('run','▶ Run',true),button('single','+1'),button('many','+5,000'),button('clear','Clear'))+'<label>Detection rate<select style="margin-left:10px" id="rate"><option value="10">10 / s</option><option value="350" selected>350 / s</option><option value="2500">2,500 / s</option></select></label><label><input id="curve" type="checkbox" checked> Show prediction</label><div id="status"></div>'+tip(page?'Set θ to 90°. Nobody reads the marker, yet the fringes disappear. Try 60° for half visibility.':'Clear the screen, add a few single impacts, then add 5,000. Change φ to 180° and watch the central peak become a minimum.');
+function setup(n=3000){
+if(!page){['left','right','both'].forEach((id,i)=>pressed(id,i===slit));$('phi').disabled=slit!==2;$('gap').disabled=slit!==2}
+fresh(n);note(page?'The marker becomes correlated with the path. Its states have overlap <strong>'+vis().toFixed(3)+'</strong>. Only their common component contributes to interference.':'<strong>'+(slit===2?'Both slits':'Slit '+(slit?'B':'A'))+'</strong> · '+(slit===2?'Add the two amplitudes, then square their magnitude. The dashed curve shows the incoherent sum.':'A single opening gives a diffraction envelope. Either opening alone gives the same far-field shape.')+' Changing the apparatus starts a fresh sample.')}
+if(!page){['left','right','both'].forEach((id,i)=>bind(id,()=>{slit=i;setup()}));slide('gap',v=>{sep=v;setup()},'')}
+else{slide('tag',v=>{tag=v;setup()});for(let [id,v] of [['same',0],['orth',90]])bind(id,()=>{tag=v;$('tag').value=v;$('tagV').textContent=v+'°';setup()})}
+slide('phi',v=>{angle=v;setup()});bind('clear',()=>{running=false;$('run').textContent='▶ Run';fresh()});bind('run',()=>{running=!running;$('run').textContent=running?'Ⅱ Pause':'▶ Run'});bind('single',()=>add(1));bind('many',()=>add(5000));$('rate').onchange=e=>rate=+e.target.value;$('curve').onchange=e=>{overlay=e.target.checked;dirty=true};
+theory('P(u) ∝ sinc²(πu) [1 + V cos(2πdu/a + φ)]'+(page?'<br>V = |⟨mₐ|mᵦ⟩| = cos θ, &nbsp; D = sin θ, &nbsp; D² + V² = 1':''),'Here u = ax/(λL), with slit width a, separation d, wavelength λ and screen distance L. We use the small-angle Fraunhofer limit and sinc z = sin z / z. The vertical jitter only separates individual impacts. Samples are conditioned on detection in the displayed window. Curves use a common intensity scale and the bars are scaled to the expected count density. '+(page?'For equally likely paths with pure marker states, D gives the optimal path-guessing probability (1+D)/2. More generally D² + V² ≤ 1. θ denotes a Hilbert-space angle.':'One open slit uses V = 0 here. The one-slit and incoherent curves coincide after normalising per transmitted particle. Opening both slits also changes the total transmitted flux.'));setup(4500)
+}
+const X=u=>22+(W-44)*(u+1.5)/3;
+function strip(y,h,group=-1,col=A){
+rect(22,y,W-44,h,'#050d18');g.globalAlpha=.73;g.fillStyle=col;
+for(let p of hits)if(group<0||p[2]===group)g.fillRect(X(p[0]),y+2+p[1]*(h-5),1.55,1.55);g.globalAlpha=1
+}
+function plotSlit(){
+let w=W-44,y=H*.27,h=H*.26,b=H-43,ph=b-y-h-36;
+if(page===0){
+let mid=W/2,dx=sep*Math.min(12,W/32),a=mid-dx/2,z=mid+dx/2;
+for(let i=0;i<4;i++)path([[mid-W*.22,10+i*7],[mid+W*.22,10+i*7]],'#498695',1.3);
+for(let [l,r] of [[22,a-5],[a+5,z-5],[z+5,W-22]])rect(l,38,r-l,5,S);
+for(let [x,k] of [[a,0],[z,1]]){if(slit===1-k)rect(x-5,38,10,5,S);else for(let r=7;r<y-61;r+=7){g.beginPath();g.arc(x,43,r,.12*pi,.88*pi);g.strokeStyle=k?B:A;g.lineWidth=1.25;g.stroke()}ink(x,30,k?'B':'A',k?B:A,12,'center')}
+ink(22,25,'Slits',S,12)
+}else{
+let v=vis(),d=sin(tag*pi/180);
+for(let [k,t,f,c] of [[0,'Visibility',v,A],[1,W<450?'Path info':'Distinguishability',d,B]]){let x=22+k*(w+16)/2,l=(w-16)/2;ink(x,28,t,S,12);ink(x+l,28,f.toFixed(2),c,13,'right');rect(x,42,l,7,L);rect(x,42,l*f,7,c)}
+}
+ink(22,y-9,'Detection screen',F,13);ink(W-22,y-9,num(hits.length)+' hits',A,12,'right');strip(y,h);
+let area=0;for(let j=0;j<900;j++)area+=density((j+.5)/300-1.5)/300;
+let scale=Math.max(2.12,1.06*Math.max(...bins)*36*area/Math.max(1,hits.length)),Y=v=>b-ph*v/scale;
+ink(22,y+h+22,'Relative intensity',S,12);if(overlay)ink(W-22,y+h+22,'━ Theory',A,12,'right');
+for(let t of [0,1,2]){path([[22,Y(t)],[W-22,Y(t)]],L);ink(15,Y(t)+4,t,S,11,'right')}
+bins.forEach((n,j)=>{let a=Y(n*area*36/Math.max(1,hits.length));rect(22+j*w/108,a,Math.max(1,w/108-.6),b-a,'#42638b')});
+if(overlay)for(let k of (slit===2?[0,1]:[1]))path(Array.from({length:721},(_,j)=>{let u=j/240-1.5;return [X(u),Y(k?density(u):env(u))]}),k?A:B,k?2:1.35,k?[]:[4,4]);
+for(let t of [-1,0,1])ink(X(t),b+15,t,S,11,'center');ink(W/2,H-7,'Screen position  u = ax / (λL)',S,12,'center')
+}
+function prob(c){return c?cos(rad()/2)**2:.5}
+function shoot(c,n){for(let j=0;j<n;j++){port=rand()<prob(c)?0:1;counts[+c][port]++}dirty=true}
+function mziLab(){
+let late=page===3;
+$('controls').innerHTML=slider('phi','Phase in arm B',0,360)+row(button('zero','0°'),button('half','90°'),button('pi','180°'))+(late?button('start','1 · Launch photon',true)+'<div class="sub">2 · Choose the output measurement</div>'+row(button('out','Leave open'),button('in','Insert splitter'))+button('batch','Run 2,000 random choices'):row(button('out','Open'),button('in','Closed'))+row(button('one','Send one',true),button('batch','Send 1,000'))+button('sweep','Sweep phase'))+'<div id="status" aria-live="polite"></div>'+button('reset','Reset counts')+tip(late?'Launch a photon. The simulation pauses after the first splitter. Choose the final setting, then repeat with the other setting at the same phase.':'At φ = 0°, remove the second splitter. Reinsert it and change φ to 180°. The bright output swaps sides.');
+function phase(v){angle=v;$('phi').value=v;$('phiV').textContent=v+'°';counts=[[0,0],[0,0]];port=-1;stage='ready';choice=null;clock=0;report()}
+slide('phi',v=>phase(v));for(let [id,v] of [['zero',0],['half',90],['pi',180]])bind(id,()=>phase(v));
+function select(c){if(late){if(stage!=='wait')return;choice=c;stage='finish';clock=.54}else{closed=c;port=-1;clock=0;stage='ready'}report()}
+bind('out',()=>select(false));bind('in',()=>select(true));bind('reset',()=>phase(angle));
+if(late)bind('start',()=>{clock=0;port=-1;choice=null;stage='fly';report()});
+else{bind('one',()=>{phaseRun=false;$('sweep').textContent='Sweep phase';clock=0;port=-1;stage='fly';report()});bind('sweep',()=>{phaseRun=!phaseRun;$('sweep').textContent=phaseRun?'Pause sweep':'Sweep phase';phase(angle)})}
+bind('batch',()=>{phaseRun=false;if(!late)$('sweep').textContent='Sweep phase';if(late){for(let i=0;i<2000;i++)shoot(rand()<.5,1);port=-1;choice=null;stage='batch'}else{shoot(closed,1000);stage='done';port=-1}clock=0;report()});
+theory('|ψ⟩ = (|A⟩ + exp(iφ) |B⟩) / √2<br>Closed &nbsp; P₀ = cos²(φ/2), &nbsp; P₁ = sin²(φ/2)<br>Open &nbsp; P₀ = P₁ = ½','We absorb fixed reflection phases into the mode convention and model each balanced splitter with a Hadamard matrix. The second splitter maps the two amplitudes to (1 ± exp(iφ))/2. Removing it measures the arm basis directly. The animated pulses indicate amplitude propagation, never measured trajectories. '+(late?'The output basis can be chosen after entry but must be set before arrival at the second splitter. The simulation pauses the clock for a human decision. In the batch, each setting is independently chosen with probability ½. This illustrates measurement order and makes no claim to implement spacelike separation.':'A dark port requires coherent addition. Blocking either arm would leave one amplitude at each output, reducing total transmission and destroying the exact cancellation.'));report()
+}
+function report(){
+let late=page===3,c=late?choice:closed,busy=['fly','wait','finish'].includes(stage);
+for(let id of ['phi','zero','half','pi','batch','reset'])$(id).disabled=busy;
+if(late)$('start').disabled=busy;else{$('one').disabled=busy;$('sweep').disabled=busy}
+for(let [id,v] of [['out',false],['in',true]]){$(id).disabled=late?stage!=='wait':busy;pressed(id,c===v)}
+showStatus(late?({ready:'Ready to launch',fly:'Entering the interferometer…',wait:'Clock paused · choose now',finish:'Travelling to the detectors…',done:'Click at D'+port,batch:'Trials grouped by output setting'})[stage]:port>=0?'Click at D'+port:closed?'Measuring interference':'Measuring the arms');
+note(late?'The choice sets <strong>which observable is measured</strong>. All trials have the same preparation at the first splitter. Compare the two rows separately.':closed?'The second splitter combines amplitudes. <strong>D0</strong> receives their sum and <b style="color:'+B+'">D1</b> their difference, each scaled by 1/√2.':'With the final splitter removed, arm A leads to D0 and B to D1. The two output probabilities are independent of φ.');dirty=true
+}
+function drawMZI(){
+let late=page===3,c=late?choice:closed,cy=H*.333,h=H*.202,u=[W*.19,cy],a=[W*.46,cy-h],b=[W*.46,cy+h],v=[W*.73,cy],src=[W*.055,cy+h*.5],d0=[W*.865,cy+h*.5],d1=[W*.865,cy-h*.5];
+let pending=late&&c===null;
+path([src,u],F,2);path([u,a,v],A,2);path([u,b,v],B,2);
+for(let [p,k] of [[a,'Mirror A'],[b,'Mirror B']]){path([[p[0]-22,p[1]],[p[0]+22,p[1]]],F,5);ink(p[0],p[1]+(p===a?-14:24),k,S,12,'center')}
+for(let [p,j,col] of [[d0,0,A],[d1,1,B]]){let q=j?1-prob(c):prob(c);path([v,p],pending?L:col,pending?1:1+3*q,pending?[4,3]:[]);circle(...p,10,L);if(port===j)light(...p,col,8);else circle(...p,5,col);ink(p[0]+14,p[1]+4,'D'+j,col,13)}
+for(let [p,on] of [[u,true],[v,c]]){path([[p[0]-17,p[1]],[p[0]+17,p[1]]],on?'#c6bdff':S,on?5:2,on?[]:[4,3]);ink(p[0],p[1]-14,p===u?'50:50':pending?'?':c?'50:50':'Open',F,12,'center')}
+light(...src,F,5);ink(12,src[1]+24,'Source',S,12);
+let px=(b[0]+v[0])/2,py=cy+h/2;rect(px-5,py-12,10,24,C);ink(px+9,py+22,'φ '+angle+'°',C,12);
+function move(p,q,t,col){light(p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t,col,4)}
+if(['fly','wait','finish'].includes(stage)){if(clock<.16)move(src,u,clock/.16,F);else if(clock<.84){for(let [p,col] of [[a,A],[b,B]])clock<.5?move(u,p,(clock-.16)/.34,col):move(p,v,(clock-.5)/.34,col)}else{let p=prob(c);if(p>1e-9)move(v,d0,(clock-.84)/.16,A);if(p<1-1e-9)move(v,d1,(clock-.84)/.16,B)}}
+if(late){let y=H*.67;path([[22,y],[W-22,y]],L,2);for(let [t,s] of [[.16,'Split'],[.54,'Choose'],[.84,'Output']]){let x=22+(W-44)*t;circle(x,y,4,clock>=t?A:S);ink(x,y-9,s,S,11,'center')}light(22+(W-44)*clock,y,F,3)}
+else{let y=H*.67;for(let j=0;j<2;j++)path(Array.from({length:121},(_,i)=>[24+(W-48)*i/120,y-22*(closed?cos(i*pi/60)*(j?-1:1):0)]),j?B:A,2,j?[5,3]:[]);let x=24+(W-48)*angle/360;path([[x,y-26],[x,y+26]],F);ink(24,y+38,'0°',S,11);ink(W/2,y+38,'180°',S,11,'center');ink(W-24,y+38,'360°',S,11,'right')}
+function rowPlot(k,y){let [n,m]=counts[+k],p=prob(k),w=W-44;ink(22,y,(k?'Closed':'Open')+' · '+num(n)+' / '+num(m),F,12);ink(W-22,y,pct(p)+' / '+pct(1-p),S,12,'right');rect(22,y+8,w*p,9,A);rect(22+w*p,y+8,w*(1-p),9,B);if(n+m){let x=22+w*n/(n+m);path([[x,y+5],[x,y+21]],F,2)}}
+if(late){rowPlot(false,H-72);rowPlot(true,H-30)}else rowPlot(c,H-34);
+ink(22,late?H-95:H-58,'D0 / D1',S,11);ink(W-22,late?H-95:H-58,'Theory · white tick = sample',S,11,'right')
+}
+let beta=45,delta=0,totals=[],hist=[],peak=0;
+function eraseLab(){
+$('controls').innerHTML='<h3>1 · Record the signal</h3>'+button('record','New set of 12,000 pairs')+'<h3>2 · Choose the idler basis</h3>'+row(button('which','Path tags'),button('erase','Eraser'))+slider('basis','Basis rotation β',45,45,'°',0,.5)+slider('offset','Basis phase δ',0,360)+button('sort','3 · Measure & match pairs',true)+button('csv','Export pair records ↓')+'<div id="status" aria-live="polite"></div>'+tip('Measure in the eraser basis. Compare the centre of each group with the top strip. Start a fresh set and use the path basis instead.');
+theory('|Ψ⟩ = (|A⟩|0⟩ + |B⟩|1⟩) / √2<br>p(u, ±) = ½ E(u) [1 ± sin(2β) cos(2πdu/a − δ)]<br>p(u, +) + p(u, −) = E(u)','Here E is the normalised single-slit envelope and d/a = 4. The idler basis vectors are cos β |0⟩ + exp(iδ) sin β |1⟩ and sin β |0⟩ − exp(iδ) cos β |1⟩. Orthogonal tags remove the cross term from the signal alone. We first sample u from E, then sample a label from p(± | u) after the basis choice. This is an idealised two-outcome version of the delayed-choice eraser. The physical Kim et al. experiment used four idler detectors. Each new measurement consumes a fresh set of pairs. Only the classical coincidence record reveals the two subgroups.');
+bind('csv',()=>{let csv='pair_id,u,beta_deg,delta_deg,idler_label\n'+hits.map(([u,y,k],i)=>[i+1,u,stage==='sorted'?beta:'',stage==='sorted'?delta:'',k===undefined?'':(k===0?'plus':'minus')].join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='quantum_eraser_'+stage+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)});
+bind('record',record);bind('which',()=>basis(0));bind('erase',()=>basis(45));slide('basis',basis);slide('offset',v=>{delta=v;dirty=true});
+bind('sort',sortPairs);beta=45;delta=0;record()
+}
+function basis(v){beta=v;$('basis').value=v;$('basisV').textContent=v+'°';pressed('which',v===0);pressed('erase',v===45);$('offset').disabled=!v;dirty=true}
+function record(){
+stage='stored';for(let id of ['basis','offset','sort','which','erase'])$(id).disabled=false;basis(beta);
+hits=Array.from({length:12000},()=>sample(true));hist=Array.from({length:3},()=>Array(108).fill(0));for(let [u] of hits)hist[0][Math.floor((u+1.5)*36)]++;peak=Math.max(...hist[0]);showStatus('12,000 positions stored · idlers pending');note('Each signal photon has an entangled partner, the <strong>idler</strong>. The signal positions are fixed. Choose how to measure the delayed idlers, then match the pair IDs.');dirty=true
+}
+const plus=u=>(1+sin(beta*pi/90)*cos(2*pi*sep*u-delta*pi/180))/2;
+function sortPairs(){
+if(stage!=='stored')return;totals=[0,0];stage='sorted';
+for(let p of hits){let k=rand()<plus(p[0])?0:1;p[2]=k;totals[k]++;hist[k+1][Math.floor((p[0]+1.5)*36)]++}
+for(let id of ['basis','offset','sort','which','erase'])$(id).disabled=true;
+showStatus(num(totals[0])+' + '+num(totals[1])+' = 12,000 · signal unchanged');
+note((beta===0?'Each idler label identifies a slit. Neither group shows interference.':'The groups have opposite fringe terms with visibility <strong>'+sin(beta*pi/90).toFixed(2)+'</strong>. Adding their counts cancels the fringe terms.')+' The screen alone can never tell you which basis was chosen.');dirty=true
+}
+function drawErase(){
+let h=(H-36)/3,w=W-44,r=stage==='sorted';
+for(let i=0;i<3;i++){let y=9+i*h,col=[C,A,B][i],top=y+24,bottom=y+h-6;
+ink(22,y+15,i===0?'All signal hits':(i===1?'＋':'−')+(beta===0?(i===1?'  Path A':'  Path B'):'  Coincidences'),col,13);
+ink(W-22,y+15,i===0?'12,000 · fixed':r?num(totals[i-1]):'Pending',S,12,'right');
+if(i&&!r){rect(22,top,w,h-29,'#0a1420');ink(W/2,top+(h-29)/2+4,i===1?'Choose the idler basis':'Then match each pair',S,13,'center');continue}
+strip(top,h*.4,i-1,col);let span=bottom-top-h*.4-4;
+for(let j=0;j<108;j++){let l=hist[i][j]*span/peak;rect(22+j*w/108,bottom-l,Math.max(1,w/108-.4),l,col+'aa')}
+path([[22,bottom],[W-22,bottom]],L);path([[W/2,top],[W/2,bottom]],'#ffffff60',1,[2,3])
+}
+ink(22,H-9,'−1.5',S,11);ink(W/2,H-9,'Screen position u  ·  shared count scale',S,W<380?10:12,'center');ink(W-22,H-9,'+1.5',S,11,'right')
+}
+function draw(){
+dirty=false;g.clearRect(0,0,W,H);g.lineJoin='round';if(page<2)plotSlit();else if(page<4)drawMZI();else drawErase()
+}
+let sweep=0;
+function frame(t){
+let dt=Math.min(.08,(t-prev)/1000);prev=t;
+if(page<2&&running){acc+=dt*rate;if(acc>=1){add(Math.floor(acc));acc%=1}if(hits.length>=100000){running=false;$('run').textContent='▶ Run'}}
+if(page===2&&phaseRun){sweep+=dt*60;if(sweep>=1){angle=(angle+Math.floor(sweep))%360;sweep%=1;$('phi').value=angle;$('phiV').textContent=angle+'°';dirty=true}}
+if((page===2||page===3)&&['fly','finish'].includes(stage)){clock+=dt*.62;dirty=true;
+if(stage==='fly'&&page===3&&clock>=.54){stage='wait';clock=.54;report()}
+if(clock>=1){clock=1;stage='done';shoot(page===3?choice:closed,1);report()}}
+if(dirty)draw();requestAnimationFrame(frame)
+}
+bind('next',()=>openLab((page+1)%5));size();openLab(0);new ResizeObserver(size).observe(cv);requestAnimationFrame(frame)
+</script></html>
