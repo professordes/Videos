@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1018">
+<title>Kerr Black Hole · Light in Strong Gravity</title>
+<style>
+:root{color-scheme:dark;--page:#0b1018;--panel:#101823;--line:#273341;--muted:#afbdcc;--dim:#91a3b6;--text:#eef1f5;--gold:#ffd096;--blue:#90d9ec;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 22% 0%,#1c202b 0%,transparent 45%),var(--page);color:var(--text);font:15px/1.5 system-ui,-apple-system,sans-serif}
+main{max-width:1370px;margin:auto;padding:35px clamp(16px,4vw,57px) 40px}
+header{margin:0 0 25px}
+.eyebrow,.overline{font:600 11px/1.3 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--gold)}
+.eyebrow{display:flex;align-items:center;gap:9px;margin:0 0 8px}.eyebrow::before{content:"";width:10px;height:10px;border:1px solid var(--gold);border-radius:50%;box-shadow:0 0 13px #ffb05170}
+h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(37px,6vw,68px);letter-spacing:-.045em;line-height:.99;margin:0 0 11px}
+header p{margin:0;color:var(--muted);font-size:clamp(14px,1.5vw,17px);max-width:680px}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(273px,308px);gap:16px;align-items:start}
+.view,.controls,.scales,details{background:var(--panel);border:1px solid var(--line);border-radius:15px;overflow:hidden}
+.tabs{display:flex;gap:4px;padding:7px 9px;border-bottom:1px solid var(--line);background:#121b26}
+button{font:inherit;color:var(--text);cursor:pointer;background:#1c2836;border:1px solid #344457;border-radius:7px;min-height:37px;padding:7px 10px}
+button:hover{background:#26374a}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.tabs button{border-color:transparent;background:transparent;font-weight:600;color:var(--muted);padding-inline:clamp(9px,1.7vw,20px);font-size:13px}
+.tabs button:hover{background:#222f3e}.tabs button[aria-selected=true]{background:#25313e;color:#fff2e2;border-color:#3d4651}
+.stage{position:relative;background:#070b12}
+#scene{display:block;width:100%;height:clamp(345px,39vw,515px);touch-action:pan-y}
+#scene.probe{cursor:crosshair}
+#scene:focus-visible{outline-offset:-4px}
+.hud{position:absolute;inset:0;pointer-events:none;color:#c8d3df;font:500 10px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+#viewlabel{position:absolute;top:16px;left:15px;color:#d2deec}
+#rendering{position:absolute;top:16px;right:15px;color:var(--gold)}
+.hud .scale{position:absolute;bottom:14px;right:15px;text-align:center}
+#scalebar{display:block;border:solid #9aafc3;border-width:0 1px 1px;height:5px;margin-bottom:4px}
+.viewfooter{min-height:65px;padding:12px 15px 13px;border-top:1px solid var(--line)}
+.legend{display:flex;gap:9px 15px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.swatch{display:inline-block;width:19px;height:0;border-top:2px solid currentColor}.swatch.dash{border-top-style:dashed}.swatch.region{height:8px;border:1px solid #b18460;background:#4a3327}
+.gold{color:var(--gold)}.blue{color:var(--blue)}.white{color:#c5d1e4}.faint{color:#8e9bad}
+#probeInfo{margin:5px 0 0;color:#e2eaf2;font-size:12px}
+.controls{padding:17px 17px 16px}
+.control-title{font-size:16px;margin:0 0 13px;font-weight:650}
+.field{display:block;margin:0 0 12px}.field[hidden]{display:none}
+.field-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline;color:#e5eaf1;font-size:13px}.field-head output{color:var(--gold);font:13px var(--mono);white-space:nowrap}
+input[type=range]{margin:4px 0 1px;width:100%;height:21px;accent-color:#ffc381;cursor:pointer}
+.endpoints{display:flex;justify-content:space-between;color:var(--dim);font:10px var(--mono);margin-top:-1px}
+.presets{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin:0 0 13px}.presets button{font-size:11px;min-height:33px;padding:5px 4px}
+button[aria-pressed=true]{border-color:#ad7d50;background:#3b3029;color:#ffdcaf}
+.options{border-top:1px solid var(--line);padding-top:10px;margin-top:2px}
+.option{display:flex;align-items:center;gap:7px;font-size:13px;min-height:29px;cursor:pointer}.option input{accent-color:#ffc381;width:15px;height:15px;margin:0}
+.note{color:var(--muted);font-size:13px;line-height:1.5;margin:10px 0 0}
+.note strong{color:#edf0f4;font-weight:650}
+.raybuttons{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+#play{border-color:#d6a16d;color:#281a13;background:#ffc98f;font-weight:650;width:100%;margin-bottom:8px}
+#play:hover{background:#ffdcb3}
+.scales{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:16px 0}
+.metric{padding:11px 15px 12px;border-right:1px solid var(--line)}.metric:last-child{border:0}
+.metric dt{color:var(--muted);font-size:12px}.metric dd{margin:1px 0 0;font:500 clamp(16px,2vw,22px)/1.3 var(--mono);color:#f5e5d1}.metric small{color:var(--dim);font-size:11px}
+details summary{padding:13px 15px;cursor:pointer;font-weight:600}
+details[open] summary{border-bottom:1px solid var(--line)}
+.detailbody{padding:2px 15px 16px;max-width:950px;color:var(--muted)}
+.detailbody p{margin:.9em 0}.detailbody a{color:var(--blue)}
+.formula{font-family:var(--mono);overflow-wrap:anywhere;color:#e1eaf5}
+[hidden]{display:none !important}
+@media(max-width:830px){.workspace{grid-template-columns:minmax(0,1fr) minmax(237px,260px);gap:10px}.controls{padding:13px}}
+@media(max-width:670px){main{padding-top:23px}.workspace{grid-template-columns:minmax(0,1fr);gap:11px}#scene{height:clamp(310px,82vw,440px)}.controls{padding:15px}.scales{margin:11px 0;grid-template-columns:1fr 1fr}.metric:nth-child(2){border-right:0}.metric:nth-child(-n+2){border-bottom:1px solid var(--line)}.tabs button{flex:1}.option{min-height:38px}.presets button{min-height:40px}}
+@media(max-width:360px){.tabs button{font-size:12px;padding-inline:5px}.tabs{gap:1px;padding-inline:5px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <p class="eyebrow">General relativity</p>
+  <h1>Light around a Kerr black hole</h1>
+  <p>Change the spin and viewing angle to see how a rotating black hole bends light, then follow photons near the threshold for capture.</p>
+</header>
+<div class="workspace">
+  <section class="view" aria-label="Kerr visualisation">
+    <div class="tabs" role="tablist" aria-label="View">
+      <button id="tab-disk" role="tab" aria-selected="true" aria-controls="visual" data-mode="disk">Accretion disk</button>
+      <button id="tab-shadow" role="tab" aria-selected="false" aria-controls="visual" data-mode="shadow" tabindex="-1">Shadow</button>
+      <button id="tab-rays" role="tab" aria-selected="false" aria-controls="visual" data-mode="rays" tabindex="-1">Photon paths</button>
+    </div>
+    <div id="visual" role="tabpanel" aria-labelledby="tab-disk">
+      <div class="stage">
+        <canvas id="scene" tabindex="0" aria-label="Kerr accretion disk. Click or use arrow keys to probe a ray.">The visualisation uses a Canvas 2D context.</canvas>
+        <div class="hud" aria-hidden="true">
+          <span id="viewlabel">Distant observer</span><span id="rendering" hidden>Tracing light…</span>
+          <span class="scale"><i id="scalebar"></i>5 GM/c²</span>
+        </div>
+      </div>
+      <div class="viewfooter">
+        <div id="legend" class="legend"></div>
+        <p id="probeInfo" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+  <aside class="controls" aria-label="Model controls">
+    <h2 class="control-title">Black hole parameters</h2>
+    <label class="field">
+      <span class="field-head">Spin <i>a<sub>∗</sub></i><output id="spinValue" for="spin">0.940</output></span>
+      <input id="spin" type="range" min="0" max="0.998" step="0.001" value="0.940">
+      <span class="endpoints"><span>0 · nonrotating</span><span>0.998</span></span>
+    </label>
+    <div class="presets" aria-label="Spin presets">
+      <button type="button" data-spin="0" aria-pressed="false">Zero spin</button>
+      <button type="button" data-spin="0.94" aria-pressed="true">Fast spin</button>
+      <button type="button" data-spin="0.998" aria-pressed="false">Near limit</button>
+    </div>
+    <label class="field" id="tiltField">
+      <span class="field-head">Inclination <output id="angleValue" for="inclination">72°</output></span>
+      <input id="inclination" type="range" min="10" max="85" step="1" value="72">
+      <span class="endpoints"><span>10° · near face-on</span><span>85° · near edge-on</span></span>
+    </label>
+    <div class="options" id="diskOptions">
+      <label class="option"><input type="checkbox" id="diskCurve" checked> Show capture boundary</label>
+      <label class="option"><input type="checkbox" id="beaming" checked> Apply relativistic brightness</label>
+      <p class="note">Light from the far side of the disk bends into view above the dark region. Switch off relativistic brightness to isolate the effect of bending.</p>
+    </div>
+    <div class="options" id="shadowOptions" hidden>
+      <label class="option"><input type="checkbox" id="reference" checked> Compare with zero spin</label>
+      <p class="note">The curve divides captured rays from escaping rays for a distant observer. Try <strong>Near limit</strong> at 85° to see the left edge flatten.</p>
+    </div>
+    <div class="options" id="rayOptions" hidden>
+      <div class="raybuttons" aria-label="Direction relative to spin">
+        <button id="pro" type="button" aria-pressed="true">Prograde</button>
+        <button id="retro" type="button" aria-pressed="false">Retrograde</button>
+      </div>
+      <label class="field">
+        <span class="field-head">Offset from critical |<i>b</i>|<output id="gapValue" for="gap">0.10 M</output></span>
+        <input id="gap" type="range" min="0.02" max="0.60" step="0.01" value="0.10">
+      </label>
+      <button id="play" type="button">Play photons</button>
+      <label class="field">
+        <span class="field-head">Animation progress <output id="timeValue" for="time">0%</output></span>
+        <input id="time" type="range" min="0" max="1000" step="1" value="0">
+      </label>
+      <p class="note" id="raynote"></p>
+    </div>
+  </aside>
+</div>
+<dl class="scales" aria-label="Characteristic Kerr radii">
+  <div class="metric"><dt>Event horizon</dt><dd id="horizon"></dd><small>Boyer–Lindquist radius</small></div>
+  <div class="metric"><dt>Prograde photon orbit</dt><dd id="prograde"></dd><small>Equatorial, with spin</small></div>
+  <div class="metric"><dt>Retrograde photon orbit</dt><dd id="retrograde"></dd><small>Equatorial, against spin</small></div>
+  <div class="metric"><dt>Disk inner edge</dt><dd id="diskRadius"></dd><small>Prograde ISCO</small></div>
+</dl>
+<details>
+  <summary>How the simulation works</summary>
+  <div class="detailbody">
+    <p>We set <i>G</i> = <i>c</i> = <i>M</i> = 1. The spin slider gives the dimensionless spin <i>a</i><sub>∗</sub> = <i>cJ</i>/(<i>GM</i>²). Inclination is measured from the spin axis. The image plane uses Bardeen coordinates (α, β), in units of <i>GM</i>/<i>c</i>². Click either image or focus it and use the arrow keys to inspect a ray.</p>
+    <p>For each image pixel, the simulation follows a null geodesic back from infinity. With λ = <i>L</i><sub>z</sub>/<i>E</i>, η = <i>Q</i>/<i>E</i>², <i>u</i> = 1/<i>r</i>, μ = cos θ and dots denoting Mino time derivatives, the equations used are</p>
+    <div class="formula">u̇² = 1 + (a² − λ² − η)u² + 2[(λ − a)² + η]u³ − a²ηu⁴<br>μ̇² = η + (a² − λ² − η)μ² − a²μ⁴.</div>
+    <p>The optically thin, equatorial toy disk rotates on prograde circular orbits from the innermost stable circular orbit (ISCO) out to 22 <i>M</i>. Emission uses a smooth radial falloff with faint illustrative bands. The brightness option weights each contribution by <i>g</i>³, where <i>g</i> = ν<sub>obs</sub>/ν<sub>em</sub> = 1/[<i>u</i><sup>t</sup>(1 − Ωλ)], for a flat local specific-intensity spectrum. The warm palette is illustrative. The ring width and intensity depend on the emission model and rendering resolution.</p>
+    <p>The analytic capture boundary comes from the unstable spherical photon orbits. Foreground disk emission can appear inside this curve. In the equatorial slice the ergoregion extends from the horizon to the stationary limit at r = 2 <i>M</i>. The equatorial photon view uses polar coordinates (<i>r</i>, φ) from Boyer–Lindquist coordinates for its drawing. Both trajectories advance in Mino time, a geodesic parameter, and captured trajectories stop just outside the horizon.</p>
+    <p>References <a href="https://arxiv.org/abs/1910.12881" target="_blank" rel="noopener">Gralla and Lupsasca, Kerr null geodesics</a> · <a href="https://arxiv.org/abs/2105.07101" target="_blank" rel="noopener">Perlick and Tsupko, black hole shadows</a> · <a href="https://arxiv.org/abs/1906.00873" target="_blank" rel="noopener">Gralla, Holz and Wald, shadows and rings</a>.</p>
+  </div>
+</details>
+</main>
+<script id="physics">
+"use strict";
+
+const TAU = 2 * Math.PI;
+const radians = degrees => degrees * Math.PI / 180;
+const clip = (x, min, max) => Math.max(min, Math.min(max, x));
+const mix = (a, b, t) => a + (b - a) * t;
+const horizonAt = a => 1 + Math.sqrt(1 - a * a);
+const photonRadius = (a, direction) => 2 * (1 + Math.cos(2 * Math.acos(-direction * a) / 3));
+
+function iscoAt(a) {
+  const z1 = 1 + Math.cbrt(1 - a * a) * (Math.cbrt(1 + a) + Math.cbrt(1 - a));
+  const z2 = Math.sqrt(3 * a * a + z1 * z1);
+  return 3 + z2 - Math.sqrt((3 - z1) * (3 + z1 + 2 * z2));
+}
+
+function bisect(f, lo, hi) {
+  const left = f(lo) > 0;
+  for (let i = 0; i < 45; i++) {
+    const mid = (lo + hi) / 2;
+    if ((f(mid) > 0) === left) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+function shadowCurve(a, inclination) {
+  if (a === 0) {
+    const r = Math.sqrt(27);
+    return Array.from({length: 361}, (_, i) => {
+      const t = TAU * i / 360;
+      return [r * Math.cos(t), r * Math.sin(t)];
+    });
+  }
+
+  const sin = Math.sin(inclination);
+  const cos = Math.cos(inclination);
+  function spherical(r) {
+    const delta = r * (r - 2) + a * a;
+    const s = 2 * r / (r - 1);
+    const lambda = (r * r + a * a - s * delta) / a;
+    const eta = s * s * delta - (lambda - a) ** 2;
+    const alpha = -lambda / sin;
+    return [alpha, eta + (a * a - alpha * alpha) * cos * cos];
+  }
+  const p = photonRadius(a, 1);
+  const q = photonRadius(a, -1);
+  const centre = bisect(r => spherical(r)[0], p, q);
+  const left = bisect(r => spherical(r)[1], p, centre);
+  const right = bisect(r => spherical(r)[1], centre, q);
+  const upper = Array.from({length: 241}, (_, i) => {
+    const t = (1 - Math.cos(Math.PI * i / 240)) / 2;
+    const [alpha, beta2] = spherical(mix(left, right, t));
+    return [alpha, i === 0 || i === 240 ? 0 : Math.sqrt(Math.max(0, beta2))];
+  });
+  return upper.concat(upper.slice(0, -1).reverse().map(([x, y]) => [x, -y]));
+}
+
+// Fourth-order Runge–Kutta–Nyström for independent second-order equations.
+// Integrating the differentiated potentials handles turning points without sign switches.
+function trace(alpha, beta, model, highPrecision = false) {
+  const {a, sin, cos, inner, stop, brightness} = model;
+  const lambda = -alpha * sin;
+  const eta = beta * beta + (alpha * alpha - a * a) * cos * cos;
+  const A = a * a - lambda * lambda - eta;
+  const B = (lambda - a) ** 2 + eta;
+  const C = a * a * eta;
+  const rr = u => u * (A + u * (3 * B - 2 * C * u));
+  const mm = mu => mu * (A - 2 * a * a * mu * mu);
+  let u = 0;
+  let mu = cos;
+  let vu = 1;
+  let vm = beta * sin;
+  const h = (highPrecision ? 0.028 : 0.11) / Math.max(3, Math.hypot(alpha, beta) + 1);
+  const h2 = h * h;
+  const steps = highPrecision ? 6500 : 1200;
+  let light = 0;
+  let count = 0;
+  let first = null;
+  let fate = 'Near the boundary';
+
+  for (let i = 0; i < steps; i++) {
+    const ku1 = rr(u);
+    const km1 = mm(mu);
+    const ku2 = rr(u + h * vu / 2 + h2 * ku1 / 8);
+    const km2 = mm(mu + h * vm / 2 + h2 * km1 / 8);
+    const ku3 = rr(u + h * vu + h2 * ku2 / 2);
+    const km3 = mm(mu + h * vm + h2 * km2 / 2);
+    const nextU = u + h * vu + h2 * (ku1 + 2 * ku2) / 6;
+    const nextMu = mu + h * vm + h2 * (km1 + 2 * km2) / 6;
+
+    if ((mu > 0 && nextMu <= 0) || (mu < 0 && nextMu >= 0)) {
+      const crossing = mu / (mu - nextMu);
+      const diskU = mix(u, nextU, crossing);
+      const r = 1 / diskU;
+      if (diskU > 0 && diskU < stop && r >= inner && r < 22) {
+        const r32 = r * Math.sqrt(r);
+        const g = Math.sqrt(r32 * r32 - 3 * r * r + 2 * a * r32) / (r32 + a - lambda);
+        const outer = clip((22 - r) / 7, 0, 1);
+        const bands = 0.92 + 0.045 * Math.sin(3.8 * r) + 0.035 * Math.cos(7.1 * r);
+        const radial = 1.55 * (5 / (r + 1.1)) ** 2.04;
+        light += radial * outer * outer * bands * (brightness ? g ** 3 : 1);
+        count++;
+        if (highPrecision && first === null) first = {r,g};
+      }
+    }
+    if (nextU >= stop) { fate = 'Captured'; break; }
+    if (nextU <= 0) { fate = 'Escapes'; break; }
+    vu += h * (ku1 + 4 * ku2 + ku3) / 6;
+    vm += h * (km1 + 4 * km2 + km3) / 6;
+    u = nextU;
+    mu = nextMu;
+  }
+  if (highPrecision) return {light,count,first,fate};
+  return light;
+}
+
+function modelFor(a, inclination, brightness) {
+  return {a,sin:Math.sin(inclination),cos:Math.cos(inclination),inner:iscoAt(a),
+    stop:1 / (horizonAt(a) + 0.0001),brightness};
+}
+
+function equatorialPath(a, b) {
+  const r0 = 18;
+  const A = a * a - b * b;
+  const B = (b - a) ** 2;
+  const force = u => u * (A + 3 * B * u);
+  const rotation = u => b + a * (2 * u - a * b * u * u) / (1 - 2 * u + a * a * u * u);
+  const cutoff = 1 / (horizonAt(a) + 0.012);
+  const h = 0.001;
+  let u = 1 / r0;
+  let v = Math.sqrt(1 + A * u * u + 2 * B * u ** 3);
+  let phi = Math.PI + Math.asin(b / r0);
+  const points = [];
+  let fate = 'Near the boundary';
+  for (let i = 0; i < 6500; i++) {
+    points.push([Math.cos(phi) / u, Math.sin(phi) / u]);
+    if (u >= cutoff) { fate = 'Captured'; break; }
+    if (i > 1 && u <= 1 / r0 && v < 0) { fate = 'Escapes'; break; }
+    const k1 = force(u);
+    const halfway = u + h * v / 2 + h * h * k1 / 8;
+    const k2 = force(halfway);
+    const k3 = force(u + h * v + h * h * k2 / 2);
+    const next = u + h * v + h * h * (k1 + 2 * k2) / 6;
+    // Restrict the last segment to the exterior cutoff before evaluating dφ/dλ.
+    const fraction = next >= cutoff ? clip((cutoff - u) / (next - u), 0, 1) : 1;
+    const end = fraction === 1 ? next : cutoff;
+    phi += h * fraction * (rotation(u) + 4 * rotation(fraction === 1 ? halfway : (u + end) / 2) + rotation(end)) / 6;
+    v += h * (k1 + 4 * k2 + k3) / 6;
+    u = end;
+  }
+  return {points,fate};
+}
+
+function renderRows(pixels, start, end, width, height, span, model) {
+  const units = 2 * span / width;
+  for (let y = start; y < end; y++) {
+    const beta = (height / 2 - y - 0.5) * units;
+    for (let x = 0; x < width; x++) {
+      const alpha = (x + 0.5 - width / 2) * units;
+      const flux = trace(alpha, beta, model);
+      if (flux <= 0) continue;
+      const t = Math.pow(1 - Math.exp(-1.66 * flux), 0.63);
+      const p = (y * width + x) * 4;
+      pixels[p] = 237 + 18 * t;
+      pixels[p + 1] = 72 + 167 * t;
+      pixels[p + 2] = 35 + 166 * t ** 2;
+      pixels[p + 3] = 255 * Math.min(1, 1.02 * t);
+    }
+  }
+}
+</script>
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+const canvas = $('scene');
+const ctx = canvas.getContext('2d');
+const image = document.createElement('canvas');
+const imageContext = image.getContext('2d');
+const state = {mode:'disk', a:0.94, angle:72, direction:1, gap:0.1,
+  probe:null, playing:false, fraction:0, rays:[], curve:[], imageReady:false};
+const colors = {gold:'#ffd096', blue:'#90d9ec', white:'#d0dce9', dim:'#8599ad'};
+let geometry = {w:1,h:1,scale:1,ratio:1};
+let worker = null;
+let renderId = 0;
+let pendingRender;
+let startFrame;
+let animationFrame;
+let drawQueued = false;
+let critical = 0;
+
+const workerCode = `
+self.onmessage = function ({data:{a,i,brightness,span,aspect,width}}) {
+  const model = modelFor(a,i,brightness);
+  for (const w of [Math.min(width,270), width]) {
+    const h = Math.round(w / aspect);
+    const pixels = new Uint8ClampedArray(w*h*4);
+    renderRows(pixels,0,h,w,h,span,model);
+    self.postMessage({w,h,pixels}, [pixels.buffer]);
+  }
+};
+`;
+
+function loadImage(w, h, pixels, final) {
+  image.width = w;
+  image.height = h;
+  imageContext.putImageData(new ImageData(pixels,w,h),0,0);
+  state.imageReady = true;
+  $('rendering').hidden = final;
+  scheduleDraw();
+}
+
+function renderDisk() {
+  clearTimeout(pendingRender);
+  if (worker) { worker.terminate(); worker = null; }
+  const id = ++renderId;
+  if (state.mode !== 'disk') {
+    $('rendering').hidden = true;
+    return;
+  }
+  state.imageReady = false;
+  $('rendering').hidden = false;
+  if (geometry.w < 2) return;
+  const width = Math.min(830, Math.max(420, Math.ceil(geometry.w)));
+  const span = geometry.w / geometry.scale / 2;
+  const aspect = geometry.w / geometry.h;
+  const a = state.a;
+  const i = radians(state.angle);
+  const brightness = $('beaming').checked;
+
+  function fallback() {
+    const model = modelFor(a,i,brightness);
+    const w = Math.min(width,540);
+    const h = Math.round(w / aspect);
+    const pixels = new Uint8ClampedArray(w*h*4);
+    let row = 0;
+    function chunk() {
+      if (id !== renderId) return;
+      const start = performance.now();
+      do {
+        renderRows(pixels,row,row+1,w,h,span,model);
+        row++;
+      } while (row < h && performance.now() - start < 12);
+      if (row < h) {
+        if (row % 10 < 3) loadImage(w,h,pixels,false);
+        setTimeout(chunk,0);
+      } else loadImage(w,h,pixels,true);
+    }
+    chunk();
+  }
+
+  pendingRender = setTimeout(() => {
+    const blob = new Blob([$('physics').textContent,workerCode],{type:'text/javascript'});
+    const url = URL.createObjectURL(blob);
+    try {
+      worker = new Worker(url);
+      worker.onmessage = event => {
+        if (id !== renderId) return;
+        const {w,h,pixels} = event.data;
+        loadImage(w,h,pixels,w === width);
+        if (w === width && worker) { worker.terminate(); worker = null; }
+      };
+      worker.onerror = event => {
+        event.preventDefault();
+        if (id !== renderId) return;
+        if (worker) { worker.terminate(); worker = null; }
+        fallback();
+      };
+      worker.postMessage({a,i,brightness,span,aspect,width});
+    } catch {
+      if (worker) { worker.terminate(); worker = null; }
+      fallback();
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  },55);
+}
+
+const screenX = x => geometry.w / 2 + geometry.scale * x;
+const screenY = y => geometry.h / 2 - geometry.scale * y;
+
+function curvePath(points) {
+  ctx.beginPath();
+  ctx.moveTo(screenX(points[0][0]), screenY(points[0][1]));
+  for (let i = 1; i < points.length; i++) ctx.lineTo(screenX(points[i][0]),screenY(points[i][1]));
+}
+
+function drawCurve(points, color, dash, fill) {
+  if (!points.length) return;
+  curvePath(points);
+  ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.35;
+  ctx.setLineDash(dash);
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function circle(radius, fill, stroke, dash = []) {
+  ctx.beginPath();
+  ctx.arc(screenX(0),screenY(0),radius*geometry.scale,0,TAU);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) {
+    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = stroke;
+    ctx.setLineDash(dash);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+}
+
+function background() {
+  const {w,h} = geometry;
+  const grad = ctx.createRadialGradient(w*0.49,h*0.48,8,w*0.49,h*0.48,w*0.66);
+  grad.addColorStop(0,'#0d1520');
+  grad.addColorStop(1,'#070a11');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0,0,w,h);
+}
+
+function grid() {
+  const {w,h,scale} = geometry;
+  const xsteps = Math.floor(w / (10 * scale));
+  const ysteps = Math.floor(h / (10 * scale));
+  ctx.lineWidth = 1;
+  ctx.font = '10px ui-monospace, monospace';
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'center';
+  for (let i = -xsteps; i <= xsteps; i++) {
+    const x = screenX(i * 5);
+    ctx.strokeStyle = i === 0 ? '#354456' : '#202d3b';
+    ctx.beginPath(); ctx.moveTo(x,31); ctx.lineTo(x,h-27); ctx.stroke();
+    if (i !== 0 && x > 18 && x < w-18) {
+      ctx.fillStyle = '#8da0b5';
+      ctx.fillText(String(i*5).replace('-','−'),x, h/2+12);
+    }
+  }
+  for (let i = -ysteps; i <= ysteps; i++) {
+    const y = screenY(i * 5);
+    if (y < 39 || y > h - 34) continue;
+    ctx.strokeStyle = i === 0 ? '#354456' : '#202d3b';
+    ctx.beginPath(); ctx.moveTo(15,y); ctx.lineTo(w-15,y); ctx.stroke();
+    if (i !== 0) {
+      ctx.fillStyle = '#8da0b5';
+      ctx.textAlign = 'right';
+      ctx.fillText(String(i*5).replace('-','−'),w/2-7,y-7);
+    }
+  }
+  ctx.fillStyle = '#adc0d1';
+  ctx.textAlign = 'right';
+  ctx.fillText(state.mode === 'shadow' ? 'α' : 'x',w-18,h/2-10);
+  ctx.textAlign = 'left';
+  ctx.fillText(state.mode === 'shadow' ? 'β' : 'y',w/2+8,35);
+}
+
+function diskView() {
+  const {w,h} = geometry;
+  // Subtle reference marks around the perimeter of the image plane.
+  ctx.strokeStyle = '#344050';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (const side of [-1,1]) {
+    for (const vertical of [-1,1]) {
+      const x = side < 0 ? 15 : w - 15;
+      const y = vertical < 0 ? 38 : h - 33;
+      ctx.moveTo(x - side * 13,y);
+      ctx.lineTo(x,y);
+      ctx.lineTo(x,y - vertical * 11);
+    }
+  }
+  ctx.stroke();
+  if (state.imageReady) ctx.drawImage(image,0,0,w,h);
+  if ($('diskCurve').checked) drawCurve(state.curve,'#b4e7f4b3',[3,5],null);
+}
+
+function shadowView() {
+  grid();
+  drawCurve(state.curve,colors.blue,[],'#050810');
+  // Keep the portion of the comparison circle within the capture region visible.
+  if ($('reference').checked && state.a > 0) circle(Math.sqrt(27),null,'#a6b3c7',[5,5]);
+  ctx.fillStyle = '#d4e6ef';
+  ctx.font = '12px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Captured',screenX(0.9 * state.a),screenY(0));
+}
+
+function drawTrajectory(ray, color) {
+  const points = ray.points;
+  const last = Math.min(points.length - 1, Math.floor(state.fraction * state.duration));
+  curvePath(points);
+  ctx.strokeStyle = color + '63';
+  ctx.lineWidth = 1.35;
+  ctx.setLineDash([3,4]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  curvePath(points.slice(0,last+1));
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  if (last === points.length - 1 && ray.fate === 'Captured') return;
+  const [x,y] = points[last];
+  ctx.beginPath();
+  ctx.arc(screenX(x),screenY(y),3.5,0,TAU);
+  ctx.fillStyle = color;
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 11;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+}
+
+function drawRays() {
+  grid();
+  const r = horizonAt(state.a);
+  if (state.a > 0) circle(2,'#4a3327','#926c4c',[2,4]);
+  circle(photonRadius(state.a,state.direction),null,'#9caaba',[3,4]);
+  circle(r,'#030508','#e0e7ed');
+  state.rays.forEach((ray,i) => drawTrajectory(ray,i === 0 ? colors.blue : colors.gold));
+}
+
+function draw() {
+  drawQueued = false;
+  ctx.setTransform(geometry.ratio,0,0,geometry.ratio,0,0);
+  background();
+  if (state.mode === 'disk') diskView();
+  if (state.mode === 'shadow') shadowView();
+  if (state.mode === 'rays') drawRays();
+  if (state.probe && state.mode !== 'rays') {
+    const {w,h} = geometry;
+    const x = screenX(state.probe[0]);
+    const y = screenY(state.probe[1]);
+    if (x > 0 && x < w && y > 0 && y < h) {
+      ctx.beginPath();
+      ctx.moveTo(x-9,y); ctx.lineTo(x-4,y);
+      ctx.moveTo(x+4,y); ctx.lineTo(x+9,y);
+      ctx.moveTo(x,y-9); ctx.lineTo(x,y-4);
+      ctx.moveTo(x,y+4); ctx.lineTo(x,y+9);
+      ctx.strokeStyle = '#e8f7ff';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+  }
+}
+
+function scheduleDraw() {
+  if (drawQueued) return;
+  drawQueued = true;
+  requestAnimationFrame(draw);
+}
+
+function setScale() {
+  const {w,h} = geometry;
+  const scale = state.mode === 'rays' ? Math.min(w / 38.5,h / 25) : Math.min(w / 17.5,h / 20.5);
+  geometry.scale = scale;
+  $('scalebar').style.width = (5 * scale) + 'px';
+}
+
+function resize() {
+  const rect = canvas.getBoundingClientRect();
+  const ratio = Math.min(2,window.devicePixelRatio || 1);
+  if (rect.width === geometry.w && rect.height === geometry.h && ratio === geometry.ratio) return;
+  geometry = {w:rect.width,h:rect.height,scale:1,ratio};
+  canvas.width = Math.round(rect.width * ratio);
+  canvas.height = Math.round(rect.height * ratio);
+  setScale();
+  renderDisk();
+  scheduleDraw();
+}
+
+function updateRays() {
+  const r = photonRadius(state.a,state.direction);
+  critical = Math.abs(state.a + state.direction * r ** 1.5);
+  const offsets = [state.gap,-state.gap];
+  state.rays = offsets.map(offset => equatorialPath(state.a,state.direction * (critical + offset)));
+  state.duration = Math.max(...state.rays.map(ray => ray.points.length - 1));
+  $('gapValue').textContent = state.gap.toFixed(2) + ' M';
+  $('raynote').innerHTML = '<strong>Critical |b| = ' + critical.toFixed(3) + ' M.</strong> The cyan ray starts just outside this threshold and escapes. The gold ray starts just inside it and falls towards the horizon.';
+  $('pro').setAttribute('aria-pressed',state.direction === 1);
+  $('retro').setAttribute('aria-pressed',state.direction === -1);
+  scrub(0);
+  pause();
+}
+
+function updateNumbers() {
+  const values = {horizon:horizonAt(state.a),prograde:photonRadius(state.a,1),
+    retrograde:photonRadius(state.a,-1),diskRadius:iscoAt(state.a)};
+  Object.entries(values).forEach(([id,r]) => { $(id).textContent = r.toFixed(3) + ' M'; });
+  $('spinValue').textContent = state.a.toFixed(3);
+  $('angleValue').textContent = state.angle + '°';
+  document.querySelectorAll('[data-spin]').forEach(button => {
+    button.setAttribute('aria-pressed',Number(button.dataset.spin) === state.a);
+  });
+}
+
+function updateProbe() {
+  const target = $('probeInfo');
+  if (state.mode === 'rays') {
+    target.textContent = 'Equatorial slice. The dotted paths show where the photons will travel.';
+    return;
+  }
+  if (!state.probe) {
+    target.textContent = 'Click or tap the image to inspect a light ray.';
+    return;
+  }
+  const [alpha,beta] = state.probe;
+  const model = modelFor(state.a,radians(state.angle),$('beaming').checked);
+  const {first,fate,count} = trace(alpha,beta,model,true);
+  const coords = '(α, β) = (' + alpha.toFixed(2) + ', ' + beta.toFixed(2) + ') M';
+  const outcome = fate === 'Captured' ? 'Ray reaches the horizon' : fate === 'Escapes' ? 'Ray returns to infinity' : 'Ray close to the capture threshold';
+  const emission = first ? 'First emission at r = ' + first.r.toFixed(2) + ' M, g = ' + first.g.toFixed(2)
+    + (count > 1 ? ' · ' + count + ' emitting crossings' : '') : 'No emitting disk crossing';
+  target.textContent = coords + ' · ' + outcome + (state.mode === 'disk' ? ' · ' + emission : '');
+}
+
+const legends = {
+  disk:[['blue dash','Capture boundary'],['gold','Lensed disk emission']],
+  shadow:[['blue','Kerr capture boundary'],['white dash','Zero-spin reference']],
+  rays:[['blue','Escapes'],['gold','Captured'],['white','Event horizon'],['faint dash','Unstable photon orbit'],['region','Equatorial ergoregion']]
+};
+
+function drawLegend() {
+  const entries = legends[state.mode];
+  $('legend').innerHTML = entries.filter((_,i) => {
+    if (state.mode === 'disk') return i !== 0 || $('diskCurve').checked;
+    if (state.mode === 'shadow') return i !== 1 || ($('reference').checked && state.a > 0);
+    return i !== 4 || state.a > 0;
+  }).map(([type,label]) => '<span><i class="swatch ' + type + '"></i>' + label + '</span>').join('');
+}
+
+function updateParameters() {
+  state.a = $('spin').valueAsNumber;
+  state.angle = $('inclination').valueAsNumber;
+  state.curve = shadowCurve(state.a,radians(state.angle));
+  updateNumbers();
+  if (state.mode === 'disk') renderDisk();
+  if (state.mode === 'rays') updateRays();
+  updateProbe();
+  drawLegend();
+  scheduleDraw();
+}
+
+function setMode(mode) {
+  if (mode === state.mode) return;
+  pause();
+  state.mode = mode;
+  const rays = mode === 'rays';
+  for (const tab of document.querySelectorAll('[data-mode]')) {
+    const selected = tab.dataset.mode === mode;
+    tab.setAttribute('aria-selected',selected);
+    tab.tabIndex = selected ? 0 : -1;
+  }
+  $('visual').setAttribute('aria-labelledby','tab-' + mode);
+  $('tiltField').hidden = rays;
+  $('diskOptions').hidden = mode !== 'disk';
+  $('shadowOptions').hidden = mode !== 'shadow';
+  $('rayOptions').hidden = !rays;
+  $('viewlabel').textContent = rays ? 'Equatorial plane' : mode === 'shadow' ? 'Capture map · Distant observer' : 'Distant observer';
+  canvas.tabIndex = rays ? -1 : 0;
+  canvas.classList.toggle('probe',!rays);
+  canvas.setAttribute('aria-label',rays ? 'Two equatorial photon paths' :
+    (mode === 'disk' ? 'Kerr accretion disk.' : 'Kerr black hole shadow.') + ' Click or use arrow keys to probe a ray.');
+  setScale();
+  renderDisk();
+  if (rays) updateRays();
+  drawLegend();
+  updateProbe();
+  scheduleDraw();
+}
+
+function scrub(fraction) {
+  state.fraction = clip(fraction,0,1);
+  $('time').value = Math.round(state.fraction * 1000);
+  $('timeValue').textContent = Math.round(state.fraction * 100) + '%';
+  scheduleDraw();
+}
+
+function pause() {
+  state.playing = false;
+  cancelAnimationFrame(animationFrame);
+  startFrame = undefined;
+  $('play').textContent = state.fraction >= 0.999 ? 'Replay photons' : 'Play photons';
+}
+
+function animate(now) {
+  if (!state.playing) return;
+  if (startFrame !== undefined) scrub(state.fraction + Math.min(50,now - startFrame) / 8200);
+  startFrame = now;
+  if (state.fraction >= 1) pause();
+  else animationFrame = requestAnimationFrame(animate);
+}
+
+$('play').addEventListener('click',() => {
+  if (state.playing) { pause(); return; }
+  if (state.fraction >= 0.999) scrub(0);
+  state.playing = true;
+  $('play').textContent = 'Pause photons';
+  animationFrame = requestAnimationFrame(animate);
+});
+$('time').addEventListener('input',event => {
+  pause();
+  scrub(event.target.valueAsNumber / 1000);
+  pause();
+});
+$('gap').addEventListener('input',event => {
+  state.gap = event.target.valueAsNumber;
+  updateRays();
+});
+$('pro').addEventListener('click',() => { state.direction = 1; updateRays(); });
+$('retro').addEventListener('click',() => { state.direction = -1; updateRays(); });
+$('inclination').addEventListener('input',updateParameters);
+$('spin').addEventListener('input',updateParameters);
+$('diskCurve').addEventListener('change',() => { drawLegend(); scheduleDraw(); });
+$('reference').addEventListener('change',() => { drawLegend(); scheduleDraw(); });
+$('beaming').addEventListener('change',() => { renderDisk(); scheduleDraw(); });
+
+const tabs = [...document.querySelectorAll('[data-mode]')];
+tabs.forEach((tab,i) => {
+  tab.addEventListener('click',() => setMode(tab.dataset.mode));
+  tab.addEventListener('keydown',event => {
+    let next;
+    if (event.key === 'ArrowRight') next = (i + 1) % tabs.length;
+    if (event.key === 'ArrowLeft') next = (i + tabs.length - 1) % tabs.length;
+    if (event.key === 'Home') next = 0;
+    if (event.key === 'End') next = tabs.length - 1;
+    if (next === undefined) return;
+    event.preventDefault();
+    setMode(tabs[next].dataset.mode);
+    tabs[next].focus();
+  });
+});
+document.querySelectorAll('[data-spin]').forEach(button => {
+  button.addEventListener('click',() => { $('spin').value = button.dataset.spin; updateParameters(); });
+});
+
+canvas.addEventListener('click',event => {
+  if (state.mode === 'rays') return;
+  const rect = canvas.getBoundingClientRect();
+  state.probe = [(event.clientX - rect.left - geometry.w / 2) / geometry.scale,
+    (geometry.h / 2 - event.clientY + rect.top) / geometry.scale];
+  updateProbe();
+  scheduleDraw();
+});
+canvas.addEventListener('keydown',event => {
+  if (state.mode === 'rays') return;
+  const offsets = {ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]};
+  if (event.key === 'Escape') state.probe = null;
+  else if (event.key === 'Enter') state.probe ||= [0,0];
+  else if (Object.hasOwn(offsets,event.key)) {
+    const step = event.shiftKey ? 1 : 0.25;
+    const [dx,dy] = offsets[event.key];
+    const [x,y] = state.probe || [0,0];
+    const maxX = (geometry.w / 2 - 5) / geometry.scale;
+    const maxY = (geometry.h / 2 - 5) / geometry.scale;
+    state.probe = [clip(x+dx*step,-maxX,maxX),clip(y+dy*step,-maxY,maxY)];
+  } else return;
+  event.preventDefault();
+  updateProbe();
+  scheduleDraw();
+});
+
+canvas.classList.add('probe');
+new ResizeObserver(resize).observe(canvas);
+resize();
+updateParameters();
+</script>
+</body>
+</html>
