@@ -124,7 +124,10 @@ $('plot').onpointerdown=e=>{e.currentTarget.setPointerCapture(e.pointerId);jump(
 function stop(){playing=false;$('play').textContent=year===last?'↻ Replay':'▶ Play';progress=1;dirty=true}
 function jump(y,keep=false){year=clamp(y,first,last);stop();if(!keep)selected=null;update()}
 function toggle(){if(playing){stop();return}if(year===last){year=first;$('mode').selectedIndex=0;$('area').selectedIndex=0;fit(areas[0]);$('find').value='';$('status').selectedIndex=0}selected=null;playing=true;$('play').textContent='Ⅱ Pause';now=performance.now();progress=0;update()}
-function frame(t){if(playing){let ms=[1804,1812,1825,1830,1890,1928,1948,1950,1963,1966,1969,2015,2024].includes(year)?1600:year<1825?65:rows.some(r=>r.changed)?580:175;progress+=Math.min(100,t-now)*Number($('speed').value)/ms;now=t;dirty=true;if(progress>=1){if(year===last)stop();else{year=year===1804?1812:year===1812?1825:year+1;progress=0;update()}}}
+function frame(t){if(playing){let ms = year < 1825 ? 300
+  : year === 1825 ? 700
+  : [1830,1890,1928,1948,1950,1963,1966,1969,2015,2024].includes(year) ? 1600
+  : rows.some(r => r.changed) ? 580 : 175;progress+=Math.min(100,t-now)*Number($('speed').value)/ms;now=t;dirty=true;if(progress>=1){if(year===last)stop();else{year=year===1804?1812:year===1812?1825:year+1;progress=0;update()}}}
 if(dirty)draw();requestAnimationFrame(frame)}
 function near(x,y){let hit=null,best=7;for(let [r,p] of rendered)for(let i=1;i<p.length;i++){let [a,b]=p[i-1],u=p[i][0]-a,v=p[i][1]-b,t=clamp(((x-a)*u+(y-b)*v)/(u*u+v*v||1),0,1),d=Math.hypot(x-a-t*u,y-b-t*v);if(d<=best){hit=r;best=d}}return hit}
 function zoom(k,x=W/2,y=H/2){k=clamp(S*k,Math.min(W,H)/14,4500)/S;X=x+(X-x)*k;Y=y+(Y-y)*k;S*=k;dirty=true}
