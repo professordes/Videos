@@ -16,7 +16,7 @@
 <footer><div id=controls><div class=row><button id=back aria-label="Previous year">◀</button><button id=play>▶ Play</button><button id=next aria-label="Next year">▶</button><select aria-label="Speed" id=speed><option value=".5">½×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></div><div id=jump class=row><button>1832</button><button>1871</button><button>1950</button><button>1962</button><button>2026</button></div></div>
 <div id=time><div class="row spread"><small>Route length</small><div id=readout></div></div><svg id=chart viewBox="0 0 1000 100" preserveAspectRatio=none aria-label="Timeline of approximate railway and tram lengths"></svg><input id=range type=range min=1832 max=2026 value=1950 aria-label="Year"><div id=ticks></div></div></footer>
 <dialog id=notes><button id=dismiss>Close</button><h2>Edinburgh on rails</h2>
-<p>Use the timeline or arrow keys to change year. The map starts in the city centre, with the coast to the north. Choose <b>Full network</b> for the airport, outer suburbs and neighbouring towns. Drag to pan and use the wheel or buttons to zoom. Select a line to see its history. The 1950 tab reconstructs the numbered routes at the start of that year, before service 18 was withdrawn in March. The stops tab follows today’s line from west to east.</p>
+<p>Use the timeline or arrow keys to change year. The map starts with the full network, including the airport, outer suburbs and neighbouring towns. Choose <b>City centre</b> for a closer view. Drag to pan and use the wheel or buttons to zoom. Select a line to see its history. The 1950 tab reconstructs the numbered routes at the start of that year, before service 18 was withdrawn in March. The stops tab follows today’s line from west to east.</p>
 <p><b>What is shown?</b> Selected public passenger corridors, including approaches to the city, drawn between approximate locations. Each year shows the network after that year’s changes. A dashed line means regular passenger service ended on the mapped corridor. The track may have remained for goods, diversions or other uses. The route of the South Sub is a good example. Waypoints include modern place names for orientation and need not have been stations or stops at the selected date.</p>
 <p><b>What is counted?</b> The graph adds lengths of the active lines drawn here, once per section irrespective of the number of services. It covers the full map in every view. These are geographic estimates, not official mileage or track-kilometres. The area extends beyond the council boundary and includes part of the Musselburgh system. No depots, sidings, docks branches for goods only or unbuilt projects are counted. Short closure intervals and some connecting curves are omitted. Dates for some extensions and withdrawals are approximate. Original and replacement railway alignments towards Dalkeith are grouped.</p>
 <p><b>City centre reconstruction.</b> Street sequences follow the <a href="https://www.legislation.gov.uk/ukla/Geo5/22-23/7/pdfs/ukla_19320007_en.pdf#page=111">1932 tramway schedule, pp. 110–113</a>. Junctions and landmarks were checked against the <a href="https://www.edinburgh.gov.uk/downloads/file/35522/lez-boundary-map">council city map</a>, <a href="https://www.lothianbuses.com/wp-content/uploads/2024/12/City-Centre-Map-241201.pdf">Lothian’s stops map</a> and published coordinates such as <a href="https://commons.wikimedia.org/wiki/Category:Princes_Street_tram_stop">Princes Street</a>. Lines are hand-drawn centre lines. Shared streets can hide earlier tracks. Choose Lost lines to isolate them. Crossings on bridges or in tunnels need not be junctions. Outer branches remain more schematic.</p><p><b>Scale checks.</b> The old tram system is represented by about 69 km in 1939. A <a href="https://era.ed.ac.uk/bitstream/handle/1842/29168/HuqMF_1960_v1redux.pdf#page=174">historical study</a> gives 47 miles (76 km). The modern line measures about 18.2 km here, compared with <a href="https://www.edinburgh.gov.uk/tramstonewhaven/">18.69 km in council project information</a>. Road, park, water and shoreline outlines are simplified orientation aids, fixed through time. This map is unsuitable for navigation or locating buried infrastructure.</p>
@@ -184,7 +184,39 @@ function pause(){playing=false;prog=1;dirty=true;$('play').textContent='▶ Play
 function normal(){if(tab){tab=0;$('query').value=''}chosen=null;hover=null}
 function jump(y){pause();normal();started=true;year=clamp(y,first,last);refresh()}
 function play(){if(playing){pause();return}normal();if(!started||year===last){year=first;$('area').selectedIndex=1;$('mode').selectedIndex=0;$('filter').selectedIndex=0;$('query').value='';fit(areas[1])}started=true;playing=true;prog=0;lastTime=performance.now();$('play').textContent='Ⅱ Pause';refresh()}
-function frame(now){if(playing){let t=milestones.some(h=>h[0]===year)?1570:rows.some(r=>r.d.includes(year))?925:135;prog+=Math.min(100,now-lastTime)*Number($('speed').value)/t;lastTime=now;dirty=true;if(prog>=1){if(year===last)pause();else{year++;prog=0;refresh()}}}if(dirty)draw();requestAnimationFrame(frame)}
+let lastPaint = -Infinity;
+function frame(now) {
+  requestAnimationFrame(frame);
+
+  if (playing) {
+    const clock = performance.now();
+    const elapsed = clamp(clock - lastTime, 0, 250);
+    lastTime = clock;
+
+    const revealing = prog < 1 / 1.45 &&
+      rows.some(r => r.d.includes(year) && active(r) && visible(r));
+    const duration = milestones.some(h => h[0] === year) ? 1570
+      : rows.some(r => r.d.includes(year)) ? 925 : 135;
+    prog += elapsed * Number($('speed').value) / duration;
+
+    if (prog >= 1) {
+      if (year === last) pause();
+      else {
+        year++;
+        prog = 0;
+        refresh();
+      }
+    } else if (revealing &&
+      (W > 830 || now - lastPaint >= 50 || prog >= 1 / 1.45)) {
+      dirty = true;
+    }
+  }
+
+  if (dirty) {
+    draw();
+    lastPaint = now;
+  }
+}
 function near(x,y){let best=7,res=null;for(let [p,r] of tracks)for(let i=1;i<p.length;i++){let [a,b]=p[i-1],u=p[i][0]-a,v=p[i][1]-b,t=clamp(((x-a)*u+(y-b)*v)/(u*u+v*v||1),0,1),d=Math.hypot(x-a-u*t,y-b-v*t);if(d<=best){res=r;best=d}}return res}
 function zoom(k,x=W/2,y=H/2){let f=clamp(k*S,1,240)/S;X=x+(X-x)*f;Y=y+(Y-y)*f;S*=f;dirty=true}
 cv.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.002),e.offsetX,e.offsetY)};
@@ -198,5 +230,6 @@ $('mode').onchange=()=>{normal();refresh()};$('unit').onclick=()=>{miles=!miles;
 Array.from($('tabs').children).forEach((b,i)=>b.onclick=()=>setTab(i));for(let b of $('jump').children)b.onclick=()=>jump(+b.textContent);$('play').onclick=play;$('back').onclick=()=>jump(year-1);$('next').onclick=()=>jump(year+1);$('range').oninput=e=>jump(+e.target.value);
 $('about').onclick=()=>{pause();$('notes').showModal()};$('dismiss').onclick=()=>$('notes').close();
 window.onkeydown=e=>{if($('notes').open||['INPUT','SELECT'].includes(e.target.tagName))return;if(e.key==='ArrowLeft')jump(year-1);if(e.key==='ArrowRight')jump(year+1);if(e.key==='Escape')$('close').onclick();if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();play()}};
+$('area').selectedIndex=1;
 new ResizeObserver(resize).observe(cv);resize();refresh();draw();requestAnimationFrame(frame)
 </script></body></html>
