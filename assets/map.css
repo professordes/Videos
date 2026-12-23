@@ -45,4 +45,15 @@ a{color:#124f82}
  #map{grid-row:1;height:clamp(340px,60svh,620px)}
  .panel{height:245px;border-right:0;border-top:1px solid var(--line)}
  .controls{padding:9px 12px}
+ /* Red for hills with no recorded climb */
+.summit-pin,
+.dot {
+  background-color: #b91c1c;
+}
+
+/* Blue for climbed hills */
+.summit-pin.done,
+.dot.done {
+  background-color: #0057b8;
+}
 }
