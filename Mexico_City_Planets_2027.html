@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Mexico City Planet Watch · 2027</title>
+<style>
+:root{color-scheme:dark;--page:#0b1020;--panel:#11192b;--edge:#2c3751;--bright:#f2f2f9;--muted:#a5b2ca;--accent:#ffd78c;--blue:#a3bff3}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 19% 0,#1b2441 0%,#0b1020 45rem);color:var(--bright);font:15px/1.45 system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:32px clamp(14px,4vw,53px) 35px}
+header{margin:0 0 25px}
+.kicker{color:var(--blue);font-size:.74rem;font-weight:750;text-transform:uppercase;letter-spacing:.21em;margin:0}
+h1{font:clamp(2.15rem,5.6vw,4.7rem)/.99 Georgia,serif;letter-spacing:-.046em;margin:.2em 0}
+h1 span{color:var(--accent)}
+p{margin:0}
+.muted,.intro{color:var(--muted)}
+.panel{background:var(--panel);border:1px solid var(--edge);border-radius:20px;min-width:0}
+.controls{padding:15px 19px 16px;margin-bottom:14px}
+.bands{display:grid;grid-template-columns:1.12fr 1fr;gap:13px 26px}
+.controls label,.eyebrow{display:block;color:var(--muted);font-size:.78rem;letter-spacing:.065em;text-transform:uppercase;font-weight:720}
+.ctrl-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+output{color:var(--bright);font-size:.9rem;font-weight:690;font-variant-numeric:tabular-nums}
+input,button{font:inherit}
+input[type=range]{display:block;width:100%;height:26px;margin:0;accent-color:var(--accent)}
+input[type=date],button{min-height:37px;border:1px solid var(--edge);border-radius:8px;color:var(--bright);background:#18223a}
+input[type=date]{padding:5px 8px;min-width:0}
+button{padding:5px 11px;cursor:pointer}
+button:hover{border-color:#8297bd}
+button[aria-pressed=true]{border-color:#a07e4b;background:#342b2d;color:#ffe2a8}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.toolbar,.cluster{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.toolbar{justify-content:space-between}
+.play{background:var(--accent);color:#21191b;font-weight:750;border-color:transparent}
+.play:hover{background:#ffe7b9}
+.timelineTicks{display:flex;justify-content:space-between;color:var(--muted);font-size:.71rem;padding:0 3px;pointer-events:none}
+.viewgrid{display:grid;grid-template-columns:1.43fr 1fr;gap:14px}
+.skywrap{overflow:hidden;background:#0e162a;display:flex;flex-direction:column}
+.skytop,.chartTop{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:16px 18px 0}
+h2{font-size:1.06rem;margin:0;font-weight:710}
+.pill{font-size:.76rem;color:#dfebff;border:1px solid #445876;background:#17233a;border-radius:99px;padding:3px 9px;font-weight:620}
+#sky{display:block;width:100%;height:clamp(335px,46vw,515px);cursor:crosshair}
+.caption{padding:3px 17px 15px;color:var(--muted);font-size:.79rem;margin-top:auto}
+.inspector{padding:17px;display:flex;flex-direction:column;gap:10px}
+#planets{display:grid;gap:4px}
+.planet{display:grid;grid-template-columns:11px 1fr auto;align-items:center;text-align:left;gap:9px;min-height:38px;padding:4px 8px;width:100%;background:transparent;border-color:transparent}
+.planet[aria-pressed=true]{border-color:var(--edge);background:#1d2943;color:var(--bright)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--body-colour)}
+.planet strong{font-size:.9rem;font-weight:680}
+.planet small{display:block;font-size:.7rem;color:var(--muted)}
+.pos{font-size:.78rem;color:#d3def1;font-variant-numeric:tabular-nums}
+.options{display:flex;flex-wrap:wrap;gap:7px 15px;border-top:1px solid var(--edge);padding-top:9px}
+.options label{color:var(--muted);font-size:.79rem;display:flex;gap:4px;align-items:center;min-height:26px}
+input[type=checkbox]{accent-color:var(--accent)}
+.focus{border-top:1px solid var(--edge);padding-top:12px;margin-top:auto}
+.focus h3{margin:1px 0 5px;font-size:1.3rem}
+.focus p{font-size:.87rem;color:#c4d1e7}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:11px 0 0}
+.metrics div{background:#0e1527;border-radius:8px;padding:6px 8px}
+.metrics dt{color:var(--muted);font-size:.67rem}
+.metrics dd{font-weight:700;margin:0;font-size:.89rem}
+.chart{margin-top:14px}
+.chartTop{padding-bottom:3px}
+.chartTop button{font-size:.82rem}
+#yearChart{display:block;width:100%;height:230px;cursor:crosshair}
+.moments{margin:21px 0 17px}
+.moments h2{margin:0 0 8px}
+.jumpgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.jump{text-align:left;display:flex;flex-direction:column;gap:1px;padding:8px 11px}
+.jump span{font-size:.72rem;color:var(--muted)}
+.jump strong{font-size:.82rem;font-weight:680}
+details{font-size:.83rem;color:var(--muted);border-top:1px solid var(--edge);padding-top:12px}
+summary{width:fit-content;cursor:pointer;color:#c1d1ec}
+details p{max-width:85ch;margin-top:8px}
+a{color:#afd1ff}
+@media(max-width:790px){.viewgrid{grid-template-columns:1fr}.bands{grid-template-columns:1fr;gap:9px}.inspector{padding:13px}.toolbar{justify-content:flex-start}.skytop,.chartTop{padding-left:13px;padding-right:13px}#sky{height:clamp(302px,90vw,480px)}#planets{grid-template-columns:repeat(2,minmax(0,1fr))}.controls{padding:12px}}
+@media(max-width:510px){main{padding-top:23px}.jumpgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.planet{gap:5px;padding-inline:4px}.pos{font-size:.69rem}.timelineTicks{font-size:.67rem}.toolbar{gap:7px 10px}button,input[type=date]{min-height:39px}}
+@media(max-width:370px){#planets{grid-template-columns:1fr}.chartTop{gap:4px}#yearChart{height:205px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="kicker">Ciudad de México · 19.43° N · 99.13° W</p>
+<h1>Mexico City Planet Watch <span>2027</span></h1>
+<p class="intro">Follow Venus, Mercury, Mars, Jupiter and Saturn from the Zócalo, at dawn, dusk or any time of night.</p>
+</header>
+
+<section class="panel controls" aria-label="Date, local time and playback">
+<div class="bands">
+  <div>
+    <div class="ctrl-top"><label for="day">Date</label><input id="date" type="date" aria-label="Choose date" min="2027-01-01" max="2027-12-31" value="2027-01-03"></div>
+    <input id="day" type="range" min="0" max="364" step="1" value="2">
+    <div class="timelineTicks" aria-hidden="true"><span>Jan</span><span>Mar</span><span>May</span><span>Jul</span><span>Sep</span><span>Nov</span><span>Dec</span></div>
+  </div>
+  <div>
+    <div class="ctrl-top"><label for="time">Mexico City time</label><output id="clock" for="time"></output></div>
+    <input id="time" type="range" min="0" max="1439" step="1" value="470">
+    <div class="toolbar">
+      <div id="presets" class="cluster" aria-label="Time presets">
+        <button type="button" data-preset="dawn" aria-pressed="true">Dawn</button>
+        <button type="button" data-preset="dusk" aria-pressed="false">Dusk</button>
+        <button type="button" data-preset="midnight" aria-pressed="false">Midnight</button>
+      </div>
+      <div class="cluster" aria-label="Playback">
+        <button type="button" id="playYear" class="play">▶ Play year</button>
+        <button type="button" id="playNight">▶ Play sky</button>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<div class="viewgrid">
+<section class="panel skywrap" aria-labelledby="skyTitle">
+<div class="skytop"><h2 id="skyTitle">Local sky</h2><span class="pill" id="twilight"></span></div>
+<canvas id="sky" role="img" aria-label="Compass chart of the sky with north at the top and east on the right. Positions are listed alongside the chart."></canvas>
+<p class="caption">Outer circle = horizon. Inner rings = 30° and 60° up. Centre = overhead. Trail dots mark hours from three hours earlier to three hours later.</p>
+</section>
+<section class="panel inspector" aria-labelledby="planetTitle">
+<h2 id="planetTitle">Planets at this time</h2>
+<div id="planets" role="group" aria-label="Select a planet to follow"></div>
+<div class="options">
+  <label><input id="starsOn" type="checkbox" checked> Reference stars</label>
+  <label><input id="trailOn" type="checkbox" checked> Hourly trail</label>
+  <label><input id="outerOn" type="checkbox"> Uranus &amp; Neptune</label>
+</div>
+<div class="focus" id="focus">
+<p class="eyebrow">Selected planet</p>
+<h3 id="focusTitle"></h3>
+<p id="focusStatus"></p>
+<dl class="metrics">
+  <div><dt>Altitude</dt><dd id="focusAlt"></dd></div>
+  <div><dt>True bearing</dt><dd id="focusAz"></dd></div>
+  <div><dt>From Sun</dt><dd id="focusSep"></dd></div>
+</dl>
+</div>
+</section>
+</div>
+
+<section class="panel chart" aria-labelledby="chartTitle">
+  <div class="chartTop">
+    <h2 id="chartTitle">Venus across the year</h2>
+    <div id="chartModes" class="cluster" aria-label="Year chart">
+      <button type="button" data-chart="alt" aria-pressed="true">Dawn &amp; dusk</button>
+      <button type="button" data-chart="lon" aria-pressed="false">Against the stars</button>
+    </div>
+  </div>
+  <canvas id="yearChart" role="img" aria-label="Year chart for the selected planet. The date slider selects the same date."></canvas>
+  <p class="caption" id="chartCaption"></p>
+</section>
+
+<section class="moments" aria-labelledby="momentsTitle">
+<h2 id="momentsTitle">Jump to an observing date</h2>
+<div id="jumps" class="jumpgrid"></div>
+</section>
+
+<details>
+<summary>About the positions and visibility</summary>
+<p>Planet positions use the NASA/JPL 1800–2050 approximate orbital elements, corrected for light travel time and precessed to the date. The chart uses a flat geometric horizon. Very low positions are particularly sensitive to atmospheric refraction, haze and local obstructions. Reference stars are a selected set of bright stars. The Moon is omitted.</p>
+<p>Dawn and dusk are the civil twilight boundaries, with the Sun 6° below the horizon. The chart labels nautical and astronomical twilight at solar altitudes of −6° to −12° and −12° to −18°. All times are Mexico City local time (CST, UTC−6) throughout 2027. Planet marker sizes indicate identity and selection. Uranus is a binocular target in most conditions. Neptune requires optical aid.</p>
+<p><a href="https://www.timeanddate.com/worldclock/mexico/mexico-city">Mexico City location</a> · <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html">NASA/JPL orbital elements</a> · <a href="https://eco.mtk.nao.ac.jp/cgi-bin/koyomi/cande/phenomena_fy_en.cgi?year=2027">NAOJ 2027 planetary phenomena</a> · <a href="https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=V/50">Yale Bright Star Catalogue</a> · <a href="https://www.timeanddate.com/time/zone/mexico/mexico-city">Mexico City time zone</a></p>
+</details>
+<noscript>This sky chart needs JavaScript enabled.</noscript>
+</main>
+
+<script id="ephemeris">
+'use strict';
+const RAD = Math.PI / 180;
+const DEG = 1 / RAD;
+const MINUTE = 60000;
+const DAY = 1440 * MINUTE;
+const START = Date.UTC(2027, 0, 1);
+const CST_OFFSET = -6 * 60;
+const LAT = 19.43284 * RAD;
+const LON = -99.13317;
+const J2000_OBLIQUITY = 23.43928 * RAD;
+const BODIES = [
+  {name:'Mercury', colour:'#cfbaaa'},
+  {name:'Venus', colour:'#ffd78c'},
+  {name:'Mars', colour:'#ff967c'},
+  {name:'Jupiter', colour:'#a9c7ff'},
+  {name:'Saturn', colour:'#d3b0ff'},
+  {name:'Uranus', colour:'#70e0ce', optical:true},
+  {name:'Neptune', colour:'#8eacff', optical:true}
+];
+// JPL Table 1: a, e, I, L, longitude of perihelion, longitude of node.
+const ORBITS = {
+  Mercury:[[.38709927,.20563593,7.00497902,252.25032350,77.45779628,48.33076593],[.00000037,.00001906,-.00594749,149472.67411175,.16047689,-.12534081]],
+  Venus:[[.72333566,.00677672,3.39467605,181.97909950,131.60246718,76.67984255],[.00000390,-.00004107,-.00078890,58517.81538729,.00268329,-.27769418]],
+  Earth:[[1.00000261,.01671123,-.00001531,100.46457166,102.93768193,0],[.00000562,-.00004392,-.01294668,35999.37244981,.32327364,0]],
+  Mars:[[1.52371034,.09339410,1.84969142,-4.55343205,-23.94362959,49.55953891],[.00001847,.00007882,-.00813131,19140.30268499,.44441088,-.29257343]],
+  Jupiter:[[5.20288700,.04838624,1.30439695,34.39644051,14.72847983,100.47390909],[-.00011607,-.00013253,-.00183714,3034.74612775,.21252668,.20469106]],
+  Saturn:[[9.53667594,.05386179,2.48599187,49.95424423,92.59887831,113.66242448],[-.00125060,-.00050991,.00193609,1222.49362201,-.41897216,-.28867794]],
+  Uranus:[[19.18916464,.04725744,.77263783,313.23810451,170.95427630,74.01692503],[-.00196176,-.00004397,-.00242939,428.48202785,.40805281,.04240589]],
+  Neptune:[[30.06992276,.00859048,1.77004347,-55.12002969,44.96476227,131.78422574],[.00026291,.00005105,.00035372,218.45945325,-.32241464,-.00508664]]
+};
+const mod = (x,n) => (x % n + n) % n;
+const clamp = (x,lo,hi) => Math.min(hi,Math.max(lo,x));
+const norm = v => Math.hypot(...v);
+const sub = (a,b) => a.map((v,i)=>v-b[i]);
+const dot = (a,b) => a.reduce((sum,v,i)=>sum+v*b[i],0);
+const angle = (a,b) => Math.acos(clamp(dot(a,b)/(norm(a)*norm(b)),-1,1))*DEG;
+const localClock = ms => mod(Math.floor(ms/MINUTE+1e-6)+CST_OFFSET,1440);
+const midnight = day => START + day*DAY - CST_OFFSET*MINUTE;
+function heliocentric(name, t) {
+  const [base, rate] = ORBITS[name];
+  const [a,e,i,longitude,peri,node] = base.map((value,k) => value + rate[k]*t);
+  const mean = (mod(longitude-peri+180,360)-180)*RAD;
+  let eccentric = mean;
+  for(let k=0;k<6;k++) eccentric -= (eccentric-e*Math.sin(eccentric)-mean)/(1-e*Math.cos(eccentric));
+  const xp = a*(Math.cos(eccentric)-e);
+  const yp = a*Math.sqrt(1-e*e)*Math.sin(eccentric);
+  const arg = (peri-node)*RAD;
+  const x = Math.cos(arg)*xp-Math.sin(arg)*yp;
+  const y = Math.sin(arg)*xp+Math.cos(arg)*yp;
+  const inclination = i*RAD;
+  const ascending = node*RAD;
+  return [
+    Math.cos(ascending)*x-Math.sin(ascending)*Math.cos(inclination)*y,
+    Math.sin(ascending)*x+Math.cos(ascending)*Math.cos(inclination)*y,
+    Math.sin(inclination)*y
+  ];
+}
+function eclipticToEquatorial([x,y,z]) {
+  return [
+    x,
+    Math.cos(J2000_OBLIQUITY)*y-Math.sin(J2000_OBLIQUITY)*z,
+    Math.sin(J2000_OBLIQUITY)*y+Math.cos(J2000_OBLIQUITY)*z
+  ];
+}
+function frame(ms) {
+  const days = ms/DAY-10957.5;
+  const t = (days+69.184/86400)/36525;
+  const gmst = 280.46061837+360.98564736629*days+.000387933*t*t-t*t*t/38710000;
+  const earth = heliocentric('Earth',t);
+  const sun = earth.map(value => -value);
+  const arcsec = RAD/3600;
+  return {
+    t, earth, sun,
+    sidereal:mod(gmst+LON,360)*RAD,
+    zeta:(2306.2181*t+.30188*t*t+.017998*t*t*t)*arcsec,
+    z:(2306.2181*t+1.09468*t*t+.018203*t*t*t)*arcsec,
+    theta:(2004.3109*t-.42665*t*t-.041833*t*t*t)*arcsec
+  };
+}
+function skyPosition(ra, dec, f) {
+  const a = Math.cos(dec)*Math.sin(ra+f.zeta);
+  const b = Math.cos(f.theta)*Math.cos(dec)*Math.cos(ra+f.zeta)-Math.sin(f.theta)*Math.sin(dec);
+  const c = Math.sin(f.theta)*Math.cos(dec)*Math.cos(ra+f.zeta)+Math.cos(f.theta)*Math.sin(dec);
+  const h = f.sidereal-Math.atan2(a,b)-f.z;
+  const cosDec = Math.hypot(a,b);
+  const north = Math.cos(LAT)*c-Math.sin(LAT)*cosDec*Math.cos(h);
+  const east = -cosDec*Math.sin(h);
+  const up = Math.sin(LAT)*c+Math.cos(LAT)*cosDec*Math.cos(h);
+  return {alt:Math.asin(clamp(up,-1,1))*DEG, az:mod(Math.atan2(east,north)*DEG,360)};
+}
+function vectorToSky(vec,f) {
+  const [x,y,z] = eclipticToEquatorial(vec);
+  return skyPosition(Math.atan2(y,x), Math.atan2(z,Math.hypot(x,y)), f);
+}
+function planetAt(name, f) {
+  let planet = heliocentric(name,f.t);
+  let geo = sub(planet,f.earth);
+  // Light travel time is 0.0057755 days per AU.
+  for(let k=0;k<2;k++) {
+    planet = heliocentric(name,f.t-norm(geo)*.0057755183/36525);
+    geo = sub(planet,f.earth);
+  }
+  const phase = angle(geo,planet);
+  return {
+    ...vectorToSky(geo,f),
+    elongation:angle(geo,f.sun),
+    longitude:mod(Math.atan2(geo[1],geo[0])*DEG,360),
+    lit:(1+Math.cos(phase*RAD))/2
+  };
+}
+function sunAt(ms) {
+  const f = frame(ms);
+  return vectorToSky(f.sun,f);
+}
+const twilightCache = new Map();
+function twilightAt(day) {
+  if(twilightCache.has(day)) return twilightCache.get(day);
+  const start = midnight(day);
+  const finish = midnight(day+1);
+  let before = start;
+  let beforeAlt = sunAt(before).alt;
+  const times = {};
+  for(let after=start+30*MINUTE; after<=finish; after+=30*MINUTE) {
+    const afterAlt = sunAt(after).alt;
+    const up = beforeAlt < -6 && afterAlt >= -6;
+    const down = beforeAlt >= -6 && afterAlt < -6;
+    if(up || down) {
+      let lo=before, hi=after;
+      for(let step=0;step<18;step++) {
+        const mid=(lo+hi)/2;
+        if((sunAt(mid).alt >= -6) === up) hi=mid;
+        else lo=mid;
+      }
+      times[up?'dawn':'dusk'] = Math.round((lo+hi)/2);
+    }
+    before=after; beforeAlt=afterAlt;
+  }
+  twilightCache.set(day,times);
+  return times;
+}
+</script>
+<script id="interface">
+const $ = id => document.getElementById(id);
+const dateFmt = new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',day:'numeric',month:'short'});
+const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const directions = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+const cardinal = az => directions[Math.round(az/22.5)%16];
+const timeLabel = ms => {
+  const minute = localClock(ms);
+  const pad = n => String(n).padStart(2,'0');
+  return pad(Math.floor(minute/60))+':'+pad(minute%60)+ ' CST';
+};
+const bodyByName = Object.fromEntries(BODIES.map(body=>[body.name,body]));
+const stars = [
+  ['Sirius',101.287,-16.716,-1.46],['Arcturus',213.915,19.182,-.04],['Vega',279.235,38.784,.03],
+  ['Capella',79.172,45.998,.08],['Rigel',78.634,-8.202,.12],['Procyon',114.826,5.225,.38],
+  ['Betelgeuse',88.793,7.407,.50],['Altair',297.696,8.868,.77],['Aldebaran',68.980,16.509,.85],
+  ['Antares',247.352,-26.432,.96],['Spica',201.298,-11.161,.98],['Pollux',116.329,28.026,1.14],
+  ['Fomalhaut',344.413,-29.622,1.16],['Deneb',310.358,45.280,1.25],['Regulus',152.093,11.967,1.35],
+  ['Bellatrix',81.283,6.350,1.64],['Elnath',81.573,28.608,1.65],['Alnilam',84.053,-1.202,1.70],
+  ['Alioth',193.507,55.960,1.77],['Mirfak',51.081,49.861,1.79],['Dubhe',165.932,61.751,1.79],
+  ['Alkaid',206.885,49.313,1.86],['Menkalinan',89.882,44.947,1.90],['Alhena',99.428,16.399,1.93],
+  ['Castor',113.650,31.888,1.98],['Hamal',31.793,23.462,2.00],['Polaris',37.955,89.264,2.02],
+  ['Saiph',86.939,-9.670,2.06],['Alpheratz',2.097,29.091,2.06],['Mirach',17.433,35.621,2.05],
+  ['Almach',30.975,42.330,2.10],['Alnitak',85.190,-1.943,1.77],['Mintaka',83.002,-.299,2.23],
+  ['Mizar',200.981,54.925,2.23],['Merak',165.460,56.382,2.37],['Phecda',178.458,53.695,2.44],
+  ['Megrez',183.857,57.033,3.31],['Caph',2.295,59.150,2.27],['Schedar',10.127,56.537,2.23],
+  ['Navi',14.177,60.717,2.47],['Ruchbah',21.454,60.235,2.68],['Segin',28.598,63.670,3.35],
+  ['Sadr',305.557,40.257,2.23],['Gienah',311.552,33.970,2.48],['Albireo',292.680,27.960,3.05],
+  ['Enif',326.046,9.875,2.39],['Scheat',345.944,28.083,2.42],['Markab',346.190,15.205,2.49],
+  ['Algenib',3.309,15.184,2.83],['Alcyone',56.871,24.105,2.87],['Rasalhague',263.734,12.560,2.08],
+  ['Kochab',222.676,74.155,2.08],['Diphda',10.897,-17.987,2.04],['Algol',47.042,40.955,2.12],
+  ['Denebola',177.265,14.572,2.14],['Alphecca',233.672,26.715,2.22],['Sabik',257.595,-15.725,2.43],
+  ['Zubenelgenubi',222.720,-16.042,2.75],['Zubeneschamali',229.252,-9.383,2.61],
+  ['Vindemiatrix',195.544,10.960,2.83],['Graffias',241.359,-19.806,2.62],['Dschubba',240.083,-22.622,2.31],
+  ['Canopus',95.988,-52.696,-.74],['Achernar',24.429,-57.237,.46],['Acrux',186.650,-63.099,.77],
+  ['Mimosa',191.930,-59.689,1.25],['Gacrux',187.791,-57.113,1.63],['Imai',183.786,-58.749,2.79],
+  ['Rigil Kentaurus',219.902,-60.834,-.27],['Hadar',210.956,-60.373,.61],['Avior',125.629,-59.510,1.86],
+  ['Adhara',104.656,-28.972,1.50],['Peacock',306.412,-56.735,1.94],['Alnair',332.058,-46.961,1.74],
+  ['Kaus Australis',276.043,-34.385,1.85],['Nunki',283.816,-26.297,2.02],['Shaula',263.402,-37.104,1.63]
+];
+const figures = [
+  ['Dubhe','Merak','Phecda','Megrez','Dubhe'],['Megrez','Alioth','Mizar','Alkaid'],
+  ['Caph','Schedar','Navi','Ruchbah','Segin'],
+  ['Betelgeuse','Bellatrix','Mintaka','Alnilam','Alnitak','Saiph','Rigel','Mintaka'],
+  ['Betelgeuse','Alnitak'],['Deneb','Sadr','Albireo'],['Sadr','Gienah'],
+  ['Alpheratz','Scheat','Markab','Algenib','Alpheratz'],['Alpheratz','Mirach','Almach'],
+  ['Graffias','Dschubba','Antares','Shaula'],
+  ['Gacrux','Acrux'],['Imai','Mimosa'],['Rigil Kentaurus','Hadar']
+];
+const namedStars = new Set(['Polaris','Vega','Capella','Arcturus','Sirius','Regulus','Antares','Altair','Deneb','Spica','Aldebaran','Betelgeuse','Pollux','Canopus','Achernar','Gacrux','Alnair','Peacock']);
+const moments = [
+  {m:0,d:3,p:'Venus',time:'dawn',title:'Venus at greatest morning elongation'},
+  {m:1,d:3,p:'Mercury',time:'dusk',title:'Mercury in the evening twilight'},
+  {m:1,d:10,p:'Jupiter',time:'dusk',title:'Jupiter near opposition'},
+  {m:1,d:19,p:'Mars',time:'dusk',title:'Mars at opposition'},
+  {m:4,d:28,p:'Mercury',time:'dusk',title:'Mercury at evening elongation'},
+  {m:7,d:11,p:'Venus',time:'dusk',title:'Venus close to the Sun'},
+  {m:9,d:18,p:'Saturn',time:'midnight',title:'Saturn near opposition'},
+  {m:10,d:4,p:'Mercury',time:'dawn',title:'Mercury in the morning twilight'},
+  {m:11,d:23,p:'Venus',time:'dusk',title:'Venus low after sunset'}
+];
+const state = {day:2,preset:'dawn',minute:470,focus:'Venus',chart:'alt',showOuter:false,showStars:true,showTrail:true};
+let timer = null;
+let running = '';
+let renderedDay = -1;
+let renderedFocus = '';
+let renderedMode = '';
+let renderedExtras = null;
+let skyPoints = [];
+let chartBox;
+const annualCache = new Map();
+
+function activeBodies() {
+  return BODIES.filter(body=>!body.optical || state.showOuter);
+}
+function observationTime() {
+  const start = midnight(state.day);
+  if(state.preset === 'midnight') return start;
+  if(state.preset === 'dawn' || state.preset === 'dusk') return twilightAt(state.day)[state.preset];
+  return start+state.minute*MINUTE;
+}
+function updateDay(day) {
+  state.day = clamp(Math.round(day),0,364);
+}
+function twilightLabel(alt) {
+  if(alt>=0) return 'Sun above horizon';
+  if(alt>-6.001) return 'Civil twilight';
+  if(alt>-12) return 'Nautical twilight';
+  if(alt>-18) return 'Astronomical twilight';
+  return 'Astronomical darkness';
+}
+function detailText(name, p, sunAlt) {
+  if(p.alt<0) {
+    if(p.elongation<8) return name+' is below the horizon and close to the Sun.';
+    return name+' is below the horizon.';
+  }
+  if(sunAlt>=0) return name+' is above the horizon in daylight.';
+  if(p.elongation<8) return name+' is too close to the Sun for practical viewing.';
+  if(p.alt<5) return 'Very low in the '+cardinal(p.az)+'. An unobstructed horizon matters here.';
+  if(bodyByName[name].optical) return 'Above the '+cardinal(p.az)+' horizon. Use optical aid.';
+  if(sunAlt>-12) return 'Above the '+cardinal(p.az)+' horizon during twilight.';
+  return 'Above the '+cardinal(p.az)+' horizon with the Sun more than 12° below it.';
+}
+function makePlanetButtons() {
+  const buttons=activeBodies().map(body=>{
+    const button=document.createElement('button');
+    button.className='planet';
+    button.type='button';
+    button.dataset.body=body.name;
+    button.style.setProperty('--body-colour',body.colour);
+    const kind = body.optical ? (body.name==='Neptune'?'Telescope':'Binoculars') : '';
+    button.innerHTML='<i class="dot" aria-hidden="true"></i><span><strong>'+body.name+'</strong>'+
+      (kind?'<small>'+kind+'</small>':'')+'</span><span class="pos"></span>';
+    button.addEventListener('click',()=>{state.focus=body.name; render();});
+    return button;
+  });
+  $('planets').replaceChildren(...buttons);
+}
+function render() {
+  const ms = observationTime();
+  const f = frame(ms);
+  const sun = vectorToSky(f.sun,f);
+  const planets = activeBodies().map(body=>({...body,...planetAt(body.name,f)}));
+  const selected = planets.find(body=>body.name===state.focus);
+  const elapsed = Math.floor((ms-midnight(state.day))/MINUTE);
+  if(renderedDay!==state.day) {
+    $('day').value=state.day;
+    $('day').setAttribute('aria-valuetext',dateFmt.format(START+state.day*DAY)+' 2027');
+    $('date').value=new Date(START+state.day*DAY).toISOString().slice(0,10);
+    $('time').max=Math.round((midnight(state.day+1)-midnight(state.day))/MINUTE)-1;
+    renderedDay=state.day;
+  }
+  $('clock').textContent=timeLabel(ms);
+  $('time').value=elapsed;
+  $('time').setAttribute('aria-valuetext',timeLabel(ms));
+  $('twilight').textContent=twilightLabel(sun.alt)+' · Sun '+Math.round(sun.alt)+'°';
+  for(const b of $('presets').children) b.setAttribute('aria-pressed',b.dataset.preset===state.preset);
+  if(renderedExtras!==state.showOuter) {
+    makePlanetButtons();
+    renderedExtras=state.showOuter;
+  }
+  for(const b of $('planets').children) {
+    const p=planets.find(body=>body.name===b.dataset.body);
+    b.setAttribute('aria-pressed',p.name===state.focus);
+    b.querySelector('.pos').textContent=p.alt>=0?Math.round(p.alt)+'° '+cardinal(p.az):'Below horizon';
+  }
+  $('focusTitle').textContent=selected.name;
+  $('focusTitle').style.color=selected.colour;
+  $('focusStatus').textContent=detailText(selected.name,selected,sun.alt)+
+    (selected.name==='Venus'?' Disc '+Math.round(selected.lit*100)+'% illuminated.':'');
+  $('focusAlt').textContent=selected.alt.toFixed(1)+'°';
+  $('focusAz').textContent=mod(Math.round(selected.az),360)+'° '+cardinal(selected.az);
+  $('focusSep').textContent=selected.elongation.toFixed(1)+'°';
+  if(renderedFocus!==state.focus || renderedMode!==state.chart) {
+    $('chartTitle').textContent=state.focus+' across the year';
+    $('chartCaption').textContent=state.chart==='alt'
+      ?'The solid line shows dawn and the dashed line shows dusk. The 0° line is the horizon. Select a point to jump to that date and twilight.'
+      :'Change in position along the ecliptic relative to 1 January. A falling section, shown in coral, indicates retrograde motion. Select a point to jump to that date.';
+    for(const b of $('chartModes').children) b.setAttribute('aria-pressed',b.dataset.chart===state.chart);
+    renderedFocus=state.focus; renderedMode=state.chart;
+  }
+  drawSky(ms,f,sun,planets,selected);
+  drawYear(selected);
+}
+function canvasSize(canvas) {
+  const w=canvas.clientWidth, h=canvas.clientHeight;
+  if(w===0 || h===0) return null;
+  const ratio=Math.min(window.devicePixelRatio||1,2);
+  const width=Math.round(w*ratio), height=Math.round(h*ratio);
+  if(canvas.width!==width || canvas.height!==height) {
+    canvas.width=width;
+    canvas.height=height;
+  }
+  const ctx=canvas.getContext('2d');
+  ctx.setTransform(width/w,0,0,height/h,0,0);
+  ctx.clearRect(0,0,w,h);
+  return {ctx,w,h};
+}
+function circle(ctx,x,y,r) {
+  ctx.beginPath();
+  ctx.arc(x,y,r,0,2*Math.PI);
+}
+function line(ctx,x1,y1,x2,y2) {
+  ctx.beginPath();
+  ctx.moveTo(x1,y1);
+  ctx.lineTo(x2,y2);
+  ctx.stroke();
+}
+function drawSky(ms,f,sun,planets,selected) {
+  const dims=canvasSize($('sky'));
+  if(!dims) return;
+  const {ctx,w,h}=dims;
+  const cx=w/2, cy=h/2, r=Math.min(w/2-34,h/2-28);
+  const project=(alt,az)=>{
+    const distance=r*(1-alt/90);
+    return [cx+distance*Math.sin(az*RAD),cy-distance*Math.cos(az*RAD)];
+  };
+  const glow=clamp((sun.alt+18)/20,0,1);
+  const [gx,gy]=project(10,sun.az);
+  ctx.save();
+  circle(ctx,cx,cy,r);
+  ctx.clip();
+  const sky=ctx.createRadialGradient(gx,gy,0,gx,gy,r*1.7);
+  sky.addColorStop(0,'rgb('+Math.round(19+73*glow)+','+Math.round(29+44*glow)+','+Math.round(54+44*glow)+')');
+  sky.addColorStop(.55,'rgb('+Math.round(11+20*glow)+','+Math.round(19+28*glow)+','+Math.round(40+48*glow)+')');
+  sky.addColorStop(1,'#0a1124');
+  ctx.fillStyle=sky;
+  ctx.fillRect(0,0,w,h);
+  ctx.lineWidth=1;
+  ctx.strokeStyle='rgba(176,197,236,.22)';
+  for(const alt of [30,60]) {circle(ctx,cx,cy,r*(1-alt/90));ctx.stroke();}
+  ctx.strokeStyle='rgba(176,197,236,.13)';
+  for(const az of [0,45,90,135]) {
+    const [x1,y1]=project(0,az),[x2,y2]=project(0,az+180);
+    line(ctx,x1,y1,x2,y2);
+  }
+  ctx.fillStyle='#9caeca';
+  ctx.font='11px system-ui';
+  ctx.textAlign='center';
+  ctx.textBaseline='bottom';
+  ctx.fillText('30°',cx+10,cy-r*2/3);
+  ctx.fillText('60°',cx+10,cy-r/3);
+  ctx.textBaseline='middle';
+  const labels = [];
+  if(state.showStars && sun.alt<0) {
+    const coords = {};
+    for(const [name,ra,dec,mag] of stars) {
+      const p=skyPosition(ra*RAD,dec*RAD,f);
+      coords[name]={...p,pos:project(p.alt,p.az),mag};
+    }
+    const fade=clamp(-sun.alt/13,.14,1);
+    ctx.strokeStyle='rgba(150,184,233,'+(.28*fade)+')';
+    for(const figure of figures) {
+      for(let i=1;i<figure.length;i++) {
+        const a=coords[figure[i-1]],b=coords[figure[i]];
+        if(a.alt>0 && b.alt>0) line(ctx,...a.pos,...b.pos);
+      }
+    }
+    ctx.fillStyle='rgba(221,233,255,'+(.86*fade)+')';
+    for(const [name,p] of Object.entries(coords)) {
+      if(p.alt<=0) continue;
+      circle(ctx,...p.pos,clamp(1.9-.26*p.mag,.8,2.4));
+      ctx.fill();
+      if(namedStars.has(name) && p.alt>9 && sun.alt<=-5.8) labels.push({name,pos:p.pos,colour:'#a6b6d1',star:true});
+    }
+  }
+  if(state.showTrail) {
+    ctx.strokeStyle=selected.colour+'80';
+    ctx.lineWidth=1.4;
+    ctx.setLineDash([3,5]);
+    let previous=null;
+    for(let minute=-180;minute<=180;minute+=5) {
+      const p=planetAt(selected.name,frame(ms+minute*MINUTE));
+      const xy=p.alt>=0?project(p.alt,p.az):null;
+      if(xy && previous) line(ctx,...previous,...xy);
+      if(xy && minute!==0 && minute%60===0) {
+        ctx.fillStyle=selected.colour+'bc';
+        circle(ctx,...xy,2.4);
+        ctx.fill();
+      }
+      previous=xy;
+    }
+    ctx.setLineDash([]);
+  }
+  skyPoints=[];
+  const visible = planets.filter(p=>p.alt>=0);
+  for(const p of visible) {
+    const [x,y]=project(p.alt,p.az);
+    const active=p.name===selected.name;
+    const rad=active?5.3:(p.name==='Venus'?4:3.5);
+    if(active) {
+      circle(ctx,x,y,12);
+      ctx.fillStyle=p.colour+'22';
+      ctx.fill();
+      ctx.strokeStyle=p.colour+'a0';
+      ctx.lineWidth=1;
+      ctx.stroke();
+    }
+    circle(ctx,x,y,rad);
+    ctx.fillStyle=p.colour;
+    ctx.fill();
+    labels.unshift({name:p.name,pos:[x,y],colour:p.colour,active});
+    skyPoints.push({x,y,name:p.name});
+  }
+  if(sun.alt>=0) {
+    const [x,y]=project(sun.alt,sun.az);
+    circle(ctx,x,y,5.4);
+    ctx.fillStyle='#ffedbf';
+    ctx.fill();
+    labels.unshift({name:'Sun',pos:[x,y],colour:'#ffedbf'});
+  }
+  const boxes=[];
+  labels.sort((a,b)=>Number(!!b.active)-Number(!!a.active) || Number(!!a.star)-Number(!!b.star));
+  for(const label of labels) {
+    const [x,y]=label.pos;
+    ctx.font=(label.active?'750 13':label.star?'400 11':'650 12')+'px system-ui';
+    const width=ctx.measureText(label.name).width;
+    const offset=label.active?15:label.star?6:8;
+    const positions=[[x+offset,y-7],[x-width-offset,y-7],[x-width/2,y-21],[x-width/2,y+8]];
+    const box=positions.map(([left,top])=>({left,top,right:left+width,bottom:top+14})).find(b=>{
+      const corners=[[b.left,b.top],[b.right,b.top],[b.left,b.bottom],[b.right,b.bottom]];
+      return corners.every(([u,v])=>Math.hypot(u-cx,v-cy)<r-2)
+        && !boxes.some(a=>a.left-4<b.right && a.right+4>b.left && a.top-2<b.bottom && a.bottom+2>b.top);
+    });
+    if(!box) continue;
+    ctx.textAlign='left';
+    ctx.fillStyle=label.colour;
+    ctx.shadowColor='#090f20';
+    ctx.shadowBlur=5;
+    ctx.fillText(label.name,box.left,box.top+7);
+    ctx.shadowBlur=0;
+    boxes.push(box);
+  }
+  ctx.restore();
+  ctx.lineWidth=1;
+  ctx.strokeStyle='#6c82a7';
+  circle(ctx,cx,cy,r);ctx.stroke();
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  for(let step=0;step<8;step++) {
+    const az=step*45;
+    const [x,y]=project(-6,az);
+    ctx.fillStyle=step%2===0?'#e2eaff':'#a1b2ce';
+    ctx.font=step%2===0?'750 13px system-ui':'500 10px system-ui';
+    ctx.fillText(directions[step*2],x,y);
+  }
+}
+function annualPositions(name) {
+  if(annualCache.has(name)) return annualCache.get(name);
+  let previousLon=0, change=0;
+  const rows=Array.from({length:365},(_,day)=>{
+    const times=twilightAt(day);
+    const dawn=planetAt(name, frame(times.dawn)).alt;
+    const dusk=planetAt(name, frame(times.dusk)).alt;
+    const lon=planetAt(name,frame(midnight(day)+12*60*MINUTE)).longitude;
+    if(day===0) previousLon=lon;
+    change+=mod(lon-previousLon+180,360)-180;
+    previousLon=lon;
+    return {dawn,dusk,change};
+  });
+  annualCache.set(name,rows);
+  return rows;
+}
+function drawYear(selected) {
+  const dims=canvasSize($('yearChart'));
+  if(!dims) return;
+  const {ctx,w,h}=dims;
+  const points=annualPositions(selected.name);
+  const left=47, top=21, bottom=h-29, right=w-18;
+  const altMode=state.chart==='alt';
+  const values=points.flatMap(p=>altMode?[p.dawn,p.dusk]:[p.change]);
+  const span=Math.max(...values)-Math.min(...values);
+  const step=altMode?30:span>190?90:span>80?45:span>40?20:span>20?10:5;
+  const lo=Math.floor(Math.min(...values,0)/step)*step;
+  const hi=Math.max(lo+step,Math.ceil(Math.max(...values,0)/step)*step);
+  const x=day=>left+(right-left)*day/364;
+  const y=value=>bottom-(value-lo)/(hi-lo)*(bottom-top);
+  chartBox={left,right,top,bottom,x,y,points};
+  ctx.font='11px system-ui';
+  ctx.textAlign='right'; ctx.textBaseline='middle';
+  for(let v=lo;v<=hi;v+=step) {
+    const yy=y(v);
+    ctx.strokeStyle=v===0?'#6b7b98':'#2c3751';
+    line(ctx,left,yy,right,yy);
+    ctx.fillStyle='#c2cde3';
+    ctx.fillText(v+'°',left-8,yy);
+  }
+  ctx.textAlign='center';
+  for(let i=0;i<12;i++) {
+    if(w<530 && i%2!==0) continue;
+    const day=(Date.UTC(2027,i,1)-START)/DAY;
+    const xx=x(day);
+    ctx.strokeStyle='#253147';
+    line(ctx,xx,top,xx,bottom);
+    ctx.fillStyle='#aebdd7';
+    ctx.fillText(months[i],xx,bottom+15);
+  }
+  ctx.strokeStyle='#d7e2f680';
+  ctx.setLineDash([2,4]);
+  line(ctx,x(state.day),top,x(state.day),bottom);
+  ctx.setLineDash([]);
+  function trace(key,colour,dash) {
+    ctx.strokeStyle=colour;
+    ctx.lineWidth=2;
+    ctx.setLineDash(dash);
+    ctx.beginPath();
+    points.forEach((p,i)=>{
+      if(i===0) ctx.moveTo(x(i),y(p[key]));
+      else ctx.lineTo(x(i),y(p[key]));
+    });
+    ctx.stroke();
+    ctx.setLineDash([]);
+    circle(ctx,x(state.day),y(points[state.day][key]),4);
+    ctx.fillStyle=colour;
+    ctx.fill();
+  }
+  if(altMode) {
+    trace('dawn',selected.colour,[]);
+    trace('dusk','#acc8fa',[5,4]);
+  } else {
+    trace('change',selected.colour,[]);
+    ctx.strokeStyle='#ff967c';
+    for(let j=1;j<points.length;j++) {
+      if(points[j].change<points[j-1].change) line(ctx,x(j-1),y(points[j-1].change),x(j),y(points[j].change));
+    }
+  }
+}
+function updatePlayButtons() {
+  $('playYear').textContent=running==='year'?'❚❚ Pause year':'▶ Play year';
+  $('playNight').textContent=running==='night'?'❚❚ Pause sky':'▶ Play sky';
+}
+function stop() {
+  if(timer!==null) clearInterval(timer);
+  timer=null;
+  running='';
+  updatePlayButtons();
+}
+function togglePlay(mode) {
+  const same=running===mode;
+  stop();
+  if(same) return;
+  running=mode;
+  if(mode==='year') {
+    if(state.day===364) updateDay(0);
+    timer=setInterval(()=>{
+      updateDay(state.day+1);
+      if(state.day===364) stop();
+      render();
+    },90);
+  } else {
+    state.minute=Math.floor((observationTime()-midnight(state.day))/MINUTE);
+    state.preset='clock';
+    timer=setInterval(()=>{
+      const next=state.minute+5;
+      const dayMinutes=Math.round((midnight(state.day+1)-midnight(state.day))/MINUTE);
+      if(next>=dayMinutes) {
+        if(state.day===364) {state.minute=dayMinutes-1;stop();}
+        else {state.day++;state.minute=next-dayMinutes;}
+      } else state.minute=next;
+      render();
+    },75);
+  }
+  updatePlayButtons();
+  render();
+}
+$('day').addEventListener('input',e=>{stop();updateDay(Number(e.target.value));render();});
+$('date').addEventListener('change',e=>{
+  stop();
+  if(e.target.value && e.target.validity.valid) updateDay((Date.parse(e.target.value)-START)/DAY);
+  renderedDay=-1;
+  render();
+});
+$('time').addEventListener('input',e=>{
+  stop();state.minute=Number(e.target.value);state.preset='clock';render();
+});
+$('presets').addEventListener('click',e=>{
+  if(!e.target.dataset.preset) return;
+  stop();state.preset=e.target.dataset.preset;render();
+});
+$('chartModes').addEventListener('click',e=>{
+  if(!e.target.dataset.chart) return;
+  state.chart=e.target.dataset.chart;render();
+});
+$('playYear').addEventListener('click',()=>togglePlay('year'));
+$('playNight').addEventListener('click',()=>togglePlay('night'));
+$('starsOn').addEventListener('change',e=>{state.showStars=e.target.checked;render();});
+$('trailOn').addEventListener('change',e=>{state.showTrail=e.target.checked;render();});
+$('outerOn').addEventListener('change',e=>{
+  state.showOuter=e.target.checked;
+  if(!state.showOuter && bodyByName[state.focus].optical) state.focus='Venus';
+  render();
+});
+$('sky').addEventListener('click',e=>{
+  const box=$('sky').getBoundingClientRect();
+  const x=e.clientX-box.left, y=e.clientY-box.top;
+  const distance=p=>Math.hypot(p.x-x,p.y-y);
+  const candidate=skyPoints.filter(p=>distance(p)<17).sort((a,b)=>distance(a)-distance(b))[0];
+  if(candidate) {state.focus=candidate.name;render();}
+});
+$('yearChart').addEventListener('click',e=>{
+  if(!chartBox) return;
+  const rect=$('yearChart').getBoundingClientRect();
+  const {left,right,top,bottom,points,y}=chartBox;
+  const px=e.clientX-rect.left, py=e.clientY-rect.top;
+  if(py<top-5 || py>bottom+12) return;
+  const day=clamp(Math.round((px-left)/(right-left)*364),0,364);
+  stop();updateDay(day);
+  if(state.chart==='alt') {
+    const {dawn,dusk}=points[day];
+    state.preset=Math.abs(py-y(dawn))<=Math.abs(py-y(dusk))?'dawn':'dusk';
+  }
+  render();
+});
+$('jumps').replaceChildren(...moments.map(event=>{
+  const ms=Date.UTC(2027,event.m,event.d);
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='jump';
+  button.innerHTML='<span>'+dateFmt.format(ms)+'</span><strong>'+event.title+'</strong>';
+  button.addEventListener('click',()=>{
+    stop();
+    updateDay((ms-START)/DAY);
+    state.focus=event.p;
+    state.preset=event.time;
+    render();
+  });
+  return button;
+}));
+const resize = new ResizeObserver(()=>render());
+resize.observe($('sky'));
+resize.observe($('yearChart'));
+render();
+</script>
+</body>
+</html>
