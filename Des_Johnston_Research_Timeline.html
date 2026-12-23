@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Des Johnston · Publications and citations</title>
+<style>
+:root {
+  --background:#0b121c; --panel:#101b28; --panel-raised:#142131; --grid:#293a4b;
+  --rule:#304254; --text:#ecf2f7; --muted:#a9bbca; --subtle:#91a6b9;
+  --publications:#66ddd1; --citations:#ffc381; --focus:#fff4d8;
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--text); background:var(--background);
+  color-scheme:dark;
+}
+*,*::before,*::after { box-sizing:border-box }
+body { margin:0; line-height:1.45 }
+main { max-width:1210px; margin:auto; padding:0 clamp(14px,4vw,44px) 40px }
+button, select, input { font:inherit }
+button, select {
+  color:var(--text); background:var(--panel-raised); border:1px solid var(--rule);
+  border-radius:7px; min-height:44px; padding:8px 12px;
+}
+button, select, summary { cursor:pointer }
+button:hover, select:hover { border-color:var(--subtle) }
+button:disabled { opacity:.42; cursor:default }
+a { color:var(--publications); text-underline-offset:.22em }
+a:hover { color:var(--text) }
+:focus-visible { outline:2px solid var(--focus); outline-offset:3px }
+[hidden] { display:none !important }
+.masthead { display:flex; justify-content:space-between; gap:24px; padding:32px 0 20px; align-items:baseline; border-bottom:1px solid var(--rule); flex-wrap:wrap }
+.name { font-weight:660; letter-spacing:.025em }
+.affiliation, .snapshot { color:var(--muted); font-size:.87rem }
+.snapshot { font-variant-numeric:tabular-nums }
+.intro { margin:28px 0 25px }
+.intro h1 { margin:0 0 7px; font:normal clamp(2.3rem,5.6vw,4.7rem)/1.04 Georgia,serif; letter-spacing:-.047em }
+.intro p { margin:0; color:var(--muted); font-size:.97rem }
+.dashboard { border:1px solid var(--rule); background:var(--panel); border-radius:15px; overflow:hidden }
+.toolbar { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px 20px; padding:15px 18px; border-bottom:1px solid var(--rule) }
+.playback, .view { display:flex; gap:7px; align-items:center; flex-wrap:wrap }
+#play { min-width:95px; background:var(--publications); color:#092420; font-weight:760; border-color:var(--publications) }
+#play:hover { background:#a3f5ec }
+.icon-button { min-width:44px; font-size:1.1rem; padding:5px 9px }
+#speed { padding:6px 9px }
+.view { gap:0 }
+.view button { border-radius:0; color:var(--muted); padding-inline:13px }
+.view button:first-child { border-radius:7px 0 0 7px }
+.view button:last-child { border-radius:0 7px 7px 0; border-left:0 }
+.view button[aria-pressed="true"] { background:#284454; color:var(--text); font-weight:670 }
+.workspace { display:grid; grid-template-columns:minmax(0,1fr) minmax(258px,292px) }
+.plot-area { min-width:0; padding:15px 18px 18px }
+.chart-block + .chart-block { border-top:1px solid var(--grid); padding-top:9px; margin-top:9px }
+.chart-head { display:flex; align-items:baseline; gap:6px 13px; flex-wrap:wrap; padding:0 0 3px 2px }
+.chart-head h2 { font-size:.97rem; margin:0; font-weight:690 }
+.chart-head .source { color:var(--subtle); font-size:.78rem }
+.publications { color:var(--publications) }
+.citations { color:var(--citations) }
+.chart { position:relative; width:100%; height:clamp(120px,15vw,175px); touch-action:pan-y }
+.chart svg { display:block; width:100%; height:100%; overflow:visible }
+.chart .tick { font:12px system-ui,sans-serif; fill:var(--muted); font-variant-numeric:tabular-nums }
+.chart .grid { stroke:var(--grid); stroke-width:1; vector-effect:non-scaling-stroke }
+.chart .baseline { stroke:var(--rule) }
+.chart .cursor { stroke:#b0bfce; opacity:.75; stroke-dasharray:3 3 }
+.chart .future-line { stroke:#8397ad; stroke-width:1.5; opacity:.36; fill:none }
+.chart .past-line { fill:none; stroke-width:2.2; stroke-linejoin:round; stroke-linecap:round }
+.chart .partial-line { fill:none; stroke-dasharray:3 4; stroke-width:2.2; stroke-linecap:round }
+.chart .marker { stroke:var(--panel); stroke-width:2 }
+.scrub { margin:7px 8px 0 39px }
+.scrub label { display:block; font-size:.8rem; color:var(--muted) }
+.scrub input { display:block; width:100%; margin:2px 0 0; height:31px; accent-color:var(--publications); cursor:ew-resize }
+.year-panel { min-width:0; background:var(--panel-raised); border-left:1px solid var(--rule); padding:15px 18px 16px }
+.year-line { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:12px }
+#selected-year { font:normal 2.85rem/1.03 Georgia,serif; margin:0; font-variant-numeric:lining-nums tabular-nums }
+.year-note { font-size:.72rem; color:var(--citations); border:1px solid #775e48; padding:3px 6px; border-radius:5px }
+.metrics { display:grid; gap:12px; margin:0 }
+.metrics .metric { padding-bottom:10px; border-bottom:1px solid var(--rule) }
+.metrics dt { font-size:.82rem; font-weight:680 }
+.metrics dd { margin:0; font-variant-numeric:tabular-nums }
+.metrics strong { font-size:1.65rem; font-weight:650 }
+.metrics .during { display:block; color:var(--muted); font-size:.8rem }
+.papers-heading { margin:13px 0 5px; font-size:.84rem; font-weight:670 }
+.paper-list { max-height:222px; overflow:auto; margin:0; padding:0; list-style:none; scrollbar-color:var(--rule) transparent }
+.paper-list li + li { border-top:1px solid var(--grid) }
+.paper-list a { display:block; font-size:.82rem; line-height:1.35; padding:7px 2px; color:var(--text); text-decoration-color:var(--subtle) }
+.paper-list a:hover { color:var(--publications) }
+.empty { margin:5px 0 0; color:var(--muted); font-size:.82rem }
+.empty button { margin:8px 0 0; font-size:.82rem }
+.jumps { display:flex; flex-wrap:wrap; gap:7px; align-items:center; margin:15px 0 21px }
+.jumps h2 { margin:0 8px 0 0; font-size:.84rem; font-weight:650; color:var(--muted) }
+.jumps button { text-align:left; font-size:.81rem }
+.jumps button[aria-current="true"] { border-color:var(--publications); color:var(--publications) }
+.jumps span { color:var(--subtle); margin-right:.36em; font-variant-numeric:tabular-nums }
+.details { border-top:1px solid var(--rule); color:var(--muted) }
+.details summary { padding:14px 0; color:var(--text); font-weight:640 }
+.details p { margin:0 0 12px; max-width:80ch; font-size:.88rem }
+.details .export { margin:0 0 14px }
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+@media (max-width:760px) {
+  .masthead { padding-top:19px; gap:5px 18px }
+  .intro { margin:22px 0 }
+  .workspace { grid-template-columns:minmax(0,1fr) }
+  .year-panel { border-left:0; border-top:1px solid var(--rule) }
+  .metrics { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .paper-list { max-height:none }
+  .chart { height:139px }
+}
+@media (max-width:400px) {
+  .toolbar, .plot-area, .year-panel { padding-left:11px; padding-right:11px }
+  .chart-head { gap:3px 7px }
+  .playback { gap:4px }
+  .jumps h2 { flex-basis:100% }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { scroll-behavior:auto !important; animation:none !important; transition:none !important }
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="masthead">
+    <div><span class="name">Des Johnston</span> <span class="affiliation">· Heriot-Watt University</span></div>
+    <span class="snapshot">Data snapshot · 23 December 2026</span>
+  </header>
+
+  <section class="intro" aria-labelledby="heading">
+    <h1 id="heading">Publications and citations</h1>
+    <p>1985–2026 · An animated timeline of research output and citations received</p>
+  </section>
+
+  <section class="dashboard" aria-label="Interactive research timeline">
+    <div class="toolbar">
+      <div class="playback" aria-label="Playback controls" role="group">
+        <button type="button" id="play">▶ Play</button>
+        <button type="button" class="icon-button" id="previous" aria-label="Previous year">‹</button>
+        <button type="button" class="icon-button" id="next" aria-label="Next year">›</button>
+        <select id="speed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+      </div>
+      <div class="view" aria-label="Chart view" role="group">
+        <button type="button" data-view="cumulative" aria-pressed="true">Cumulative</button>
+        <button type="button" data-view="annual" aria-pressed="false">By year</button>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <div class="plot-area">
+        <section class="chart-block" aria-labelledby="pub-heading">
+          <div class="chart-head"><h2 id="pub-heading" class="publications">Publications</h2><span class="source">By publication year</span></div>
+          <div class="chart" id="publication-chart"></div>
+        </section>
+        <section class="chart-block" aria-labelledby="cite-heading">
+          <div class="chart-head"><h2 id="cite-heading" class="citations">Citations received</h2><span class="source">By year of citation · Google Scholar</span></div>
+          <div class="chart" id="citation-chart"></div>
+        </section>
+        <div class="scrub">
+          <label for="year">Explore a year</label>
+          <input id="year" type="range" min="1985" max="2026" value="2026">
+        </div>
+      </div>
+
+      <aside class="year-panel" aria-label="Selected year">
+        <div class="year-line">
+          <h2 id="selected-year">2026</h2>
+          <span class="year-note" id="year-note">Year to date</span>
+        </div>
+        <dl class="metrics">
+          <div class="metric">
+            <dt class="publications">Publications through year</dt>
+            <dd><strong id="pub-total">132</strong><span class="during" id="pub-annual">0 in 2026</span></dd>
+          </div>
+          <div class="metric">
+            <dt class="citations">Recorded citations through year</dt>
+            <dd><strong id="cite-total">3,143</strong><span class="during" id="cite-annual">102 in 2026</span></dd>
+          </div>
+        </dl>
+        <h3 class="papers-heading" id="papers-heading">Publications in 2026</h3>
+        <ul class="paper-list" id="papers" aria-labelledby="papers-heading" hidden></ul>
+        <p class="empty" id="no-papers">No publications in this dataset for the selected year.</p>
+        <p class="empty" id="latest-link"><button type="button" data-year="2025">Show 2025 publications</button></p>
+      </aside>
+    </div>
+  </section>
+  <p class="sr-only" id="announcement" role="status"></p>
+
+  <nav class="jumps" aria-label="Selected research milestones">
+    <h2>Jump to a milestone</h2>
+    <button type="button" data-year="1985"><span>1985</span> Gauge theory</button>
+    <button type="button" data-year="1990"><span>1990</span> Random surfaces</button>
+    <button type="button" data-year="1997"><span>1997</span> Condensation</button>
+    <button type="button" data-year="2004"><span>2004</span> Information geometry and ASEP</button>
+    <button type="button" data-year="2017"><span>2017</span> Plaquette Ising models</button>
+    <button type="button" data-year="2024"><span>2024</span> Zeta-urn zeros</button>
+  </nav>
+
+  <details class="details">
+    <summary>Sources and counting method</summary>
+    <p>The publication series counts identified journal papers, published proceedings and book chapters once, in their issue or bibliographic publication year. I combined the ORCID-linked Epsilon bibliography with INSPIRE and cross-checked the Heriot-Watt catalogue. Where needed I checked publisher records and the author or co-author bibliography. The list excludes preprints, errata and identified misattributions. Coverage depends on the public records available.</p>
+    <p><a href="https://epsilonatlas.org/author.php?id=EIA-4924-7943-7982-0557&amp;papers=all" target="_blank" rel="noopener">ORCID-linked bibliography</a> · <a href="https://inspirehep.net/authors/1004217" target="_blank" rel="noopener">INSPIRE</a> · <a href="https://researchportal.hw.ac.uk/en/persons/desmond-johnston/publications/" target="_blank" rel="noopener">Heriot-Watt Research Portal</a></p>
+    <p>Cumulative citations are the running sum of Google Scholar’s annual bars. The 40 displayed years, 1987–2026, sum to 3,143. Scholar’s separate all-time counter showed 3,180. The 37-citation difference has no year allocation in this chart. Citation data for 1985–1986 are unavailable in the snapshot. Scholar’s citation graph covers its own profile collection, which differs from the publication list used here. The 2026 figures are year-to-date and subject to indexing lag.</p>
+    <p><a href="https://scholar.google.com/citations?user=Hz7KBrIAAAAJ" target="_blank" rel="noopener">Google Scholar profile</a></p>
+    <button type="button" class="export" id="csv">Download annual data (CSV)</button>
+  </details>
+  <noscript><p>Enable JavaScript to play the timeline and inspect individual years.</p></noscript>
+</main>
+<script type="application/json" id="bibliography">[{"year":1985,"title":"Nielsen identities in the 't Hooft gauge","url":"https://doi.org/10.1016/0550-3213(85)90553-x"},{"year":1986,"title":"Convexity and tadpoles","url":"https://doi.org/10.1007/bf01559603"},{"year":1986,"title":"Convexity of the effective potential","url":"https://doi.org/10.1088/0305-4470/19/1/016"},{"year":1986,"title":"The Wess–Zumino gauge is a ‘good’ gauge","url":"https://doi.org/10.1016/0370-2693(86)91573-x"},{"year":1986,"title":"x-space sum rules and the pion wave function in QCD","url":"https://doi.org/10.1007/bf01411147"},{"year":1987,"title":"Coleman–Weinberg, Nielsen and daisies","url":"https://doi.org/10.1016/0370-2693(87)90277-2"},{"year":1987,"title":"Gauge dependence of the one-loop effective action in gravity","url":"https://doi.org/10.1016/0370-2693(87)91438-9"},{"year":1987,"title":"Gauge independence of mass counterterms in the abelian Higgs model and gravity","url":"https://doi.org/10.1016/0550-3213(87)90070-8"},{"year":1987,"title":"Nielsen identities for gauge-fixing vectors and composite effective potentials","url":"https://doi.org/10.1016/0550-3213(87)90275-6"},{"year":1988,"title":"A local fermionic ghost number anomaly for the Kallosh quantization of the heterotic string","url":"https://doi.org/10.1016/0370-2693(88)90939-2"},{"year":1988,"title":"Equivalence of the Kallosh and Carlip quantizations of the Green–Schwarz action for the heterotic string","url":"https://doi.org/10.1016/0370-2693(88)91663-2"},{"year":1988,"title":"Sedentary ghost poles in higher derivative gravity","url":"https://doi.org/10.1016/0550-3213(88)90555-x"},{"year":1989,"title":"Metropolis and Langevin time","url":"https://doi.org/10.1103/physrevd.39.1246"},{"year":1989,"title":"Phase transition in Liouville theory","url":"https://doi.org/10.1103/physrevd.40.3402"},{"year":1989,"title":"Putting Liouville into superstrings","url":"https://doi.org/10.1016/0370-2693(89)91683-3"},{"year":1990,"title":"Computational aspects of simulating dynamically triangulated random surfaces","url":"https://doi.org/10.1016/0010-4655(90)90139-r"},{"year":1990,"title":"Crumpling dynamically triangulated random surfaces in higher dimensions","url":"https://doi.org/10.1016/0370-2693(90)91397-t"},{"year":1990,"title":"Crumpling in dynamically triangulated random surfaces with extrinsic curvature","url":"https://doi.org/10.1016/0550-3213(90)90504-7"},{"year":1990,"title":"Non-universality in dynamically triangulated random surfaces with extrinsic curvature","url":"https://doi.org/10.1142/s021773239000192x"},{"year":1990,"title":"Status and prospects of the computational approach to high-energy physics","url":"https://doi.org/10.1007/bf00127835"},{"year":1990,"title":"Superspikes","url":"https://doi.org/10.1016/0370-2693(90)91966-f"},{"year":1990,"title":"Tubes and supertubes","url":"https://doi.org/10.1016/0370-2693(90)91483-r"},{"year":1991,"title":"Crumpling dynamically triangulated random surfaces in two dimensions","url":"https://doi.org/10.1016/0370-2693(91)91097-f"},{"year":1991,"title":"Further investigations of the crumpling transition in dynamically triangulated random surfaces","url":"https://doi.org/10.1016/0550-3213(91)90204-b"},{"year":1991,"title":"Spiky higher genus strings","url":"https://doi.org/10.1142/s0217732391002906"},{"year":1991,"title":"Spiky projective planes","url":"https://doi.org/10.1016/0370-2693(91)90857-m"},{"year":1991,"title":"Weak self-avoidance and crumpling in random surfaces with extrinsic curvature","url":"https://doi.org/10.1016/0370-2693(91)90287-z"},{"year":1992,"title":"A numerical test of KPZ scaling: Potts models coupled to two-dimensional quantum gravity","url":"https://doi.org/10.1142/s0217732392001191"},{"year":1992,"title":"Crossover between weakly and strongly self-avoiding random surfaces","url":"https://doi.org/10.1016/0370-2693(92)91562-n"},{"year":1992,"title":"Effective model for crumpling in two dimensions?","url":"https://doi.org/10.1103/physrevd.46.4761"},{"year":1992,"title":"Modified Steiner functional string action","url":"https://doi.org/10.1103/physrevd.45.r3326"},{"year":1992,"title":"Multiple Potts models coupled to two-dimensional quantum gravity","url":"https://doi.org/10.1016/0370-2693(92)90156-x"},{"year":1992,"title":"Strong self-avoidance and crumpling in random surfaces with extrinsic curvature","url":"https://doi.org/10.1016/0370-2693(92)91426-a"},{"year":1992,"title":"The XY model coupled to two-dimensional quantum gravity","url":"https://doi.org/10.1016/0370-2693(92)91037-a"},{"year":1992,"title":"Zero Potts models coupled to two-dimensional quantum gravity","url":"https://doi.org/10.1016/0370-2693(92)91802-g"},{"year":1993,"title":"Freezing a fluid random surface","url":"https://doi.org/10.1103/physrevd.48.5025"},{"year":1993,"title":"Ising (anti-)ferromagnet on dynamical triangulations and quadrangulations","url":"https://doi.org/10.1016/0370-2693(93)91323-f"},{"year":1993,"title":"Solid on solid on fluid lattices","url":"https://doi.org/10.1016/0370-2693(93)91535-u"},{"year":1993,"title":"Steiner variations on random surfaces","url":"https://doi.org/10.1016/0370-2693(93)91113-2"},{"year":1994,"title":"Damaging 2D quantum gravity","url":"https://doi.org/10.1016/0370-2693(94)91191-6"},{"year":1994,"title":"Frustrating and diluting dynamical lattice Ising spins","url":"https://doi.org/10.1016/0370-2693(94)90243-7"},{"year":1994,"title":"Ising spins on thin graphs","url":"https://doi.org/10.1016/0550-3213(94)90033-7"},{"year":1994,"title":"Quenching 2D quantum gravity","url":"https://doi.org/10.1016/0370-2693(94)91481-8"},{"year":1994,"title":"Scaling in Steiner random surfaces","url":"https://doi.org/10.1016/0370-2693(94)90069-8"},{"year":1994,"title":"Smooth random surfaces from tight immersions?","url":"https://doi.org/10.1103/physrevd.49.4139"},{"year":1994,"title":"Two-dimensional O(3) model coupled to two-dimensional quantum gravity","url":"https://doi.org/10.1103/physrevd.49.r603"},{"year":1995,"title":"Random geometries and real space renormalization group","url":"https://doi.org/10.1016/0920-5632(95)00364-f"},{"year":1995,"title":"Remark on the renormalization group equation for the Penner model","url":"https://doi.org/10.1103/physrevd.51.2014"},{"year":1995,"title":"Spin glasses on thin graphs","url":"https://doi.org/10.1016/0550-3213(95)00328-p"},{"year":1995,"title":"Square gravity","url":"https://doi.org/10.1016/0370-2693(95)00915-8"},{"year":1996,"title":"Dynamic behaviour of spin glass systems on quenched φ3 graphs","url":"https://doi.org/10.1088/0305-4470/29/21/004"},{"year":1996,"title":"Gonihedric 3D Ising actions","url":"https://doi.org/10.1016/0370-2693(96)00391-7"},{"year":1996,"title":"Softening of first-order phase transition on quenched random gravity graphs","url":"https://doi.org/10.1016/0370-2693(96)01144-6"},{"year":1996,"title":"Spin models on thin graphs","url":"https://doi.org/10.1016/0920-5632(96)00142-9"},{"year":1996,"title":"The Villain model on thin graphs","url":"https://doi.org/10.1016/0370-2693(95)01526-4"},{"year":1997,"title":"Condensation in the backgammon model","url":"https://doi.org/10.1016/s0550-3213(97)00192-2"},{"year":1997,"title":"Evidence for a first-order transition in a plaquette three-dimensional Ising-like action","url":"https://doi.org/10.1088/0305-4470/30/2/008"},{"year":1997,"title":"Gonihedric Ising actions","url":"https://doi.org/10.1016/s0920-5632(96)00778-5"},{"year":1997,"title":"Gravity and random surfaces on the lattice: a review","url":"https://doi.org/10.1016/s0920-5632(96)00598-1"},{"year":1997,"title":"Potts models on Feynman diagrams","url":"https://doi.org/10.1088/0305-4470/30/21/011"},{"year":1997,"title":"Softening transitions with quenched 2D gravity","url":"https://doi.org/10.1016/s0920-5632(96)00767-0"},{"year":1997,"title":"String tension in gonihedric 3D Ising models","url":"https://doi.org/10.1088/0305-4470/30/22/009"},{"year":1997,"title":"The phase diagram of the gonihedric 3D Ising model via CVM","url":"https://doi.org/10.1016/s0375-9601(96)00918-8"},{"year":1998,"title":"Balls in boxes and quantum gravity","url":"https://doi.org/10.1016/s0920-5632(97)00897-9"},{"year":1998,"title":"Equivalence of ferromagnetic spin models on trees and random graphs","url":"https://doi.org/10.1088/0305-4470/31/2/009"},{"year":1998,"title":"The Yang–Lee edge singularity on Feynman diagrams","url":"https://doi.org/10.1088/0305-4470/31/26/005"},{"year":1998,"title":"Thin animals","url":"https://doi.org/10.1088/0305-4470/31/47/003"},{"year":1998,"title":"Vertex models on Feynman diagrams","url":"https://doi.org/10.1016/s0375-9601(98)00651-3"},{"year":1999,"title":"A Potts/Ising correspondence on thin graphs","url":"https://doi.org/10.1088/0305-4470/32/27/304"},{"year":1999,"title":"Phase diagram of the mean field model of simplicial gravity","url":"https://doi.org/10.1016/s0550-3213(98)00842-6"},{"year":1999,"title":"Symmetric vertex models on planar random graphs","url":"https://doi.org/10.1016/s0370-2693(99)00948-x"},{"year":1999,"title":"The wrong kind of gravity","url":"https://doi.org/10.1016/s0370-2693(99)00814-x"},{"year":2000,"title":"Cooling-rate effects in a model of glasses","url":"https://doi.org/10.1103/physreve.61.6375"},{"year":2000,"title":"Finite size scaling of the balls in boxes model","url":"https://doi.org/10.1016/s0550-3213(00)00114-0"},{"year":2000,"title":"Ising and Potts models on quenched random gravity graphs","url":"https://doi.org/10.1016/s0550-3213(00)00047-x"},{"year":2000,"title":"Metastability in a four-spin Ising model","url":"https://doi.org/10.1088/0305-4470/33/24/304"},{"year":2000,"title":"Non-self-averaging in autocorrelations for Potts models on quenched random gravity graphs","url":"https://doi.org/10.1088/0305-4470/33/14/304"},{"year":2000,"title":"Slow dynamics of Ising models with energy barriers","url":"https://doi.org/10.1103/physreve.62.3404"},{"year":2000,"title":"Spin models on random lattices","url":"https://doi.org/10.1016/s0378-4371(00)00014-5"},{"year":2001,"title":"Crystallization of a supercooled liquid and of a glass: Ising model approach","url":"https://doi.org/10.1103/physreve.64.041605"},{"year":2001,"title":"Fat Fisher zeroes","url":"https://doi.org/10.1016/s0550-3213(01)00422-9"},{"year":2001,"title":"Non-Self-Averaging Autocorrelations for Quenched Connectivity Disorder","url":"https://www.physik.uni-leipzig.de/~janke/publications.html"},{"year":2001,"title":"Thin Fisher zeros","url":"https://doi.org/10.1088/0305-4470/34/32/301"},{"year":2002,"title":"A Kertész line on planar random graphs?","url":"https://doi.org/10.1088/0305-4470/35/35/302"},{"year":2002,"title":"Damage spreading in small world Ising models","url":"https://doi.org/10.1103/physreve.65.036105"},{"year":2002,"title":"Decorating random quadrangulations","url":"https://doi.org/10.1088/0305-4470/35/7/102"},{"year":2002,"title":"Fat and thin Fisher zeroes","url":"https://doi.org/10.1016/s0920-5632(01)01905-3"},{"year":2002,"title":"Information geometry of the Ising model on planar random graphs","url":"https://doi.org/10.1103/physreve.66.056119"},{"year":2002,"title":"One-dimensional Potts model, Lee–Yang edges, and chaos","url":"https://doi.org/10.1103/physreve.65.057103"},{"year":2002,"title":"Surplus Anomaly and Random Geometries","url":"https://doi.org/10.1007/0-306-47075-6_18"},{"year":2002,"title":"Tensionless structure of a glassy phase","url":"https://doi.org/10.1103/physreve.65.017103"},{"year":2002,"title":"The information geometry of the one-dimensional Potts model","url":"https://doi.org/10.1088/0305-4470/35/43/303"},{"year":2002,"title":"Wealth condensation in Pareto macroeconomies","url":"https://doi.org/10.1103/physreve.65.026102"},{"year":2003,"title":"Information geometry of the spherical model","url":"https://doi.org/10.1103/physreve.67.046106"},{"year":2003,"title":"Information Geometry, One, Two, Three (and Four)","url":"https://www.actaphys.uj.edu.pl/fulltext?series=Reg&vol=34&page=4923"},{"year":2003,"title":"New methods to measure phase transition strength","url":"https://doi.org/10.1016/s0920-5632(03)01710-9"},{"year":2004,"title":"Dyck paths, Motzkin paths and traffic jams","url":"https://doi.org/10.1088/1742-5468/2004/10/p10007"},{"year":2004,"title":"Fixed boundary conditions analysis of the 3D gonihedric Ising model with κ = 0","url":"https://doi.org/10.1016/j.physletb.2004.02.002"},{"year":2004,"title":"Information geometry and phase transitions","url":"https://doi.org/10.1016/j.physa.2004.01.023"},{"year":2004,"title":"Phase transition strength through densities of general distributions of zeroes","url":"https://doi.org/10.1016/j.nuclphysb.2004.01.028"},{"year":2004,"title":"The grand-canonical asymmetric exclusion process and the one-transit walk","url":"https://doi.org/10.1088/1742-5468/2004/06/p06001"},{"year":2005,"title":"Critical exponents from general distributions of zeroes","url":"https://doi.org/10.1016/j.cpc.2005.03.101"},{"year":2005,"title":"Wealth Condensation and “Corruption” in a Toy Model","url":"https://www.actaphys.uj.edu.pl/fulltext?series=Reg&vol=36&page=2709"},{"year":2006,"title":"Properties of higher-order phase transitions","url":"https://doi.org/10.1016/j.nuclphysb.2005.12.013"},{"year":2006,"title":"Properties of phase transitions of higher order","url":"https://doi.org/10.22323/1.020.0244"},{"year":2006,"title":"Scaling relations for logarithmic corrections","url":"https://doi.org/10.1103/physrevlett.96.115701"},{"year":2006,"title":"Self-consistent scaling theory for logarithmic-correction exponents","url":"https://doi.org/10.1103/physrevlett.97.155702"},{"year":2006,"title":"Two-dimensional quantum gravity – a laboratory for fluctuating graphs and quenched connectivity disorder","url":"https://doi.org/10.5488/cmp.9.2.263"},{"year":2007,"title":"Frustration effects in antiferromagnets on planar random graphs","url":"https://doi.org/10.1103/physrevb.76.054408"},{"year":2008,"title":"The gonihedric Ising model and glassiness","url":"https://doi.org/10.1007/978-3-540-74029-2_7"},{"year":2009,"title":"Continued fractions and the partially asymmetric exclusion process","url":"https://doi.org/10.1088/1751-8113/42/32/325002"},{"year":2010,"title":"Geometrothermodynamics of the Kehagias–Sfetsos black hole","url":"https://doi.org/10.1088/1751-8113/43/42/425206"},{"year":2011,"title":"The dual gonihedric 3D Ising model","url":"https://doi.org/10.1088/1751-8113/44/29/295004"},{"year":2012,"title":"Gonihedric (and Fuki-Nuke) order","url":"https://doi.org/10.1088/1751-8113/45/40/405001"},{"year":2013,"title":"Potts models with (17) invisible states on thin graphs","url":"https://doi.org/10.1088/1751-8113/46/22/225001"},{"year":2013,"title":"Potts models with invisible states on general Bethe lattices","url":"https://doi.org/10.1088/1751-8113/46/38/385002"},{"year":2014,"title":"Multicanonical analysis of the plaquette-only gonihedric Ising model and its dual","url":"https://doi.org/10.1016/j.nuclphysb.2014.09.009"},{"year":2014,"title":"Nonstandard finite-size scaling at first-order phase transitions","url":"https://doi.org/10.1103/physrevlett.112.200601"},{"year":2014,"title":"Transmuted finite-size scaling at first-order phase transitions","url":"https://doi.org/10.1016/j.phpro.2014.08.133"},{"year":2014,"title":"Z₂ lattice gerbe theory","url":"https://doi.org/10.1103/physrevd.90.107701"},{"year":2015,"title":"Finite-size scaling and latent heat at the gonihedric first-order phase transition","url":"https://doi.org/10.1088/1742-6596/640/1/012002"},{"year":2015,"title":"Macroscopic degeneracy and order in the 3D plaquette Ising model","url":"https://doi.org/10.1142/s0217984915501092"},{"year":2015,"title":"Planar ordering in the plaquette-only gonihedric Ising model","url":"https://doi.org/10.1016/j.nuclphysb.2015.02.020"},{"year":2017,"title":"Exact solutions to plaquette Ising models with free and periodic boundaries","url":"https://doi.org/10.1016/j.nuclphysb.2016.11.005"},{"year":2017,"title":"Plaquette Ising models, degeneracy and scaling","url":"https://doi.org/10.1140/epjst/e2016-60329-4"},{"year":2019,"title":"Lattice SUSY for the DiSSEP at λ² = 1 (and λ² = −3)","url":"https://doi.org/10.1088/2399-6528/ab4ecb"},{"year":2020,"title":"(Four) Dual Plaquette 3D Ising Models","url":"https://doi.org/10.3390/e22060633"},{"year":2023,"title":"Random allocation models in the thermodynamic limit","url":"https://doi.org/10.1103/physreve.108.064107"},{"year":2023,"title":"Rényi entropy of zeta urns","url":"https://doi.org/10.1103/physreve.108.064108"},{"year":2024,"title":"Partition function zeros of zeta-urns","url":"https://doi.org/10.5488/cmp.27.33601"},{"year":2025,"title":"Partition function zeros of paths and normalization zeros of ASEPs","url":"https://doi.org/10.3390/e27020183"},{"year":2025,"title":"Yang–Lee zeros for real-space condensation","url":"https://doi.org/10.1103/physreve.111.l012101"}]</script>
+<script>
+'use strict';
+
+const firstYear = 1985;
+const lastYear = 2026;
+const firstCitingYear = 1987;
+const citationCounts = [
+  8, 18, 22, 19, 39, 74, 72, 83, 73, 44, 81, 72, 52, 83, 62, 86, 78, 64, 82, 82,
+  115, 107, 80, 81, 102, 103, 88, 112, 118, 110, 103, 118, 75, 81, 57, 80, 87, 110, 120, 102
+];
+const get = id => document.getElementById(id);
+const bibliography = JSON.parse(get('bibliography').textContent);
+const number = new Intl.NumberFormat('en-GB');
+const numberText = value => value === null ? '—' : number.format(value);
+let totalPublications = 0;
+let totalCitations = 0;
+const data = Array.from({length: lastYear - firstYear + 1}, (_, index) => {
+  const year = firstYear + index;
+  const works = bibliography.filter(work => work.year === year);
+  const citations = citationCounts[year - firstCitingYear] ?? null;
+  totalPublications += works.length;
+  totalCitations += citations ?? 0;
+  return {year, works, publications: works.length, citations, totalPublications,
+    totalCitations: citations === null ? null : totalCitations};
+});
+
+const slider = get('year');
+const play = get('play');
+const speed = get('speed');
+const papers = get('papers');
+const jumps = [...document.querySelectorAll('.jumps button')];
+const views = [...document.querySelectorAll('[data-view]')];
+const charts = [
+  {host: get('publication-chart'), name: 'Publications', key: 'publications', total: 'totalPublications',
+    colour: 'var(--publications)', max: 150, tick: 50, annualMax: 12, annualTick: 4},
+  {host: get('citation-chart'), name: 'Citations received', key: 'citations', total: 'totalCitations',
+    colour: 'var(--citations)', max: 3500, tick: 1000, annualMax: 120, annualTick: 40}
+];
+let year = lastYear;
+let annual = false;
+let timer = null;
+const indexFor = y => y - firstYear;
+const svgNamespace = 'http://www.w3.org/2000/svg';
+
+function svg(tag, attributes, label) {
+  const element = document.createElementNS(svgNamespace, tag);
+  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+  if (label !== undefined) element.textContent = label;
+  return element;
+}
+
+function renderChart(chart) {
+  const width = chart.host.clientWidth;
+  const height = chart.host.clientHeight;
+  if (!width || !height) return;
+  const left = 39, right = width - 15, top = 9, bottom = height - 25;
+  const spacing = (right - left) / (data.length - 1);
+  const x = index => left + spacing * index;
+  const max = annual ? chart.annualMax : chart.max;
+  const tick = annual ? chart.annualTick : chart.tick;
+  const y = value => bottom - value / max * (bottom - top);
+  const field = annual ? chart.key : chart.total;
+  const root = svg('svg', {viewBox: '0 0 ' + width + ' ' + height, role: 'img',
+    'aria-label': chart.name + (annual ? ' by year' : ' cumulatively') + ', selected year ' + year});
+  const selected = indexFor(year);
+  const last = data.length - 1;
+  const shade = (from, to, opacity) =>
+    root.append(svg('rect', {x: from, y: top, width: to - from, height: bottom - top,
+      fill: chart.colour, opacity}));
+
+  shade(x(last) - spacing / 2, right + Math.min(spacing / 2, 9), '.10');
+  if (chart.key === 'citations') shade(x(0) - 2, x(indexFor(firstCitingYear)) - spacing / 2, '.05');
+
+  for (let value = 0; value <= max; value += tick) {
+    root.append(svg('line', {x1: left - 3, y1: y(value), x2: right + 2, y2: y(value),
+      class: value === 0 ? 'grid baseline' : 'grid'}));
+    root.append(svg('text', {x: left - 7, y: y(value) + 4, 'text-anchor': 'end', class: 'tick'},
+      numberText(value)));
+  }
+  const labels = width >= 535 ? [1985, 1990, 1995, 2000, 2005, 2010, 2015, 2020, 2026]
+    : width >= 355 ? [1985, 1995, 2005, 2015, 2026] : [1985, 2000, 2015, 2026];
+  for (const value of labels) {
+    const anchor = value === firstYear ? 'start' : value === lastYear ? 'end' : 'middle';
+    root.append(svg('text', {x: x(indexFor(value)), y: height - 5, 'text-anchor': anchor, class:'tick'}, value));
+  }
+
+  if (annual) {
+    for (const [index, row] of data.entries()) {
+      const val = row[field];
+      if (val === null || val === 0) continue;
+      const barWidth = Math.max(2, Math.min(13, spacing * .67));
+      const opacity = index > selected ? '.19' : index === selected ? '1' : '.65';
+      root.append(svg('rect', {x: x(index) - barWidth / 2, y: y(val), width: barWidth,
+        height: bottom - y(val), fill: chart.colour, opacity, rx: 1.25}));
+    }
+  } else {
+    const known = data.flatMap((row, index) => row[field] === null ? [] : [{index, val: row[field]}]);
+    const visible = known.filter(point => point.index <= selected);
+    const points = items => items.map((p, i) => (i ? 'L' : 'M') + x(p.index) + ' ' + y(p.val)).join(' ');
+    root.append(svg('path', {d: points(known), class:'future-line'}));
+    if (visible.length >= 2) {
+      const complete = visible.filter(point => point.index < last);
+      const end = complete.at(-1);
+      const start = complete[0];
+      const path = points(complete);
+      const area = path + ' L' + x(end.index) + ' ' + bottom + ' L' + x(start.index) + ' ' + bottom + ' Z';
+      root.append(svg('path', {d: area, fill: chart.colour, opacity: '.10'}));
+      root.append(svg('path', {d: path, stroke: chart.colour, class: 'past-line'}));
+      if (selected === last) root.append(svg('path', {d: points(visible.slice(-2)),
+        stroke: chart.colour, class:'partial-line'}));
+    }
+  }
+
+  root.append(svg('line', {x1: x(selected), y1: top, x2: x(selected), y2: bottom, class: 'cursor'}));
+  const value = data[selected][field];
+  if (value !== null) root.append(svg('circle', {cx: x(selected), cy: y(value), r: 4.7,
+    fill: chart.colour, class: 'marker'}));
+
+  chart.geometry = {left, spacing};
+  chart.host.replaceChildren(root);
+}
+
+function updateDetails() {
+  const row = data[indexFor(year)];
+  get('selected-year').textContent = year;
+  get('year-note').hidden = year !== lastYear;
+  get('pub-total').textContent = numberText(row.totalPublications);
+  get('cite-total').textContent = numberText(row.totalCitations);
+  get('pub-annual').textContent = row.publications + ' in ' + year;
+  get('cite-annual').textContent = row.citations === null ? 'Annual data unavailable' : row.citations + ' in ' + year;
+  get('papers-heading').textContent = 'Publications in ' + year;
+  const links = row.works.map(work => {
+    const item = document.createElement('li');
+    const link = document.createElement('a');
+    link.href = work.url;
+    link.textContent = work.title;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    item.append(link);
+    return item;
+  });
+  papers.replaceChildren(...links);
+  papers.scrollTop = 0;
+  papers.hidden = !links.length;
+  get('no-papers').hidden = Boolean(links.length);
+  get('latest-link').hidden = year !== lastYear;
+  for (const jump of jumps) jump.setAttribute('aria-current', Number(jump.dataset.year) === year ? 'true' : 'false');
+}
+
+function selectYear(value, announce = true) {
+  year = Math.max(firstYear, Math.min(lastYear, value));
+  slider.value = year;
+  slider.setAttribute('aria-valuetext', year + (year === lastYear ? ', year to date' : ''));
+  get('previous').disabled = year === firstYear;
+  get('next').disabled = year === lastYear;
+  for (const chart of charts) renderChart(chart);
+  updateDetails();
+  if (announce) {
+    const row = data[indexFor(year)];
+    const citations = row.totalCitations === null ? 'citation data unavailable'
+      : numberText(row.totalCitations) + ' recorded citations';
+    get('announcement').textContent = year + ', ' + row.totalPublications + ' publications, ' + citations + ' through year.';
+  }
+}
+
+function pause() {
+  if (timer !== null) clearInterval(timer);
+  timer = null;
+  play.textContent = '▶ Play';
+}
+
+function start() {
+  if (year === lastYear) selectYear(firstYear, false);
+  play.textContent = '❚❚ Pause';
+  timer = setInterval(() => {
+    const next = year + 1;
+    selectYear(next, next === lastYear);
+    if (next === lastYear) pause();
+  }, 400 / Number(speed.value));
+}
+
+function seek(value) {
+  pause();
+  selectYear(value);
+}
+
+play.addEventListener('click', () => timer === null ? start() : pause());
+speed.addEventListener('change', () => {
+  if (timer !== null) { pause(); start(); }
+});
+slider.addEventListener('input', () => seek(Number(slider.value)));
+get('previous').addEventListener('click', () => seek(year - 1));
+get('next').addEventListener('click', () => seek(year + 1));
+papers.addEventListener('focusin', pause);
+document.querySelectorAll('[data-year]').forEach(button =>
+  button.addEventListener('click', () => seek(Number(button.dataset.year))));
+for (const button of views) {
+  button.addEventListener('click', () => {
+    annual = button.dataset.view === 'annual';
+    for (const view of views) view.setAttribute('aria-pressed', String(view === button));
+    for (const chart of charts) renderChart(chart);
+  });
+}
+
+for (const chart of charts) {
+  chart.host.addEventListener('click', event => {
+    if (!chart.geometry) return;
+    const offset = event.clientX - chart.host.getBoundingClientRect().left - chart.geometry.left;
+    seek(firstYear + Math.round(offset / chart.geometry.spacing));
+  });
+}
+const resize = new ResizeObserver(() => charts.forEach(renderChart));
+for (const chart of charts) resize.observe(chart.host);
+
+get('csv').addEventListener('click', () => {
+  const header = 'year,publications,cumulative_publications,scholar_citations_received,cumulative_scholar_citations,year_to_date';
+  const rows = data.map(row => [row.year, row.publications, row.totalPublications, row.citations ?? '',
+    row.totalCitations ?? '', Number(row.year === lastYear)].join(','));
+  const url = URL.createObjectURL(new Blob([[header, ...rows].join('\r\n') + '\r\n'], {type:'text/csv;charset=utf-8'}));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'Des_Johnston_Impact_Annual.csv';
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+selectYear(lastYear, false);
+</script>
+</body>
+</html>
