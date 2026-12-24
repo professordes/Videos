@@ -2,16 +2,16 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The falling cat</title><style>:root{color-scheme:dark;--bg:#08121c;--panel:#112430;--line:#2e4553;--text:#edf6f7;--muted:#9bb1bf;--cyan:#65e5d3;--gold:#ffcc7e;--violet:#c4a8ff;--blue:#7ebcff;--pink:#ff9cbb}
 *{box-sizing:border-box}body{background:radial-gradient(ellipse at 25% 0,#1a3445,#08121c 55%);color:var(--text);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0;font-size:15px;line-height:1.5}main{max-width:1440px;margin:auto;padding:27px 24px 45px}header{margin:0 0 22px}h1,h2,h3,p{margin:0}h1{font-size:clamp(2.15rem,4.6vw,3.5rem);letter-spacing:-.06em;line-height:1.08;font-weight:780}header p{color:var(--muted);font-size:15px;margin-top:9px;max-width:900px}h2{font-size:16px}h3{font-size:14px}p{color:var(--muted)}.layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(330px,1fr);gap:16px;align-items:start}.panel{background:linear-gradient(145deg,#142936,#0e1e29);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 8px 24px #0002}.head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:15px 17px 11px}.head span{font-size:12px;color:var(--muted)}.canvasbox{background:#0b1721;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:0 13px}.canvasbox canvas{width:100%;display:block;aspect-ratio:1.35;touch-action:manipulation}.canvasbox .wide{aspect-ratio:1.8}.canvasbox .small{aspect-ratio:2.0;min-height:185px}.canvasbox .tall{aspect-ratio:1.07}.side{display:grid;gap:16px}.side .panel{padding-bottom:12px}.controls{padding:13px 17px 18px;display:grid;gap:12px}.buttons,.presets{display:flex;gap:7px;flex-wrap:wrap}.buttons button{flex:1;min-width:85px}.presets button{flex:1;white-space:nowrap}button,select{border:1px solid #3d5967;background:#1b3442;color:var(--text);border-radius:8px;padding:8px 11px;font:600 13px system-ui;cursor:pointer}button:hover{background:#294657}button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}.primary{background:var(--cyan);color:#142622;border-color:var(--cyan);font-weight:750}.primary:hover{background:#a0f8e8}.active{background:#225953;border-color:#5aadaa;color:var(--cyan)}.sliders{display:grid;grid-template-columns:1fr 1fr;gap:9px 20px}.control label{display:flex;justify-content:space-between;gap:6px;color:var(--muted);font-size:12px}.control output{font-weight:650;color:var(--text);font-variant-numeric:tabular-nums}input[type=range]{width:100%;margin:4px 0 0;accent-color:var(--cyan)}.legend,.foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12px;padding:10px 17px 3px}.dot{height:9px;width:9px;display:inline-block;border-radius:50%;margin-right:5px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}.stat{padding:13px 15px;border:1px solid var(--line);background:#122632;border-radius:11px;min-width:0}.stat small{display:block;font-size:11px;color:var(--muted);margin-bottom:4px}.stat strong{font-size:clamp(16px,2vw,23px);letter-spacing:-.035em;font-variant-numeric:tabular-nums;white-space:nowrap}.explain{margin-top:16px;padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:20px}.explain p{margin-top:6px;font-size:13px}.formula{font-family:ui-monospace,Menlo,monospace;color:var(--cyan);font-size:13px;margin:8px 0;overflow-wrap:anywhere}.note{font-size:12px;color:var(--muted);margin-top:13px}.status{font-size:12px;color:var(--muted)}.inline{display:flex;gap:13px;flex-wrap:wrap;color:var(--muted);font-size:12px}input[type=checkbox]{accent-color:var(--cyan)}.inline label{display:flex;gap:5px;align-items:center}.badge{padding:5px 10px;border-radius:25px;background:#17413d;color:var(--cyan);border:1px solid #2f6e62;font-size:12px;font-weight:650}.warning{background:#493820;color:var(--gold);border-color:#77572c}@media(max-width:900px){main{padding:20px 13px 35px}.layout{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr}.explain{grid-template-columns:1fr}}@media(max-width:620px){main{padding:17px 8px 25px}.side{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.head,.controls{padding-inline:12px}.canvasbox{margin-inline:7px}.sliders{gap:9px 12px}.presets button{padding:7px}.legend,.foot{padding-inline:12px}.explain{padding:15px}.canvasbox .wide{aspect-ratio:1.45}}
 </style></head><body><main><header><h1>The falling cat</h1><p>How can a body turn itself over without external torque? Explore a two-module righting mechanism in which internal twisting and changing moments of inertia generate a geometric phase at zero total angular momentum.</p></header>
-<div class="layout"><section class="panel"><div class="head"><h2>Torque-free reorientation</h2><span id="phaseName" class="badge">Ready to twist</span></div><div class="canvasbox"><canvas id="cat" class="wide" aria-label="Idealised two-module falling cat rotation"></canvas></div><div class="legend"><span><i class="dot" style="background:var(--cyan)"></i>Front module α</span><span><i class="dot" style="background:var(--gold)"></i>Rear module β</span><span>Arrows mark the dorsal orientation; leg masses move symmetrically.</span></div>
+<div class="layout"><section class="panel"><div class="head"><h2>Torque-free reorientation</h2><span id="phaseName" class="badge">Ready to twist</span></div><div class="canvasbox"><canvas id="cat" class="wide" aria-label="Articulated three-dimensional cat showing front and rear rotations"></canvas></div><div class="legend"><span><i class="dot" style="background:var(--cyan)"></i>Front module α</span><span><i class="dot" style="background:var(--gold)"></i>Rear module β</span><span>Orientation dials track the two body halves. The cat starts upside down.</span></div>
 <div class="controls"><div class="buttons"><button id="play" class="primary">▶ Play cycle</button><button id="next">Next stage</button><button id="reset">Reset</button><button id="halfturn">Target 180°</button></div><div class="sliders">
 <div class="control"><label for="twist">Maximum relative twist <output id="twistVal"></output></label><input id="twist" type="range" min="0" max="300" step="1" value="220"></div>
 <div class="control"><label for="stroke">Inertia redistribution <output id="strokeVal"></output></label><input id="stroke" type="range" min="0" max="1" step=".01" value="1"></div>
 <div class="control"><label for="tuck">Tucked leg radius <output id="tuckVal"></output></label><input id="tuck" type="range" min=".12" max=".85" step=".01" value=".22"></div>
 <div class="control"><label for="speed">Playback speed <output id="speedVal"></output></label><input id="speed" type="range" min=".25" max="3" step=".25" value="1"></div>
-</div><div class="control"><label for="progress">Cycle progress <output id="progressVal"></output></label><input id="progress" type="range" min="0" max="1" step=".001" value="0"></div><div class="inline"><label><input type="checkbox" id="reverse"> Reverse loop orientation</label><label><input type="checkbox" id="repeat"> Repeat demonstration</label></div><div class="status" id="status">Try a full cycle, then set inertia redistribution to zero and compare.</div></div></section>
+</div><div class="control"><label for="progress">Cycle progress <output id="progressVal"></output></label><input id="progress" type="range" min="0" max="1" step=".001" value="0"></div><div class="control"><label for="yaw">Viewing angle <output id="yawVal">27°</output></label><input id="yaw" type="range" min="7" max="50" step="1" value="27"></div><div class="inline"><label><input type="checkbox" id="schematic"> Mechanical schematic</label><label><input type="checkbox" id="reverse"> Reverse loop orientation</label><label><input type="checkbox" id="repeat"> Repeat demonstration</label></div><div class="status" id="status">Try a full cycle, then set inertia redistribution to zero and compare.</div></div></section>
 <div class="side"><section class="panel"><div class="head"><h2>Shape space</h2><span>Closed non-reciprocal loop</span></div><div class="canvasbox"><canvas id="shape" class="small" aria-label="Closed loop in shape space"></canvas></div><div class="foot">Background indicates the magnitude of geometric curvature |dB/dr|; the loop direction sets the sign of the geometric phase.</div></section><section class="panel"><div class="head"><h2>Orientation over one cycle</h2><span>Angles (degrees)</span></div><div class="canvasbox"><canvas id="angles" class="small"></canvas></div><div class="foot">After the closed loop, β − α returns to zero but α and β generally do not return to their original values.</div></section><section class="panel"><div class="head"><h2>Moments of inertia</h2><span>Arbitrary units</span></div><div style="padding:0 17px 6px"><div style="margin:5px 0;color:var(--cyan);font-size:13px">Front <strong id="frontI" style="float:right"></strong></div><div style="height:9px;border-radius:7px;background:#263e4a;overflow:hidden"><div id="frontBar" style="height:100%;background:var(--cyan)"></div></div><div style="margin:10px 0 5px;color:var(--gold);font-size:13px">Rear <strong id="rearI" style="float:right"></strong></div><div style="height:9px;border-radius:7px;background:#263e4a;overflow:hidden"><div id="rearBar" style="height:100%;background:var(--gold)"></div></div></div></section></div></div>
 <div class="stats"><div class="stat"><small>Front orientation α</small><strong id="alphaStat"></strong></div><div class="stat"><small>Rear orientation β</small><strong id="betaStat"></strong></div><div class="stat"><small>Predicted net rotation</small><strong id="netStat"></strong></div><div class="stat"><small>Total axial angular momentum</small><strong id="LStat"></strong></div></div>
-<section class="panel explain"><div><h3>Mechanical connection</h3><p>Two coaxial rotors have orientations α and β = α + φ. Four symmetric movable masses on each module vary its moment of inertia without adding angular momentum through radial motion. Write r for front extension, ρ₀ for the tucked radius, and I₀ = 0.06.</p><div class="formula">I<sub>F</sub> = I₀ + [ρ₀ + (1−ρ₀)r]²<br>I<sub>R</sub> = I₀ + [1 − (1−ρ₀)r]²<br>L = (I<sub>F</sub> + I<sub>R</sub>) α̇ + I<sub>R</sub> φ̇ = 0</div><p>Thus dα = −B(r)dφ, where B(r) = I<sub>R</sub>/(I<sub>F</sub> + I<sub>R</sub>). Angular momentum vanishes identically for the prescribed motion; internal torques and radial actuation supply the required shape changes.</p></div><div><h3>Geometric phase</h3><div class="formula">Δα = −∮ B(r) dφ</div><p>A loop alternating between different inertia ratios gives a nonzero rotation, even though the final shape equals the initial shape. The result depends on the directed path, not how quickly that path is traversed. If r is constant, twisting and untwisting cancel exactly.</p><p>This is an idealised coaxial, internally actuated righting analogue, not a biomechanically realistic three-dimensional model of a cat. Actual cats can exploit bending and rotations about different axes; large twists in this schematic model are not intended to represent anatomical motion. Gravity has been removed by using a freely falling centre-of-mass frame.</p></div></section></main>
+<section class="panel explain"><div><h3>Mechanical connection</h3><p>Two coaxial rotors have orientations α and β = α + φ. Four symmetric movable masses on each module vary its moment of inertia without adding angular momentum through radial motion. Write r for front extension, ρ₀ for the tucked radius, and I₀ = 0.06.</p><div class="formula">I<sub>F</sub> = I₀ + [ρ₀ + (1−ρ₀)r]²<br>I<sub>R</sub> = I₀ + [1 − (1−ρ₀)r]²<br>L = (I<sub>F</sub> + I<sub>R</sub>) α̇ + I<sub>R</sub> φ̇ = 0</div><p>Thus dα = −B(r)dφ, where B(r) = I<sub>R</sub>/(I<sub>F</sub> + I<sub>R</sub>). Angular momentum vanishes identically for the prescribed motion; internal torques and radial actuation supply the required shape changes.</p></div><div><h3>Geometric phase</h3><div class="formula">Δα = −∮ B(r) dφ</div><p>A loop alternating between different inertia ratios gives a nonzero rotation, even though the final shape equals the initial shape. The result depends on the directed path, not how quickly that path is traversed. If r is constant, twisting and untwisting cancel exactly.</p><p>The cat-shaped mesh illustrates the idealised coaxial, internally actuated righting analogue; its anatomy, tail and rendered leg geometry do not enter the equations of motion. This is not a biomechanically realistic three-dimensional model of a cat. Actual cats can exploit bending and rotations about different axes; large twists in this schematic model are not intended to represent anatomical motion. Gravity has been removed by using a freely falling centre-of-mass frame.</p></div></section></main>
 <script id="shared">'use strict';
 const $=id=>document.getElementById(id),PI=Math.PI,TAU=2*PI,clamp=(n,a,b)=>Math.min(b,Math.max(a,n)),wrap=x=>((x+PI)%TAU+TAU)%TAU-PI;
 const C={cyan:'#65e5d3',gold:'#ffcc7e',violet:'#c4a8ff',blue:'#7ebcff',pink:'#ff9cbb',muted:'#9bb1bf',grid:'#263f4e',text:'#b9ced8'};
@@ -46,7 +46,7 @@ const stages=['1 · Twist with front tucked','2 · Exchange leg extension','3 ·
 function params(){stroke=+$('stroke').value;tuck=+$('tuck').value;twist=+$('twist').value*PI/180;rev=$('reverse').checked;$('twistVal').textContent=$('twist').value+'°';$('strokeVal').textContent=fmt(stroke,2);$('tuckVal').textContent=fmt(tuck,2);$('speedVal').textContent=fmt(+$('speed').value,2)+'×';dirty=true}
 function play(v){playing=v;if(v&&progress>=1)progress=0;$('play').textContent=v?'❚❚ Pause':'▶ Play cycle';$('status').textContent=v?'Following a closed path in shape space.':'Paused — scrub the cycle or advance one stage.';dirty=true}
 function model(s=progress){return shape(s,stroke,tuck,twist,rev)}
-function drawCat(m){
+function drawMechanism(m){
  let {c,w,h}=fit($('cat')),cx=w/2,cy=h*.34,xF=w*.28,xR=w*.72,R=Math.min(w*.15,h*.19),body=.35*R;
  // A horizontal body axis, with two cross-sectional planes projected obliquely.
  c.strokeStyle='#526f7f';c.setLineDash([5,4]);c.beginPath();c.moveTo(w*.08,cy);c.lineTo(w*.92,cy);c.stroke();c.setLineDash([]);
@@ -68,11 +68,163 @@ function drawCat(m){
  }
  dial(xF,m.f,m.alpha,C.cyan,'α');dial(xR,m.b,m.beta,C.gold,'β');label(c,'End-on view',cx,Y,C.muted,'center',11);
 }
+// Anatomical-looking illustration: the mesh is driven by the two-rotor
+// shape and orientation coordinates, not used as the mechanical model.
+const V3={
+ add:(a,b)=>a.map((v,i)=>v+b[i]),sub:(a,b)=>a.map((v,i)=>v-b[i]),mul:(a,s)=>a.map(v=>v*s),
+ dot:(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),
+ cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
+ unit:a=>{let d=Math.hypot(...a);return d>1e-10?a.map(v=>v/d):[0,1,0]}
+};
+function rotateRoll(p,roll){let [x,y,z]=p,c=Math.cos(roll),s=Math.sin(roll);return[x,c*y-s*z,s*y+c*z]}
+function mixRGB(a,b,t){return a.map((v,i)=>v+(b[i]-v)*t)}
+function catMesh(m){
+ const {add,sub,mul,dot,cross,unit}=V3;
+ const orange=[185,119,61],sand=[233,181,121],cream=[244,220,176],dark=[91,52,32],pink=[164,99,92],black=[38,31,27];
+ const face=[],lines=[],front=m.alpha+PI,rear=m.beta+PI;
+ const F=p=>rotateRoll(p,front),R=p=>rotateRoll(p,rear);
+ const skin=(x,a)=>{
+  let dorsal=Math.cos(a),belly=clamp((-dorsal-.18)*1.6,0,1),base=mixRGB(orange,cream,belly*.84);
+  let stripe=Math.pow(Math.max(0,Math.cos(18*x+3*Math.sin(a)+1.5*Math.sin(2*a))),4.5)*clamp((dorsal+.65)*1.3,0,1);
+  return mixRGB(base,dark,stripe*.62);
+ };
+ function poly(p,color,normal=null){face.push({p,color,normal})}
+ function mesh(rings,color,N=28){
+  const geom=rings.map(r=>Array.from({length:N},(_,j)=>r.point(TAU*j/N)));
+  for(let i=0;i<geom.length-1;i++)for(let j=0;j<N;j++){
+   let k=(j+1)%N,p=[geom[i][j],geom[i][k],geom[i+1][k],geom[i+1][j]],a=TAU*(j+.5)/N;
+   poly(p,typeof color==='function'?color(i,a):color);
+  }
+ }
+ function ellipsoid(center,r,rot,color,N=24,M=14){
+  let rings=Array.from({length:M+1},(_,i)=>{let t=PI*i/M,x=center[0]-r[0]*Math.cos(t),s=Math.max(.0001,Math.sin(t));return{point:a=>rot([x,center[1]+r[1]*s*Math.cos(a),center[2]+r[2]*s*Math.sin(a)])}});
+  mesh(rings,typeof color==='function'?((i,a)=>color(i/M,a)):color,N);
+ }
+ function tube(centers,radii,rot,col,N=18){
+  // Smooth articulated bend rather than a stack of straight cylinders.
+  let original=centers.length;
+  if(original<10){let src=centers,rs=radii,newC=[],newR=[];
+   for(let i=0;i<original-1;i++)for(let j=0;j<3;j++){let t=j/3,p0=src[Math.max(0,i-1)],p1=src[i],p2=src[i+1],p3=src[Math.min(original-1,i+2)];newC.push(p1.map((v,k)=>.5*(2*v+(-p0[k]+p2[k])*t+(2*p0[k]-5*v+4*p2[k]-p3[k])*t*t+(-p0[k]+3*v-3*p2[k]+p3[k])*t*t*t)));newR.push(rs[i]*(1-t)+rs[i+1]*t)}
+   newC.push(src.at(-1));newR.push(rs.at(-1));centers=newC;radii=newR;
+   let base=col;col=typeof base==='function'?((i,a)=>base(Math.floor(i/3),a)):base;
+  }
+  let rings=centers.map((p,i)=>{
+   let axis=unit(sub(centers[Math.min(i+1,centers.length-1)],centers[Math.max(0,i-1)])),ref=Math.abs(axis[2])<.88?[0,0,1]:[0,1,0],u=unit(cross(ref,axis)),v=cross(axis,u);
+   let radius=radii[i];return{point:a=>rot(add(p,add(mul(u,radius*Math.cos(a)),mul(v,radius*Math.sin(a)))))}
+  });
+  mesh(rings,col,N);
+ }
+ function whisker(p,color,weight=.75){lines.push({p,color,weight})}
+ // Continuous tapered torso with a twistable waist; no discontinuity at join.
+ let stations=[[-1.22,.02,.03,.035],[-1.14,.04,.25,.21],[-.92,.035,.39,.30],[-.68,.01,.43,.32],[-.35,0,.37,.28],[-.06,0,.30,.245],[.24,0,.32,.26],[.56,.025,.38,.30],[.88,.035,.40,.34],[1.1,.055,.29,.25],[1.23,.075,.10,.11],[1.25,.075,.015,.02]];
+ // Catmull-Rom interpolation of section radii gives a smooth cat-like outline.
+ function interp(i,t,k){let a=stations[Math.max(0,i-1)][k],b=stations[i][k],d=stations[i+1][k],e=stations[Math.min(stations.length-1,i+2)][k];return .5*((2*b)+(-a+d)*t+(2*a-5*b+4*d-e)*t*t+(-a+3*b-3*d+e)*t*t*t)}
+ let details=[];
+ for(let i=0;i<stations.length-1;i++)for(let s=0;s<5;s++){let t=s/5,x=stations[i][0]+t*(stations[i+1][0]-stations[i][0]);details.push([x,interp(i,t,1),Math.max(.01,interp(i,t,2)),Math.max(.01,interp(i,t,3))])}
+ details.push(stations.at(-1));
+ let rings=details.map(([x,y,ry,rz])=>{let w=ease(clamp((x+.52)/1.04,0,1)),roll=front+(rear-front)*w;return{point:a=>rotateRoll([x,y+ry*Math.cos(a),rz*Math.sin(a)],roll)}});
+ mesh(rings,(i,a)=>skin((details[i][0]+details[i+1][0])/2,a),36);
+ // Neck, cheeks, tapered muzzle and forehead.
+ ellipsoid([-1.14,.09,0],[.34,.29,.27],F,(u,a)=>skin(-1.14+.3*(2*u-1),a),26,14);
+ ellipsoid([-1.45,.105,0],[.42,.345,.32],F,(u,a)=>{
+  let chin=clamp((-Math.cos(a)-.05)*1.3,0,1),base=mixRGB(sand,cream,chin*.75);
+  let t=Math.pow(Math.max(0,Math.cos(a*5+u*5)),6)*clamp(Math.cos(a)+.30,0,1);
+  return mixRGB(base,dark,t*.52);
+ },36,22);
+ // Distinct muzzle and chin; nose forms a recognisable triangular snout.
+ for(let s of [-1,1]){
+  ellipsoid([-1.73,.015,s*.115],[.19,.135,.155],F,cream,24,14);
+  ellipsoid([-1.55,-.095,s*.12],[.23,.12,.17],F,mixRGB(orange,cream,.74),20,10);
+ }
+ ellipsoid([-1.76,-.10,0],[.15,.083,.155],F,cream,21,12);
+ // Nose leather and mouth, located at front of the muzzle.
+ let nose=[[-1.921,.045,-.065],[-1.921,.045,.065],[-1.94,-.025,0]];
+ poly(nose.map(F),[102,59,59],[-1,0,0]);poly([nose[0],nose[2],[-1.86,-.02,0]].map(F),[128,77,68]);
+ poly([nose[1],[-1.86,-.02,0],nose[2]].map(F),[128,77,68]);
+ whisker([[-1.943,-.02,0],[-1.92,-.078,0],[-1.87,-.09,0]].map(F),'#49352f',1.3);
+ // Slanted almond eyes on the two sides of the head. Eye surfaces are
+ // separate ellipsoids, so their highlights and pupils roll with the head.
+ for(let s of [-1,1]){
+  const eyeCenter=[-1.61,.178,s*.247],surface=[-1.63,.179,s*.273];
+  ellipsoid(eyeCenter,[.113,.082,.048],F,black,18,11);
+  ellipsoid(surface,[.090,.063,.033],F,[163,183,77],18,11);
+  ellipsoid([-1.645,.18,s*.301],[.017,.056,.012],F,[24,26,18],12,8);
+  ellipsoid([-1.664,.206,s*.307],[.012,.014,.009],F,[244,248,219],8,6);
+  // Small pink triangular ear faces with thickness and darker tips.
+  let A=[-1.63,.332,s*.14],B=[-1.19,.36,s*.26],D=[-1.36,.39,s*.31],T=[-1.29,.737,s*.30],Back=[-1.35,.37,s*.22];
+  poly([A,D,T].map(F),[176,105,55]);poly([D,B,T].map(F),[137,76,37]);
+  poly([B,Back,T].map(F),[111,65,37]);poly([Back,A,T].map(F),[157,90,45]);
+  let a=[-1.57,.368,s*.175],b=[-1.34,.425,s*.296],tip=[-1.31,.66,s*.294];
+  poly([a,b,tip].map(F),pink);poly([a,tip,b].map(F),pink);
+  // Whiskers project outwards from the pale muzzle and survive depth sorting.
+  for(let j=0;j<4;j++){
+   let y=.035-j*.041,x=-1.746+j*.017,z=s*(.20+j*.006);
+   whisker([[x,y,z],[x-.02,y+.02,s*.37],[x+.148,y+.075-j*.012,s*.57]].map(F),'#e5d3af',.75)
+  }
+ }
+ // Front legs flex backwards while tucked; hind legs articulate at the
+ // stifle and hock. Two visible legs per body half are purely illustrative.
+ function leg(isFront,s,r,rot){
+  let ext=clamp((r-.12)/.88,0,1),x=isFront?-.86:.83;
+  let hip=[x,-.15,s*.23],joint1=isFront?[x+.13,-.34-.24*ext,s*.28]:[x-.20,-.32-.20*ext,s*.29],
+   joint2=isFront?[x+.23-.30*ext,-.40-.39*ext,s*.29]:[x+.21,-.39-.35*ext,s*.29],
+   paw=isFront?[x+.11-.34*ext,-.43-.48*ext,s*.30]:[x+.08-.03*ext,-.44-.46*ext,s*.32];
+  // Thick shoulder/haunch and tapering foreleg/hindleg with fur bands.
+  ellipsoid([x,-.18,s*.22],[isFront?.22:.34,isFront?.25:.31,.18],rot,(u,a)=>skin(x+u*.2,a),22,14);
+  let ctr=[hip,add(mul(hip,.55),mul(joint1,.45)),joint1,add(mul(joint1,.5),mul(joint2,.5)),joint2,add(mul(joint2,.45),mul(paw,.55)),paw];
+  tube(ctr,[.14,.132,.112,.095,.087,.080,.069],rot,(i,a)=>mixRGB(orange,dark,(i===2||i===4)?.54:(i%2)*.13),20);
+  ellipsoid([paw[0]-.055,paw[1]-.012,paw[2]],[.147,.092,.115],rot,cream,23,14);
+  // Paw pad is visible when the paw is facing the viewer.
+  ellipsoid([paw[0]-.065,paw[1]-.087,paw[2]],[.084,.016,.059],rot,[121,75,73],12,7);
+  for(let k=-1;k<=1;k++)ellipsoid([paw[0]-.15,paw[1]-.07,paw[2]+k*.041],[.026,.019,.025],rot,[132,82,76],8,5)
+ }
+ for(let s of [-1,1]){leg(true,s,m.f,F);leg(false,s,m.b,R)}
+ // A tapered, curved tabby tail, riding with the hindquarters.
+ let tail=[],radii=[];
+ for(let i=0;i<=30;i++){let t=i/30;tail.push([1.09+1.20*t,.095+.40*Math.sin(t*PI*.92)+.235*t,.005+.18*Math.sin(t*PI)]);radii.push(.126*(1-.82*t)+.007)}
+ tube(tail,radii,R,(i,a)=>mixRGB(orange,dark,Math.pow(Math.max(0,Math.cos(i*.93)),4)*.78),23);
+ return {face,lines,front,rear};
+}
+function drawRealCat(m){
+ const {add,sub,mul,dot,cross,unit}=V3;
+ let {c,w,h}=fit($('cat')),yaw=(+$('yaw').value||27)*PI/180;
+ const camera=unit([-Math.sin(yaw),.23,Math.cos(yaw)]),right=unit(cross([0,1,0],camera)),up=cross(camera,right),light=unit(add(mul(camera,.62),[-.42,1.0,.38]));
+ let scale=Math.min(w/(4.48*Math.cos(yaw)+1.25*Math.sin(yaw)+.30),h*.275/.92),cx=w*.48,cy=h*.405;
+ function project(p){return{x:cx+scale*dot(p,right),y:cy-scale*dot(p,up),z:dot(p,camera)}}
+ // subdued depth cues for the freely falling reference frame.
+ c.fillStyle='#0b1721';c.fillRect(0,0,w,h);
+ for(let i=0;i<9;i++){let yy=h*.08+i*h*.095;c.strokeStyle=i%2===0?'#142a36':'#112632';c.lineWidth=.7;c.beginPath();c.moveTo(18,yy);c.lineTo(w-18,yy);c.stroke()}
+ let mesh=catMesh(m),render=[];
+ for(let f of mesh.face){
+  let n=f.normal||unit(cross(sub(f.p[1],f.p[0]),sub(f.p.at(-1),f.p[0]))),view=dot(n,camera);
+  if(view<-.03&&!f.normal)continue;
+  // Diffuse and ambient illumination; silhouettes retain a gentle rim.
+  let lam=Math.max(0,dot(n,light)),rim=Math.pow(1-clamp(view,0,1),2),shade=.47+.56*lam+.11*rim;
+  let col=f.color.map((a,i)=>clamp(Math.round(a*shade+(i===2?9:3)),0,255));
+  let pts=f.p.map(project),z=pts.reduce((s,v)=>s+v.z,0)/pts.length;
+  render.push({pts,z,color:'rgb('+col.join(',')+')',type:'face'});
+ }
+ for(let l of mesh.lines){for(let i=1;i<l.p.length;i++){let pts=[project(l.p[i-1]),project(l.p[i])];render.push({pts,z:(pts[0].z+pts[1].z)/2,color:l.color,weight:l.weight,type:'line'})}}
+ render.sort((a,b)=>a.z-b.z);
+ for(let f of render){let p=f.pts;c.beginPath();c.moveTo(p[0].x,p[0].y);for(let i=1;i<p.length;i++)c.lineTo(p[i].x,p[i].y);if(f.type==='face'){c.closePath();c.fillStyle=f.color;c.fill();c.strokeStyle=f.color;c.lineWidth=.38;c.stroke()}else{c.strokeStyle=f.color;c.lineWidth=f.weight;c.stroke()}}
+ // Maintain orientation indicators independent of the cat's perspective.
+ let y=h*.85,rr=Math.min(25,h*.075);
+ function indicator(x,theta,col,txt){
+  c.strokeStyle='#43606e';c.lineWidth=1.2;c.beginPath();c.arc(x,y,rr,0,TAU);c.stroke();
+  arrow(c,x,y,rr*.82*Math.sin(theta),-rr*.82*Math.cos(theta),col,6);
+  let tx=x+rr+9;label(c,txt,tx,y-7,col,'left',12);label(c,signed(deg(theta-PI))+'°',tx,y+8,C.text,'left',12)
+ }
+ indicator(w*.19,mesh.front,C.cyan,'Front α');indicator(w*.60,mesh.rear,C.gold,'Rear β');
+ label(c,'3D cat illustration · free-fall frame',12,16,C.muted,'left',11);
+ let gX=w-21,gY=h*.09;arrow(c,gX,gY,0,24,'#92aebd',6);label(c,'Down',gX-11,gY+12,C.muted,'right',10)
+}
+function drawCat(m){if($('schematic').checked)drawMechanism(m);else drawRealCat(m)}
+
 function drawShape(m){let T=deg(twist)*(rev?-1:1),lo=(1-stroke)/2,hi=1-lo,min=Math.min(0,T)-Math.max(10,Math.abs(T)*.12),max=Math.max(0,T)+Math.max(10,Math.abs(T)*.12),o=axes($('shape'),{xmin:0,xmax:1,ymin:min,ymax:max,xt:[0,.25,.5,.75,1],yt:tickArray(min,max),xlabel:'Front extension r',ylabel:'Relative twist φ (°)',xf:x=>fmt(x,2),yf:y=>fmt(y,0)}),{c,X,Y}=o;
  for(let j=0;j<80;j++){let r=(j+.5)/80,eps=.0001,curv=Math.abs((inertias(r+eps,tuck).B-inertias(r-eps,tuck).B)/(2*eps));c.fillStyle='rgba(77,192,194,'+clamp(curv*.16,0,.42)+')';c.fillRect(X(j/80),o.T,X((j+1)/80)-X(j/80)+.5,o.B-o.T)}
  c.fillStyle='#ffcc7e20';c.fillRect(X(lo),Math.min(Y(0),Y(T)),X(hi)-X(lo),Math.abs(Y(T)-Y(0)));let pts=[[lo,0],[lo,T],[hi,T],[hi,0],[lo,0]];line(c,X,Y,pts,C.gold,2);for(let i=0;i<4;i++){let [x,y]=pts[i],[u,v]=pts[i+1],sx=X(x),sy=Y(y),dx=X(u)-sx,dy=Y(v)-sy;arrow(c,sx+dx*.42,sy+dy*.42,dx*.17,dy*.17,C.gold,5)}point(c,X(m.r),Y(deg(m.phi)),4.5,C.cyan);c.restore()}
 function drawAngles(m){let aa=[],bb=[],min=-10,max=10;for(let i=0;i<=200;i++){let s=i/200,p=model(s),a=deg(p.alpha),b=deg(p.beta);aa.push([s,a]);bb.push([s,b]);min=Math.min(min,a,b);max=Math.max(max,a,b)}let pad=(max-min)*.1,o=axes($('angles'),{xmin:0,xmax:1,ymin:min-pad,ymax:max+pad,xt:[0,.25,.5,.75,1],yt:tickArray(min,max),xlabel:'Cycle fraction',ylabel:'Angle (°)',xf:x=>fmt(x,2),yf:y=>fmt(y,0)});line(o.c,o.X,o.Y,aa,C.cyan,2);line(o.c,o.X,o.Y,bb,C.gold,2);o.c.strokeStyle='#9ab0b9';o.c.setLineDash([3,3]);o.c.beginPath();o.c.moveTo(o.X(progress),o.T);o.c.lineTo(o.X(progress),o.B);o.c.stroke();o.c.setLineDash([]);point(o.c,o.X(progress),o.Y(deg(m.alpha)),4,C.cyan);point(o.c,o.X(progress),o.Y(deg(m.beta)),4,C.gold);o.c.restore()}
-function drawAll(){let m=model();drawCat(m);drawShape(m);drawAngles(m);$('progress').value=progress;$('progressVal').textContent=fmt(progress*100,1)+'%';$('phaseName').textContent=progress===1?'Shape restored · rotation remains':stages[m.segment];$('alphaStat').textContent=signed(deg(m.alpha))+'°';$('betaStat').textContent=signed(deg(m.beta))+'°';$('netStat').textContent=signed(deg(m.net))+'°';$('LStat').textContent=Math.abs(m.L).toExponential(1);$('frontI').textContent=fmt(m.IF,3);$('rearI').textContent=fmt(m.IR,3);$('frontBar').style.width=100*m.IF/(m.IF+m.IR)+'%';$('rearBar').style.width=100*m.IR/(m.IF+m.IR)+'%';dirty=false}
-function frame(now){let dt=Math.min(.07,(now-(last||now))/1000);last=now;if(playing){progress+=dt*+$('speed').value/8;if(progress>=1){if($('repeat').checked){progress=progress%1}else{progress=1;play(false);$('status').textContent='Cycle complete: the shape has returned, but the body has turned.'}}dirty=true}if(dirty&&now-lastDraw>32){drawAll();lastDraw=now}requestAnimationFrame(frame)}
-for(let id of ['twist','stroke','tuck','speed'])$(id).oninput=()=>{params();drawAll()};$('reverse').onchange=()=>{params();drawAll()};$('progress').oninput=()=>{play(false);progress=+$('progress').value;drawAll()};$('play').onclick=()=>play(!playing);$('next').onclick=()=>{play(false);progress=Math.min(1,(Math.floor(progress*4+1e-9)+1)/4);drawAll()};$('reset').onclick=()=>{play(false);progress=0;drawAll()};$('halfturn').onclick=()=>{let gap=Math.abs(inertias((1-stroke)/2,tuck).B-inertias((1+stroke)/2,tuck).B),target=180/gap;if(target>300||!Number.isFinite(target)){$('status').textContent='A 180° turn is not reachable with the current inertia contrast and available twist; increase inertia redistribution or reduce tucked radius.';return}$('twist').value=Math.round(target);params();drawAll();$('status').textContent='Relative twist adjusted to approximately 180° net rotation in one cycle.'};onResize(()=>{dirty=true});params();drawAll();requestAnimationFrame(frame);
+function drawAll(){$('yawVal').textContent=$('yaw').value+'°';let m=model();drawCat(m);drawShape(m);drawAngles(m);$('progress').value=progress;$('progressVal').textContent=fmt(progress*100,1)+'%';$('phaseName').textContent=progress===1?'Shape restored · rotation remains':stages[m.segment];$('alphaStat').textContent=signed(deg(m.alpha))+'°';$('betaStat').textContent=signed(deg(m.beta))+'°';$('netStat').textContent=signed(deg(m.net))+'°';$('LStat').textContent=Math.abs(m.L).toExponential(1);$('frontI').textContent=fmt(m.IF,3);$('rearI').textContent=fmt(m.IR,3);$('frontBar').style.width=100*m.IF/(m.IF+m.IR)+'%';$('rearBar').style.width=100*m.IR/(m.IF+m.IR)+'%';dirty=false}
+function frame(now){let dt=Math.min(.07,(now-(last||now))/1000);last=now;if(playing){progress+=dt*+$('speed').value/8;if(progress>=1){if($('repeat').checked){progress=progress%1}else{progress=1;play(false);$('status').textContent='Cycle complete: the shape has returned, but the body has turned.'}}dirty=true}if(dirty&&now-lastDraw>($('schematic').checked?32:41)){drawAll();lastDraw=now}requestAnimationFrame(frame)}
+$('yaw').oninput=()=>drawAll();$('schematic').onchange=()=>drawAll();for(let id of ['twist','stroke','tuck','speed'])$(id).oninput=()=>{params();drawAll()};$('reverse').onchange=()=>{params();drawAll()};$('progress').oninput=()=>{play(false);progress=+$('progress').value;drawAll()};$('play').onclick=()=>play(!playing);$('next').onclick=()=>{play(false);progress=Math.min(1,(Math.floor(progress*4+1e-9)+1)/4);drawAll()};$('reset').onclick=()=>{play(false);progress=0;drawAll()};$('halfturn').onclick=()=>{let gap=Math.abs(inertias((1-stroke)/2,tuck).B-inertias((1+stroke)/2,tuck).B),target=180/gap;if(target>300||!Number.isFinite(target)){$('status').textContent='A 180° turn is not reachable with the current inertia contrast and available twist; increase inertia redistribution or reduce tucked radius.';return}$('twist').value=Math.round(target);params();drawAll();$('status').textContent='Relative twist adjusted to approximately 180° net rotation in one cycle.'};onResize(()=>{dirty=true});params();drawAll();requestAnimationFrame(frame);
 </script></body></html>
