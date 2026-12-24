@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Solids of Constant Width — Interactive Explorer</title>
+<style>
+:root{color-scheme:dark;--bg:#091321;--panel:#122235;--panel2:#0e1d2e;--edge:#293d54;--ink:#f0f6ff;--muted:#9eb2ca;--cyan:#63dcf0;--gold:#ffd267;--green:#6de3af;--violet:#b5a1ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 46% 0,#1b344e 0,transparent 54%),var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}main{max-width:1440px;margin:0 auto;padding:24px clamp(12px,3vw,36px) 40px}header{margin-bottom:20px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}h1{font-size:clamp(26px,4vw,43px);margin:0;line-height:1.1;letter-spacing:-.045em}header p{color:var(--muted);margin:8px 0 0;max-width:750px;font-size:15px}h2{font-size:17px;margin:0;letter-spacing:-.015em}h3{font-size:14px;margin:0;color:var(--ink)}p{margin:0}button,select,input{font:inherit}button,select{border:1px solid var(--edge);background:#192d42;color:var(--ink);border-radius:8px;padding:9px 12px}button{cursor:pointer;font-weight:650;white-space:nowrap}button:hover,select:hover{border-color:#6c93b5}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}button.primary{background:#6cdded;color:#061c2b;border-color:#6cdded}select{width:100%;min-height:44px;padding-right:30px}label{display:block;font-size:13px;color:var(--muted);font-weight:650}input[type=range]{width:100%;accent-color:var(--cyan);margin:6px 0 0;cursor:pointer}input[type=checkbox]{accent-color:var(--cyan);width:17px;height:17px;margin:0}.workspace{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(270px,1fr);gap:16px;align-items:start}.panel{border:1px solid var(--edge);background:linear-gradient(145deg,rgba(25,46,68,.97),rgba(12,25,40,.97));border-radius:17px;overflow:hidden;box-shadow:0 10px 32px #02081050}.stage-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 18px;border-bottom:1px solid var(--edge)}.stage-head p{font-size:12px;color:var(--muted);margin-top:2px}.status{font-size:12px;font-weight:700;border-radius:20px;padding:5px 10px;border:1px solid #285c56;background:#113d39;color:var(--green);white-space:nowrap}.status.non{border-color:#755c38;background:#3e3022;color:var(--gold)}.viewport{position:relative;background:radial-gradient(ellipse at 52% 43%,#233f58,#0d1b2b 75%);isolation:isolate}.viewport canvas{display:block;width:100%;height:clamp(330px,49vw,620px);touch-action:none;cursor:grab}.viewport canvas:active{cursor:grabbing}.legend{display:flex;gap:14px;flex-wrap:wrap;padding:11px 18px;border-top:1px solid var(--edge);color:var(--muted);font-size:12px}.legend span{display:inline-flex;align-items:center;gap:6px}.swatch{width:11px;height:11px;border-radius:3px;background:var(--cyan)}.swatch.low{background:var(--violet)}.swatch.point{border-radius:50%;background:var(--gold)}.swatch.solid{background:#40bdd3}.controls{padding:17px;display:grid;gap:17px}.control{display:grid;gap:6px}.control-row{display:flex;justify-content:space-between;align-items:center;gap:8px}.num{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:700}.buttons{display:flex;gap:8px;flex-wrap:wrap}.buttons button{flex:1}.checkgrid{display:flex;flex-wrap:wrap;gap:10px 16px}.checkgrid label{display:flex;align-items:center;gap:7px;cursor:pointer;color:var(--ink);font-weight:500}.shape-description{font-size:13px;color:var(--muted);padding:12px;border-radius:8px;background:#0e1b2bb5;border:1px solid #2b4055}.shape-description strong{color:var(--ink)}.metric-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.metric{padding:11px 10px;background:#0c1926;border:1px solid #273f54;border-radius:10px;min-width:0}.metric label{font-size:11px}.metric strong{display:block;font-size:clamp(16px,2.3vw,26px);font-weight:720;font-variant-numeric:tabular-nums;margin-top:1px;letter-spacing:-.04em}.metric.main{border-color:#377b8d;background:#123340}.metric.main strong{color:#88f0f3}.metric small{font-size:10px;color:var(--muted)}.section{margin-top:16px}.analysis{padding:17px 18px}.chart-section{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px}.chart{min-width:0}.chart p{font-size:12px;color:var(--muted);margin:3px 0 3px}.chart canvas{width:100%;height:164px;display:block}.note{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:17px 18px}.note article{min-width:0}.note p{font-size:13px;color:var(--muted);margin:6px 0}.formula{font-family:Georgia,serif;font-size:18px;line-height:1.7;color:#b9eef5;overflow-wrap:anywhere}footer{font-size:12px;color:var(--muted);margin-top:16px}.hint{font-size:12px;color:var(--muted)}.divider{height:1px;background:var(--edge)}.keyboard{font-size:11px;color:var(--muted)}@media(max-width:850px){.workspace{grid-template-columns:1fr}.viewport canvas{height:clamp(340px,76vw,570px)}.controls{grid-template-columns:1fr 1fr}.controls>h2,.controls>.metric-grid,.controls>.shape-description,.controls>.divider,.controls>.buttons,.controls>.checkgrid,.controls>.hint{grid-column:1/-1}.chart-section,.note{grid-template-columns:1fr}.metric strong{font-size:24px}}@media(max-width:460px){main{padding:14px 9px 26px}.controls{grid-template-columns:1fr;padding:13px}.stage-head{padding:12px}.legend{padding:9px 12px;gap:8px 12px}.metric{padding:10px 6px}.metric label{font-size:10px}.metric strong{font-size:21px}.viewport canvas{height:390px}.analysis,.note{padding:14px}.stage-head p{max-width:220px}.note{gap:10px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>Solids of Constant Width</h1><p>Explore the changing geometry of two parallel supporting planes as a convex solid tumbles between them.</p></div></header>
+<div class="workspace">
+<section class="panel">
+<div class="stage-head"><div><h2 id="viewportTitle">Reuleaux solid of revolution</h2><p>Drag to orbit the view · scroll or pinch to zoom</p></div><span id="status" class="status">Constant width</span></div>
+<div class="viewport"><canvas id="scene" aria-label="Rotating three-dimensional solid between its two supporting planes"></canvas></div>
+<div class="legend"><span><i class="swatch"></i> Upper supporting plane</span><span><i class="swatch low"></i> Lower supporting plane</span><span><i class="swatch point"></i> Contact points</span></div>
+</section>
+<aside class="panel controls">
+<h2>Explore the geometry</h2>
+<div class="control"><label for="shape">Solid</label><select id="shape"><optgroup label="Constant width"><option value="reuleaux3">Reuleaux triangle of revolution</option><option value="reuleaux5">Reuleaux pentagon of revolution</option><option value="tetraSmooth">Smooth tetrahedral solid</option><option value="pear">Smooth axial solid</option><option value="sphere">Sphere</option></optgroup><optgroup label="Comparisons — not constant width"><option value="tetra">Reuleaux tetrahedron</option><option value="ellipsoid">Ellipsoid</option></optgroup></select></div>
+<div class="shape-description" id="description"></div>
+<div class="metric-grid"><div class="metric main"><label>Plane separation</label><strong id="width">2.0000</strong><small>width w</small></div><div class="metric"><label>Upper support</label><strong id="top">+1.000</strong><small>coordinate</small></div><div class="metric"><label>Lower support</label><strong id="bottom">−1.000</strong><small>coordinate</small></div></div>
+<div class="divider"></div>
+<div class="control"><label for="motion">Motion</label><select id="motion"><option value="solid">Tumble solid · planes follow</option><option value="planes">Sweep planes · fixed solid</option><option value="locked">Tumble solid · centred gap</option></select></div>
+<div class="control"><div class="control-row"><label for="angle">Rotation angle</label><span class="num" id="angleValue">35°</span></div><input type="range" id="angle" min="0" max="360" value="35" step="0.1"></div>
+<div class="control"><div class="control-row"><label for="speed">Animation speed</label><span class="num" id="speedValue">1.0×</span></div><input type="range" id="speed" min=".1" max="3" step=".1" value="1"></div>
+<div class="control"><div class="control-row"><label for="tilt">Rotation axis tilt</label><span class="num" id="tiltValue">15°</span></div><input type="range" id="tilt" min="0" max="75" step="1" value="15"></div>
+<div class="buttons"><button id="play" class="primary">❚❚ Pause</button><button id="reset">Reset view</button></div>
+<div class="checkgrid"><label><input type="checkbox" id="grids" checked> Plane grids</label><label><input type="checkbox" id="points" checked> Contact points</label><label><input type="checkbox" id="wire"> Surface mesh</label></div>
+<p class="hint" id="motionHint">The planes remain parallel and slide along their common normal. Each stays in contact with the rotating body.</p>
+</aside>
+</div>
+<section class="panel analysis section"><div class="control-row"><h2>One full rotation</h2><span class="hint" id="rangeText">Width range: 2.0000 – 2.0000</span></div>
+<div class="chart-section"><div class="chart"><h3>Separation of supporting planes</h3><p>The difference between upper and lower support coordinates.</p><canvas id="widthChart" aria-label="Width as a function of rotation angle"></canvas></div><div class="chart"><h3>Position of each plane</h3><p><span style="color:var(--cyan)">Upper</span> and <span style="color:var(--violet)">lower</span> coordinates along the common normal.</p><canvas id="supportChart" aria-label="Upper and lower support position as a function of rotation angle"></canvas></div></div></section>
+<section class="panel note section"><article><h2>Why does the width stay constant?</h2><p>For a convex solid K and unit normal <b>n</b>, its support function is the largest projection of any point of K in direction <b>n</b>.</p><div class="formula">h(<b>n</b>) = max<sub><b>x</b> ∈ K</sub> <b>x</b> · <b>n</b></div><div class="formula">w(<b>n</b>) = h(<b>n</b>) + h(−<b>n</b>)</div><p>If this sum is independent of direction, the solid has constant width. The individual support values need not be constant.</p></article><article><h2>Try the comparisons</h2><p>The revolved Reuleaux polygons are formed by revolving planar constant-width curves about a symmetry axis. A sphere is also of constant width, but its support positions do not change when centred.</p><p>The two smooth non-spherical models use h(<b>n</b>) = 1 + f(<b>n</b>), where f is odd and the amplitude is small enough to preserve convexity. Their width is exactly 2.</p><p>The Reuleaux tetrahedron is constructed from four intersecting equal balls; unlike its planar namesake, it is <strong>not</strong> of constant width. It should not be confused with a Meissner body.</p></article></section>
+<footer>Geometric contact demonstration: both planes are analytic supporting planes. The displayed surfaces use a finite tessellation; the contact calculations are independent of that mesh. Lengths are dimensionless.</footer>
+</main>
+<script>
+"use strict";
+// Vector algebra, support maps, and convex geometry are independent of rendering.
+const $=id=>document.getElementById(id), PI=Math.PI, TAU=2*PI, rad=PI/180;
+const add=(a,b)=>a.map((v,i)=>v+b[i]), sub=(a,b)=>a.map((v,i)=>v-b[i]), mul=(a,s)=>a.map(v=>v*s), dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0), cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], len=a=>Math.hypot(...a), unit=a=>mul(a,1/(len(a)||1)), clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const Z=[0,0,1], X=[1,0,0], Y=[0,1,0];
+function rot(v,axis,t){const c=Math.cos(t),s=Math.sin(t);return add(add(mul(v,c),mul(cross(axis,v),s)),mul(axis,dot(axis,v)*(1-c)))}
+function polygonVertices(m){const R=1/Math.cos(PI/(2*m));return Array.from({length:m},(_,i)=>{const t=i*TAU/m;return [R*Math.sin(t),R*Math.cos(t)]})}
+const rv3=polygonVertices(3),rv5=polygonVertices(5);
+function diskSupport(vs,n){
+  // A support point of an intersection of disks is on one circular arc or at a vertex.
+  let best=vs[0], h=-Infinity;
+  function check(p){if(vs.every(v=>(p[0]-v[0])**2+(p[1]-v[1])**2<=4+1e-9)){const d=p[0]*n[0]+p[1]*n[1];if(d>h){h=d;best=p}}}
+  for(const v of vs){check(v);check([v[0]+2*n[0],v[1]+2*n[1]])}
+  return best;
+}
+function revolved(vs,n){const r=Math.hypot(n[0],n[1]),p=diskSupport(vs,[r,n[2]]);return r>1e-10?[p[0]*n[0]/r,p[0]*n[1]/r,p[1]]:[0,0,p[1]]}
+const tetraV=[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]].map(v=>mul(v,1/Math.sqrt(2)));
+function tetraSupport(n){
+  // Extremum on one sphere, a two-sphere circle, or a three-sphere vertex.
+  let best=tetraV[0],h=-Infinity;
+  function check(p){if(tetraV.every(v=>dot(sub(p,v),sub(p,v))<=4+1e-9)){const d=dot(p,n);if(d>h){h=d;best=p}}}
+  for(const v of tetraV){check(v);check(add(v,mul(n,2)))}
+  for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){
+    const a=tetraV[i],b=tetraV[j],c=mul(add(a,b),.5),axis=unit(sub(b,a)),q=sub(n,mul(axis,dot(n,axis)));
+    if(len(q)>1e-10)check(add(c,mul(unit(q),Math.sqrt(3))));
+  }
+  return best;
+}
+function smoothTetra(n){const [x,y,z]=n,a=.54,f=a*x*y*z,grad=[a*y*z,a*x*z,a*x*y];return add(mul(n,1-2*f),grad)}
+function smoothAxial(n){const z=n[2],a=.18,f=a*(5*z*z*z-3*z)/2,dz=a*(15*z*z-3)/2;return add(mul(n,1+f-z*dz),[0,0,dz])}
+function ellipsoid(n){const A=[1.28,.88,.67],h=Math.sqrt(A.reduce((s,v,i)=>s+(v*n[i])**2,0));return n.map((x,i)=>A[i]*A[i]*x/h)}
+const models={
+ reuleaux3:{name:"Reuleaux solid of revolution",constant:true,color:[46,186,219],sport:n=>revolved(rv3,n),info:"<strong>Exact constant width.</strong> Revolve a Reuleaux triangle of width 2 about a vertex-to-opposite-arc symmetry axis. The result is a non-spherical solid with circular meridian arcs."},
+ reuleaux5:{name:"Reuleaux pentagon of revolution",constant:true,color:[51,194,167],sport:n=>revolved(rv5,n),info:"<strong>Exact constant width.</strong> The intersection of five disks forms a regular Reuleaux pentagon. Its revolution about a symmetry axis preserves width 2 in every spatial direction."},
+ tetraSmooth:{name:"Smooth tetrahedral solid",constant:true,color:[232,144,75],sport:smoothTetra,info:"<strong>Exact constant width.</strong> The support function is h(n) = 1 + 0.54 nₓnᵧn_z. This smooth, convex body has tetrahedral symmetry; it is not a Meissner solid."},
+ pear:{name:"Smooth axial solid",constant:true,color:[148,132,255],sport:smoothAxial,info:"<strong>Exact constant width.</strong> A smooth body of revolution with support function h(n) = 1 + 0.18 P₃(n_z), where P₃(t) = (5t³ − 3t)/2."},
+ sphere:{name:"Sphere",constant:true,color:[74,166,240],sport:n=>n,info:"<strong>Exact constant width.</strong> The radius is 1; the supporting planes stay 2 units apart, and their offsets remain fixed."},
+ tetra:{name:"Reuleaux tetrahedron",constant:false,color:[222,151,97],sport:tetraSupport,info:"<strong>Not constant width.</strong> Intersect four radius-2 balls centred on the vertices of a regular tetrahedron of edge 2. Width changes with orientation."},
+ ellipsoid:{name:"Ellipsoid",constant:false,color:[215,105,135],sport:ellipsoid,info:"<strong>Not constant width.</strong> The principal semiaxes are 1.28, 0.88 and 0.67, giving unequal widths along different axes."}
+};
+function geometry(model,theta,axis,mode){
+ const n=mode==="planes"?rot(Z,axis,theta):Z, local=mode==="planes"?n:rot(Z,axis,-theta);
+ const a=model.sport(local),b=model.sport(mul(local,-1));
+ let upper=dot(a,local),lower=dot(b,local),offset=[0,0,0];
+ if(mode==="locked"){const mid=(upper+lower)/2;offset=mul(n,-mid);upper-=mid;lower-=mid}
+ const world=p=>mode==="planes"?p:add(rot(p,axis,theta),offset);
+ return {n,upper,lower,width:upper-lower,world,contacts:[world(a),world(b)],u:mode==="planes"?rot(X,axis,theta):X,v:mode==="planes"?rot(Y,axis,theta):Y};
+}
+const state={shape:"reuleaux3",mode:"solid",angle:35,speed:1,tilt:15,playing:!matchMedia("(prefers-reduced-motion: reduce)").matches,az:-Math.PI*.29,el:.40,zoom:1,grid:true,points:true,wire:false};
+let mesh=null,series=null,last=0,lastFrame=0,dirty=true;
+function axis(){const t=state.tilt*rad;return unit([Math.cos(t),0,Math.sin(t)])}
+function makeMesh(model){
+  const L=32,M=56;let vertices=[],faces=[];
+  for(let i=0;i<=L;i++){const t=i*PI/L;for(let j=0;j<M;j++){const p=j*TAU/M,n=[Math.sin(t)*Math.cos(p),Math.sin(t)*Math.sin(p),Math.cos(t)];vertices.push({p:model.sport(n),n})}}
+  for(let i=0;i<L;i++)for(let j=0;j<M;j++){const a=i*M+j,b=i*M+(j+1)%M,c=(i+1)*M+j,d=(i+1)*M+(j+1)%M;
+    for(const ids of [[a,c,b],[b,c,d]]){const [p,q,r]=ids.map(k=>vertices[k].p);if(len(cross(sub(q,p),sub(r,p)))>1e-10){const nn=unit(ids.reduce((s,k)=>add(s,vertices[k].n),[0,0,0]));faces.push({ids,n:nn})}}}
+  return {vertices,faces};
+}
+function recompute(rebuild=false){
+ const model=models[state.shape];
+ if(rebuild||!mesh)mesh=makeMesh(model);
+ series=Array.from({length:181},(_,i)=>{const g=geometry(model,i*2*rad,axis(),state.mode);return {angle:i*2,w:g.width,u:g.upper,l:g.lower}});
+ const lo=Math.min(...series.map(s=>s.w)),hi=Math.max(...series.map(s=>s.w));
+ $("rangeText").textContent="Cycle width range: "+lo.toFixed(4)+" – "+hi.toFixed(4);
+ $("viewportTitle").textContent=model.name;$("status").textContent=model.constant?"Constant width":"Variable width";$("status").classList.toggle("non",!model.constant);
+ $("description").innerHTML=model.info;
+ $("motionHint").textContent=state.mode==="solid"?"The planes remain parallel and slide along their common normal. Each stays in contact with the rotating body.":state.mode==="planes"?"The solid stays fixed. The supporting planes rotate around it, continually adjusting their offsets.":"The body translates as it turns to centre the gap at the origin. For a constant-width solid, both planes then remain fixed.";
+ dirty=true;
+}
+function canvasSize(canvas){
+ const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight),dpr=Math.min(2,devicePixelRatio||1);
+ if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}
+ const ctx=canvas.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);return {ctx,w,h}
+}
+function path(ctx,pts,close=true){ctx.beginPath();if(!pts.length)return;ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);if(close)ctx.closePath()}
+function line(ctx,a,b,color,lw=1,dash=[]){ctx.strokeStyle=color;ctx.lineWidth=lw;ctx.setLineDash(dash);path(ctx,[a,b],false);ctx.stroke();ctx.setLineDash([])}
+function scene(g){
+ const {ctx,w,h}=canvasSize($("scene"));ctx.clearRect(0,0,w,h);
+ const eye=[Math.cos(state.el)*Math.cos(state.az),Math.cos(state.el)*Math.sin(state.az),Math.sin(state.el)],right=unit(cross(Z,eye)),up=cross(eye,right);
+ const scale=Math.min(w/5.2,h/4.1)*state.zoom,cx=w*.5,cy=h*.52;
+ const project=p=>[cx+dot(p,right)*scale,cy-dot(p,up)*scale,dot(p,eye)];
+ const topColor="#63dcf0",lowColor="#b5a1ff",model=models[state.shape],ps=1.68;
+ function plane(level,color,fill,gridColor){
+  const center=mul(g.n,level),coord=(x,y)=>project(add(center,add(mul(g.u,x),mul(g.v,y))));
+  const corners=[coord(-ps,-ps),coord(ps,-ps),coord(ps,ps),coord(-ps,ps)];
+  return {level,color,fill,gridColor,center,coord,corners};
+ }
+ const planes=[plane(g.lower,lowColor,"rgba(165,137,255,.095)","rgba(178,161,255,.21)"),plane(g.upper,topColor,"rgba(69,212,233,.09)","rgba(99,220,240,.20)")];
+ function drawPlane(p,outlineOnly=false){
+  if(!outlineOnly){path(ctx,p.corners);ctx.fillStyle=p.fill;ctx.fill();if(state.grid){for(let i=-3;i<=3;i++){const v=i*ps/4;line(ctx,p.coord(v,-ps),p.coord(v,ps),p.gridColor,.8);line(ctx,p.coord(-ps,v),p.coord(ps,v),p.gridColor,.8)}}}
+  path(ctx,p.corners);ctx.strokeStyle=outlineOnly?p.color+"9c":p.color+"70";ctx.lineWidth=outlineOnly?1.3:1;ctx.stroke();
+ }
+ planes.sort((a,b)=>dot(a.center,eye)-dot(b.center,eye));
+ planes.forEach(p=>drawPlane(p));
+ // The planes are rendered as translucent geometry, with their outlines drawn again atop the surface.
+ const points=mesh.vertices.map(v=>project(g.world(v.p))), light=unit(add(add(mul(eye,.64),mul(up,.78)),mul(right,-.52)));
+ const isPlanes=state.mode==="planes",angle=state.angle*rad, ax=axis();
+ const draw=[];
+ for(const f of mesh.faces){const nn=isPlanes?f.n:rot(f.n,ax,angle);if(dot(nn,eye)<-.012)continue;
+  const pp=f.ids.map(i=>points[i]),depth=(pp[0][2]+pp[1][2]+pp[2][2])/3;
+  const diffuse=Math.max(0,dot(nn,light)),rim=Math.pow(Math.max(0,1-dot(nn,eye)),2),shade=.30+.76*diffuse;
+  const rgb=model.color.map(v=>Math.round(clamp(v*shade+rim*34+6,0,255)));draw.push({pp,depth,color:"rgb("+rgb.join(",")+")"});
+ }
+ draw.sort((a,b)=>a.depth-b.depth);
+ for(const f of draw){path(ctx,f.pp);ctx.fillStyle=f.color;ctx.fill();ctx.strokeStyle=state.wire?"rgba(5,23,39,.47)":f.color;ctx.lineWidth=state.wire?.65:.65;ctx.stroke()}
+ for(const p of planes)drawPlane(p,true);
+ // A normal-axis dimension is placed at whichever corner projects furthest to the right.
+ let corner=[1,1],max=-Infinity;
+ for(const a of [-1,1])for(const b of [-1,1]){const v=dot(add(mul(g.u,a),mul(g.v,b)),right);if(v>max){max=v;corner=[a,b]}}
+ const dimBase=add(mul(g.u,corner[0]*(ps+.11)),mul(g.v,corner[1]*(ps+.11)));
+ const D0=project(add(dimBase,mul(g.n,g.lower))),D1=project(add(dimBase,mul(g.n,g.upper))),mid=[(D0[0]+D1[0])/2,(D0[1]+D1[1])/2];
+ const dv=unit([D1[0]-D0[0],D1[1]-D0[1],0]),perp=[-dv[1],dv[0]];
+ if(Math.hypot(D1[0]-D0[0],D1[1]-D0[1])>24){line(ctx,D0,D1,"#ffd267",1.7);for(const D of [D0,D1])line(ctx,[D[0]-perp[0]*5,D[1]-perp[1]*5],[D[0]+perp[0]*5,D[1]+perp[1]*5],"#ffd267",2);ctx.font="700 12px system-ui";const str="w = "+g.width.toFixed(3),tw=ctx.measureText(str).width;const bx=clamp(mid[0]+9,5,w-tw-15),by=clamp(mid[1]-11,5,h-25);ctx.fillStyle="#081523e6";ctx.fillRect(bx,by,tw+12,22);ctx.fillStyle="#ffd267";ctx.fillText(str,bx+6,by+15)}
+ if(state.points){
+   for(let i=0;i<2;i++){const p=project(g.contacts[i]);ctx.beginPath();ctx.arc(p[0],p[1],10,0,TAU);ctx.fillStyle="#ffd26726";ctx.fill();ctx.beginPath();ctx.arc(p[0],p[1],5,0,TAU);ctx.fillStyle="#ffd267";ctx.fill();ctx.strokeStyle="#362709";ctx.lineWidth=1.5;ctx.stroke()}
+ }
+ // Small view triad, not part of the geometry.
+ const ox=38,oy=h-36,tri=22;ctx.font="11px system-ui";for(const [v,c,t] of [[X,"#ef9c9c","x"],[Y,"#8de6b2","y"],[Z,"#88c6ff","z"]]){const ex=ox+dot(v,right)*tri,ey=oy-dot(v,up)*tri;line(ctx,[ox,oy],[ex,ey],c,1.5);ctx.fillStyle=c;ctx.fillText(t,ex+3,ey-2)}
+}
+function chart(id,g,type){
+ const {ctx,w,h}=canvasSize($(id));ctx.clearRect(0,0,w,h);const margin={l:43,r:11,t:9,b:27},ww=w-margin.l-margin.r,hh=h-margin.t-margin.b;
+ let min,max,keys,colors;
+ if(type==="width"){min=Math.min(...series.map(v=>v.w));max=Math.max(...series.map(v=>v.w));const span=Math.max(.35,(max-min)*1.18);const mid=(max+min)/2;min=mid-span/2;max=mid+span/2;keys=["w"];colors=["#ffd267"]}
+ else{min=Math.min(...series.map(v=>v.l),-.1);max=Math.max(...series.map(v=>v.u),.1);const pad=(max-min)*.08;min-=pad;max+=pad;keys=["u","l"];colors=["#63dcf0","#b5a1ff"]}
+ const px=a=>margin.l+a/360*ww,py=v=>margin.t+(max-v)/(max-min)*hh;
+ ctx.font="11px system-ui";ctx.textAlign="right";ctx.textBaseline="middle";
+ for(let i=0;i<=4;i++){const v=min+(max-min)*i/4,y=py(v);line(ctx,[margin.l,y],[w-margin.r,y],"#49647d55");ctx.fillStyle="#aebfd0";ctx.fillText(v.toFixed(2),margin.l-6,y)}
+ ctx.textAlign="center";for(let i=0;i<=4;i++){const a=i*90,x=px(a);line(ctx,[x,margin.t],[x,h-margin.b],"#49647d33");ctx.fillStyle="#aebfd0";ctx.fillText(a+"°",x,h-margin.b+15)}
+ for(let i=0;i<keys.length;i++){const key=keys[i],pts=series.map(s=>[px(s.angle),py(s[key])]);path(ctx,pts,false);ctx.strokeStyle=colors[i];ctx.lineWidth=2.3;ctx.stroke()}
+ const x=px(state.angle);line(ctx,[x,margin.t],[x,h-margin.b],"#e9f6ff99",1,[4,4]);
+ for(let i=0;i<keys.length;i++){const val=keys[i]==="w"?g.width:keys[i]==="u"?g.upper:g.lower;ctx.beginPath();ctx.arc(x,py(val),4,0,TAU);ctx.fillStyle=colors[i];ctx.fill();ctx.strokeStyle="#062035";ctx.lineWidth=1;ctx.stroke()}
+}
+const signed=x=>(x>=0?"+":"−")+Math.abs(x).toFixed(3);
+function render(){
+ const g=geometry(models[state.shape],state.angle*rad,axis(),state.mode);
+ $("width").textContent=g.width.toFixed(4);$("top").textContent=signed(g.upper);$("bottom").textContent=signed(g.lower);
+ $("angleValue").textContent=state.angle.toFixed(1)+"°";$("angle").value=state.angle;
+ scene(g);chart("widthChart",g,"width");chart("supportChart",g,"support");dirty=false;
+}
+function playLabel(){$("play").textContent=state.playing?"❚❚ Pause":"▶ Play";$("play").setAttribute("aria-pressed",String(state.playing))}
+function tick(t){if(!last)last=t;const dt=Math.min(.06,(t-last)/1000);last=t;if(state.playing){state.angle=(state.angle+dt*32*state.speed)%360;dirty=true}if(dirty&&t-lastFrame>25){render();lastFrame=t}requestAnimationFrame(tick)}
+$("shape").addEventListener("change",e=>{state.shape=e.target.value;recompute(true)});
+$("motion").addEventListener("change",e=>{state.mode=e.target.value;recompute()});
+$("angle").addEventListener("input",e=>{state.angle=+e.target.value;state.playing=false;playLabel();dirty=true});
+$("speed").addEventListener("input",e=>{state.speed=+e.target.value;$("speedValue").textContent=state.speed.toFixed(1)+"×"});
+$("tilt").addEventListener("input",e=>{state.tilt=+e.target.value;$("tiltValue").textContent=state.tilt+"°";recompute()});
+$("play").addEventListener("click",()=>{state.playing=!state.playing;playLabel();dirty=true});
+$("reset").addEventListener("click",()=>{state.az=-Math.PI*.29;state.el=.40;state.zoom=1;dirty=true});
+for(const [id,key] of [["grids","grid"],["points","points"],["wire","wire"]])$(id).addEventListener("change",e=>{state[key]=e.target.checked;dirty=true});
+const can=$("scene"),pointers=new Map();
+function pairDistance(){const p=[...pointers.values()];return Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)}
+can.addEventListener("pointerdown",e=>{can.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});});
+can.addEventListener("pointermove",e=>{if(!pointers.has(e.pointerId))return;const old=pointers.get(e.pointerId),dist=pointers.size===2?pairDistance():0;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1){state.az-=(e.clientX-old.x)*.009;state.el=clamp(state.el+(e.clientY-old.y)*.008,-1.45,1.45)}else if(pointers.size===2&&dist>5){state.zoom=clamp(state.zoom*pairDistance()/dist,.55,1.65)}dirty=true});
+function endPointer(e){pointers.delete(e.pointerId)}
+can.addEventListener("pointerup",endPointer);can.addEventListener("pointercancel",endPointer);can.addEventListener("lostpointercapture",endPointer);
+can.addEventListener("wheel",e=>{e.preventDefault();state.zoom=clamp(state.zoom*Math.exp(-e.deltaY*.001),.55,1.65);dirty=true},{passive:false});
+window.addEventListener("resize",()=>dirty=true);if(window.ResizeObserver)new ResizeObserver(()=>dirty=true).observe(can);
+recompute(true);playLabel();requestAnimationFrame(tick);
+</script>
+</body>
+</html>
