@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dynamical Billiards — Geometry of Chaos</title>
+<style>
+:root{color-scheme:dark;--bg:#08131c;--panel:#101f2b;--panel2:#0b1721;--line:#293d4b;--text:#e9f2f5;--muted:#96aebd;--cyan:#5eead4;--gold:#ffc875;--blue:#71b7ff;--pink:#ff9ab1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 25% 0%,#173442 0%,#08131c 48%);color:var(--text);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px;line-height:1.45}main{max-width:1480px;margin:auto;padding:30px 24px 48px}header{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:22px}h1,h2,h3,p{margin:0}h1{font-size:clamp(2rem,4vw,3.25rem);font-weight:760;letter-spacing:-.055em;line-height:1.05}header p{margin-top:10px;color:var(--muted);max-width:730px}h2{font-size:16px;letter-spacing:.015em}h3{font-size:15px}.tag{border:1px solid #386252;color:var(--cyan);padding:7px 12px;border-radius:20px;white-space:nowrap;font-size:12px;font-weight:650}.layout{display:grid;grid-template-columns: minmax(0,1.35fr) minmax(360px,1fr);gap:16px}.panel{background:linear-gradient(145deg,#112431,var(--panel));border:1px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:0 10px 25px #0002}.head{display:flex;align-items:center;justify-content:space-between;padding:16px 19px 12px;gap:12px}.head span{font-size:12px;color:var(--muted)}.geometry{display:flex;gap:6px;flex-wrap:wrap;padding:0 18px 12px}.geometry button{flex:1;min-width:70px}.geometry button.active{background:#1e534f;border-color:#4b9e91;color:#d2fff8}.canvas-area{position:relative;background:var(--panel2);border-block:1px solid var(--line);margin:0 14px;border-radius:10px;overflow:hidden}.canvas-area canvas{display:block;width:100%;height:auto;touch-action:manipulation}.trajectory{aspect-ratio:1.45;max-height:545px}.plot{aspect-ratio:1.9;min-height:205px}.plot2{aspect-ratio:2.35;min-height:170px}.hint{position:absolute;bottom:9px;left:12px;font-size:11px;color:#a0b4c1;pointer-events:none}.legend{display:flex;gap:15px;flex-wrap:wrap;padding:12px 19px 4px;color:var(--muted);font-size:12px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}.cyan{background:var(--cyan)}.gold{background:var(--gold)}.blue{background:var(--blue)}.controls{padding:13px 18px 18px;display:grid;gap:12px}.buttons{display:flex;flex-wrap:wrap;gap:7px}.buttons button{flex:1;min-width:90px}.buttons .primary{flex:1.4;background:#4ed6bc;color:#092823;border-color:#5eead4;font-weight:750}button,select{font:inherit;font-size:13px;color:var(--text);background:#1b2d3a;border:1px solid #39505e;border-radius:8px;padding:9px 11px;cursor:pointer;font-weight:600}button:hover{background:#28414f}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}button.primary:hover{background:#82efdb}.sliders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px;row-gap:10px}.control label{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);margin-bottom:3px}.control output{color:#e7f4f4;font-variant-numeric:tabular-nums;font-weight:650}input[type=range]{width:100%;accent-color:var(--cyan);margin:3px 0 0;cursor:pointer}.extras{display:flex;align-items:center;gap:15px;flex-wrap:wrap;color:var(--muted);font-size:12px}.extras label{display:flex;align-items:center;gap:5px;cursor:pointer}input[type=checkbox]{accent-color:var(--cyan)}.preset{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--muted)}.preset select{min-width:0;flex:1}.stats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:16px;gap:10px}.stat{padding:12px 15px;background:#112330;border:1px solid var(--line);border-radius:11px;min-width:0}.stat small{display:block;color:var(--muted);font-size:11px;margin-bottom:4px}.stat strong{font-size:clamp(16px,2vw,22px);font-variant-numeric:tabular-nums;letter-spacing:-.04em;white-space:nowrap}.side{display:flex;flex-direction:column;gap:16px}.side .panel{padding-bottom:12px}.plot-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 18px 2px;color:var(--muted);font-size:12px}.plot-foot button{padding:6px 9px;font-size:12px}.explain{margin-top:16px;padding:21px 22px;display:grid;grid-template-columns:1fr 1fr;gap:22px}.explain p{margin-top:7px;color:#a9becb;font-size:13px}.formula{color:var(--cyan);font-family:ui-monospace,Menlo,monospace;font-size:13px;margin:8px 0}.note{color:var(--muted);margin-top:15px;font-size:12px}.error{color:var(--pink)}.status{font-size:12px;color:var(--muted)}@media(max-width:900px){main{padding:20px 14px 30px}.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.plot,.plot2{min-height:210px}.explain{grid-template-columns:1fr}header{align-items:flex-start}.tag{display:none}}@media(max-width:620px){main{padding:18px 9px 28px}.side{display:flex}.head{padding:13px 12px 10px}.geometry{padding:0 12px 10px}.geometry button{flex:1 1 25%;font-size:12px;padding:8px 5px}.canvas-area{margin:0 8px}.controls{padding:12px}.trajectory{aspect-ratio:1.2}.stats{grid-template-columns:repeat(2,1fr)}.legend{padding-left:12px}.sliders{column-gap:12px}.plot-foot{padding-inline:12px}.explain{padding:17px}}
+</style>
+</head>
+<body><main>
+<header><div><h1>Dynamical billiards</h1><p>Follow a point particle through specular collisions. Change the boundary, launch nearly identical orbits and watch the geometry of phase space emerge.</p></div><div class="tag">Hamiltonian dynamics · 2D</div></header>
+<div class="layout">
+<section class="panel"><div class="head"><h2>Configuration space</h2><span id="geomLabel">Bunimovich stadium</span></div>
+<div class="geometry" id="geometry"><button data-geom="circle">Circle</button><button data-geom="ellipse">Ellipse</button><button data-geom="rectangle">Rectangle</button><button data-geom="stadium" class="active">Stadium</button><button data-geom="sinai">Sinai</button></div>
+<div class="canvas-area"><canvas id="view" class="trajectory" aria-label="Billiard table and particle trajectories"></canvas><div class="hint">Click inside the table to set the launch position</div></div>
+<div class="legend"><span><i class="dot cyan"></i>Reference orbit</span><span id="twinLegend"><i class="dot gold"></i>Perturbed orbit</span><span><i class="dot blue"></i>Launch position</span></div>
+<div class="controls">
+<div class="buttons"><button class="primary" id="play">▶ Play</button><button id="step">Next collision</button><button id="reset">Reset</button><button id="clear">Clear traces</button></div>
+<div class="sliders">
+<div class="control"><label for="angle">Launch direction <output id="angleVal">37°</output></label><input type="range" id="angle" min="0" max="359" step="1" value="37"></div>
+<div class="control"><label for="delta">Angular perturbation <output id="deltaVal">10⁻⁵ rad</output></label><input type="range" id="delta" min="-8" max="-1" step=".5" value="-5"></div>
+<div class="control"><label for="speed">Simulation speed <output id="speedVal">4×</output></label><input type="range" id="speed" min=".25" max="25" step=".25" value="4"></div>
+<div class="control"><label for="dimension"><span id="dimensionLabel">Straight half-length</span> <output id="dimensionVal">1.00</output></label><input type="range" id="dimension" min=".15" max="1.6" step=".05" value="1"></div>
+</div>
+<div class="preset"><span>Launch preset</span><select id="preset"><option value="custom">Custom launch</option><option value="generic" selected>Generic oblique orbit</option><option value="axis">Axial / period-two orbit</option><option value="near">Near-axial orbit</option><option value="grazing">Near-grazing launch</option></select></div>
+<div class="extras"><label><input id="showTwin" type="checkbox" checked> Perturbed orbit</label><label><input id="showTrail" type="checkbox" checked> Trails</label><label><input id="showDots" type="checkbox"> Collision markers</label></div>
+<div class="status" id="status" role="status">Paused — choose a geometry or play.</div>
+</div></section>
+<div class="side">
+<section class="panel"><div class="head"><h2>Collision phase space</h2><span>Birkhoff section</span></div><div class="canvas-area"><canvas id="phase" class="plot" aria-label="Collision phase-space plot"></canvas></div><div class="plot-foot"><span>One point per impact: (s/P, p)</span><button id="survey">Populate section</button><button id="clearSurvey">Clear survey</button></div><div class="plot-foot"><span id="surveyMsg">Survey overlays independent trajectories in muted colours.</span></div></section>
+<section class="panel"><div class="head"><h2>Separation of neighbouring trajectories</h2><span>Log scale</span></div><div class="canvas-area"><canvas id="separation" class="plot2" aria-label="Logarithmic plot of phase space separation"></canvas></div><div class="plot-foot"><span>Simultaneous-time phase-space distance Δ(t)</span></div><div class="plot-foot"><span id="growthMsg">Small differences can amplify rapidly in chaotic billiards.</span></div></section>
+<section class="panel"><div class="head"><h2 id="interpretTitle">Stadium · chaotic dynamics</h2></div><div style="padding:0 18px 4px"><p id="interpret" style="font-size:13px;color:var(--muted)"></p></div></section>
+</div></div>
+<div class="stats"><div class="stat"><small>Elapsed time</small><strong id="timeStat">0.00</strong></div><div class="stat"><small>Reference collisions</small><strong id="collStat">0</strong></div><div class="stat"><small>Phase-space distance</small><strong id="distStat">1.00e−5</strong></div><div class="stat"><small>Speed error |v| − 1 (absolute)</small><strong id="energyStat">0.0e+0</strong></div></div>
+<section class="panel explain"><div><h3>Specular reflection</h3><p>Between collisions the Hamiltonian is H = |v|²/2, with unit mass and unit speed. At a boundary with outward unit normal n, the reflection is exact:</p><div class="formula">v′ = v − 2(v · n)n</div><p>The algorithm finds intersections analytically, rather than detecting wall penetration with a fixed time step. Length and time units are arbitrary; movement is at unit speed.</p></div><div><h3>Reading the collision map</h3><p>Let s be the oriented arclength on the boundary, P the total perimeter and τ the unit tangent. The momentum coordinate is p = v′ · τ, ranging from −1 to 1. Smooth invariant curves contrast with regions explored by chaotic orbits.</p><p>For Sinai, the outer rectangle is followed by the clockwise obstacle boundary in the s coordinate. In exact rectangle corner hits, a simultaneous reflection in both walls is used as a convention. The ellipse arclength is evaluated by numerical quadrature.</p></div></section>
+<p class="note">Δ(t) = √(|r₁−r₂|² + |v₁−v₂|²), using the simulation’s dimensionless variables. Reflections can make this separation jump when the two collision times differ. This diagnostic is not a computed Lyapunov exponent; the perturbation is not repeatedly renormalised.</p>
+</main>
+
+<script id="physics">
+'use strict';
+const PI=Math.PI, TAU=2*PI, EPS=1e-9;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const mod=(v,m)=>((v%m)+m)%m;
+const dot=(x,y,u,v)=>x*u+y*v;
+function makeGeom(type,d){
+ let g={type,d,rx:1.9,ry:1.1};
+ if(type==='circle'){g.r=1.34;g.rx=g.ry=g.r;g.P=TAU*g.r;}
+ if(type==='ellipse'){g.a=1.8;g.b=1.8/d;g.rx=g.a;g.ry=g.b;g.arc=[0];let s=0,N=2048;
+  const f=t=>Math.hypot(g.a*Math.sin(t),g.b*Math.cos(t));
+  for(let i=1;i<=N;i++){s+=(f((i-1)*TAU/N)+f(i*TAU/N))*TAU/(2*N);g.arc.push(s)}g.P=s;
+ }
+ if(type==='rectangle'){g.rx=1.8;g.ry=1.8/d;g.P=4*(g.rx+g.ry)}
+ if(type==='stadium'){g.a=d;g.r=1;g.rx=d+1;g.ry=1;g.P=4*d+TAU}
+ if(type==='sinai'){g.r=d;g.rx=1.85;g.ry=1.18;g.outer=4*(g.rx+g.ry);g.P=g.outer+TAU*g.r}
+ return g;
+}
+function inside(g,x,y,m=0){
+ switch(g.type){
+ case'circle':return Math.hypot(x,y)<g.r-m;
+ case'ellipse':return (x/(g.a-m))**2+(y/(g.b-m))**2<1;
+ case'stadium':return Math.hypot(Math.max(0,Math.abs(x)-g.a),y)<1-m;
+ case'sinai':return Math.abs(x)<g.rx-m&&Math.abs(y)<g.ry-m&&Math.hypot(x,y)>g.r+m;
+ default:return Math.abs(x)<g.rx-m&&Math.abs(y)<g.ry-m;
+ }
+}
+function rectS(g,x,y,which){
+ let X=g.rx,Y=g.ry;
+ if(which==='bottom')return x+X;
+ if(which==='right')return 2*X+y+Y;
+ if(which==='top')return 2*X+2*Y+X-x;
+ return 4*X+2*Y+Y-y;
+}
+function collisionS(g,h){
+ let {x,y,nx,ny,kind}=h,s=0;
+ if(g.type==='circle')s=g.r*mod(Math.atan2(y,x),TAU);
+ else if(g.type==='ellipse'){let q=mod(Math.atan2(y/g.b,x/g.a),TAU)*2048/TAU,i=Math.floor(q);s=g.arc[i]+(g.arc[i+1]-g.arc[i])*(q-i)}
+ else if(g.type==='stadium'){
+  let a=g.a;
+  if(kind==='bottom')s=x+a;
+  else if(kind==='rightArc')s=2*a+clamp(Math.atan2(y,x-a)+PI/2,0,PI);
+  else if(kind==='top')s=2*a+PI+a-x;
+  else s=4*a+PI+clamp(mod(Math.atan2(y,x+a)-PI/2,TAU),0,PI);
+ }else if(kind==='obstacle')s=g.outer+g.r*mod(-Math.atan2(y,x),TAU);
+ else s=rectS(g,x,y,kind);
+ return clamp(s/g.P,0,1);
+}
+function nextHit(g,b){
+ let {x,y,vx,vy}=b, best=null;
+ function add(t,nx,ny,kind){
+  if(!(t>EPS)||!Number.isFinite(t))return;
+  let X=x+t*vx,Y=y+t*vy;
+  if(dot(vx,vy,nx,ny)<-1e-10)return;
+  if(best&&Math.abs(best.t-t)<1e-8&&['bottom','top','left','right'].includes(kind)&&['bottom','top','left','right'].includes(best.kind)&&Math.abs(dot(nx,ny,best.nx,best.ny))<.1){best.corner=true;return}
+  if(!best||t<best.t)best={t,x:X,y:Y,nx,ny,kind,corner:false};
+ }
+ function lineY(Y,n,kind,lim){if(Math.abs(vy)<EPS)return;let t=(Y-y)/vy;if(Math.abs(x+t*vx)<=lim+1e-8)add(t,0,n,kind)}
+ function lineX(X,n,kind,lim){if(Math.abs(vx)<EPS)return;let t=(X-x)/vx;if(Math.abs(y+t*vy)<=lim+1e-8)add(t,n,0,kind)}
+ function quadratic(A,B,C,cb){
+  let disc=B*B-4*A*C;if(disc<0&&disc>-1e-11)disc=0;if(disc<0)return;
+  let q=-.5*(B+(B>=0?1:-1)*Math.sqrt(disc));
+  let r1=q/A,r2=q!==0?C/q:-B/(2*A);
+  if(r1>EPS)cb(r1);if(r2>EPS&&Math.abs(r2-r1)>EPS)cb(r2);
+ }
+ function circ(cx,cy,r,kind,accept,inward=false){
+  let dx=x-cx,dy=y-cy;
+  quadratic(vx*vx+vy*vy,2*dot(dx,dy,vx,vy),dx*dx+dy*dy-r*r,t=>{
+   let X=x+t*vx,Y=y+t*vy;if(!accept(X,Y))return;
+   let nx=(X-cx)/r,ny=(Y-cy)/r,m=Math.hypot(nx,ny),sign=inward?-1:1;
+   add(t,sign*nx/m,sign*ny/m,kind)
+  })
+ }
+ if(g.type==='circle')circ(0,0,g.r,'circle',()=>true);
+ else if(g.type==='ellipse'){
+  let aa=g.a*g.a,bb=g.b*g.b;
+  quadratic(vx*vx/aa+vy*vy/bb,2*(x*vx/aa+y*vy/bb),x*x/aa+y*y/bb-1,t=>{
+   let X=x+t*vx,Y=y+t*vy,nx=X/aa,ny=Y/bb,m=Math.hypot(nx,ny);add(t,nx/m,ny/m,'ellipse')
+  })
+ }else if(g.type==='stadium'){
+  lineY(-1,-1,'bottom',g.a);lineY(1,1,'top',g.a);
+  circ(g.a,0,1,'rightArc',X=>X>=g.a-1e-8);
+  circ(-g.a,0,1,'leftArc',X=>X<=-g.a+1e-8);
+ }else{
+  lineY(-g.ry,-1,'bottom',g.rx);lineY(g.ry,1,'top',g.rx);
+  lineX(-g.rx,-1,'left',g.ry);lineX(g.rx,1,'right',g.ry);
+  if(g.type==='sinai')circ(0,0,g.r,'obstacle',()=>true,true)
+ }
+ if(!best)throw new Error('No forward collision found (possibly an exactly grazing launch). Try a nearby launch.');
+ return best;
+}
+function launch(g,x,y,a){if(!inside(g,x,y,1e-6))throw new Error('Launch point must lie strictly inside the billiard.');let b={x,y,vx:Math.cos(a),vy:Math.sin(a),n:0,t:0,trail:[[x,y]],section:[]};b.hit=nextHit(g,b);return b}
+function bounce(g,b,record=true){
+ let h=b.hit,dp=dot(b.vx,b.vy,h.nx,h.ny);
+ b.x=h.x;b.y=h.y;
+ if(h.corner){b.vx=-b.vx;b.vy=-b.vy;}else{b.vx-=2*dp*h.nx;b.vy-=2*dp*h.ny;}
+ b.n++;
+ let z=[collisionS(g,h),clamp(dot(b.vx,b.vy,-h.ny,h.nx),-1,1)];
+ if(record){b.trail.push([b.x,b.y]);if(b.trail.length>2200)b.trail.splice(0,200);b.section.push(z);if(b.section.length>16000)b.section.splice(0,1000)}
+ b.hit=nextHit(g,b);return z;
+}
+function advance(g,b,dt,record=true){
+ let remaining=dt,limit=0;
+ while(remaining>1e-12){
+  if(++limit>20000)throw new Error('Too many collisions in one step; reduce speed or change launch.');
+  let h=b.hit;
+  if(h.t>remaining+1e-11){b.x+=remaining*b.vx;b.y+=remaining*b.vy;b.hit={...h,t:h.t-remaining};b.t+=remaining;return}
+  remaining-=h.t;b.t+=h.t;bounce(g,b,record)
+ }
+}
+function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y,a.vx-b.vx,a.vy-b.vy)}
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),cv=$('view'),pcv=$('phase'),scv=$('separation');
+const colors={cyan:'#5eead4',gold:'#ffc875',blue:'#71b7ff',muted:'#7896a7',grid:'#263c49',text:'#a9becb'};
+const titles={circle:'Circular billiard',ellipse:'Elliptical billiard',rectangle:'Rectangular billiard',stadium:'Bunimovich stadium',sinai:'Sinai billiard'};
+const descriptions={
+circle:['Circle · integrable','The signed tangential momentum is conserved at each impact. Every orbit stays on a single horizontal line in the collision section. The apparent polygon closes only when the rotation number is rational.'],
+ellipse:['Ellipse · integrable','Segments are tangent to a confocal conic (ellipse or hyperbola), except for special degenerate trajectories. The collision map typically shows invariant curves, separated by the focal separatrix.'],
+rectangle:['Rectangle · integrable','Reflection unfolds the trajectory to a straight line through a periodic tiling. Rational slopes give periodic trajectories; generic irrational slopes do not. Corners are singular collision points.'],
+stadium:['Stadium · chaotic dynamics','The straight segments and curved caps produce the defocusing mechanism. Generic trajectories exhibit sensitive dependence and broadly explore collision space. The special bouncing-ball family between parallel sides is marginally stable.'],
+sinai:['Sinai · dispersing billiard','The convex internal obstacle creates dispersing reflections: a narrow beam widens after scattering from it. Generic trajectories are chaotic, with special wall-only corridors and singular grazing/corner encounters.']
+};
+const settings={
+ circle:[1,1,1,'Radius (fixed)',1.34],
+ ellipse:[1,2.7,.05,'Aspect ratio a/b',1.65],
+ rectangle:[1,2.7,.05,'Aspect ratio width/height',1.65],
+ stadium:[.15,1.6,.05,'Straight half-length',1],
+ sinai:[.25,.92,.01,'Obstacle radius',.55]
+};
+let type='stadium',g=makeGeom(type,1),start={x:-.95,y:.30},A,B,elapsed=0,playing=false,trace=[],survey=[],lastSample=0,lastFrame=0,lastDraw=0,viewTransform=null,dirty=true;
+let maxError=0,initialDist=0,stalled=false;
+function formatExp(v){return v.toExponential(2).replace('e-','e−')}
+function status(msg,error=false){$('status').textContent=msg;$('status').classList.toggle('error',error)}
+function setPlay(v){playing=v;$('play').textContent=v?'❚❚ Pause':'▶ Play';if(v)status('Running · analytic collision detection')}
+function reset(pause=true){
+ if(pause)setPlay(false);
+ if(!inside(g,start.x,start.y,.015))start=defaultStart();
+ let a=Number($('angle').value)*PI/180,delta=10**Number($('delta').value);
+ A=launch(g,start.x,start.y,a);B=launch(g,start.x,start.y,a+delta);elapsed=0;lastSample=0;initialDist=distance(A,B);trace=[[0,Math.max(1e-15,initialDist)]];maxError=0;stalled=false;
+ status('Paused — ready to launch.');if(playing)status('Running · analytic collision detection');dirty=true;drawAll();
+}
+function defaultStart(){return {x:-Math.min(g.rx*.6,1.0),y:g.type==='ellipse'||g.type==='rectangle'? g.ry*.25:.30}}
+function applyPreset(name){
+ if(name==='custom')return;start=defaultStart();
+ let angle=37;
+ if(name==='axis'){angle=0;start={x:-g.rx*.6,y:0};if(type==='stadium'){start={x:0,y:.1};angle=90}if(type==='sinai'){start={x:-g.rx*.7,y:Math.min(g.ry-.10,g.r+.09)};angle=0}}
+ if(name==='near'){angle=1;start={x:-g.rx*.6,y:0};if(type==='stadium'){start={x:0,y:.1};angle=89}if(type==='sinai'){start={x:-g.rx*.7,y:Math.min(g.ry-.10,g.r+.09)}}}
+ if(name==='grazing'){angle=3;start={x:0,y:g.ry*.96};if(type==='sinai')start={x:-g.rx*.7,y:g.ry*.93}}
+ $('angle').value=angle;updateLabels();reset();
+}
+function updateLabels(){
+ $('angleVal').textContent=$('angle').value+'°';let e=Number($('delta').value);$('deltaVal').textContent='10^('+e.toFixed(e%1===0?0:1)+') rad';$('speedVal').textContent=Number($('speed').value).toFixed(2).replace(/\.?0+$/,'')+'×';
+ $('dimensionVal').textContent=type==='circle'?'1.34':Number($('dimension').value).toFixed(2);
+}
+function changeGeom(t){
+ type=t;document.querySelectorAll('[data-geom]').forEach(b=>b.classList.toggle('active',b.dataset.geom===type));let [min,max,step,label,val]=settings[type];let d=$('dimension');d.min=min;d.max=max;d.step=step;d.value=type==='circle'?1:val;d.disabled=type==='circle';$('dimensionLabel').textContent=label;
+ g=makeGeom(type,Number(d.value));start=defaultStart();survey=[];$('surveyMsg').textContent='Survey overlays independent trajectories in muted colours.';
+ $('geomLabel').textContent=titles[type];$('interpretTitle').textContent=descriptions[type][0];$('interpret').textContent=descriptions[type][1];
+ $('preset').value='generic';$('angle').value=37;updateLabels();reset();
+}
+function fit(canvas){
+ const r=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2),w=Math.max(1,r.width),h=Math.max(1,r.height),pw=Math.round(w*dpr),ph=Math.round(h*dpr);
+ if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph}
+ let c=canvas.getContext('2d');c.setTransform(pw/w,0,0,ph/h,0,0);c.clearRect(0,0,w,h);return{c,w,h};
+}
+function pathTable(c,g,T){
+ let {X,Y,k}=T;c.beginPath();
+ if(g.type==='circle')c.arc(X(0),Y(0),g.r*k,0,TAU);
+ else if(g.type==='ellipse')c.ellipse(X(0),Y(0),g.a*k,g.b*k,0,0,TAU);
+ else if(g.type==='stadium'){
+  c.moveTo(X(-g.a),Y(1));c.lineTo(X(g.a),Y(1));c.arc(X(g.a),Y(0),k,-PI/2,PI/2);c.lineTo(X(-g.a),Y(-1));c.arc(X(-g.a),Y(0),k,PI/2,3*PI/2);c.closePath();
+ }else{c.rect(X(-g.rx),Y(g.ry),2*g.rx*k,2*g.ry*k)}
+}
+function drawTable(){
+ let {c,w,h}=fit(cv),k=Math.min((w-46)/(2*g.rx),(h-60)/(2*g.ry)),cx=w/2,cy=(h-14)/2;
+ let T={k,X:x=>cx+x*k,Y:y=>cy-y*k};viewTransform=T;
+ pathTable(c,g,T);c.fillStyle='#0e2632';c.fill();c.save();c.clip();
+ c.strokeStyle='#203a46';c.lineWidth=.7;c.beginPath();let spacing=.25;
+ for(let x=Math.ceil(-g.rx/spacing)*spacing;x<=g.rx;x+=spacing){c.moveTo(T.X(x),T.Y(-g.ry));c.lineTo(T.X(x),T.Y(g.ry))}
+ for(let y=Math.ceil(-g.ry/spacing)*spacing;y<=g.ry;y+=spacing){c.moveTo(T.X(-g.rx),T.Y(y));c.lineTo(T.X(g.rx),T.Y(y))}c.stroke();
+ c.strokeStyle='#355765';c.beginPath();c.moveTo(T.X(-g.rx),T.Y(0));c.lineTo(T.X(g.rx),T.Y(0));c.moveTo(T.X(0),T.Y(-g.ry));c.lineTo(T.X(0),T.Y(g.ry));c.stroke();
+ function orbit(b,color){
+  let pts=b.trail;if($('showTrail').checked){let n=pts.length;c.strokeStyle=color;c.lineWidth=1.05;for(let group=0;group<7;group++){let from=Math.floor(group*(n-1)/7),to=Math.floor((group+1)*(n-1)/7);if(to<=from)continue;c.globalAlpha=.15+.65*(group+1)/7;c.beginPath();c.moveTo(T.X(pts[from][0]),T.Y(pts[from][1]));for(let j=from+1;j<=to;j++)c.lineTo(T.X(pts[j][0]),T.Y(pts[j][1]));c.stroke()}c.globalAlpha=.85;c.beginPath();let last=pts[n-1];c.moveTo(T.X(last[0]),T.Y(last[1]));c.lineTo(T.X(b.x),T.Y(b.y));c.stroke();c.globalAlpha=1}
+  if($('showDots').checked){c.fillStyle=color;c.globalAlpha=.55;for(let j=Math.max(1,pts.length-350);j<pts.length;j++){c.beginPath();c.arc(T.X(pts[j][0]),T.Y(pts[j][1]),2,0,TAU);c.fill()}c.globalAlpha=1}
+ }
+ if($('showTwin').checked)orbit(B,colors.gold);orbit(A,colors.cyan);c.restore();
+ pathTable(c,g,T);c.strokeStyle='#9cc8d0';c.lineWidth=2.1;c.stroke();
+ if(type==='sinai'){c.beginPath();c.arc(T.X(0),T.Y(0),g.r*k,0,TAU);c.fillStyle='#182b35';c.fill();c.stroke();c.save();c.clip();c.strokeStyle='#304b57';c.lineWidth=.8;for(let i=-2*g.r;i<2*g.r;i+=.12){c.beginPath();c.moveTo(T.X(i-g.r),T.Y(-g.r));c.lineTo(T.X(i+g.r),T.Y(g.r));c.stroke()}c.restore()}
+ c.strokeStyle=colors.blue;c.lineWidth=1.6;c.beginPath();c.arc(T.X(start.x),T.Y(start.y),5.5,0,TAU);c.stroke();
+ function ball(b,col){let x=T.X(b.x),y=T.Y(b.y),u=b.vx,v=-b.vy,L=19;c.strokeStyle=col;c.lineWidth=1.8;c.beginPath();c.moveTo(x,y);c.lineTo(x+L*u,y+L*v);c.lineTo(x+(L-5)*u+3*v,y+(L-5)*v-3*u);c.moveTo(x+L*u,y+L*v);c.lineTo(x+(L-5)*u-3*v,y+(L-5)*v+3*u);c.stroke();c.fillStyle=col;c.shadowColor=col;c.shadowBlur=7;c.beginPath();c.arc(x,y,4.5,0,TAU);c.fill();c.shadowBlur=0}
+ if($('showTwin').checked)ball(B,colors.gold);ball(A,colors.cyan);
+}
+function plotAxes(canvas,xmin,xmax,ymin,ymax,xt,yt,xlabel,ylabel,xformat=x=>String(x),yformat=y=>String(y)){
+ let {c,w,h}=fit(canvas),L=48,R=15,T=15,B=40,W=w-L-R,H=h-T-B,X=x=>L+(x-xmin)/(xmax-xmin)*W,Y=y=>T+(ymax-y)/(ymax-ymin)*H;
+ c.fillStyle='#0b1721';c.fillRect(0,0,w,h);c.font='11px system-ui';c.lineWidth=.8;c.textBaseline='middle';
+ for(let x of xt){c.strokeStyle=colors.grid;c.beginPath();c.moveTo(X(x),T);c.lineTo(X(x),T+H);c.stroke();c.fillStyle=colors.text;c.textAlign='center';c.fillText(xformat(x),X(x),T+H+13)}
+ for(let y of yt){c.strokeStyle=colors.grid;c.beginPath();c.moveTo(L,Y(y));c.lineTo(L+W,Y(y));c.stroke();c.fillStyle=colors.text;c.textAlign='right';c.fillText(yformat(y),L-6,Y(y))}
+ c.strokeStyle='#52707d';c.strokeRect(L,T,W,H);c.fillStyle=colors.text;c.textAlign='center';c.fillText(xlabel,L+W/2,h-8);c.save();c.translate(12,T+H/2);c.rotate(-PI/2);c.fillText(ylabel,0,0);c.restore();c.save();c.beginPath();c.rect(L,T,W,H);c.clip();return{c,X,Y,L,T,W,H}
+}
+function drawPhase(){
+ let {c,X,Y,L,T,W,H}=plotAxes(pcv,0,1,-1,1,[0,.25,.5,.75,1],[-1,-.5,0,.5,1],'s/P','p = v · τ');
+ if(type==='sinai'){let x=X(g.outer/g.P);c.fillStyle='#37687e29';c.fillRect(x,T,X(1)-x,H);c.strokeStyle='#78a1b4';c.setLineDash([4,4]);c.beginPath();c.moveTo(x,T);c.lineTo(x,T+H);c.stroke();c.setLineDash([])}
+ function points(arr,col,r,alpha){c.fillStyle=col;c.globalAlpha=alpha;for(let p of arr)c.fillRect(X(p[0])-r,Y(p[1])-r,r*2,r*2);c.globalAlpha=1}
+ for(let s of survey)points(s.points,s.color,.75,.48);
+ if($('showTwin').checked)points(B.section,colors.gold,1.4,.78);points(A.section,colors.cyan,1.5,.85);
+ c.restore();
+}
+function drawSep(){
+ let maxT=Math.max(4,elapsed),base=trace.length?trace[0][0]:0;
+ if(maxT<=base)maxT=base+4;
+ let low=Math.min(-2,Math.floor(Math.log10(Math.max(1e-15,initialDist)))-1),high=1,step=Math.ceil((high-low)/6),ys=[];for(let y=low;y<=high;y+=step)ys.push(y);
+ let xs=Array.from({length:5},(_,i)=>base+(maxT-base)*i/4);
+ let {c,X,Y}=plotAxes(scv,base,maxT,low,high,xs,ys,'Time t','log₁₀ Δ(t)',v=>v.toFixed(maxT-base<10?1:0),v=>String(v));
+ c.setLineDash([4,4]);c.strokeStyle='#6e8291';c.beginPath();c.moveTo(X(base),Y(Math.log10(initialDist)));c.lineTo(X(maxT),Y(Math.log10(initialDist)));c.stroke();c.setLineDash([]);
+ c.beginPath();trace.forEach(([t,d],i)=>{let x=X(t),y=Y(Math.log10(Math.max(d,1e-15)));if(i)c.lineTo(x,y);else c.moveTo(x,y)});c.strokeStyle=colors.gold;c.lineWidth=1.6;c.stroke();let d=distance(A,B);c.beginPath();c.arc(X(elapsed),Y(Math.log10(Math.max(1e-15,d))),3,0,TAU);c.fillStyle=colors.gold;c.fill();c.restore();
+}
+function drawAll(){if(!A||!B)return;drawTable();drawPhase();drawSep();$('timeStat').textContent=elapsed.toFixed(2);$('collStat').textContent=A.n.toLocaleString();$('distStat').textContent=formatExp(distance(A,B));$('energyStat').textContent=formatExp(maxError);$('growthMsg').textContent='Current amplification Δ/Δ₀ = '+formatExp(distance(A,B)/initialDist)+' · reference speed = 1';dirty=false}
+function evolve(dt){
+ if(stalled)return;
+ try{
+  let remaining=dt;
+  // Sample both trajectories at the same physical time, regardless of impact counts.
+  while(remaining>1e-10){
+   let chunk=Math.min(remaining,.08);advance(g,A,chunk);advance(g,B,chunk);elapsed+=chunk;remaining-=chunk;
+   maxError=Math.max(maxError,Math.abs(Math.hypot(A.vx,A.vy)-1),Math.abs(Math.hypot(B.vx,B.vy)-1));
+   if(elapsed-lastSample>=.075||remaining<1e-10&& !playing){trace.push([elapsed,Math.max(1e-15,distance(A,B))]);lastSample=elapsed;if(trace.length>3500)trace.splice(1,100)}
+  }
+  dirty=true;
+ }catch(e){stalled=true;setPlay(false);status(e.message,true)}
+}
+function frame(now){
+ if(playing){let dt=Math.min(.05,(now-(lastFrame||now))/1000)*Number($('speed').value);evolve(dt)}
+ lastFrame=now;if(dirty&&now-lastDraw>=32){drawAll();lastDraw=now}requestAnimationFrame(frame)
+}
+function surveyPhase(){
+ setPlay(false);let seed=42731;function rnd(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+ let palette=['#6fb6f9','#c59ef7','#f69bb5','#81d8b2','#c1d7a0','#e8b26a','#a1d2f6','#a6a2ed'];survey=[];let n=24,steps=380;
+ for(let j=0;j<n;j++){
+  let x,y,tries=0;do{x=(2*rnd()-1)*g.rx;y=(2*rnd()-1)*g.ry;tries++}while(!inside(g,x,y,.03)&&tries<1000);
+  if(!inside(g,x,y,.03))continue;
+  try{let b=launch(g,x,y,TAU*rnd()),pts=[];for(let i=0;i<steps;i++)pts.push(bounce(g,b,false));survey.push({points:pts,color:palette[j%palette.length]})}catch(e){}
+ }
+ $('surveyMsg').textContent=survey.length+' independent launches · '+survey.reduce((n,s)=>n+s.points.length,0).toLocaleString()+' recorded collisions';dirty=true;drawAll()
+}
+document.querySelectorAll('[data-geom]').forEach(b=>b.onclick=()=>changeGeom(b.dataset.geom));
+$('play').onclick=()=>{if(stalled)reset();setPlay(!playing);if(!playing)status('Paused')};
+$('step').onclick=()=>{setPlay(false);if(!stalled){evolve(A.hit.t+1e-10);drawAll();if(!stalled)status('Advanced to next reference collision')}};
+$('reset').onclick=()=>reset();
+$('clear').onclick=()=>{A.trail=[[A.x,A.y]];B.trail=[[B.x,B.y]];A.section=[];B.section=[];trace=[[elapsed,distance(A,B)]];lastSample=elapsed;dirty=true;drawAll()};
+$('survey').onclick=surveyPhase;$('clearSurvey').onclick=()=>{survey=[];$('surveyMsg').textContent='Survey cleared.';dirty=true;drawAll()};
+$('angle').oninput=()=>{$('preset').value='custom';updateLabels();reset()};$('delta').oninput=()=>{updateLabels();reset()};$('speed').oninput=updateLabels;
+$('dimension').oninput=()=>{g=makeGeom(type,Number($('dimension').value));survey=[];$('surveyMsg').textContent='Geometry changed — populate a new section.';$('preset').value='custom';updateLabels();reset()};
+$('preset').onchange=()=>applyPreset($('preset').value);
+for(let id of ['showTwin','showTrail','showDots'])$(id).onchange=()=>{$('twinLegend').style.opacity=$('showTwin').checked?'1':'.35';dirty=true;drawAll()};
+cv.addEventListener('click',e=>{if(!viewTransform)return;let r=cv.getBoundingClientRect(),x=(e.clientX-r.left-viewTransform.X(0))/viewTransform.k,y=(viewTransform.Y(0)-(e.clientY-r.top))/viewTransform.k;if(!inside(g,x,y,.015)){status('Choose a point inside the accessible table.',true);return}start={x,y};$('preset').value='custom';reset()});
+window.addEventListener('resize',()=>{dirty=true});if(window.ResizeObserver){new ResizeObserver(()=>{dirty=true}).observe(cv)}
+changeGeom('stadium');requestAnimationFrame(frame);
+</script></body></html>
