@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Deutsch &amp; Deutsch–Jozsa Quantum Algorithms</title>
+<style>
+:root{color-scheme:dark;--bg:#081321;--panel:#122235;--panel2:#0d1c2d;--border:#2b415a;--fg:#eef5ff;--muted:#a4b8d0;--cyan:#6be1e9;--purple:#b6a1ff;--amber:#ffc875;--green:#7be3b0;--red:#ff9797}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#23405e 0,transparent 48%),var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:1420px;margin:auto;padding:25px clamp(12px,3vw,36px) 42px}h1{margin:0;font-size:clamp(27px,4.5vw,45px);line-height:1.1;letter-spacing:-.045em}h2{margin:0;font-size:17px;letter-spacing:-.015em}h3{margin:0;font-size:14px}p{margin:0}header{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:19px}header p{color:var(--muted);max-width:760px;margin-top:8px}.tabs{display:flex;gap:5px;padding:4px;border:1px solid var(--border);border-radius:11px;background:#0c1828}.tabs button{flex:1;background:transparent;border:0;color:var(--muted);padding:10px 15px}.tabs button.active{background:#29465e;color:white;box-shadow:0 2px 7px #0003}.grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(300px,1fr);gap:16px;align-items:start}.panel{border:1px solid var(--border);background:linear-gradient(145deg,#162b40,#0e1c2e);border-radius:15px;overflow:hidden;box-shadow:0 12px 28px #02081040;min-width:0}.body{padding:17px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px 17px;border-bottom:1px solid var(--border);background:#14263a}.sub{font-size:12px;color:var(--muted)}.stack{display:grid;gap:15px}.flex{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.between{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.muted{color:var(--muted)}.small{font-size:13px}button,select,input{font:inherit}button,select{border:1px solid #375169;color:var(--fg);background:#1a3149;border-radius:8px;padding:9px 12px}button{cursor:pointer;font-weight:650;white-space:nowrap}button:hover:not(:disabled),select:hover{border-color:var(--cyan)}button.primary{background:var(--cyan);border-color:var(--cyan);color:#06202b}button:disabled{opacity:.42;cursor:not-allowed}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}select{min-height:42px;max-width:100%}label{font-size:13px;color:var(--muted);font-weight:650;display:block}.field{display:grid;gap:5px}.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}.controls .wide{grid-column:1/-1}.controls select{width:100%}.chip{border:1px solid #3b5e72;border-radius:20px;padding:4px 10px;font-size:12px;font-weight:700;background:#163640;color:var(--cyan);white-space:nowrap}.chip.bad{background:#40262f;border-color:#714554;color:#ffb1b1}.chip.bal{background:#282846;border-color:#625693;color:#c8bdff}.metric-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.metric{border:1px solid #344c65;background:#0d1a2a;border-radius:10px;padding:10px;min-width:0}.metric small{display:block;font-size:11px;color:var(--muted)}.metric strong{font-size:clamp(20px,3vw,29px);letter-spacing:-.035em;line-height:1.2;font-variant-numeric:tabular-nums}.metric.highlight{border-color:#397789;background:#11323d}.metric.highlight strong{color:#90f4f5}.circuit-scroll{overflow-x:auto;background:radial-gradient(ellipse at 50% 50%,#223d57,#0d1b2b);padding:7px}.circuit-scroll svg{display:block;width:100%;min-width:500px;height:auto}.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:9px 13px 0}.step{min-width:0;white-space:normal;padding:8px 4px;border-color:transparent;background:#162b40;text-align:center;font-size:12px;color:var(--muted);line-height:1.25;position:relative}.step b{display:block;font-size:12px;margin-bottom:2px;color:var(--muted)}.step.done{background:#183b46;color:var(--cyan)}.step.active{color:#082330;background:var(--cyan);border-color:var(--cyan)}.step.active b{color:#153a4b}.transport{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.transport button{flex:1}.transport select{padding:7px;min-height:40px}.stage-copy{padding:14px 17px 17px;min-height:180px;display:grid;gap:10px}.stage-copy p{color:var(--muted);font-size:14px}.formula{font-family:Georgia,"Times New Roman",serif;font-size:clamp(17px,2.3vw,23px);line-height:1.55;background:#0b1928;border:1px solid #304960;border-radius:10px;padding:10px 13px;color:#c7f5fa;overflow-wrap:anywhere}.oracle-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(55px,1fr));gap:6px}.oracle-cell{white-space:normal;text-align:center;padding:8px 4px 7px;border-color:#3b6475;background:#153543;min-height:74px}.oracle-cell.one{border-color:#64569c;background:#30284f}.oracle-cell .x{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;color:#bcd2e5;display:block}.oracle-cell .f{display:block;font-size:22px;font-weight:750;line-height:1.2;color:var(--cyan)}.oracle-cell.one .f{color:#c9b7ff}.oracle-cell .phase{display:block;font-size:12px;color:#b8bed5}.oracle-actions{display:flex;gap:6px;flex-wrap:wrap}.oracle-actions button{font-size:12px;padding:8px 9px}.split{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(285px,.7fr);gap:16px;margin-top:16px;align-items:start}.bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:6px}.amp-card{border-radius:8px;min-width:0;border:1px solid #31495f;background:#0b1a29;padding:7px 4px 5px;text-align:center}.amp-card .ket{font:12px ui-monospace,SFMono-Regular,Consolas,monospace;color:#c3d4e5;white-space:nowrap}.amp-card .val{font-size:11px;font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}.axis{height:86px;position:relative;margin:5px 3px 3px;background:linear-gradient(to bottom,transparent calc(50% - .6px),#63788c calc(50% - .6px),#63788c calc(50% + .6px),transparent calc(50% + .6px));border-radius:4px}.amp-bar{position:absolute;left:15%;width:70%;height:0%;border-radius:4px 4px 0 0;background:linear-gradient(#75e8ee,#2dabbc);transition:height .32s ease,background .18s}.amp-bar.pos{bottom:50%}.amp-bar.neg{top:50%;background:linear-gradient(#9179e9,#c5aaff);border-radius:0 0 4px 4px}.phase-key{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}.dot{width:11px;height:11px;border-radius:3px;background:var(--cyan)}.dot.neg{background:var(--purple)}.phase-terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(39px,1fr));gap:5px}.term{background:#163b48;border:1px solid #358194;border-radius:7px;text-align:center;padding:6px 2px;color:var(--cyan)}.term.minus{background:#302854;border-color:#62569d;color:#c1adff}.term small{display:block;font:10px ui-monospace,monospace;color:#b6c9dc}.term strong{font-size:19px;line-height:1.1}.interf-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.result{border:1px solid #3e6f77;background:#14353b;padding:12px;border-radius:10px;color:#b9f2ec}.result.bad{background:#3c2631;border-color:#704253;color:#ffc4ca}.result strong{display:block;font-size:16px}.result p{font-size:13px;margin-top:3px}.prob-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(52px,1fr));gap:6px}.prob-card{border:1px solid #31495f;border-radius:8px;background:#0e1d2c;text-align:center;padding:6px 3px;color:var(--fg);font:12px ui-monospace,SFMono-Regular,monospace;cursor:pointer;width:100%;min-width:0}.prob-card.selected{border-color:var(--cyan);background:#173c46}.prob-card:hover{border-color:var(--cyan)}.prob-track{height:83px;position:relative;background:#091522;border-radius:5px;margin:4px 5px}.prob-fill,.obs-fill{position:absolute;bottom:0;height:0%;width:42%;border-radius:3px 3px 0 0;transition:height .25s}.prob-fill{left:5%;background:#71dce5}.obs-fill{right:5%;background:#ffc875}.prob-card .pval{font:11px system-ui;color:var(--muted)}.legend{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.legend i{display:inline-block;vertical-align:-1px;margin-right:5px;width:10px;height:10px;border-radius:3px}.divider{height:1px;background:var(--border)}.note{margin-top:16px;padding:17px;display:grid;grid-template-columns:1fr 1fr;gap:20px}.note p{color:var(--muted);font-size:13px;margin-top:6px}.note .formula{margin-top:8px;font-size:18px}footer{font-size:12px;color:var(--muted);margin-top:16px} .mono{font-family:ui-monospace,SFMono-Regular,monospace;font-variant-numeric:tabular-nums}
+@media(max-width:900px){.grid,.split{grid-template-columns:1fr}.tabs{width:100%}.circuit-scroll svg{min-width:470px}.metric strong{font-size:25px}.oracle-grid{grid-template-columns:repeat(auto-fit,minmax(57px,1fr))}.note{grid-template-columns:1fr}.stage-copy{min-height:0}}@media(max-width:450px){main{padding:14px 9px 28px}.body,.panel-head{padding:12px}.stage-copy{padding:12px}.metric{padding:9px 6px}.metric strong{font-size:21px}.steps{padding:7px 7px 0;gap:3px}.step{font-size:10px;padding:8px 2px}.step b{font-size:11px}.transport button{padding:8px 9px;font-size:13px}.transport select{max-width:80px}.controls{grid-template-columns:1fr}.controls .wide{grid-column:auto}.bars{grid-template-columns:repeat(auto-fit,minmax(55px,1fr))}.circuit-scroll svg{min-width:445px}.note{padding:12px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>Deutsch &amp; Deutsch–Jozsa</h1><p>Watch a single quantum oracle query encode a Boolean function into phases, then use interference to distinguish constant and balanced functions.</p></div>
+<div class="tabs" role="group" aria-label="Algorithm"><button id="tabD" class="active" aria-pressed="true">Deutsch · 1 qubit</button><button id="tabDJ" aria-pressed="false">Deutsch–Jozsa · n qubits</button></div></header>
+<div class="grid">
+<section class="panel">
+<div class="panel-head"><div><h2>Quantum circuit</h2><div class="sub" id="circuitSub"></div></div><span class="chip" id="queryBadge">0 oracle queries</span></div>
+<div class="circuit-scroll" id="circuit"></div>
+<div class="steps" id="steps"></div>
+<div class="stage-copy">
+<div class="between"><h2 id="stageTitle">Initialisation</h2><span class="sub" id="stepCount">Step 1 of 5</span></div>
+<div id="stageFormula" class="formula"></div><p id="stageExplanation"></p>
+<div class="transport"><button id="prev">← Previous</button><button id="play" class="primary">▶ Play</button><button id="next">Next →</button><button id="reset">Reset</button><select id="speed" aria-label="Animation speed"><option value="2100">0.7×</option><option value="1450" selected>1×</option><option value="800">1.8×</option></select></div>
+</div>
+</section>
+<section class="panel">
+<div class="panel-head"><h2>Boolean oracle</h2><span class="chip" id="promiseBadge">Balanced</span></div>
+<div class="body stack">
+<div class="controls"><div class="field" id="nField"><label for="n">Input register size</label><select id="n"><option value="1">1 input qubit</option><option value="2">2 input qubits</option><option value="3">3 input qubits</option><option value="4">4 input qubits</option><option value="5">5 input qubits</option></select></div><div class="field"><label for="preset">Oracle preset</label><select id="preset"><option value="zero">Constant 0</option><option value="one">Constant 1</option><option value="parity" selected>Parity / XOR</option><option value="first">First input bit</option><option value="last">Last input bit</option><option value="negparity">Complement of parity</option><option value="balanced">Random balanced</option><option value="custom">Custom truth table</option></select></div></div>
+<div><div class="between"><h3>Truth table</h3><span class="sub" id="oracleCount"></span></div><p class="sub" style="margin:3px 0 8px">Click any output to flip f(x). The phase sign (−1)<sup>f(x)</sup> is shown below it.</p><div class="oracle-grid" id="oracleGrid"></div></div>
+<div class="oracle-actions"><button id="random">Random promise</button><button id="invert">Invert all outputs</button><button id="balance">Shuffle balanced</button></div>
+<div class="metric-grid"><div class="metric highlight"><small>Quantum queries</small><strong>1</strong><small>exact, promised</small></div><div class="metric"><small>Classical worst case</small><strong id="classical">2</strong><small>exact, deterministic</small></div><div class="metric"><small>Function inputs</small><strong id="inputCount">2</strong><small>2<sup>n</sup> possibilities</small></div></div>
+<p class="sub" id="promiseNote">The algorithm assumes that the function is constant or balanced.</p>
+</div></section>
+</div>
+<div class="split">
+<section class="panel">
+<div class="panel-head"><div><h2 id="amplitudeTitle">Quantum-state amplitudes</h2><div class="sub" id="factorHint"></div></div><select id="stateView" aria-label="Choose state displayed"><option value="input">Input register</option><option value="full">Full register + ancilla</option></select></div>
+<div class="body stack"><div class="between"><div class="legend"><span class="phase-key"><i class="dot"></i> Positive amplitude</span><span class="phase-key"><i class="dot neg"></i> Negative amplitude</span></div><span class="sub mono" id="norm"></span></div><div id="amplitudeGrid" class="bars"></div><div class="sub" id="scaleHint"></div></div>
+</section>
+<section class="panel">
+<div class="panel-head"><div><h2>Interference calculator</h2><div class="sub" id="interfHint">Preview the final Hadamard transform</div></div><div class="flex"><label for="z">Output z</label><select id="z"></select></div></div>
+<div class="body stack"><div class="formula" style="font-size:18px">a<sub>z</sub> = 2<sup>−n</sup> ∑<sub>x</sub> (−1)<sup>f(x) + x·z</sup></div><div class="sub">Each input x contributes one signed term. Opposite signs cancel.</div><div id="terms" class="phase-terms"></div><div class="interf-grid"><div class="metric"><small>Signed sum</small><strong id="sum"></strong></div><div class="metric highlight"><small>Amplitude a(z)</small><strong id="amp"></strong></div></div><div class="result" id="interfResult"></div></div>
+</section>
+</div>
+<section class="panel" style="margin-top:16px">
+<div class="panel-head"><div><h2>Measurement of the input register</h2><div class="sub" id="measureHint"></div></div><span class="chip" id="shotCount">0 shots</span></div>
+<div class="body stack">
+<div class="between"><div class="legend sub"><span><i style="background:var(--cyan)"></i>Exact probability</span><span><i style="background:var(--amber)"></i>Observed frequency</span></div><div class="flex"><button id="measure" class="primary">Measure once</button><button id="shots">Run 100 shots</button><button id="clearShots">Clear</button></div></div>
+<div id="probGrid" class="prob-grid"></div>
+<div class="result" id="measurementResult"></div>
+</div>
+</section>
+<section class="panel note">
+<article><h2>Phase kickback</h2><p>The reversible oracle acts on an input register x and an ancilla y by U<sub>f</sub>|x⟩|y⟩ = |x⟩|y ⊕ f(x)⟩. Preparing the ancilla in |−⟩ makes an XOR equivalent to a phase flip on the input:</p><div class="formula">U<sub>f</sub>|x⟩|−⟩ = (−1)<sup>f(x)</sup>|x⟩|−⟩.</div><p>The ancilla remains separable throughout this algorithm; the full-state view shows both computational-basis amplitudes of the ancilla.</p></article>
+<article><h2>The exact promise and query advantage</h2><p>After the final Hadamards the all-zero amplitude is the mean of the signs (−1)<sup>f(x)</sup>. Constant functions give magnitude 1; balanced functions give exactly 0. Measuring all zeros therefore identifies a constant function, otherwise a balanced function, under the promise.</p><div class="formula">P(0<sup>n</sup>) = [(N<sub>0</sub> − N<sub>1</sub>)/2<sup>n</sup>]<sup>2</sup>.</div><p>The quantum algorithm uses one oracle query. A deterministic classical algorithm may require 2<sup>n−1</sup> + 1 in the worst case. This is a query-complexity comparison, not a claim about the physical cost of implementing an arbitrary oracle or about bounded-error randomized classical algorithms.</p></article>
+</section>
+<footer>Offline simulation · Real-valued statevector, exact reversible oracle action, Hadamard gates and Born-rule sampling. Input bits are displayed most-significant bit first; the ancilla is the final bit.</footer>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), N=n=>1<<n, INV=Math.SQRT1_2;
+const bits=(x,n)=>x.toString(2).padStart(n,"0"), parity=x=>{let p=0;while(x){p^=x&1;x>>>=1}return p};
+function hadamard(v,bit){const out=v.slice(),mask=1<<bit;for(let i=0;i<v.length;i++){if(i&mask)continue;const j=i|mask;out[i]=(v[i]+v[j])*INV;out[j]=(v[i]-v[j])*INV}return out}
+function oracle(v,f){const out=new Float64Array(v.length);for(let i=0;i<v.length;i++){out[i^(f[i>>1]&1)]=v[i]}return out}
+function simulate(n,f){
+ let v=new Float64Array(N(n+1));v[1]=1;const states=[v];for(let q=0;q<=n;q++)v=hadamard(v,q);states.push(v);
+ v=oracle(v,f);states.push(v);for(let q=1;q<=n;q++)v=hadamard(v,q);states.push(v);
+ return states;
+}
+function marginal(v){return Array.from({length:v.length/2},(_,x)=>v[2*x]**2+v[2*x+1]**2)}
+function walsh(f,z){return f.reduce((a,y,x)=>a+((-1)**(y^parity(x&z))),0)/f.length}
+function classify(f){const ones=f.reduce((a,b)=>a+b,0);return {ones,kind:ones===0||ones===f.length?"constant":ones*2===f.length?"balanced":"outside"}}
+function randBalanced(n){const a=Array.from({length:N(n)},(_,i)=>+(i>=N(n)/2));for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function makeOracle(n,mode){switch(mode){
+ case "zero":return Array(N(n)).fill(0);case "one":return Array(N(n)).fill(1);case "parity":return Array.from({length:N(n)},(_,i)=>parity(i));case "negparity":return Array.from({length:N(n)},(_,i)=>1-parity(i));case "first":return Array.from({length:N(n)},(_,i)=>(i>>(n-1))&1);case "last":return Array.from({length:N(n)},(_,i)=>i&1);case "balanced":return randBalanced(n);default:throw Error("Unknown preset");
+}}
+function sample(p,random=Math.random){let r=random(),acc=0;for(let i=0;i<p.length;i++){acc+=p[i];if(r<acc)return i}return p.length-1}
+const S={mode:"deutsch",n:1,f:makeOracle(1,"parity"),preset:"parity",stage:0,view:"input",z:0,counts:Array(2).fill(0),lastShot:null,playing:false,timer:null,states:null};
+const stepNames=["Prepare","Hadamards","Oracle Uᶠ","Interference","Measure"];
+const titles=["Initialisation","Create superposition","Phase kickback","Hadamard interference","Measure the input register"];
+const fixed=(x,d=4)=>Math.abs(x)<5*10**(-d-1)?(0).toFixed(d):x.toFixed(d);
+const signed=(x,d=4)=>Math.abs(x)<5*10**(-d-1)?(0).toFixed(d):(x>0?"+":"−")+Math.abs(x).toFixed(d);
+function stop(){S.playing=false;clearTimeout(S.timer);S.timer=null;$("play").textContent=S.stage===4?"↻ Replay":"▶ Play"}
+function compute(){S.states=simulate(S.n,S.f);S.finalP=marginal(S.states[3])}
+function clearCounts(){S.counts=Array(N(S.n)).fill(0);S.lastShot=null}
+function config(n= S.n,preset=S.preset,newF=null){stop();S.n=n;S.preset=preset;S.f=newF??makeOracle(n,preset==="custom"?"parity":preset);S.stage=0;S.z=0;clearCounts();compute();renderAll()}
+function shots(k){for(let i=0;i<k;i++){const x=sample(S.finalP);S.lastShot=x;S.counts[x]++}}
+function setStage(stage,{autoMeasure=true}={}){S.stage=Math.max(0,Math.min(4,stage));if(S.stage===4&&autoMeasure&&S.lastShot===null)shots(1);if(S.stage===4)stop();renderCircuit();renderStage();renderAmplitudes();renderInterference();renderMeasurement()}
+function schedule(){clearTimeout(S.timer);if(!S.playing)return;S.timer=setTimeout(()=>{setStage(S.stage+1);if(S.playing)schedule()},+$("speed").value)}
+function togglePlay(){if(S.playing){stop();return}if(S.stage===4){clearCounts();setStage(0)}S.playing=true;$("play").textContent="❚❚ Pause";schedule()}
+function renderCircuit(){
+ const n=S.n,rows=n+1,dy=51,y0=62,ys=Array.from({length:rows},(_,i)=>y0+i*dy),last=ys[n],H=last+45,W=690;
+ const cols=[124,244,364,484,604],colors=["#9eb9d4","#63dbe7","#ffc875","#63dbe7","#a9b8f6"];
+ let svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Quantum circuit with '+n+' input wires and one ancilla wire"><defs><linearGradient id="gateGlow" x2="0" y2="1"><stop stop-color="#254d62"/><stop offset="1" stop-color="#183245"/></linearGradient></defs>';
+ let c=cols[S.stage];svg+='<rect x="'+(c-52)+'" y="6" width="104" height="'+(H-12)+'" rx="11" fill="#21445a" fill-opacity=".58" stroke="#6be1e9" stroke-opacity=".62"/>';
+ const t=(x,y,content,size=13,color="#e1edf9",weight=500,anchor="middle")=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-family="system-ui,sans-serif" font-size="'+size+'" font-weight="'+weight+'" fill="'+color+'">'+content+'</text>';
+ const stroke=(S.stage===0?"#708aa4":"#a0c5d6");
+ for(let i=0;i<rows;i++){const y=ys[i];svg+='<line x1="67" y1="'+y+'" x2="654" y2="'+y+'" stroke="'+stroke+'" stroke-width="1.65"/>';svg+=t(53,y+5,i===n?"a":"q"+i,14,i===n?"#ffc875":"#b9cce0",600,"end");svg+=t(cols[0],y-12,i===n?"|1⟩":"|0⟩",15,"#eaf3ff",650)}
+ const labels=["Input","H gates","Oracle","H gates","Readout"];for(let i=0;i<cols.length;i++)svg+=t(cols[i],23,labels[i],12,colors[i],700);
+ function gate(x,y,label,active=true){svg+='<rect x="'+(x-20)+'" y="'+(y-20)+'" width="40" height="40" rx="6" fill="url(#gateGlow)" stroke="'+(active?"#6be1e9":"#54738e")+'" stroke-width="1.4"/>'+t(x,y+6,label,18,active?"#a8f1f5":"#b6ccd9",750)}
+ for(let i=0;i<rows;i++)gate(cols[1],ys[i],"H",S.stage>=1);
+ svg+='<rect x="'+(cols[2]-37)+'" y="'+(ys[0]-23)+'" width="74" height="'+(last-ys[0]+46)+'" rx="9" fill="'+(S.stage>=2?"#59482b":"#273849")+'" stroke="'+(S.stage>=2?"#ffc875":"#65778b")+'" stroke-width="1.6"/>';
+ svg+=t(cols[2],(ys[0]+last)/2-2,"U",25,S.stage>=2?"#ffd28c":"#b9c5d5",750)+t(cols[2]+12,(ys[0]+last)/2+4,"f",12,S.stage>=2?"#ffd28c":"#b9c5d5",700)+t(cols[2],(ys[0]+last)/2+21,"XOR",10,S.stage>=2?"#ffd28c":"#a8b7c6",600);
+ for(let i=0;i<n;i++){gate(cols[3],ys[i],"H",S.stage>=3);const x=cols[4],y=ys[i];svg+='<rect x="'+(x-19)+'" y="'+(y-19)+'" width="38" height="38" rx="6" fill="#203247" stroke="'+(S.stage>=4?"#b6a1ff":"#54738e")+'" stroke-width="1.4"/><path d="M'+(x-13)+' '+(y+8)+' Q'+x+' '+(y-16)+' '+(x+13)+' '+(y+8)+' M'+x+' '+(y+8)+' L'+(x+10)+' '+(y-9)+'" fill="none" stroke="'+(S.stage>=4?"#c9baff":"#a8bfd4")+'" stroke-width="1.7"/>';if(S.stage===4&&S.lastShot!==null){const b=bits(S.lastShot,n)[i];svg+=t(670,y+5,b,15,"#ffd28c",750)}}
+ svg+=t(cols[3],last+20,"|−⟩",12,"#ffc875",600)+t(cols[4],last-10,"not measured",11,"#8ca5bd",500);
+ svg+='</svg>'; $("circuit").innerHTML=svg;
+ $("circuitSub").textContent=n+" input qubit"+(n===1?"":"s")+" + 1 ancilla · "+N(n+1)+" basis states";
+ $("queryBadge").textContent=(S.stage>=2?"1 oracle query":"0 oracle queries");
+ $("steps").innerHTML=stepNames.map((name,i)=>'<button class="step '+(i===S.stage?"active":i<S.stage?"done":"")+'" data-stage="'+i+'" aria-current="'+(i===S.stage?"step":"false")+'"><b>'+i+'</b>'+name+'</button>').join("");
+}
+function renderStage(){
+ const n=S.n,p=classify(S.f),z0=S.finalP[0];
+ const ket=n===1?"|0⟩":"|0<sup>"+n+"</sup>⟩";
+ const formulas=[
+ ket+" ⊗ |1⟩",
+ "1/√"+N(n)+" ∑<sub>x</sub> |x⟩ ⊗ |−⟩",
+ "1/√"+N(n)+" ∑<sub>x</sub> (−1)<sup>f(x)</sup> |x⟩ ⊗ |−⟩",
+ "∑<sub>z</sub> a<sub>z</sub>|z⟩ ⊗ |−⟩, &nbsp; a<sub>z</sub> = 1/"+N(n)+" ∑<sub>x</sub> (−1)<sup>f(x)+x·z</sup>",
+ "P(z) = |a<sub>z</sub>|² &nbsp; · &nbsp; P("+bits(0,n)+") = "+fixed(z0)
+ ];
+ const desc=[
+ "Prepare every input qubit in |0⟩ and the ancilla in |1⟩. No information about f has been queried.",
+ "Apply H to all "+(n+1)+" qubits. The input register is an equal superposition over all "+N(n)+" binary strings. The ancilla is |−⟩ = (|0⟩ − |1⟩)/√2.",
+ "Apply the oracle once. Each component |x⟩ acquires a phase +1 or −1 according to f(x). The ancilla stays in |−⟩; input probabilities are still uniform.",
+ "Apply H only to the input register. The signed amplitudes interfere; a(z) is the Walsh–Hadamard transform of the oracle's phase signs.",
+ p.kind==="outside"?"The selected f is neither constant nor balanced. The readout is probabilistic and the promised one-query decision does not apply.":("Under the promise, the all-zero result identifies a constant function; any nonzero result identifies a balanced function. For this oracle, P(all zeros) = "+fixed(z0)+".")
+ ];
+ $("stageTitle").textContent=titles[S.stage];$("stepCount").textContent="Step "+(S.stage+1)+" of 5";$("stageFormula").innerHTML=formulas[S.stage];$("stageExplanation").textContent=desc[S.stage];
+ $("prev").disabled=S.stage===0;$("next").disabled=S.stage===4;$("play").textContent=S.playing?"❚❚ Pause":S.stage===4?"↻ Replay":"▶ Play";
+}
+function renderOracle(){
+ const n=S.n,{kind,ones}=classify(S.f),total=N(n);
+ $("tabD").classList.toggle("active",S.mode==="deutsch");$("tabDJ").classList.toggle("active",S.mode==="dj");$("tabD").setAttribute("aria-pressed",S.mode==="deutsch");$("tabDJ").setAttribute("aria-pressed",S.mode==="dj");
+ $("n").value=n;$("n").disabled=S.mode==="deutsch";
+ // In Deutsch–Jozsa mode permit n ≥ 2; Deutsch is the n=1 case.
+ $("n").options[0].disabled=S.mode==="dj";$("preset").value=S.preset;
+ $("promiseBadge").className="chip "+(kind==="balanced"?"bal":kind==="outside"?"bad":"");$("promiseBadge").textContent=kind==="constant"?"Constant":kind==="balanced"?"Balanced":"Outside promise";
+ $("oracleCount").textContent=(total-ones)+" zeros · "+ones+" ones";
+ $("oracleGrid").innerHTML=S.f.map((v,i)=>'<button class="oracle-cell '+(v?"one":"")+'" data-x="'+i+'" title="Flip f('+bits(i,n)+')" aria-label="Input '+bits(i,n)+', output '+v+', click to flip"><span class="x">'+bits(i,n)+'</span><span class="f">'+v+'</span><span class="phase">'+(v?"−1":"+1")+' phase</span></button>').join("");
+ $("classical").textContent=(total/2+1);$("inputCount").textContent=total;
+ $("promiseNote").textContent=kind==="outside"?"Outside the promise: the query counts apply only to the constant-or-balanced decision problem. You can still explore the exact output distribution.":"Promise satisfied. The function is "+kind+"; the algorithm can determine its class with certainty after one oracle use.";
+ $("z").innerHTML=Array.from({length:total},(_,i)=>'<option value="'+i+'">'+bits(i,n)+'</option>').join("");$("z").value=S.z;
+}
+function renderAmplitudes(){
+ const stage=Math.min(S.stage,3),v=S.states[stage],full=S.view==="full",n=S.n,arr=full?Array.from(v):Array.from({length:N(n)},(_,x)=>stage===0?v[2*x+1]:v[2*x]/INV);
+ const max=Math.max(...arr.map(Math.abs),1e-12),sum=arr.reduce((a,b)=>a+b*b,0);
+ $("stateView").value=S.view;$("amplitudeTitle").textContent=full?"Full-state amplitudes":"Input-register amplitudes";
+ $("factorHint").textContent=(stage===0?"Ancilla |1⟩": "Ancilla |−⟩ = (|0⟩ − |1⟩)/√2")+(S.stage===4?" · pre-measurement state":"");
+ $("norm").textContent="∑ |a|² = "+sum.toFixed(5);
+ // Preserve existing bar elements when the number of states is unchanged so height changes animate.
+ const host=$("amplitudeGrid"),len=arr.length;
+ if(host.children.length!==len||host.dataset.full!==String(full)||host.dataset.n!==String(n)){
+  host.dataset.full=String(full);host.dataset.n=String(n);
+  host.innerHTML=arr.map((a,i)=>'<div class="amp-card"><div class="ket">|'+(full?bits(i>>1,n)+','+(i&1):bits(i,n))+'⟩</div><div class="axis"><div class="amp-bar"></div></div><div class="val"></div></div>').join("");
+ }
+ arr.forEach((a,i)=>{const card=host.children[i],bar=card.querySelector(".amp-bar");bar.className="amp-bar "+(a<0?"neg":"pos");bar.style.height=(Math.abs(a)/max*48)+"%";card.querySelector(".val").textContent=signed(a);card.title="Amplitude "+signed(a,8)+", probability "+fixed(a*a,8)});
+ $("scaleHint").textContent="Shared signed-amplitude scale: ±"+max.toFixed(4)+". "+(full?"Basis |x,y⟩, with the ancilla y last.":"The ancilla is separable, so the input remains a pure state.");
+}
+function renderInterference(){
+ const n=S.n,z=S.z,total=N(n),signs=S.f.map((v,x)=>(-1)**(v^parity(x&z))),sum=signs.reduce((a,b)=>a+b,0),a=sum/total;
+ $("z").value=z;$("interfHint").textContent=S.stage<3?"Preview the final Hadamard transform":"Final Hadamard transform";
+ $("terms").innerHTML=signs.map((v,x)=>'<div class="term '+(v===-1?"minus":"")+'" title="x='+bits(x,n)+', f(x)='+S.f[x]+', x·z mod 2='+parity(x&z)+'"><small>'+bits(x,n)+'</small><strong>'+(v===1?"+":"−")+'</strong></div>').join("");
+ $("sum").textContent=(sum>0?"+":"")+sum;$("amp").textContent=signed(a);
+ const plus=signs.filter(s=>s===1).length,minus=total-plus;
+ $("interfResult").innerHTML='<strong>'+(sum===0?"Complete destructive interference":Math.abs(sum)===total?"Fully constructive interference":"Partial interference")+'</strong><p>'+plus+' positive terms and '+minus+' negative terms. P('+bits(z,n)+') = '+fixed(a*a)+'.</p>';
+}
+function renderMeasurement(){
+ const n=S.n,p=S.finalP,total=S.counts.reduce((a,b)=>a+b,0),{kind}=classify(S.f);$("shotCount").textContent=total+" shot"+(total===1?"":"s");
+ $("measureHint").textContent=S.stage<3?"Preview of the final measurement distribution. Advance to the final Hadamards to sample.":"Click an outcome to inspect its interference terms.";
+ $("measure").disabled=S.stage<3;$("shots").disabled=S.stage<3;$("clearShots").disabled=total===0;
+ $("probGrid").innerHTML=p.map((v,i)=>'<button data-outcome="'+i+'" class="prob-card '+(i===S.z?"selected":"")+'" aria-label="Outcome '+bits(i,n)+', probability '+fixed(v)+'"><div>'+bits(i,n)+'</div><div class="prob-track"><div class="prob-fill" style="height:'+(Math.max(0,Math.min(1,v))*100)+'%"></div><div class="obs-fill" style="height:'+(total?S.counts[i]/total*100:0)+'%"></div></div><div class="pval">'+(v*100).toFixed(1)+'%</div>'+(total?'<div class="pval">'+S.counts[i]+' / '+total+'</div>':'')+'</button>').join("");
+ const result=$("measurementResult");result.className="result"+(kind==="outside"?" bad":"");
+ let title,explanation;
+ if(S.lastShot!==null){title="Last measured input: "+bits(S.lastShot,n);explanation=kind==="outside"?"No deterministic constant-versus-balanced conclusion is valid without the promise.":S.lastShot===0?"All zero → constant function.":"Nonzero → balanced function."}
+ else if(kind==="outside"){title="Outside the promise";explanation="The all-zero probability is "+fixed(p[0])+". This oracle does not admit the promised exact decision."}
+ else{title=S.stage<3?"Expected outcome after interference":"Ready to measure";explanation=kind==="constant"?"The constant oracle produces the all-zero string with certainty.":"The balanced oracle has exactly zero probability of measuring "+bits(0,n)+"."}
+ result.innerHTML="<strong>"+title+"</strong><p>"+explanation+"</p>";
+}
+function renderAll(){renderOracle();renderCircuit();renderStage();renderAmplitudes();renderInterference();renderMeasurement()}
+$("tabD").onclick=()=>{if(S.mode==="deutsch")return;S.mode="deutsch";config(1,"parity")};
+$("tabDJ").onclick=()=>{if(S.mode==="dj")return;S.mode="dj";config(3,"balanced")};
+$("n").onchange=e=>config(+e.target.value,S.preset);
+$("preset").onchange=e=>{if(e.target.value==="custom"){S.preset="custom";renderOracle()}else config(S.n,e.target.value)};
+$("oracleGrid").addEventListener("click",e=>{const b=e.target.closest("[data-x]");if(!b)return;const f=S.f.slice();f[+b.dataset.x]^=1;config(S.n,"custom",f)});
+$("random").onclick=()=>{const t=Math.random();config(S.n,t<.25?"zero":t<.5?"one":"balanced")};
+$("balance").onclick=()=>config(S.n,"balanced");
+$("invert").onclick=()=>config(S.n,"custom",S.f.map(v=>1-v));
+$("steps").addEventListener("click",e=>{const b=e.target.closest("[data-stage]");if(!b)return;stop();setStage(+b.dataset.stage)});
+$("prev").onclick=()=>{stop();setStage(S.stage-1)};
+$("next").onclick=()=>{stop();setStage(S.stage+1)};
+$("reset").onclick=()=>{stop();clearCounts();setStage(0)};
+$("play").onclick=togglePlay;$("speed").onchange=()=>{if(S.playing)schedule()};
+$("stateView").onchange=e=>{S.view=e.target.value;renderAmplitudes()};
+$("z").onchange=e=>{S.z=+e.target.value;renderInterference();renderMeasurement()};
+$("probGrid").addEventListener("click",e=>{const b=e.target.closest("[data-outcome]");if(!b)return;S.z=+b.dataset.outcome;renderInterference();renderMeasurement()});
+function runShots(k){stop();S.stage=4;shots(k);renderCircuit();renderStage();renderAmplitudes();renderInterference();renderMeasurement()}
+$("measure").onclick=()=>runShots(1);$("shots").onclick=()=>runShots(100);$("clearShots").onclick=()=>{clearCounts();renderMeasurement()};
+compute();renderAll();
+</script>
+</body>
+</html>
