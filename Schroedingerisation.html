@@ -1,0 +1,278 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Schrödingerisation — Heat Equation Explorer</title><style>
+:root{color-scheme:dark;--bg:#0a1120;--panel:#111d30;--panel2:#15243a;--line:#2c405b;--text:#edf4ff;--muted:#9eafc6;--blue:#65c7f7;--gold:#ffcf70;--pink:#fb8da5;--green:#72e3bc;--purple:#ba9dff;--shadow:0 10px 32px #0002}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0,#163352 0,transparent 45%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.5}
+main{max-width:1450px;margin:auto;padding:28px clamp(14px,3vw,36px) 40px}h1{font-size:clamp(32px,4.4vw,55px);line-height:1.06;margin:0 0 10px;letter-spacing:-.045em;font-weight:760}header{margin-bottom:22px}header p{max-width:850px;margin:0;color:var(--muted);font-size:16px}h2{font-size:20px;line-height:1.3;margin:0;font-weight:650;letter-spacing:-.02em}h3{font-size:15px;margin:0 0 7px}p{margin:8px 0}small,.muted{color:var(--muted);font-size:13px}.math{font-family:Georgia,"Times New Roman",serif;font-size:1.09em}.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums}
+.panel{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:15px;padding:19px;box-shadow:var(--shadow);min-width:0}.panel-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px}.two{display:grid;grid-template-columns:minmax(0,1.43fr) minmax(310px,1fr);gap:16px;margin-top:16px}.equal{grid-template-columns:repeat(2,minmax(0,1fr))}.rows{display:grid;gap:16px}.controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.controls label{font-size:13px;color:var(--muted)}button,select,input[type=number]{font:inherit;color:var(--text);background:#17283e;border:1px solid #3b506a;border-radius:8px;min-height:37px;padding:7px 11px;cursor:pointer}button:hover:not(:disabled),select:hover{border-color:var(--blue);background:#203953}button:disabled{opacity:.42;cursor:not-allowed}button.primary{background:var(--blue);color:#082036;border-color:var(--blue);font-weight:700}button.primary:hover{background:#a4e4ff}button.selected{background:#453a29;border-color:var(--gold);color:var(--gold)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}input[type=range]{accent-color:var(--blue);width:100%;margin:8px 0}input[type=checkbox]{accent-color:var(--gold)}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}.stat{padding:11px 13px;background:#0c1728aa;border-radius:10px;border:1px solid #283d58;min-width:0}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:clamp(20px,3vw,31px);letter-spacing:-.04em;font-variant-numeric:tabular-nums;white-space:nowrap}.stat small{display:block}.gold{color:var(--gold)}.blue{color:var(--blue)}.green{color:var(--green)}.purple{color:var(--purple)}.pink{color:var(--pink)}.pill{font-size:12px;font-weight:650;border:1px solid #365572;padding:4px 8px;border-radius:100px;color:var(--blue);background:#122941}.circuit-frame{background:#0a1424;border:1px solid #253952;border-radius:10px;overflow-x:auto;padding:8px 0}.circuit-frame svg{min-width:740px}svg{display:block;width:100%;height:auto}.stepinfo{min-height:110px;padding:13px 0 0}.stepinfo strong{color:var(--blue)}.stepinfo p{font-size:14px}.seek{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.key{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:12px;align-items:center;margin:8px 0}.swatch{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:baseline}.marked-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:5px;max-height:210px;overflow:auto;padding:3px 2px}.marked-grid button{font-family:ui-monospace,monospace;font-size:12px;padding:6px 3px;min-height:32px}.marked-grid button[aria-pressed=true]{color:var(--gold);border-color:var(--gold);background:#493b2b}.marked-grid[hidden]{display:none}.field{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:9px 0}.field select{min-width:80px}.divider{height:1px;background:var(--line);margin:13px 0}.plot{position:relative;background:#0a1424;border:1px solid #253952;border-radius:10px;padding:6px;min-width:0}.plot canvas{display:block;width:100%;height:245px}.plot.large canvas{height:292px}.tooltip{min-height:22px;font-size:13px;color:var(--muted);padding:2px 4px;font-variant-numeric:tabular-nums}.formula{background:#0c1729;border-left:3px solid var(--blue);padding:10px 13px;border-radius:2px 7px 7px 2px;margin:10px 0;overflow-wrap:anywhere}.formula .math{display:block;font-size:18px}.notes{font-size:14px;color:#c7d5e7}.notes .math{color:var(--text)}.readout{margin-top:10px;border:1px solid #334963;border-radius:9px;padding:9px 12px;background:#0b1728;font-size:14px;min-height:42px}.geometry-grid{display:grid;grid-template-columns:1fr;gap:8px}.geometry{max-width:520px;margin:auto;width:100%}.subtle{font-size:12px;color:var(--muted)}.callout{border-left:3px solid var(--gold);padding:8px 12px;background:#302a2066;border-radius:3px;margin-top:12px;font-size:13px}.footer{margin-top:18px;font-size:12px;color:var(--muted)}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.nowrap{white-space:nowrap}.probbar{height:7px;background:#293e56;border-radius:10px;overflow:hidden;margin-top:7px}.probbar div{height:100%;background:var(--gold);transition:width .24s}
+@media(max-width:950px){.two,.equal{grid-template-columns:1fr}.geometry-grid{grid-template-columns:minmax(0,1fr) minmax(0,.9fr);align-items:center}.geometry{max-width:420px}}@media(max-width:620px){main{padding:15px 10px 28px}.panel{padding:13px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.geometry-grid{grid-template-columns:1fr}.plot canvas,.plot.large canvas{height:240px}.controls{gap:6px}button,select{font-size:13px}.stepinfo{min-height:0}.marked-grid button{min-height:37px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.circuit-frame svg{min-width:690px}.circuit-frame{overflow-x:auto}.plot canvas{height:240px}.plot.short canvas{height:185px}.plot.tall canvas{height:275px}.section{margin-top:16px}.controls input[type=range]{width:140px;max-width:100%}.controls input[type=number]{width:90px;max-width:100%}.controls .v{font-size:13px;min-width:50px;color:var(--gold);font-variant-numeric:tabular-nums}.settings{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}.field{margin:0}.parameter{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.parameter label{font-size:13px;color:var(--muted)}.parameter input[type=range]{width:155px}.parameter input[type=number]{width:90px}.parameter select{max-width:100%}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:8px 0}.diagram{max-width:470px;margin:auto}.table-wrap{overflow:auto;max-height:260px;border:1px solid var(--line);border-radius:9px}table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}td,th{padding:8px 10px;border-bottom:1px solid #2c405b;text-align:left}th{background:#0b1728;color:var(--muted);position:sticky;top:0}tr.active{background:#3a3425;color:var(--gold)}.result{background:#0b1728;border:1px solid #334963;border-radius:9px;padding:10px 13px;margin-top:10px;font-size:14px}.result strong{color:var(--green);font-size:19px}.mode-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.mode-tabs button.selected{background:#24445c;border-color:var(--blue);color:var(--blue)}.noWrap{white-space:nowrap}.small-note{font-size:12px;color:var(--muted)}[hidden]{display:none!important}
+@media(max-width:620px){.plot canvas,.plot.tall canvas{height:220px}.plot.short canvas{height:175px}.parameter input[type=range]{width:125px}.metrics .stat strong{font-size:21px}.settings{gap:10px}.circuit-frame svg{min-width:670px}}
+
+.plot.heat canvas{height:290px}.matrix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-width:290px;margin:6px auto}.matrix span{padding:8px;text-align:center;background:#0a1424;border:1px solid #324661;border-radius:6px;font:17px ui-monospace,monospace}.result.good{border-color:#40765d;background:#123326}.result.bad{border-color:#705a35;background:#2a261e}.controlblock{display:grid;gap:8px}.parameter input[type=range]{width:155px}.panel-note{font-size:13px;color:var(--muted)}.edge-grid{display:flex;flex-wrap:wrap;gap:5px}.edge-grid button{min-height:31px;font-size:12px;padding:5px 8px}.edge-grid button[aria-pressed=true]{background:#213b4d;color:var(--blue);border-color:#4c8aa7}.heat-key{background:linear-gradient(90deg,#0a1a2e,#ffcf70);height:8px;border-radius:4px;margin:6px 0}.heat-row{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}.stat strong{white-space:normal}.graph{max-width:440px;margin:auto}.metricTable td{white-space:normal}@media(max-width:620px){.plot.heat canvas{height:245px}.parameter input[type=range]{width:130px}}
+
+.pipeline{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:13px 0}.pipeline button{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:72px;text-align:left;padding:11px;font-size:13px}.pipeline button .sym{font:18px Georgia,serif;color:var(--blue)}.pipeline button.selected .sym{color:var(--gold)}.pipeline button.selected{background:#493b2b;border-color:var(--gold)}.diagram-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}.diagram-row .formula .math{font-size:15px}.signed-key{height:8px;border-radius:4px;background:linear-gradient(90deg,#65c7f7,#0a1424,#ffcf70);margin:7px 0}.callout.ok{border-left-color:var(--green);background:#13342666}.callout.warn{border-left-color:var(--gold)}.callout.danger{border-left-color:var(--pink);background:#49252b66}.description{font-size:14px;color:var(--muted)}a{color:var(--blue)}.plot.heat canvas{height:300px}@media(max-width:620px){.pipeline{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.pipeline button{min-height:50px;padding:8px}.pipeline button:last-child{grid-column:span 2}.diagram-row{grid-template-columns:1fr}.diagram-row svg{max-width:240px}.plot.heat canvas{height:270px}}
+</style></head><body><main><header><h1>Schrödingerisation</h1><p>Turn a dissipative differential equation into norm-preserving Schrödinger evolution by introducing an auxiliary coordinate p. Explore the warped-phase transformation, finite Fourier register and recovery of the original heat flow.</p></header>
+
+<section class="panel">
+<div class="panel-head"><h2>Heat equation on a periodic ring</h2><span class="pill" id="equationBadge">Diffusion</span></div>
+<div class="formula" style="margin-top:0"><span class="math" style="font-size:21px">∂<sub>t</sub>u = D ∂<sub>x</sub><sup>2</sup>u − c ∂<sub>x</sub>u, &nbsp; x ∈ [0,2π), &nbsp; u(x+2π,t) = u(x,t)</span><span class="subtle">Set c = 0 for the heat equation; nonzero c adds advection and illustrates the skew-Hermitian part of the generator.</span></div>
+<div class="settings">
+<div class="parameter"><label for="profile">Initial field</label><select id="profile"><option value="bump" selected>Localized positive bump</option><option value="single">Single Fourier mode</option><option value="two">Two-mode superposition</option><option value="signed">Signed multimode profile</option></select></div>
+<div class="parameter" id="modeWrap" hidden><label for="modeK">Mode k</label><select id="modeK"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+<div class="parameter"><label for="D">Diffusivity D</label><input id="D" type="range" min=".05" max="1" step=".05" value=".25"><span id="Dread" class="v"></span></div>
+<div class="parameter"><label for="c">Advection c</label><input id="c" type="range" min="-2" max="2" step=".1" value="0"><span id="cread" class="v"></span></div>
+<div class="parameter"><label for="T">Maximum time</label><select id="T"><option>1</option><option>2</option><option selected>4</option><option>6</option></select></div>
+<div class="parameter"><label for="P">Auxiliary half-width P</label><select id="P"><option>4</option><option>8</option><option>12</option><option selected>20</option><option>32</option><option>48</option></select></div>
+<div class="parameter"><label for="Np">Auxiliary grid Nₚ</label><select id="Np"><option>64</option><option>128</option><option>256</option><option selected>512</option><option>1024</option></select></div>
+<button id="default">Reset example</button>
+</div>
+<div class="pipeline" id="pipeline" aria-label="Schrödingerisation procedure"></div>
+<div class="stepinfo" style="min-height:0" aria-live="polite"><strong id="pipeTitle"></strong><p id="pipeDesc"></p><div class="math" id="pipeFormula"></div></div>
+<div class="controls" style="margin-top:13px"><button id="prev">← Previous frame</button><button id="play" class="primary">▶ Play</button><button id="next">Next frame →</button><button id="reset">Reset time</button><button id="end">Final time</button><label for="speed">Speed</label><select id="speed"><option value="170">0.5×</option><option value="85" selected>1×</option><option value="40">2×</option></select></div>
+<div class="seek"><input id="seek" type="range" min="0" max="100" value="0" aria-label="Physical time"><span id="stepNum" class="mono muted"></span></div>
+<div class="metrics"><div class="stat"><span>Time t</span><strong class="blue" id="timeRead"></strong><small id="gridRead"></small></div><div class="stat"><span>Physical norm² / initial</span><strong id="physNorm" class="gold"></strong><small>Original dissipative evolution</small></div><div class="stat"><span>Lifted norm² / initial</span><strong class="green" id="liftNorm"></strong><small>Unitary spectral evolution</small></div><div class="stat"><span>Slice recovery relative L² error</span><strong id="errRead"></strong><small>Against analytical solution</small></div></div>
+</section>
+
+<div class="two equal">
+<section class="panel"><div class="panel-head"><h2>Physical field u(x,t)</h2><span class="muted" id="decayRead"></span></div>
+<div class="legend"><span><i class="swatch" style="background:var(--muted)"></i>Initial field</span><span><i class="swatch" style="background:var(--gold)"></i>Analytical PDE</span><span><i class="swatch" style="background:var(--blue)"></i>Recovered slice</span><span><i class="swatch" style="background:var(--green)"></i>Recovered window integral</span></div>
+<div class="plot tall"><canvas id="physicalPlot" role="img" aria-label="Initial condition, exact PDE and two Schrödingerised recovery profiles"></canvas></div>
+<div class="settings"><div class="parameter"><label for="probe">Extraction slice p*</label><input id="probe" type="range" min="0" max="80" step="1" value="10"><span id="probeRead" class="v"></span></div></div>
+<div class="formula"><span class="math">u<sub>slice</sub>(x,t) = e<sup>p*</sup> v(x,p*,t)</span><span class="math">u<sub>win</sub>(x,t) = [∫<sub>0</sub><sup>pᵣ</sup>v(x,p,t)dp] / [∫<sub>0</sub><sup>pᵣ</sup>e<sup>−p</sup>dp]</span><span class="subtle" id="windowRead"></span></div><div class="result" id="recoveryRead"></div>
+</section>
+<section class="panel"><div class="panel-head"><h2>Lifted field v(x,p,t)</h2><span class="muted" id="heatRead"></span></div>
+<div class="plot heat"><canvas id="liftHeat" role="img" aria-label="Signed lifted field on the physical and auxiliary coordinates"></canvas><div id="heatTip" class="tooltip mono">Click a nonnegative p slice to select it for recovery.</div></div>
+<div class="signed-key"></div><div class="heat-row"><span id="keyNeg"></span><span>0</span><span id="keyPos"></span></div>
+<div class="legend"><span>Signed square-root colour intensity</span><span>Dashed white: p = 0</span><span><i class="swatch" style="background:var(--green)"></i>Selected p*</span></div>
+<div class="settings"><div class="parameter"><label for="zoom">Auxiliary view</label><select id="zoom"><option value="full">Full periodic interval</option><option value="near">Near p = 0 (±6)</option></select></div></div>
+<div class="callout" id="wrapWarning"></div>
+</section>
+</div>
+
+<div class="two equal">
+<section class="panel"><div class="panel-head"><h2>Auxiliary translation of one spatial mode</h2><select id="inspectK" aria-label="Inspect spatial Fourier mode"></select></div>
+<div class="legend"><span><i class="swatch" style="background:var(--muted)"></i>Initial e<sup>−|p|</sup></span><span><i class="swatch" style="background:var(--gold)"></i>Infinite-line translation</span><span><i class="swatch" style="background:var(--blue)"></i>Finite Fourier register</span></div>
+<div class="plot tall"><canvas id="auxPlot" role="img" aria-label="Shift of warped auxiliary function for selected spatial Fourier mode"></canvas></div>
+<div class="formula"><span class="math">g<sub>k</sub>(p,t) = g(p+Dk²t), &nbsp; g(p) = e<sup>−|p|</sup></span><span class="subtle" id="auxExplain"></span></div>
+<div class="result" id="auxRead"></div></section>
+<section class="panel"><div class="panel-head"><h2>Fourier register and Hamiltonian phase</h2><span id="spectralBadge" class="muted"></span></div>
+<div class="plot short"><canvas id="spectrum" role="img" aria-label="Initial auxiliary Fourier-mode probability spectrum"></canvas><div id="specTip" class="tooltip mono">Click a spectral mode to inspect its unitary phase rotation.</div></div>
+<div class="settings"><div class="parameter"><label for="etaIndex">Auxiliary mode m</label><input id="etaIndex" type="range" min="-256" max="255" step="1" value="2"><span id="etaRead" class="v"></span></div></div>
+<div class="diagram-row"><svg id="phaseCircle" class="diagram" viewBox="0 0 260 250" role="img" aria-label="A Fourier basis amplitude rotating by the Hamiltonian phase"></svg><div class="formula" style="margin:0"><span class="math">η<sub>m</sub> = πm/P</span><span class="math">E<sub>k,m</sub> = −Dk²η<sub>m</sub> + ck</span><span class="math">ŵ<sub>k,m</sub>(t) = e<sup>−iEₖ,ₘt</sup> ŵ<sub>k,m</sub>(0)</span><span class="subtle" id="phaseRead"></span></div></div>
+<p class="subtle">All diagonal Hamiltonian eigenvalues are real. Fourier-mode magnitudes are invariant; time evolution only rotates their complex phases.</p>
+</section>
+</div>
+
+<div class="two equal">
+<section class="panel"><div class="panel-head"><h2>Norms and postselection</h2></div><div class="legend"><span><i class="swatch" style="background:var(--gold)"></i>Physical norm² ratio</span><span><i class="swatch" style="background:var(--green)"></i>Lifted norm² ratio</span><span><i class="swatch" style="background:var(--blue)"></i>Ideal continuum P(p ≥ 0)</span></div>
+<div class="plot tall"><canvas id="normPlot" role="img" aria-label="Physical norm decay, conserved lifted norm and ideal postselection probability"></canvas></div>
+<div class="result" id="postRead"></div><p class="subtle">In an ideal normalized infinite-domain lifted state, P(p ≥ 0) = ‖u(t)‖²/(2‖u(0)‖²). The actual finite-grid probability includes the p = 0 bin and can differ from the continuum expression.</p>
+</section>
+<section class="panel"><div class="panel-head"><h2>Finite-register error study</h2><button id="analyse">Run error study</button></div><p class="description">Compare the reconstructed field at the chosen slice with the analytical heat solution over the full displayed time interval.</p><div class="legend"><span><i class="swatch" style="background:var(--blue)"></i>Chosen-slice relative error</span><span><i class="swatch" style="background:var(--green)"></i>Window-integral relative error</span></div><div class="plot tall"><canvas id="errorPlot" role="img" aria-label="Slice and integral reconstruction errors versus time on a log scale"></canvas></div><div class="result" id="errorStudyRead">Run the study to calculate both error curves. Try reducing P or Nₚ to explore wrap-around and Fourier truncation.</div></section>
+</div>
+
+<section class="panel notes section">
+<div class="panel-head"><h2>Derivation: why the enlarged dynamics is unitary</h2></div>
+<div class="two equal" style="margin-top:0">
+<div><h3>1. Warped phase transformation</h3>
+<p>Write ∂<sub>t</sub>u = Au, with A = H₁ + iH₂, H₁ = (A+A†)/2 and H₂ = (A−A†)/(2i) Hermitian. Define v = e<sup>−p</sup>u for p ≥ 0 and extend the initial state to v(x,p,0) = e<sup>−|p|</sup>u(x,0).</p>
+<div class="formula"><span class="math">∂<sub>t</sub>v = −H₁ ∂<sub>p</sub>v + iH₂ v</span></div>
+<p>For diffusion H₁ = D∂<sub>x</sub>² ≤ 0, and for advection H₂ = ic∂<sub>x</sub>. The auxiliary characteristics for a decaying mode move toward negative p, so the nonnegative half retains the desired e<sup>−p</sup> factor on the infinite line.</p>
+<h3>2. Fourier transform in p</h3><div class="formula"><span class="math">v = F<sub>p</sub><sup>†</sup> w, &nbsp; i∂<sub>t</sub>w = (ηH₁ − H₂)w</span></div><p>The Fourier convention is ∂<sub>p</sub> ↔ iη. The enlarged Hamiltonian is Hermitian; consequently ‖w‖² and ‖v‖² are conserved even while the original field loses its spatial norm.</p></div>
+<div><h3>3. Exact illustrative solution</h3><div class="formula"><span class="math">u(x,t) = ∑<sub>k</sub> e<sup>−Dk²t−ickt</sup> û<sub>k</sub>(0)e<sup>ikx</sup></span><span class="math">v̂<sub>k</sub>(p,t) = e<sup>−ickt</sup> e<sup>−|p+Dk²t|</sup> û<sub>k</sub>(0)</span></div><p>For p ≥ 0, the absolute value simplifies and v = e<sup>−p</sup>u. In the simulation the spatial Fourier modes are finite and exactly resolved; the auxiliary coordinate is discretized on [−P,P) and made periodic. The FFT evolves each auxiliary spectral mode by its exact Hamiltonian phase. The Nyquist component is omitted to use a real, symmetric frequency set.</p>
+<h3>4. Readout and limitations</h3><p>Postselecting a successful p bin or a suitable positive-p region gives the normalized physical state, provided factorization holds on that region. Recovering unnormalized field amplitudes additionally requires norm information; classical full-vector readout is not generally efficient. Finite domain, Fourier truncation, state preparation, Hamiltonian simulation and postselection costs must all be considered in a quantum complexity analysis.</p><p class="subtle">Reference: S. Jin, N. Liu and Y. Yu, <a href="https://arxiv.org/abs/2212.13969" target="_blank" rel="noopener">Quantum simulation of partial differential equations via Schrodingerisation</a> (arXiv:2212.13969). This page is a classical educational simulation of the warped-phase construction, not a speedup benchmark.</p></div>
+</div>
+</section>
+<div class="footer">Offline Fourier-register simulation • Periodic physical and auxiliary coordinates • No external libraries required</div></main><script>"use strict";
+const $=id=>document.getElementById(id), C={gold:"#ffcf70",blue:"#65c7f7",pink:"#fb8da5",green:"#72e3bc",purple:"#ba9dff",muted:"#9eafc6",text:"#edf4ff",line:"#2c405b",bg:"#0a1424"};
+const pct=x=>(100*x).toFixed(2).replace(/\.00$/,"")+"%";
+const num=x=>Math.abs(x)<1e-10?"0.000":x.toFixed(3);
+const binary=(x,n)=>x.toString(2).padStart(n,"0");
+const norm=s=>s.reduce((a,z)=>a+z[0]*z[0]+z[1]*z[1],0);
+const mag2=z=>z[0]*z[0]+z[1]*z[1];
+const cis=x=>[Math.cos(x),Math.sin(x)];
+const cmul=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]];
+const cadd=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+const scale=(z,a)=>[a*z[0],a*z[1]];
+const cf=z=>num(z[0])+(z[1]<-1e-10?" − ":" + ")+num(Math.abs(z[1]))+"i";
+const zeroState=N=>Array.from({length:N},()=>[0,0]);
+const qmask=(n,q)=>1<<(n-1-q);
+function had(s,n,q){const mask=qmask(n,q),a=s.map(z=>z.slice());for(let i=0;i<a.length;i++)if(!(i&mask)){const j=i|mask; a[i]=scale(cadd(s[i],s[j]),Math.SQRT1_2);a[j]=scale(cadd(s[i],scale(s[j],-1)),Math.SQRT1_2)}return a}
+function phase(s,n,q,ctrl,angle){const m=qmask(n,q),c=ctrl===null?0:qmask(n,ctrl),p=cis(angle);return s.map((z,i)=>(i&m)&&(!c||(i&c))?cmul(z,p):z.slice())}
+function swap(s,n,q1,q2,ctrl=null){const a=qmask(n,q1),b=qmask(n,q2),c=ctrl===null?0:qmask(n,ctrl);return s.map((z,i)=>{const k=(!c||i&c)&&!!(i&a)!==!!(i&b)?i^a^b:i;return s[k].slice()})}
+function fourier(s,sign=1){
+ const n=s.length,out=s.map(z=>z.slice());
+ for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j)[out[i],out[j]]=[out[j],out[i]]}
+ for(let len=2;len<=n;len*=2){const root=cis(sign*2*Math.PI/len);for(let k=0;k<n;k+=len){let w=[1,0];for(let j=0;j<len/2;j++){const u=k+j,v=u+len/2,z=cmul(w,out[v]),a=out[u];out[u]=cadd(a,z);out[v]=cadd(a,scale(z,-1));w=cmul(w,root)}}}
+ return out.map(z=>scale(z,1/Math.sqrt(n)));
+}
+function sample(p){let u=Math.random()*p.reduce((a,b)=>a+b,0);for(let i=0;i<p.length;i++){u-=p[i];if(u<0)return i}return p.length-1}
+let stage=0,ops=[],timer=null,playing=false,shots=[],last=null,selected=0,plotInfo={};
+function stop(){playing=false;if(timer!==null)clearTimeout(timer);timer=null;$("play").textContent="▶ Play"}
+function clearSamples(N=shots.length){shots=Array(N).fill(0);last=null}
+function setStage(s){s=Math.max(0,Math.min(ops.length,Math.round(s)));if(s!==stage){stage=s;clearSamples();}render()}
+function play(){if(playing){stop();return}if(stage===ops.length)setStage(0);playing=true;$("play").textContent="❚❚ Pause";timer=setTimeout(tick,150)}
+function tick(){if(!playing)return;if(stage>=ops.length){stop();return}setStage(stage+1);if(stage>=ops.length){stop();return}timer=setTimeout(tick,Number($("speed").value))}
+function bindSteps(){
+ $("prev").addEventListener("click",()=>{stop();setStage(stage-1)});$("next").addEventListener("click",()=>{stop();setStage(stage+1)});$("play").addEventListener("click",play);$("reset").addEventListener("click",()=>{stop();clearSamples();setStage(0)});$("end").addEventListener("click",()=>{stop();setStage(ops.length)});$("seek").addEventListener("input",()=>{stop();setStage(Number($("seek").value))});$("speed").addEventListener("change",()=>{if(playing){clearTimeout(timer);timer=setTimeout(tick,Number($("speed").value))}});
+}
+function updateSteps(title,desc,formula){$("stageTitle").textContent=title;$("stageDesc").textContent=desc;$("stageFormula").textContent=formula;$("stepNum").textContent=stage+" / "+ops.length;$("seek").max=ops.length;$("seek").value=stage;$("prev").disabled=stage===0;$("next").disabled=stage===ops.length;$("stageBadge").textContent=stage===0?"Initial state":stage===ops.length?"Circuit completed":"Gate "+stage+" of "+ops.length;}
+function measure(p,k){stop();for(let i=0;i<k;i++){last=sample(p);shots[last]++;}selected=last;render()}
+function observed(){const total=shots.reduce((s,v)=>s+v,0);return total?shots.map(v=>v/total):null}
+function drawCircuit(names,ops,stage){
+ const h=Math.max(125,32+names.length*26+35),Y=q=>26+26*q,first=Y(0),lastY=Y(names.length-1);
+ const start=Math.max(0,Math.min(ops.length-9,stage-4)),end=Math.min(ops.length,start+9),count=Math.max(1,end-start),W=810,CW=(W-105)/count;
+ let z='<title>Quantum circuit. Gold highlight identifies the most recently applied gate.</title>';
+ names.forEach((q,i)=>{z+='<text x="10" y="'+(Y(i)+4)+'" fill="'+C.muted+'" font-size="12">'+q+'</text><line x1="90" y1="'+Y(i)+'" x2="800" y2="'+Y(i)+'" stroke="#6a809a" stroke-width="1.4"/>'})
+ if(start>0)z+='<text x="92" y="15" fill="'+C.muted+'" font-size="11">…</text>';
+ function box(x,y,w,hh,text,col,active){return '<rect x="'+(x-w/2)+'" y="'+(y-hh/2)+'" width="'+w+'" height="'+hh+'" rx="5" fill="'+(active?col:"#15273d")+'" stroke="'+col+'" stroke-width="'+(active?2:1.1)+'"/><text x="'+x+'" y="'+(y+4)+'" font-size="'+(text.length>5?10:12)+'" font-weight="620" text-anchor="middle" fill="'+(active?C.bg:col)+'">'+text+'</text>'}
+ for(let i=start;i<end;i++){const g=ops[i],x=95+CW*(i-start+.5),active=i===stage-1,col=active?C.gold:(i<stage?C.green:C.blue),w=Math.min(CW-9,75);
+ if(active)z+='<rect x="'+(x-CW*.44)+'" y="8" width="'+(CW*.88)+'" height="'+(h-29)+'" rx="8" fill="#ffcf7014" stroke="#ffcf7044"/>';
+ if(g.type==="single")z+=box(x,Y(g.q),Math.min(w,45),22,g.label,col,active);
+ else if(g.type==="allH")for(const q of g.targets)z+=box(x,Y(q),Math.min(w,40),22,"H",col,active);
+ else if(g.type==="block"){const lo=Math.min(...g.targets),hi=Math.max(...g.targets),mid=(Y(lo)+Y(hi))/2;z+=box(x,mid,w,Y(hi)-Y(lo)+22,g.label,col,active);}
+ else if(g.type==="controlled"){z+='<line x1="'+x+'" y1="'+Y(g.control)+'" x2="'+x+'" y2="'+Y(g.q)+'" stroke="'+col+'" stroke-width="1.6"/><circle cx="'+x+'" cy="'+Y(g.control)+'" r="4.4" fill="'+col+'"/>'+box(x,Y(g.q),w,22,g.label,col,active)}
+ else if(g.type==="swap"){const qs=g.control===undefined?[g.q,g.q2]:[g.control,g.q,g.q2],lo=Math.min(...qs),hi=Math.max(...qs);z+='<line x1="'+x+'" y1="'+Y(lo)+'" x2="'+x+'" y2="'+Y(hi)+'" stroke="'+col+'" stroke-width="1.6"/>';if(g.control!==undefined)z+='<circle cx="'+x+'" cy="'+Y(g.control)+'" r="4.4" fill="'+col+'"/>';for(const q of [g.q,g.q2])z+='<path d="M '+(x-5)+' '+(Y(q)-5)+' L '+(x+5)+' '+(Y(q)+5)+' M '+(x+5)+' '+(Y(q)-5)+' L '+(x-5)+' '+(Y(q)+5)+'" stroke="'+col+'" stroke-width="2"/>'}
+ z+='<text x="'+x+'" y="'+(h-11)+'" font-size="11" text-anchor="middle" fill="'+(active?C.gold:C.muted)+'">'+(i+1)+'</text>';
+ }
+ if(end<ops.length)z+='<text x="795" y="15" text-anchor="end" fill="'+C.muted+'" font-size="11">…</text>';
+ $("circuit").setAttribute("viewBox","0 0 "+W+" "+h);$("circuit").innerHTML=z;
+}
+function surface(id){const ca=$(id),rect=ca.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1),w=Math.max(200,rect.width),h=Math.max(115,rect.height);ca.width=Math.round(w*dpr);ca.height=Math.round(h*dpr);const ctx=ca.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);return{ca,ctx,w,h}}
+function label(ctx,s,x,y,col=C.muted,align="left",size=11){ctx.fillStyle=col;ctx.textAlign=align;ctx.textBaseline="middle";ctx.font=size+"px system-ui, sans-serif";ctx.fillText(s,x,y)}
+function line(ctx,x,y,X,Y,col=C.line,dash=[]){ctx.strokeStyle=col;ctx.lineWidth=1;ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.stroke();ctx.setLineDash([])}
+function bars(id,series,opt={}){
+ const {ctx,w,h}=surface(id),N=series[0].values.length,L=49,R=w-9,T=14,B=h-37,W=R-L,H=B-T,bw=W/N;
+ const all=series.flatMap(s=>Array.from(s.values)),abs=Math.max(1e-10,...all.map(Math.abs)),max=opt.bound||Math.min(1,Math.max(opt.signed?.12:.02,abs*1.12)),min=opt.signed?-max:0,span=max-min,y=v=>B-(v-min)/span*H,zero=y(0);
+ const nt=opt.signed?4:4;for(let j=0;j<=nt;j++){const v=min+j*span/nt,Y=y(v);line(ctx,L,Y,R,Y,j===2&&opt.signed?"#7086a0":C.line,[3,4]);label(ctx,opt.prob?(100*v).toFixed(Math.abs(v)<.1?1:0)+"%":v.toFixed(2),L-6,Y,C.muted,"right")}
+ if(opt.select!==undefined&&opt.select>=0&&opt.select<N){ctx.fillStyle="#ffcf7019";ctx.fillRect(L+opt.select*bw,T,Math.max(1,bw),H);line(ctx,L+(opt.select+.5)*bw,T,L+(opt.select+.5)*bw,B,C.gold,[3,3])}
+ for(let i=0;i<N;i++){const g=series.length,width=Math.max(.7,bw*.82/g);series.forEach((s,j)=>{const v=s.values[i],Y=y(v);ctx.fillStyle=s.color;const x=L+i*bw+bw*.09+j*bw*.82/g;ctx.fillRect(x,Math.min(Y,zero),width,Math.max(Math.abs(Y-zero),v===0?0:.35))})}
+ const skip=Math.max(1,Math.ceil(N/Math.max(4,Math.floor(W/(opt.bits?50:34)))));for(let i=0;i<N;i+=skip)label(ctx,opt.labels?opt.labels[i]:opt.bits?binary(i,opt.bits):String(i),L+(i+.5)*bw,B+13,C.muted,"center",10);
+ label(ctx,opt.axis||"Basis state",L+W/2,h-6,C.muted,"center",11);
+ plotInfo[id]={L,R,N,bw,series};
+}
+function bindPlot(id,tooltip,click,describe){const ca=$(id);function find(e){const i=plotInfo[id];if(!i)return -1;return Math.floor((e.clientX-ca.getBoundingClientRect().left-i.L)/i.bw)}
+ ca.addEventListener("pointermove",e=>{const j=find(e),i=plotInfo[id];if(i&&j>=0&&j<i.N)$(tooltip).textContent=describe(j)});
+ ca.addEventListener("click",e=>{const j=find(e),i=plotInfo[id];if(i&&j>=0&&j<i.N&&click)click(j)});
+}
+function phasorSvg(id,terms,summary,arrowColor=C.gold){
+ const cx=182,cy=143,R=111;let z='<title>Complex phasor sum</title><circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="'+C.bg+'" stroke="#405770"/><line x1="28" y1="'+cy+'" x2="336" y2="'+cy+'" stroke="#7186a0" stroke-dasharray="4 4"/><line x1="'+cx+'" y1="18" x2="'+cx+'" y2="270" stroke="#7186a0" stroke-dasharray="4 4"/><g fill="'+C.muted+'" font-size="12"><text x="338" y="'+(cy+4)+'">Re</text><text x="'+(cx+5)+'" y="18">Im</text></g>';
+ const denom=Math.max(1e-14,terms.reduce((s,z)=>s+Math.hypot(...z),0));let re=0,im=0,path="M "+cx+" "+cy;
+ for(const v of terms){re+=v[0]/denom;im+=v[1]/denom;path+=" L "+(cx+R*re).toFixed(2)+" "+(cy-R*im).toFixed(2)}
+ const ex=cx+R*re,ey=cy-R*im;z+='<path d="'+path+'" fill="none" stroke="'+C.blue+'" stroke-width="1.6"/><line x1="'+cx+'" y1="'+cy+'" x2="'+ex+'" y2="'+ey+'" stroke="'+arrowColor+'" stroke-width="3"/><circle cx="'+ex+'" cy="'+ey+'" r="5" fill="'+arrowColor+'"/><text x="182" y="289" fill="'+C.muted+'" text-anchor="middle" font-size="11">'+summary+'</text>';
+ $(id).setAttribute("viewBox","0 0 365 300");$(id).innerHTML=z;
+}
+function bindMeasurements(getP,finalOnly=false){for(const [id,k] of [["oneShot",1],["hundred",100],["thousand",1000]])$(id).addEventListener("click",()=>{if(!finalOnly||stage===ops.length)measure(getP(),k)});$("clear").addEventListener("click",()=>{clearSamples();render()})}
+function measurementButtons(finalOnly){for(const id of ["oneShot","hundred","thousand"])$(id).disabled=!!finalOnly&&stage!==ops.length}
+let resizeTimer;window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(render,100)});
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const wrapAngle=x=>((x+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+const inner=(a,b)=>a.reduce((s,z,i)=>cadd(s,cmul([z[0],-z[1]],b[i])),[0,0]);
+const fidelity=(a,b)=>Math.min(1,mag2(inner(a,b)));
+function rx(s,n,q,angle){const m=qmask(n,q),c=Math.cos(angle/2),z=[0,-Math.sin(angle/2)];return s.map((v,i)=>cadd(scale(v,c),cmul(z,s[i^m])))}
+function ry(s,n,q,angle){const m=qmask(n,q),c=Math.cos(angle/2),sn=Math.sin(angle/2);return s.map((v,i)=>cadd(scale(v,c),scale(s[i^m],i&m?sn:-sn)))}
+function cnot(s,n,c,t){const mc=qmask(n,c),mt=qmask(n,t);return s.map((v,i)=>s[(i&mc)?i^mt:i].slice())}
+function tensor(a,b){return a.flatMap(x=>b.map(y=>cmul(x,y)))}
+function linePlot(id,series,opt={}){
+ const {ctx,w,h}=surface(id),L=54,R=w-13,T=15,B=h-39,W=R-L,H=B-T;
+ const all=series.flatMap(s=>s.data),xmin=opt.xmin??Math.min(...all.map(p=>p[0])),xmax=opt.xmax??Math.max(...all.map(p=>p[0])),ymn=opt.ymin??Math.min(...all.map(p=>p[1])),ymx=opt.ymax??Math.max(...all.map(p=>p[1])),dx=xmax-xmin||1,dy=ymx-ymn||1,X=x=>L+(x-xmin)/dx*W,Y=y=>B-(y-ymn)/dy*H;
+ for(let i=0;i<=4;i++){const x=xmin+dx*i/4,y=ymn+dy*i/4;line(ctx,L,Y(y),R,Y(y),C.line,[3,4]);label(ctx,opt.yfmt?opt.yfmt(y):y.toFixed(2),L-5,Y(y),C.muted,"right",10);label(ctx,opt.xfmt?opt.xfmt(x):x.toFixed(1),X(x),B+13,C.muted,"center",10)}
+ label(ctx,opt.axis||"Parameter",L+W/2,h-6,C.muted,"center",11);
+ for(const s of series){ctx.strokeStyle=s.color;ctx.lineWidth=2;ctx.beginPath();s.data.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1])));ctx.stroke();if(s.points)for(const p of s.data){ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(X(p[0]),Y(p[1]),3,0,2*Math.PI);ctx.fill()}}
+ if(opt.current!==undefined)line(ctx,X(opt.current),T,X(opt.current),B,C.gold,[4,4]);plotInfo[id]={L,R,T,B,X,Y,xmin,xmax,ymn,ymx};
+}
+function heatmap(id,A,opt={}){
+ const {ctx,w,h}=surface(id),rows=A.length,cols=A[0].length,L=48,R=w-14,T=12,B=h-38,W=R-L,H=B-T,cw=W/cols,ch=H/rows;
+ const max=opt.max??Math.max(1e-12,...A.flat()),min=opt.min??0,den=max-min||1;
+ for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const z=clamp((A[y][x]-min)/den,0,1);const a=[10,26,46],b=[255,207,112],v=opt.sqrt?Math.sqrt(z):z;ctx.fillStyle="rgb("+a.map((q,i)=>Math.round(q+(b[i]-q)*v)).join(",")+")";ctx.fillRect(L+x*cw,T+y*ch,cw+.5,ch+.5)}
+ const xt=opt.xlabels||["0",(cols-1).toString()],yt=opt.ylabels||["0",(rows-1).toString()];
+ xt.forEach((v,i)=>label(ctx,v,L+W*i/Math.max(1,xt.length-1),B+13,C.muted,i===0?"left":i===xt.length-1?"right":"center",10));yt.forEach((v,i)=>label(ctx,v,L-5,T+H*i/Math.max(1,yt.length-1),C.muted,"right",10));label(ctx,opt.axis||"",L+W/2,h-6,C.muted,"center");
+ if(opt.row!==undefined){line(ctx,L,T+(opt.row+.5)*ch,R,T+(opt.row+.5)*ch,C.text,[3,3])}
+ if(opt.cursor){const [x,y]=opt.cursor;ctx.strokeStyle=C.text;ctx.lineWidth=1.5;ctx.strokeRect(L+x*cw-1,T+y*ch-1,cw+2,ch+2)}
+ plotInfo[id]={L,R,T,B,rows,cols,cw,ch};
+}
+
+let D=.25,c=0,T=4,P=20,Np=512,profile="bump",modeK=1,probeP=1,inspectK=1,etaM=2,pipeStage=0,zoom="full",model=null,frame=null,frameTime=-1,studyRows=null,studyVersion=0;
+const Nx=120,frames=100,xx=Array.from({length:Nx+1},(_,i)=>2*Math.PI*i/Nx);
+const pipelineSteps=[
+ {title:"Prepare the lifted initial state",sym:"|u₀⟩⊗|g⟩",desc:"Combine the original spatial field with g(p) = e^(−|p|). The nonnegative auxiliary half is the warped field; the negative half completes the square-integrable extension.",formula:"v(x,p,0) = u₀(x)e^(−|p|)"},
+ {title:"Fourier transform the auxiliary register",sym:"Fₚ",desc:"Use a discrete Fourier basis for the periodically truncated auxiliary coordinate. Its derivative is diagonal, with eigenvalues iηₘ.",formula:"w = Fₚv, ηₘ = πm/P"},
+ {title:"Evolve with a Hermitian Hamiltonian",sym:"e^(−iHt)",desc:"Each spatial/auxiliary Fourier component evolves by a unit-modulus phase. Diffusion becomes translation in p; drift produces spatial translation.",formula:"i∂ₜ w = (ηH₁ − H₂)w, Eₖ,ₘ = −Dk²ηₘ + ck"},
+ {title:"Inverse Fourier transform",sym:"Fₚ†",desc:"Return to p-space. The displaced warp profiles separate the spatial modes and preserve the full lifted L² norm.",formula:"v(x,p,t) = Fₚ†w(x,η,t)"},
+ {title:"Recover the physical solution",sym:"p ≥ 0",desc:"On the ideal positive-p half, v=e^(−p)u. Extract a slice or coherently combine amplitudes in a positive-p window. The physical solution decays despite unitary lifted evolution.",formula:"u(x,t) = e^(p*)v(x,p*,t)"}
+];
+function coeffs(kind,k){if(kind==="single")return [{k,a:0,b:1}];if(kind==="two")return [{k:1,a:.7,b:0},{k:3,a:0,b:.3}];if(kind==="signed")return [{k:1,a:1,b:0},{k:2,a:-.5,b:0},{k:4,a:0,b:.25}];return [{k:0,a:.2,b:0},...Array.from({length:4},(_,j)=>{const k=j+1;return{k,a:2*(1-k/5)/5*(-1)**k,b:0}})]}
+function auxGrid(P,N){const dp=2*P/N,ps=Array.from({length:N},(_,i)=>-P+i*dp),g=ps.map(p=>[Math.exp(-Math.abs(p)),0]),spec=fourier(g,-1);spec[N/2]=[0,0];const initial=fourier(spec,1),freq=Array.from({length:N},(_,j)=>Math.PI*(j<N/2?j:j-N)/P),normG=dp*norm(spec);return{P,N,dp,ps,g,spec,initial,freq,normG}}
+function spatialWeight(v){return (v.k===0?2*Math.PI:Math.PI)*(v.a*v.a+v.b*v.b)}
+function physicalNorm2(coeff,D,time){return coeff.reduce((s,q)=>s+spatialWeight(q)*Math.exp(-2*D*q.k*q.k*time),0)}
+function evolveAux(grid,coeff,D,time){const map={};for(const q of coeff){const shift=D*q.k*q.k*time;map[q.k]=fourier(grid.spec.map((z,j)=>cmul(z,cis(grid.freq[j]*shift))),1)}return map}
+function evaluateField(coeff,D,c,time,x,weights=null){let s=0;for(const q of coeff){const k=q.k,amp=weights?weights[k]:Math.exp(-D*k*k*time);s+=amp*(q.a*Math.cos(k*(x-c*time))+q.b*Math.sin(k*(x-c*time)))}return s}
+function computeFrame(grid,coeff,D,c,time){const g=evolveAux(grid,coeff,D,time);let total=0,positive=0;for(const q of coeff){const w=spatialWeight(q),v=g[q.k];total+=w*grid.dp*norm(v);positive+=w*grid.dp*v.slice(grid.N/2).reduce((s,z)=>s+mag2(z),0)}return{g,total,positive,time,physical:physicalNorm2(coeff,D,time)}}
+function recover(grid,coeff,D,time,f,probeIndex){
+ const p=grid.ps[probeIndex],end=Math.min(grid.N-1,grid.N/2+Math.floor(Math.min(3,grid.P/2)/grid.dp)),winNorm=grid.ps.slice(grid.N/2,end+1).reduce((s,v)=>s+Math.exp(-v),0),slice={},win={};let errS=0,errW=0;
+ for(const q of coeff){const k=q.k,den=Math.exp(-D*k*k*time),z=scale(f.g[k][probeIndex],Math.exp(p)),winZ=scale(f.g[k].slice(grid.N/2,end+1).reduce(cadd,[0,0]),1/winNorm);slice[k]=z[0];win[k]=winZ[0];const w=spatialWeight(q);errS+=w*mag2(cadd(z,[-den,0]));errW+=w*mag2(cadd(winZ,[-den,0]))}
+ const fNorm=Math.max(f.physical,1e-300);return{slice,win,errS:Math.sqrt(errS/fNorm),errW:Math.sqrt(errW/fNorm),absS:Math.sqrt(errS),absW:Math.sqrt(errW),pR:grid.ps[end],p};
+}
+function formatErr(x){return x<.001||x>=100?x.toExponential(2):x.toFixed(5)}
+function rebuild(){
+ stop();D=Number($("D").value);c=Number($("c").value);T=Number($("T").value);P=Number($("P").value);Np=Number($("Np").value);profile=$("profile").value;modeK=Number($("modeK").value);zoom=$("zoom").value;
+ const coeff=coeffs(profile,modeK),grid=auxGrid(P,Np),kset=coeff.map(v=>v.k);model={coeff,grid,norm0:physicalNorm2(coeff,D,0),bound:coeff.reduce((s,q)=>s+Math.hypot(q.a,q.b),0),kmax:Math.max(...kset)};
+ if(!kset.includes(inspectK))inspectK=kset.find(k=>k>0)??kset[0];$("inspectK").innerHTML=kset.map(k=>'<option value="'+k+'">k = '+k+'</option>').join("");$("inspectK").value=inspectK;
+ const maxProbe=Math.floor(Math.min(6,P/2)/grid.dp);$("probe").max=maxProbe;$("probe").value=clamp(Math.round(probeP/grid.dp),0,maxProbe);probeP=Number($("probe").value)*grid.dp;
+ const maxEta=Math.min(24,Np/2-1);etaM=clamp(etaM,-maxEta,maxEta);$("etaIndex").min=-maxEta;$("etaIndex").max=maxEta;$("etaIndex").value=etaM;
+ $("modeWrap").hidden=profile!=="single";ops=Array(frames).fill({});stage=0;frame=null;frameTime=-1;studyRows=null;studyVersion++;$("analyse").disabled=false;$("analyse").textContent="Run error study";render()
+}
+function currentTime(){return stage*T/frames}
+function currentFrame(){const time=currentTime();if(!frame||frameTime!==time){frame=computeFrame(model.grid,model.coeff,D,c,time);frameTime=time}return frame}
+function probeIndex(){return model.grid.N/2+Number($("probe").value)}
+function setProbe(index){$("probe").value=clamp(Math.round(index),0,Number($("probe").max));probeP=Number($("probe").value)*model.grid.dp;studyRows=null;studyVersion++;$("analyse").disabled=false;$("analyse").textContent="Run error study";render()}
+function pipeRender(){
+ $("pipeline").innerHTML=pipelineSteps.map((q,i)=>'<button class="'+(i===pipeStage?"selected":"")+'" data-stage="'+i+'" aria-pressed="'+(i===pipeStage)+'"><span class="sym">'+q.sym+'</span><span>'+(i+1)+". "+["Lift initial state","Fourier transform","Hamiltonian phase","Inverse Fourier","Recover solution"][i]+'</span></button>').join("");
+ const step=pipelineSteps[pipeStage];$("pipeTitle").textContent=step.title;$("pipeDesc").textContent=step.desc;$("pipeFormula").textContent=step.formula
+}
+function fieldHeat(f){
+ const {ctx,w,h}=surface("liftHeat"),grid=model.grid,L=43,R=w-13,Tp=13,B=h-39,W=R-L,H=B-Tp,lim=zoom==="near"?Math.min(6,P):P,cols=96,rows=Math.min(150,Math.max(32,Math.round(2*lim/grid.dp))),bound=model.bound||1;
+ const values=[];for(let j=0;j<rows;j++){const pp=lim-(j+.5)*2*lim/rows,idx=clamp(Math.round((pp+P)/grid.dp),0,Np-1),weight={};for(const q of model.coeff)weight[q.k]=f.g[q.k][idx][0];const row=Array.from({length:cols},(_,i)=>evaluateField(model.coeff,D,c,f.time,(i+.5)*2*Math.PI/cols,weight));values.push({idx,pp,row});for(let i=0;i<cols;i++){const v=clamp(row[i]/bound,-1,1),t=Math.sqrt(Math.abs(v)),a=[10,20,36],b=v>=0?[255,207,112]:[101,199,247];ctx.fillStyle="rgb("+a.map((n,k)=>Math.round(n+(b[k]-n)*t)).join(",")+")";ctx.fillRect(L+i*W/cols,Tp+j*H/rows,W/cols+.7,H/rows+.7)}}
+ for(const [v,lab] of [[-lim,(-lim).toFixed(1)],[0,"0"],[lim,lim.toFixed(1)]])label(ctx,lab,L-6,Tp+(lim-v)/(2*lim)*H,C.muted,"right");
+ for(const [x,lab] of [[0,"0"],[Math.PI,"π"],[2*Math.PI,"2π"]])label(ctx,lab,L+x/(2*Math.PI)*W,B+13,C.muted,x===0?"left":x===2*Math.PI?"right":"center");
+ line(ctx,L,Tp+H/2,R,Tp+H/2,C.text,[5,4]);if(probeP<=lim)line(ctx,L,Tp+(lim-probeP)/(2*lim)*H,R,Tp+(lim-probeP)/(2*lim)*H,C.green,[5,3]);label(ctx,"Physical position x",L+W/2,h-6,C.muted,"center");plotInfo.liftHeat={L,R,T:Tp,B,W,H,cols,rows,lim,values};
+ $("keyNeg").textContent="−"+bound.toFixed(2);$("keyPos").textContent="+"+bound.toFixed(2);$("heatRead").textContent="p vertical · x horizontal · t = "+f.time.toFixed(2)
+}
+function modePhase(f){const grid=model.grid,k=inspectK,eta=Math.PI*etaM/P,E=-D*k*k*eta+c*k,angle=-E*f.time,cx=130,cy=116,R=78,ex=cx+R*Math.cos(angle),ey=cy-R*Math.sin(angle);let z='<title>Unitary phase rotates a complex coefficient without changing its magnitude</title><circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="'+C.bg+'" stroke="#405770"/><line x1="26" y1="'+cy+'" x2="237" y2="'+cy+'" stroke="#64819b" stroke-dasharray="4 4"/><line x1="'+cx+'" y1="23" x2="'+cx+'" y2="210" stroke="#64819b" stroke-dasharray="4 4"/><text x="237" y="'+(cy+4)+'" fill="'+C.muted+'" font-size="12">Re</text><text x="'+(cx+4)+'" y="22" fill="'+C.muted+'" font-size="12">Im</text><line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+R)+'" y2="'+cy+'" stroke="'+C.blue+'" stroke-width="2" stroke-dasharray="5 3"/><line x1="'+cx+'" y1="'+cy+'" x2="'+ex+'" y2="'+ey+'" stroke="'+C.gold+'" stroke-width="3.3"/><circle cx="'+ex+'" cy="'+ey+'" r="5" fill="'+C.gold+'"/><text x="130" y="236" text-anchor="middle" fill="'+C.muted+'" font-size="12">Relative phase e^(−iEt)</text>';$("phaseCircle").innerHTML=z;
+ const midx=(etaM+Np)%Np,prob=mag2(grid.spec[midx])/(grid.normG/grid.dp);$("etaRead").textContent=String(etaM);$("phaseRead").textContent="k = "+k+", m = "+etaM+"; η = "+eta.toFixed(4)+", E = "+E.toFixed(4)+", phase −Et = "+angle.toFixed(3)+" rad. Auxiliary spectral weight "+pct(prob)+" (unchanged).";
+ const mmax=Math.min(24,Np/2-1),ms=Array.from({length:2*mmax+1},(_,i)=>i-mmax),values=ms.map(m=>mag2(grid.spec[(m+Np)%Np])/(grid.normG/grid.dp));bars("spectrum",[{values,color:C.blue}],{prob:true,labels:ms.map(String),select:etaM+mmax,axis:"Auxiliary Fourier mode m (low frequencies)"});$("spectralBadge").textContent="Δη = "+(Math.PI/P).toFixed(3);
+}
+function studyPlot(){if(!studyRows){const {ctx,w,h}=surface("errorPlot");label(ctx,"Run the finite-register error study",w/2,h/2,C.muted,"center",13);$("errorStudyRead").textContent="Run the study to calculate both error curves. Try reducing P or Nₚ to explore wrap-around and Fourier truncation.";return}
+ const lg=v=>Math.log10(Math.max(1e-15,v)),a=studyRows.map(v=>[v.t,lg(v.errS)]),b=studyRows.map(v=>[v.t,lg(v.errW)]),mn=Math.min(...a.map(q=>q[1]),...b.map(q=>q[1])),mx=Math.max(...a.map(q=>q[1]),...b.map(q=>q[1]));linePlot("errorPlot",[{data:a,color:C.blue,points:true},{data:b,color:C.green,points:true}],{xmin:0,xmax:T,ymin:Math.min(mn-.2,mx-1),ymax:mx+.2,current:currentTime(),axis:"Time t · log₁₀ relative L² error",yfmt:v=>Math.pow(10,v).toExponential(0)});
+ const last=studyRows.at(-1);$("errorStudyRead").textContent="At t = "+T+": slice relative error "+formatErr(last.errS)+", window relative error "+formatErr(last.errW)+". Errors use the full spatial Fourier norm, including numerical imaginary residuals."
+}
+function analyse(){stop();const version=++studyVersion;$("analyse").disabled=true;$("analyse").textContent="Computing…";setTimeout(()=>{if(version!==studyVersion)return;const m=model,idx=probeIndex();studyRows=Array.from({length:31},(_,j)=>{const t=T*j/30,f=computeFrame(m.grid,m.coeff,D,c,t),r=recover(m.grid,m.coeff,D,t,f,idx);return{t,errS:r.errS,errW:r.errW}});$("analyse").disabled=false;$("analyse").textContent="Run error study";render()},20)}
+function render(){
+ const f=currentFrame(),grid=model.grid,m=model,rec=recover(grid,m.coeff,D,f.time,f,probeIndex()),ratio=f.physical/m.norm0,liftRatio=f.total/(m.norm0*grid.normG),idealPost=ratio/2,actualPost=f.positive/f.total,shift=D*m.kmax*m.kmax*f.time;
+ $("Dread").textContent=D.toFixed(2);$("cread").textContent=c.toFixed(1);$("equationBadge").textContent=Math.abs(c)<1e-12?"Diffusion":"Advection–diffusion";$("timeRead").textContent=f.time.toFixed(3);$("gridRead").textContent="Δp = "+grid.dp.toFixed(4)+" · Nₚ = "+Np;$("physNorm").textContent=ratio.toFixed(6);$("liftNorm").textContent=liftRatio.toFixed(8);$("errRead").textContent=formatErr(rec.errS);$("errRead").className=rec.errS<.01?"green":"gold";$("seek").max=frames;$("seek").value=stage;$("stepNum").textContent="t = "+f.time.toFixed(2)+" / "+T;$("prev").disabled=stage===0;$("next").disabled=stage===frames;
+ const ini=xx.map(x=>[x,evaluateField(m.coeff,D,c,0,x)]),exact=xx.map(x=>[x,evaluateField(m.coeff,D,c,f.time,x)]),slice=xx.map(x=>[x,evaluateField(m.coeff,D,c,f.time,x,rec.slice)]),win=xx.map(x=>[x,evaluateField(m.coeff,D,c,f.time,x,rec.win)]);
+ const yy=[...ini,...exact,...slice,...win].map(v=>v[1]),min=Math.min(0,...yy),max=Math.max(.01,...yy),pad=.06*Math.max(.1,max-min);
+ linePlot("physicalPlot",[{data:ini,color:C.muted},{data:exact,color:C.gold},{data:win,color:C.green},{data:slice,color:C.blue}],{xmin:0,xmax:2*Math.PI,ymin:min-pad,ymax:max+pad,axis:"Position x on the ring",xfmt:x=>["0","π/2","π","3π/2","2π"][Math.round(2*x/Math.PI)]??x.toFixed(2)});
+ $("probeRead").textContent=rec.p.toFixed(3);$("decayRead").textContent="Mass ∫u dx = "+(2*Math.PI*(m.coeff.find(q=>q.k===0)?.a||0)).toFixed(4);$("windowRead").textContent="Discrete window 0 ≤ p ≤ "+rec.pR.toFixed(3)+". Both recoveries use only the finite Fourier-evolved lifted field.";
+ $("recoveryRead").innerHTML="<strong>Slice error "+formatErr(rec.errS)+" · window error "+formatErr(rec.errW)+"</strong><p>Absolute L² errors: "+formatErr(rec.absS)+" and "+formatErr(rec.absW)+". Larger p* amplifies small discretization errors by e^p*.</p>";
+ fieldHeat(f);const headroom=P-(probeP+shift);$("wrapWarning").className="callout "+(headroom<=0?"danger":headroom<4?"warn":"ok");$("wrapWarning").textContent="Fastest active mode shifts by "+shift.toFixed(2)+". Margin P − (p* + Dkmax²t) = "+headroom.toFixed(2)+". "+(headroom<=0?"The selected extraction can be contaminated by auxiliary periodic wrap-around.":"A large positive margin helps suppress periodic wrap-around.")+" Norm preservation alone does not guarantee accurate recovery.";
+ const k=inspectK,gk=f.g[k],sk=D*k*k*f.time;const g0=grid.ps.map(p=>[p,Math.exp(-Math.abs(p))]),ideal=grid.ps.map(p=>[p,Math.exp(-Math.abs(p+sk))]),actual=grid.ps.map((p,i)=>[p,gk[i][0]]);
+ linePlot("auxPlot",[{data:g0,color:C.muted},{data:ideal,color:C.gold},{data:actual,color:C.blue}],{xmin:-P,xmax:P,ymin:Math.min(-.025,...actual.map(v=>v[1])),ymax:1.05,current:probeP,axis:"Auxiliary coordinate p",xfmt:v=>v.toFixed(1)});
+ $("auxExplain").textContent="k = "+k+" · speed toward negative p = Dk² = "+(D*k*k).toFixed(3)+". Advection separately multiplies the positive spatial mode by exp(−ickt). The plot removes this spatial phase and shows the auxiliary envelope.";
+ $("auxRead").textContent="At selected p*: numerical g = "+gk[probeIndex()][0].toFixed(7)+", infinite-line value "+Math.exp(-Math.abs(probeP+sk)).toExponential(4)+". Fourier-discretised norm ratio "+(grid.dp*norm(gk)/grid.normG).toFixed(10)+".";
+ modePhase(f);
+ const nt=Array.from({length:81},(_,i)=>i*T/80),ph=nt.map(t=>[t,physicalNorm2(m.coeff,D,t)/m.norm0]);linePlot("normPlot",[{data:ph,color:C.gold},{data:[[0,1],[T,1]],color:C.green},{data:ph.map(v=>[v[0],v[1]/2]),color:C.blue}],{xmin:0,xmax:T,ymin:0,ymax:1.05,current:f.time,axis:"Time t"});
+ $("postRead").innerHTML="<strong>Actual P(p ≥ 0) = "+pct(actualPost)+"</strong><p>Ideal infinite-domain value "+pct(idealPost)+" · lifted norm drift "+Math.abs(liftRatio-1).toExponential(2)+". In the ideal infinite domain, success decreases with the physical norm; finite-grid wrap-around may change the actual probability.</p>";
+ pipeRender();studyPlot();
+}
+$("pipeline").addEventListener("click",e=>{const b=e.target.closest("[data-stage]");if(b){pipeStage=Number(b.dataset.stage);pipeRender()}});
+for(const id of ["profile","modeK","T","P","Np"])$(id).addEventListener("change",rebuild);
+for(const [id,out] of [["D","Dread"],["c","cread"]]){$(id).addEventListener("input",()=>{$(out).textContent=Number($(id).value).toFixed(2)});$(id).addEventListener("change",rebuild)}
+$("probe").addEventListener("input",()=>setProbe(Number($("probe").value)));$("inspectK").addEventListener("change",()=>{inspectK=Number($("inspectK").value);render()});$("etaIndex").addEventListener("input",()=>{etaM=Number($("etaIndex").value);modePhase(currentFrame())});$("zoom").addEventListener("change",()=>{zoom=$("zoom").value;fieldHeat(currentFrame())});$("analyse").addEventListener("click",analyse);
+$("default").addEventListener("click",()=>{for(const [id,v] of Object.entries({profile:"bump",modeK:1,D:.25,c:0,T:4,P:20,Np:512,zoom:"full"}))$(id).value=v;pipeStage=0;probeP=1;inspectK=1;etaM=2;rebuild()});
+bindPlot("spectrum","specTip",i=>{etaM=i-Math.min(24,Np/2-1);$("etaIndex").value=etaM;modePhase(currentFrame())},i=>{const m=i-Math.min(24,Np/2-1);return "m = "+m+" · η = "+(Math.PI*m/P).toFixed(4)+" · E = "+(-D*inspectK**2*Math.PI*m/P+c*inspectK).toFixed(4)});
+function heatPoint(e){const q=plotInfo.liftHeat,r=$("liftHeat").getBoundingClientRect(),i=Math.floor((e.clientX-r.left-q.L)/q.W*q.cols),j=Math.floor((e.clientY-r.top-q.T)/q.H*q.rows);return i>=0&&i<q.cols&&j>=0&&j<q.rows?{i,j,row:q.values[j]}:null}
+$("liftHeat").addEventListener("pointermove",e=>{const p=heatPoint(e);if(p)$("heatTip").textContent="x = "+((p.i+.5)*2*Math.PI/96).toFixed(3)+" · p = "+model.grid.ps[p.row.idx].toFixed(3)+" · v = "+p.row.row[p.i].toFixed(5)});$("liftHeat").addEventListener("click",e=>{const p=heatPoint(e);if(p&&p.row.idx>=Np/2)setProbe(p.row.idx-Np/2)});
+bindSteps();
+for(const [id,v] of Object.entries({profile:"bump",modeK:1,D:.25,c:0,T:4,P:20,Np:512,zoom:"full"}))$(id).value=v;rebuild();
+</script></body></html>
