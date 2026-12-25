@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shor’s Algorithm — Factoring 15</title><style>
+:root{color-scheme:dark;--bg:#0a1120;--panel:#111d30;--panel2:#15243a;--line:#2c405b;--text:#edf4ff;--muted:#9eafc6;--blue:#65c7f7;--gold:#ffcf70;--pink:#fb8da5;--green:#72e3bc;--purple:#ba9dff;--shadow:0 10px 32px #0002}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0,#163352 0,transparent 45%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.5}
+main{max-width:1450px;margin:auto;padding:28px clamp(14px,3vw,36px) 40px}h1{font-size:clamp(32px,4.4vw,55px);line-height:1.06;margin:0 0 10px;letter-spacing:-.045em;font-weight:760}header{margin-bottom:22px}header p{max-width:850px;margin:0;color:var(--muted);font-size:16px}h2{font-size:20px;line-height:1.3;margin:0;font-weight:650;letter-spacing:-.02em}h3{font-size:15px;margin:0 0 7px}p{margin:8px 0}small,.muted{color:var(--muted);font-size:13px}.math{font-family:Georgia,"Times New Roman",serif;font-size:1.09em}.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums}
+.panel{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:15px;padding:19px;box-shadow:var(--shadow);min-width:0}.panel-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px}.two{display:grid;grid-template-columns:minmax(0,1.43fr) minmax(310px,1fr);gap:16px;margin-top:16px}.equal{grid-template-columns:repeat(2,minmax(0,1fr))}.rows{display:grid;gap:16px}.controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.controls label{font-size:13px;color:var(--muted)}button,select,input[type=number]{font:inherit;color:var(--text);background:#17283e;border:1px solid #3b506a;border-radius:8px;min-height:37px;padding:7px 11px;cursor:pointer}button:hover:not(:disabled),select:hover{border-color:var(--blue);background:#203953}button:disabled{opacity:.42;cursor:not-allowed}button.primary{background:var(--blue);color:#082036;border-color:var(--blue);font-weight:700}button.primary:hover{background:#a4e4ff}button.selected{background:#453a29;border-color:var(--gold);color:var(--gold)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}input[type=range]{accent-color:var(--blue);width:100%;margin:8px 0}input[type=checkbox]{accent-color:var(--gold)}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}.stat{padding:11px 13px;background:#0c1728aa;border-radius:10px;border:1px solid #283d58;min-width:0}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:clamp(20px,3vw,31px);letter-spacing:-.04em;font-variant-numeric:tabular-nums;white-space:nowrap}.stat small{display:block}.gold{color:var(--gold)}.blue{color:var(--blue)}.green{color:var(--green)}.purple{color:var(--purple)}.pink{color:var(--pink)}.pill{font-size:12px;font-weight:650;border:1px solid #365572;padding:4px 8px;border-radius:100px;color:var(--blue);background:#122941}.circuit-frame{background:#0a1424;border:1px solid #253952;border-radius:10px;overflow-x:auto;padding:8px 0}.circuit-frame svg{min-width:740px}svg{display:block;width:100%;height:auto}.stepinfo{min-height:110px;padding:13px 0 0}.stepinfo strong{color:var(--blue)}.stepinfo p{font-size:14px}.seek{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.key{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:12px;align-items:center;margin:8px 0}.swatch{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:baseline}.marked-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:5px;max-height:210px;overflow:auto;padding:3px 2px}.marked-grid button{font-family:ui-monospace,monospace;font-size:12px;padding:6px 3px;min-height:32px}.marked-grid button[aria-pressed=true]{color:var(--gold);border-color:var(--gold);background:#493b2b}.marked-grid[hidden]{display:none}.field{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:9px 0}.field select{min-width:80px}.divider{height:1px;background:var(--line);margin:13px 0}.plot{position:relative;background:#0a1424;border:1px solid #253952;border-radius:10px;padding:6px;min-width:0}.plot canvas{display:block;width:100%;height:245px}.plot.large canvas{height:292px}.tooltip{min-height:22px;font-size:13px;color:var(--muted);padding:2px 4px;font-variant-numeric:tabular-nums}.formula{background:#0c1729;border-left:3px solid var(--blue);padding:10px 13px;border-radius:2px 7px 7px 2px;margin:10px 0;overflow-wrap:anywhere}.formula .math{display:block;font-size:18px}.notes{font-size:14px;color:#c7d5e7}.notes .math{color:var(--text)}.readout{margin-top:10px;border:1px solid #334963;border-radius:9px;padding:9px 12px;background:#0b1728;font-size:14px;min-height:42px}.geometry-grid{display:grid;grid-template-columns:1fr;gap:8px}.geometry{max-width:520px;margin:auto;width:100%}.subtle{font-size:12px;color:var(--muted)}.callout{border-left:3px solid var(--gold);padding:8px 12px;background:#302a2066;border-radius:3px;margin-top:12px;font-size:13px}.footer{margin-top:18px;font-size:12px;color:var(--muted)}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.nowrap{white-space:nowrap}.probbar{height:7px;background:#293e56;border-radius:10px;overflow:hidden;margin-top:7px}.probbar div{height:100%;background:var(--gold);transition:width .24s}
+@media(max-width:950px){.two,.equal{grid-template-columns:1fr}.geometry-grid{grid-template-columns:minmax(0,1fr) minmax(0,.9fr);align-items:center}.geometry{max-width:420px}}@media(max-width:620px){main{padding:15px 10px 28px}.panel{padding:13px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.geometry-grid{grid-template-columns:1fr}.plot canvas,.plot.large canvas{height:240px}.controls{gap:6px}button,select{font-size:13px}.stepinfo{min-height:0}.marked-grid button{min-height:37px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.circuit-frame svg{min-width:730px}
+select{max-width:100%}.description{font-size:14px;color:#c7d5e7}
+.phase-label{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:9px 0}
+.table-wrap{overflow:auto;max-height:330px;border-radius:8px;border:1px solid var(--line)}table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}th,td{text-align:left;padding:7px 11px;border-bottom:1px solid #29405a}th{color:var(--muted);background:#0b1829;position:sticky;top:0;z-index:1}tr.active{color:var(--gold);background:#3c3226}td button{padding:4px 8px;min-height:28px}td:last-child,th:last-child{text-align:right}.result{padding:13px;border-radius:9px;border:1px solid #39516c;background:#0b1728;margin:12px 0;color:var(--muted)}.result.good{color:var(--green);border-color:#35795f;background:#143327}.result.bad{color:var(--gold);border-color:#7c6338;background:#32291e}.result strong{font-size:23px;display:block}.result p{margin:4px 0;font-size:13px;color:var(--text)}.smallplot canvas{height:220px}.phaseplot canvas{height:270px}input[type=number]{width:94px;max-width:100%}.panel[hidden],.result[hidden],.callout[hidden]{display:none!important}.grouping{display:flex;gap:9px;flex-wrap:wrap}.group-chip{border:1px solid #3b506a;border-radius:6px;padding:5px 8px;background:#0d1828;font-family:ui-monospace,monospace;font-size:12px;color:var(--muted)}.group-chip.chosen{border-color:var(--gold);color:var(--gold);background:#443526}.phase-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}.phase-meta .stat strong{font-size:19px}.phasor{width:100%;max-width:470px;margin:auto}.compact .panel-head{margin-bottom:8px}.inline-note{font-size:12px;color:var(--muted)}.blue-link{color:var(--blue)}.progressline{font-variant-numeric:tabular-nums}.nowrap{white-space:nowrap}
+@media(max-width:620px){.phaseplot canvas,.smallplot canvas{height:230px}th,td{padding:6px 8px}.phase-meta{grid-template-columns:1fr 1fr}}
+</style></head><body><main>
+<header><h1>Shor’s Algorithm</h1><p>Factor 15 through quantum period finding: turn the repeating modular function into a frequency spectrum, recover its period using continued fractions, and extract the factors by taking greatest common divisors.</p></header>
+
+<section class="panel">
+<div class="panel-head"><h2>Quantum order-finding circuit</h2><span class="pill" id="circuitStatus">Initialize</span></div>
+<div class="controls" style="margin-bottom:12px">
+<label for="N">Integer N</label><select id="N"><option>15</option><option>21</option><option>33</option><option>35</option></select>
+<label for="base">Base a</label><select id="base"></select>
+<label for="t">Input qubits t</label><select id="t"></select>
+<label for="measureMode">Output register</label><select id="measureMode"><option value="yes">Measure y</option><option value="no">Skip measurement</option></select>
+</div>
+<div id="earlyGcd" class="result good" hidden></div>
+<div class="circuit-frame"><svg id="circuit" viewBox="0 0 900 180" role="img" aria-label="Two-register quantum circuit with Hadamards, reversible modular exponentiation, optional output measurement, inverse QFT and input measurement"></svg></div>
+<div class="stepinfo" aria-live="polite"><div class="row"><strong id="stageTitle">Prepare registers</strong><span class="muted" id="stageIndex"></span></div><p id="stageDesc"></p><div class="math" id="stageFormula"></div></div>
+<div class="controls"><button id="prev">← Previous</button><button id="play" class="primary">▶ Play</button><button id="next">Next →</button><button id="reset">Reset circuit</button><button id="example">Worked 15 = 3 × 5 example</button><label for="speed">Speed</label><select id="speed"><option value="2200">0.7×</option><option value="1450" selected>1×</option><option value="800">1.8×</option></select></div>
+<div class="seek"><input id="seek" type="range" min="0" max="6" value="0" aria-label="Step through the algorithm"><span class="muted mono" id="stepNumber"></span></div>
+<div class="metrics">
+<div class="stat"><span>Search integer</span><strong id="Nread">15</strong><small id="aRead">Base a = 2</small></div>
+<div class="stat"><span>Input register dimension</span><strong class="blue" id="Qread">256</strong><small id="qubitsRead">8 input qubits</small></div>
+<div class="stat"><span>True order (for teaching)</span><strong class="gold" id="rRead">4</strong><small id="orderRead">Least r with aʳ ≡ 1 mod N</small></div>
+<div class="stat"><span>One-run factoring success</span><strong class="green" id="rateRead">50%</strong><small id="rateNote">Ideal spectrum + tested convergents</small></div>
+</div>
+</section>
+
+<div class="two">
+<section class="panel">
+<div class="panel-head"><h2>Modular exponentiation</h2><span class="math blue" id="functionRead">f(x) = 2ˣ mod 15</span></div>
+<div class="key"><span><i class="swatch" style="background:var(--blue)"></i>f(x)</span><span><i class="swatch" style="background:var(--gold)"></i>Selected output residue</span></div>
+<div class="plot smallplot"><canvas id="periodPlot" role="img" aria-label="Modular powers plotted as a periodic sequence"></canvas><div class="tooltip mono" id="periodTip">Point at a dot to inspect a power.</div></div>
+<div class="row" style="margin-top:8px"><span class="muted">Starting exponent</span><span class="mono muted" id="offsetRead">0</span></div><input type="range" id="offset" min="0" max="208" value="0" aria-label="Scroll through exponents">
+<div class="grouping" id="cycle"></div>
+<div class="formula"><span class="math">U<sub>f</sub>|x⟩|z⟩ = |x⟩|z ⊕ f(x)⟩</span><span class="subtle">Conceptual reversible modular exponentiation. In this diagram the output starts at |0⟩, so the oracle produces |f(x)⟩. An implementation using controlled modular multiplication instead starts at |1⟩.</span></div>
+</section>
+<section class="panel">
+<div class="panel-head"><h2>Output register &amp; periodic state</h2><span class="pill" id="residueBadge">Not yet measured</span></div>
+<div class="controls"><button id="sampleY">Measure output y</button><label for="residue">Inspect residue</label><select id="residue"></select></div>
+<p class="description" id="residueExplanation"></p>
+<div class="formula"><span class="math" id="periodicState"></span><span class="subtle" id="supportRead"></span></div>
+<div class="phase-label"><h3 style="margin:0">Input probability before inverse QFT</h3><span id="inputCaption" class="muted"></span></div><div class="plot"><canvas id="inputState" style="height:155px" role="img" aria-label="Input register probabilities before the inverse QFT, showing the periodic comb after output measurement"></canvas></div><p class="subtle" id="inputNote"></p><div class="table-wrap" style="max-height:220px"><table><thead><tr><th>Output y</th><th>First exponent x₀</th><th>Terms L</th><th>Probability</th></tr></thead><tbody id="residueRows"></tbody></table></div>
+<p class="subtle">Measuring the output is pedagogically useful but optional: ignoring it gives the same unconditional input distribution as averaging over its possible outcomes.</p>
+</section>
+</div>
+
+<div class="two">
+<section class="panel">
+<div class="panel-head"><h2>Input register: inverse QFT</h2><span class="pill" id="spectrumBadge">Spectrum preview</span></div>
+<div class="key"><span><i class="swatch" style="background:var(--blue)"></i>Exact probability</span><span><i class="swatch" style="background:var(--gold)"></i>Selected outcome</span><span><i class="swatch" style="background:var(--green)"></i>Observed frequencies</span></div>
+<div class="plot phaseplot"><canvas id="spectrum" role="img" aria-label="Input-register phase measurement probabilities after the inverse quantum Fourier transform"></canvas><div class="tooltip mono" id="spectrumTip">Click a peak to inspect a possible measurement.</div></div>
+<div class="controls" style="margin-top:10px"><button class="primary" id="sampleC">Measure input c</button><button id="shot100">Run 100 shots</button><button id="shot1000">Run 1,000 shots</button><button id="clearShots">Clear</button><label for="chosenC">Inspect exact c</label><input id="chosenC" type="number" min="0" max="255" step="1" value="64"></div>
+<div class="readout" id="shotRead" aria-live="polite">Select a peak or draw a random measurement.</div>
+<div class="formula"><span class="math">F<sub>Q</sub><sup>†</sup>|x⟩ = (1/√Q) ∑<sub>c=0</sub><sup>Q−1</sup> e<sup>−2πixc/Q</sup>|c⟩</span><span id="peakRead" class="subtle"></span></div>
+</section>
+<section class="panel">
+<div class="panel-head"><h2>Interference in the complex plane</h2><span class="muted mono" id="phasorLabel"></span></div>
+<svg id="phasor" class="phasor" viewBox="0 0 390 320" role="img" aria-label="Normalized phasor sum showing constructive or destructive Fourier interference"></svg>
+<div class="controls"><button id="toggleTerms">Show individual terms</button><label for="phasorC">Frequency c</label><input id="phasorC" type="number" min="0" max="255" step="1" value="64"></div>
+<div class="formula"><span class="math">A<sub>y</sub>(c) = (QL)<sup>−1/2</sup> ∑<sub>j=0</sub><sup>L−1</sup> e<sup>−2πic(x₀+jr)/Q</sup></span><span class="subtle" id="phasorExplain"></span></div>
+<div class="phase-meta"><div class="stat"><span>Complex amplitude Aᵧ(c)</span><strong class="mono blue" id="complexRead"></strong></div><div class="stat"><span>Conditional |Aᵧ(c)|²</span><strong class="gold" id="complexP"></strong></div></div>
+</section>
+</div>
+
+<div class="two equal">
+<section class="panel">
+<div class="panel-head"><h2>Most likely measurement outcomes</h2><span class="muted" id="topRead"></span></div>
+<div class="table-wrap"><table><thead><tr><th>c</th><th>c/Q</th><th>Probability</th><th>Recoverable?</th><th>Inspect</th></tr></thead><tbody id="peaks"></tbody></table></div>
+<p class="subtle">Peaks occur near c ≈ sQ/r. When r divides Q, they are exact and equally spaced. For other r, the spectrum develops nearby side lobes.</p>
+</section>
+
+<section class="panel">
+<div class="panel-head"><h2>Classical post-processing</h2><span class="pill" id="postBadge">Inspect candidate</span></div>
+<div class="formula"><span class="math" id="fractionRead"></span><span class="subtle" id="cfRead"></span></div>
+<div class="table-wrap" style="max-height:210px"><table><thead><tr><th>Convergent</th><th>Denominator q</th><th>aᵠ mod N</th><th>Test</th></tr></thead><tbody id="cfRows"></tbody></table></div>
+<div id="factorRead" class="result"></div>
+<p class="subtle">The recovery tests candidate denominators using modular exponentiation. A denominator passing the test is reduced to the least order by trial division of this small candidate. The displayed “true order” and period plot are teaching aids, not inputs to the recovery.</p>
+</section>
+</div>
+
+<section class="panel" style="margin-top:16px">
+<div class="panel-head"><h2>From order finding to factoring</h2></div>
+<div class="two equal" style="margin-top:0">
+<div class="notes"><h3>1. Obtain the period</h3>
+<p>For a coprime to N, the least positive r satisfying aʳ ≡ 1 (mod N) is the order. The Hadamard and modular exponentiation blocks create an entangled superposition of x and f(x). The inverse quantum Fourier transform concentrates input measurement probabilities near c/Q ≈ s/r.</p>
+<div class="formula"><span class="math">|ψ⟩ = 1/√Q ∑<sub>x=0</sub><sup>Q−1</sup> |x⟩|aˣ mod N⟩</span></div>
+<p>Continued fractions can recover s/r from a sufficiently precise approximation. If gcd(s,r) &gt; 1, its reduced denominator can be smaller than r; another quantum run may be needed.</p></div>
+<div class="notes"><h3>2. Turn the period into factors</h3>
+<p>If r is even and a<sup>r/2</sup> ≠ −1 (mod N), the factorization of aʳ − 1 yields a nontrivial square root of 1 modulo N.</p>
+<div class="formula"><span class="math">(a<sup>r/2</sup> − 1)(a<sup>r/2</sup> + 1) ≡ 0 (mod N)</span><span class="math">p = gcd(a<sup>r/2</sup> − 1,N), &nbsp; q = gcd(a<sup>r/2</sup> + 1,N)</span></div>
+<p>For N = 15, a = 2, the period is 4. An outcome c = 64 with Q = 256 gives c/Q = 1/4. Hence gcd(2² − 1,15) = 3 and gcd(2² + 1,15) = 5. Outcomes 0 and 128 do not individually identify the order by the strict continued-fraction test used here.</p></div>
+</div>
+<div class="callout">This is an exact, small-register ideal simulation of the Fourier sampling distribution (using an FFT), not a hardware gate-count benchmark. The quantum modular exponentiation and inverse QFT are shown as logical circuit blocks; no factors are hard-coded in the recovery.</div>
+</section>
+<div class="footer">Offline simulation • Complex amplitudes and exact finite-register Fourier probabilities • Configurable composite integers, bases and precision • No external libraries required.</div>
+</main><script>
+"use strict";
+const $=id=>document.getElementById(id), C={gold:"#ffcf70",blue:"#65c7f7",pink:"#fb8da5",green:"#72e3bc",purple:"#ba9dff",muted:"#9eafc6",text:"#edf4ff",line:"#2c405b",bg:"#0a1424"};
+let N=15,a=2,t=8,Q=256,nOut=4,r=4,step=0,mode="yes",groups=[],cycle=[],selectedY=1,yCommitted=false,yOrigin="preview",selectedC=64,cMeasured=false,dist=[],marginal=[],recoveries=[],shots=[],lastShot=null,playing=false,timer=null,showTerms=false,valid=true,common=1,plotInfo={};
+const pct=x=>(100*x).toFixed(2).replace(/\.00$/,"")+"%";
+const fnum=x=>Math.abs(x)<1e-10?"0.000":x.toFixed(3);
+const bin=(x,n)=>x.toString(2).padStart(n,"0");
+function gcd(x,y){x=Math.abs(x);y=Math.abs(y);while(y){const z=x%y;x=y;y=z}return x}
+function modPow(b,e,m){let v=1;b%=m;while(e>0){if(e%2)v=v*b%m;b=b*b%m;e=Math.floor(e/2)}return v}
+function getOrder(b,m){if(gcd(b,m)!==1)return null;let x=b%m,k=1;while(x!==1&&k<m){x=x*b%m;k++}return x===1?k:null}
+function cf(c,q){const terms=[],conv=[];let A=c,B=q,p0=0,p1=1,q0=1,q1=0;while(B!==0){const d=Math.floor(A/B);terms.push(d);const p=d*p1+p0,v=d*q1+q0;conv.push({p,q:v});[A,B]=[B,A%B];[p0,p1]=[p1,p];[q0,q1]=[q1,v]}return {terms,conv}}
+function recover(c,Q,N,a){
+ const {terms,conv}=cf(c,Q),rows=[];let candidate=null;
+ for(const z of conv){if(z.q>=N){rows.push({...z,power:null,pass:false});break}const power=modPow(a,z.q,N),pass=power===1;rows.push({...z,power,pass});if(pass){candidate=z.q;break}}
+ if(candidate===null)return{terms,rows,status:"denom",message:"No convergent denominator below N passed the order test. Measure again."};
+ // Reduce the verified small candidate to its least divisor that passes the modular test.
+ let order=candidate;for(let d=1;d<=candidate;d++)if(candidate%d===0&&modPow(a,d,N)===1){order=d;break}
+ if(order%2)return{terms,rows,candidate,order,status:"odd",message:"The recovered order is odd, so this base does not yield the square-root factorization. Choose another base."};
+ const b=modPow(a,order/2,N),p=gcd(b-1,N),q=gcd(b+1,N);
+ if(b===N-1||b===1||p===1||q===1||p===N||q===N)return{terms,rows,candidate,order,b,p,q,status:"trivial",message:"The recovered order gives a trivial gcd. Choose another base."};
+ return{terms,rows,candidate,order,b,p,q,status:"success",message:"Both gcds are nontrivial."};
+}
+function fft(re,im){
+ const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}
+ for(let len=2;len<=n;len*=2){const ang=-2*Math.PI/len,wr0=Math.cos(ang),wi0=Math.sin(ang);for(let start=0;start<n;start+=len){let wr=1,wi=0;for(let j=0;j<len/2;j++){const u=start+j,v=u+len/2,x=re[v]*wr-im[v]*wi,y=re[v]*wi+im[v]*wr;re[v]=re[u]-x;im[v]=im[u]-y;re[u]+=x;im[u]+=y;const wrNext=wr*wr0-wi*wi0;wi=wr*wi0+wi*wr0;wr=wrNext}}}
+ const scale=1/Math.sqrt(n);for(let i=0;i<n;i++){re[i]*=scale;im[i]*=scale}return{re,im};
+}
+function computeGroups(N,a,Q){
+ const map=new Map();let v=1;for(let x=0;x<Q;x++){if(!map.has(v))map.set(v,[]);map.get(v).push(x);v=v*a%N}
+ const m=new Float64Array(Q),gs=[];
+ for(const [y,xs] of map){const re=new Float64Array(Q),im=new Float64Array(Q),L=xs.length;for(const x of xs)re[x]=1/Math.sqrt(L);fft(re,im);const prob=Float64Array.from(re,(v,c)=>v*v+im[c]*im[c]);for(let c=0;c<Q;c++)m[c]+=prob[c]*L/Q;gs.push({y,xs,re,im,prob,L,x0:xs[0]})}
+ return {gs,m};
+}
+function currentGroup(){return groups.find(g=>g.y===selectedY)||groups[0]}
+function distribution(){return mode==="yes"?currentGroup().prob:marginal}
+function resetShots(){shots=Array(Q).fill(0);lastShot=null}
+function sampleIndex(p){let sum=0;for(const v of p)sum+=v;let u=Math.random()*sum;for(let i=0;i<p.length;i++){u-=p[i];if(u<0)return i}return p.length-1}
+function drawY(){return groups[sampleIndex(groups.map(g=>g.L/Q))].y}
+function chooseY(y,commit=true,origin="postselected"){selectedY=Number(y);if(mode==="yes"){yCommitted=commit;yOrigin=commit?origin:"preview";resetShots();cMeasured=false;dist=distribution();if(step>=5)step=4}render()}
+function stop(){playing=false;if(timer!==null)clearTimeout(timer);timer=null;$("play").textContent="▶ Play"}
+function play(){if(!valid)return;if(playing){stop();return}if(step===6)resetState();playing=true;$("play").textContent="❚❚ Pause";timer=setTimeout(tick,200)}
+function tick(){if(!playing)return;if(step>=6){stop();return}go(step+1);timer=setTimeout(tick,Number($("speed").value))}
+function ensureY(){if(mode==="yes"&&!yCommitted){selectedY=drawY();yCommitted=true;yOrigin="random";dist=distribution();resetShots()}}
+function takeC(){ensureY();selectedC=sampleIndex(distribution());cMeasured=true;resetShots();shots[selectedC]=1;lastShot=selectedC}
+function go(s){if(!valid)return;s=Math.min(6,Math.max(0,Math.round(s)));if(s>=3&&step<3)ensureY();if(s>=5&&step<5&&!cMeasured)takeC();step=s;render()}
+function resetState(){stop();step=0;yCommitted=false;yOrigin="preview";cMeasured=false;selectedY=groups[0]?.y??0;selectedC=valid?Math.round(Q/r):0;resetShots();if(valid)dist=distribution();render()}
+function syncBase(){const prior=a;$("base").innerHTML=Array.from({length:N-2},(_,i)=>{const b=i+2;return '<option value="'+b+'">'+b+(gcd(b,N)>1?" (gcd)":"")+'</option>'}).join("");a=prior>=2&&prior<N?prior:2;$("base").value=String(a)}
+function syncT(){let defaultT=2*Math.ceil(Math.log2(N));$("t").innerHTML=Array.from({length:9},(_,i)=>i+4).map(v=>'<option value="'+v+'">'+v+(v===defaultT?" (standard)":"")+'</option>').join("");$("t").value=t}
+function rebuild(){
+ stop();Q=2**t;nOut=Math.ceil(Math.log2(N));common=gcd(a,N);valid=common===1;step=0;selectedY=1;yCommitted=false;yOrigin="preview";cMeasured=false;cycle=[];groups=[];marginal=[];recoveries=[];dist=[];r=null;resetShots();
+ if(valid){r=getOrder(a,N);for(let i=0,v=1;i<r;i++,v=v*a%N)cycle.push(v);const g=computeGroups(N,a,Q);groups=g.gs;marginal=g.m;selectedY=groups[0].y;selectedC=Math.round(Q/r);dist=distribution();recoveries=Array.from({length:Q},(_,c)=>recover(c,Q,N,a))}
+ else selectedC=0;
+ $("offset").max=Math.max(0,Q-Math.min(40,Q));$("offset").value=0;$("chosenC").max=Q-1;$("phasorC").max=Q-1;
+ $("residue").innerHTML=groups.map(g=>'<option value="'+g.y+'">'+g.y+'</option>').join("");
+ render();
+}
+function stageParts(){
+ if(!valid)return ["Classical shortcut","The chosen base shares a nontrivial factor with N; order finding is unnecessary.","gcd("+a+", "+N+") = "+common];
+ const g=currentGroup();
+ return [
+ ["Initialize both registers","The input register starts in |0…0⟩ and the output register in |0…0⟩.","|0⟩ₜ |0⟩ₘ"],
+ ["Create a uniform superposition","Apply t Hadamards to prepare all "+Q+" exponents with equal positive amplitudes.","(1/√"+Q+") ∑ₓ |x⟩ |0⟩"],
+ ["Compute modular exponentiation","The reversible oracle correlates each exponent x with f(x) = "+a+"ˣ mod "+N+". The function is periodic.","(1/√"+Q+") ∑ₓ |x⟩ |"+a+"ˣ mod "+N+"⟩"],
+ mode==="yes"?["Measure the output register",(yOrigin==="postselected"?"Postselected y = ":"Measured y = ")+g.y+" selects "+g.L+" exponents that are congruent to "+g.x0+" modulo the period. The input is now a periodic superposition.","(1/√"+g.L+") ∑ⱼ |"+g.x0+" + jr⟩ |"+g.y+"⟩"]:["Keep both registers coherent","Skip output measurement. The inverse QFT acts on the input register only; the input marginal is the weighted average over output residues.","(1/√"+Q+") ∑ₓ |x⟩ |f(x)⟩"],
+ ["Inverse quantum Fourier transform","Interference concentrates probability near integer multiples of Q/r. Peak positions encode the period, even when r does not divide Q.","|ψ⟩ → (F_Q† ⊗ I)|ψ⟩"],
+ [cMeasured?"Measure the input register":"Inspect an input outcome",(cMeasured?"Measured outcome c = ":"Inspecting possible outcome c = ")+selectedC+" ("+bin(selectedC,t)+") gives a rational approximation c/Q = "+selectedC+"/"+Q+".","P(c) = "+pct(dist[selectedC])],
+ ["Recover order and factors","Test continued-fraction convergents of c/Q, then use modular arithmetic and greatest common divisors.","gcd(aʳᐟ² ± 1, N)"]
+ ][step];
+}
+function circuit(){
+ let z='<title>Shor order finding circuit</title>',y1=51,y2=119;
+ const wire=(y,col)=>'<line x1="106" y1="'+y+'" x2="868" y2="'+y+'" stroke="'+col+'" stroke-width="2"/>';
+ z+=wire(y1,C.blue)+wire(y2,C.purple);
+ z+='<g fill="'+C.muted+'" font-size="12"><text x="15" y="28">t = '+t+' qubits</text><text x="15" y="96">m = '+nOut+' qubits</text><text x="16" y="55" fill="'+C.text+'">|0…0⟩</text><text x="16" y="123" fill="'+C.text+'">|0…0⟩</text></g>';
+ function gate(x,y,w,h,l,active,col,sub){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="7" fill="'+(active?col:"#17283e")+'" stroke="'+col+'" stroke-width="'+(active?2.5:1.2)+'"/><text x="'+(x+w/2)+'" y="'+(y+h/2+(sub?-5:5))+'" text-anchor="middle" font-size="15" font-weight="650" fill="'+(active?C.bg:col)+'">'+l+'</text>'+(sub?'<text x="'+(x+w/2)+'" y="'+(y+h/2+12)+'" text-anchor="middle" font-size="11" fill="'+(active?C.bg:C.muted)+'">'+sub+'</text>':"")}
+ z+=gate(149,32,83,38,"H⊗ᵗ",step===1,C.blue,"")+gate(279,31,170,105,"U_f",step===2,C.gold,"modular exponentiation");
+ if(mode==="yes")z+=gate(485,101,84,36,"M_y",step===3,C.purple,"");else z+='<text x="529" y="142" text-anchor="middle" fill="'+C.muted+'" font-size="11">unmeasured</text>';
+ z+=gate(611,32,89,38,"QFT†",step===4,C.blue,"")+gate(754,32,65,38,"M_c",step===5,C.green,"");
+ z+='<g fill="'+C.muted+'" font-size="12" text-anchor="middle"><text x="188" y="164">Hadamards</text><text x="364" y="164">Periodic function</text><text x="525" y="164">Output '+(mode==="yes"?"measurement":"retained")+'</text><text x="655" y="164">Inverse QFT</text><text x="785" y="164">Measure c</text></g>';
+ $("circuit").innerHTML=z
+}
+function surface(id){const ca=$(id),rect=ca.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1),w=Math.max(200,rect.width),h=Math.max(130,rect.height);ca.width=Math.round(w*dpr);ca.height=Math.round(h*dpr);const ctx=ca.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);return{ca,ctx,w,h}}
+function label(ctx,s,x,y,col=C.muted,align="left",size=11){ctx.fillStyle=col;ctx.textAlign=align;ctx.textBaseline="middle";ctx.font=size+"px system-ui, sans-serif";ctx.fillText(s,x,y)}
+function line(ctx,x,y,X,Y,col=C.line,dash=[]){ctx.strokeStyle=col;ctx.lineWidth=1;ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.stroke();ctx.setLineDash([])}
+function blankPlot(id,msg){const {ctx,w,h}=surface(id);label(ctx,msg,w/2,h/2,C.muted,"center",13)}
+function periodPlot(){
+ if(!valid){blankPlot("periodPlot","Choose a coprime base to explore the period.");return}
+ const {ctx,w,h}=surface("periodPlot"),L=43,T=14,B=h-36,R=w-10,W=R-L,H=B-T,m=Math.min(40,Q),start=Number($("offset").value),x=j=>L+W*j/(m-1),y=v=>B-H*v/(N-1);
+ const skipY=Math.max(1,Math.ceil((N-1)/5));for(let v=0;v<N;v+=skipY){line(ctx,L,y(v),R,y(v),C.line,[3,4]);label(ctx,String(v),L-7,y(v),C.muted,"right")}
+ const every=Math.max(1,Math.ceil(m/Math.max(4,Math.floor(W/32))));
+ for(let j=0;j<m;j+=every)label(ctx,String(start+j),x(j),B+12,C.muted,"center");
+ let v=modPow(a,start,N),values=[];
+ for(let j=0;j<m;j++){values.push(v);v=v*a%N}
+ for(let j=0;j<m;j++){const col=values[j]===selectedY?C.gold:C.blue;line(ctx,x(j),B,x(j),y(values[j]),col+"44");ctx.fillStyle=col;ctx.beginPath();ctx.arc(x(j),y(values[j]),Math.max(2.4,Math.min(5,(W/m)*.30)),0,Math.PI*2);ctx.fill()}
+ label(ctx,"Exponent x",L+W/2,h-6,C.muted,"center");plotInfo.period={L,R,m,start,values};
+ $("offsetRead").textContent=start+"–"+(start+m-1);
+}
+
+function inputState(){
+ if(!valid){blankPlot("inputState","No quantum preparation required.");$("inputCaption").textContent="";$("inputNote").textContent="";return}
+ const g=currentGroup(),{ctx,w,h}=surface("inputState"),L=47,R=w-9,T=15,B=h-30,W=R-L,H=B-T,m=Math.min(40,Q),start=Number($("offset").value);
+ const conditional=step>=3&&mode==="yes", max=step===0?1:conditional?1/g.L:1/Q;
+ const p=x=>step===0?(x===0?1:0):conditional?(modPow(a,x,N)===selectedY?1/g.L:0):1/Q;
+ const bw=W/m,y=v=>B-H*v/max;
+ for(let j=0;j<=2;j++){const v=max*j/2;line(ctx,L,y(v),R,y(v),C.line,[3,4]);label(ctx,(100*v).toFixed(v<.01?2:1)+"%",L-5,y(v),C.muted,"right")}
+ for(let j=0;j<m;j++){const v=p(start+j);ctx.fillStyle=conditional?C.gold:C.blue;if(v>0)ctx.fillRect(L+j*bw+bw*.14,y(v),Math.max(1,bw*.72),B-y(v));}
+ const skip=Math.max(1,Math.ceil(m/Math.max(4,Math.floor(W/30))));
+ for(let j=0;j<m;j+=skip)label(ctx,String(start+j),L+(j+.5)*bw,B+11,C.muted,"center",10);
+ label(ctx,"Exponent x",L+W/2,h-6,C.muted,"center",11);
+ $("inputCaption").textContent=step===0?"Initialized":step===1?"Uniform":step===2?"Entangled marginal":conditional?"Periodic comb":"Unmeasured marginal";
+ $("inputNote").textContent=(step>=4?"Pre-QFT state retained for comparison. ":"")+(conditional?"Only x ≡ "+g.x0+" (mod "+r+") survive; each has probability 1/"+g.L+".":step===0?"All probability is on x = 0.":step===1?"Each input basis state has probability 1/Q.":"Input measurement probabilities are uniform while the registers remain entangled; coherence within residue classes produces the Fourier peaks.");
+}
+
+function spectrumPlot(){
+ if(!valid){blankPlot("spectrum","No order-finding circuit required.");return}
+ const {ctx,w,h}=surface("spectrum"),L=49,R=w-10,T=15,B=h-37,W=R-L,H=B-T;
+ const binCount=Math.min(Q,Math.max(32,Math.floor(W/2.2))),bins=[];const total=shots.reduce((s,x)=>s+x,0);
+ for(let j=0;j<binCount;j++){const lo=Math.floor(j*Q/binCount),hi=Math.floor((j+1)*Q/binCount);let p=0,f=0,peak=lo;for(let i=lo;i<hi;i++){p+=dist[i];f+=shots[i]||0;if(dist[i]>dist[peak])peak=i}bins.push({lo,hi,p,f:total?f/total:0,peak})}
+ const max=Math.max(.01,...bins.map(b=>Math.max(b.p,b.f))),top=Math.min(1,max*1.12),y=p=>B-H*p/top,bw=W/binCount,x=i=>L+bw*i;
+ for(let j=0;j<=4;j++){const p=top*j/4;line(ctx,L,y(p),R,y(p),C.line,[3,4]);label(ctx,(100*p).toFixed(p<.1?1:0)+"%",L-7,y(p),C.muted,"right")}
+ for(let j=0;j<bins.length;j++){const b=bins[j],active=selectedC>=b.lo&&selectedC<b.hi;ctx.fillStyle=active?C.gold:C.blue;ctx.fillRect(x(j),y(b.p),Math.max(1,bw*.83),Math.max(0,B-y(b.p)));if(total){ctx.fillStyle=C.green;ctx.fillRect(x(j)+bw*.45,y(b.f),Math.max(1,bw*.45),Math.max(0,B-y(b.f)))}if(active){line(ctx,x(j)+bw*.5,T,x(j)+bw*.5,B,C.gold,[4,3])}}
+ for(let j=0;j<=4;j++){const c=Math.min(Q-1,Math.round(j*(Q-1)/4));label(ctx,String(c),L+W*j/4,B+13,C.muted,j===0?"left":j===4?"right":"center")}
+ label(ctx,"Fourier outcome c"+(binCount<Q?" (binned)":"") ,L+W/2,h-5,C.muted,"center");plotInfo.spectrum={L,R,bins,bw};
+}
+function phasor(){
+ if(!valid){$("phasor").innerHTML='<text x="195" y="160" fill="'+C.muted+'" text-anchor="middle">Select a coprime base.</text>';$("complexRead").textContent="—";$("complexP").textContent="—";$("phasorExplain").textContent="";return}
+ const g=currentGroup(),c=selectedC,cx=194,cy=154,R=119;
+ const pt=(x,y)=>[cx+R*x,cy-R*y];let z='<title>Fourier phasors summed head to tail, normalized by the number of contributing exponents</title><circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="#0a1424" stroke="#3a536d"/><line x1="34" y1="'+cy+'" x2="355" y2="'+cy+'" stroke="#6a819d" stroke-dasharray="4 4"/><line x1="'+cx+'" y1="23" x2="'+cx+'" y2="285" stroke="#6a819d" stroke-dasharray="4 4"/><g fill="'+C.muted+'" font-size="12"><text x="356" y="'+(cy+5)+'">Re</text><text x="'+(cx+6)+'" y="20">Im</text><text x="'+(cx+R+5)+'" y="'+(cy-9)+'">1</text></g>';
+ let x=0,y=0,path="M "+cx+" "+cy,points=[];
+ for(let j=0;j<g.L;j++){const phi=-2*Math.PI*c*g.xs[j]/Q;x+=Math.cos(phi)/g.L;y+=Math.sin(phi)/g.L;const [X,Y]=pt(x,y);path+=" L "+X.toFixed(2)+" "+Y.toFixed(2);if(showTerms&&(g.L<=24||j%Math.ceil(g.L/24)===0))points.push([X,Y])}
+ z+='<path d="'+path+'" stroke="'+C.blue+'" stroke-width="'+(showTerms?1.7:1.1)+'" opacity="'+(showTerms?1:.55)+'" fill="none"/>';
+ if(showTerms)for(const [X,Y] of points)z+='<circle cx="'+X+'" cy="'+Y+'" r="2.7" fill="'+C.blue+'"/>';
+ const [X,Y]=pt(x,y);z+='<line x1="'+cx+'" y1="'+cy+'" x2="'+X+'" y2="'+Y+'" stroke="'+C.gold+'" stroke-width="3.2"/><circle cx="'+X+'" cy="'+Y+'" r="5" fill="'+C.gold+'"/>';
+ z+='<text x="194" y="304" fill="'+C.muted+'" font-size="12" text-anchor="middle">Normalized resultant |Σ/L| = '+Math.hypot(x,y).toFixed(4)+'</text>';
+ $("phasor").innerHTML=z;$("phasorLabel").textContent="c = "+c+" · y = "+g.y;
+ $("complexRead").textContent=fnum(g.re[c])+(g.im[c]<0?" − ":" + ")+fnum(Math.abs(g.im[c]))+"i";$("complexP").textContent=pct(g.prob[c]);
+ $("phasorExplain").textContent=(mode==="no"?"One output-residue component of the mixture. ":"Conditional on y = "+g.y+". ")+"Each of "+g.L+" phasors has length 1/L in this normalized drawing; Aᵧ(c) is the resultant multiplied by √(L/Q).";
+}
+function renderResidues(){
+ $("cycle").innerHTML=valid?cycle.map((v,i)=>'<button class="group-chip '+(v===selectedY?"chosen":"")+'" data-y="'+v+'" aria-label="Inspect residue '+v+'">'+a+'^'+i+' → '+v+'</button>').join(""):"";
+ if(!valid){$("residueBadge").textContent="No quantum step";$("residueExplanation").textContent="The gcd pre-check has found a factor.";$("periodicState").textContent="";$("supportRead").textContent="";$("residueRows").innerHTML="";return}
+ const g=currentGroup();$("residue").value=String(selectedY);
+ $("residueBadge").textContent=mode==="no"?"Unmeasured":yCommitted?(yOrigin==="postselected"?"Postselected y = ":"Measured y = ")+selectedY:"Preview y = "+selectedY;
+ $("residueExplanation").textContent=mode==="no"?"The output is not measured; selecting a residue illustrates one component of the entangled state."+ " The input spectrum is averaged over all possible output values.":yCommitted?(yOrigin==="postselected"?"Illustrative postselection":"Random measurement")+" y = "+selectedY+". Each exponent in the support has the same amplitude.":"Preview the conditional state for a possible output measurement. Measuring samples y with probabilities below.";
+ $("periodicState").textContent="|ψᵧ⟩ = (1/√"+g.L+") ∑ⱼ |"+g.x0+" + "+r+"j⟩";
+ $("supportRead").textContent="j = 0, …, "+(g.L-1)+" · x = "+g.xs.slice(0,10).join(", ")+(g.L>10?", …":"")+" · amplitude 1/√"+g.L+" = "+(1/Math.sqrt(g.L)).toFixed(4);
+ $("residueRows").innerHTML=groups.map(q=>'<tr class="'+(q.y===selectedY?"active":"")+'"><td><button data-y="'+q.y+'">'+q.y+'</button></td><td>'+q.x0+'</td><td>'+q.L+'</td><td>'+pct(q.L/Q)+'</td></tr>').join("");
+}
+function renderPeaks(){
+ if(!valid){$("peaks").innerHTML="";$("topRead").textContent="—";return}
+ const order=Array.from({length:Q},(_,c)=>c).sort((c,d)=>dist[d]-dist[c]||c-d).filter(c=>dist[c]>1e-11).slice(0,12);
+ if(!order.includes(selectedC))order.push(selectedC);
+ $("topRead").textContent=mode==="yes"?"Conditional on y = "+selectedY:"Unconditional marginal";
+ $("peaks").innerHTML=order.map(c=>{const rc=recoveries[c];return '<tr class="'+(c===selectedC?"active":"")+'"><td class="mono">'+c+'</td><td>'+ (c/Q).toFixed(6)+'</td><td>'+pct(dist[c])+'</td><td class="'+(rc.status==="success"?"green":"muted")+'">'+(rc.status==="success"?"Yes":rc.status==="denom"?"No order":"Trivial/odd")+'</td><td><button data-c="'+c+'">Inspect</button></td></tr>'}).join("");
+}
+function renderRecovery(){
+ if(!valid){$("fractionRead").textContent="gcd("+a+", "+N+") = "+common;$("cfRead").textContent="No continued fraction required."; $("cfRows").innerHTML="";$("factorRead").className="result good";$("factorRead").innerHTML="<strong>"+N+" = "+common+" × "+(N/common)+"</strong><p>Classical gcd pre-check.</p>";$("postBadge").textContent="Already factored";return}
+ const c=selectedC,z=recoveries[c],f=gcd(c,Q);
+ $("postBadge").textContent=cMeasured?"Measured c = "+c:"Inspect c = "+c;
+ $("fractionRead").textContent=c+"/"+Q+" = "+(c/f)+"/"+(Q/f)+" = "+(c/Q).toFixed(8);
+ $("cfRead").textContent="Continued fraction ["+z.terms[0]+(z.terms.length>1?"; "+z.terms.slice(1).join(", "):"")+"]";
+ $("cfRows").innerHTML=z.rows.map(v=>'<tr class="'+(v.pass?"active":"")+'"><td>'+v.p+'/'+v.q+'</td><td>'+v.q+'</td><td>'+(v.power===null?"—":v.power)+'</td><td class="'+(v.pass?"green":"muted")+'">'+(v.power===null?"q ≥ N":v.pass?"✓ Pass":"Fail")+'</td></tr>').join("");
+ let title,detail="";
+ if(z.candidate!==undefined){detail+="Verified denominator "+z.candidate+"; least order r = "+z.order+". "}
+ if(z.b!==undefined)detail+="a^(r/2) mod N = "+z.b+". gcd("+z.b+" − 1, "+N+") = "+z.p+"; gcd("+z.b+" + 1, "+N+") = "+z.q+". ";
+ if(z.status==="success"){title=N+" = "+Math.min(z.p,z.q)+" × "+Math.max(z.p,z.q);$("factorRead").className="result good"}
+ else{title=z.status==="denom"?"Order not recovered":z.status==="odd"?"Odd order":"Trivial factors";$("factorRead").className="result bad"}
+ $("factorRead").innerHTML='<strong>'+title+'</strong><p>'+detail+z.message+'</p>';
+}
+function renderShots(){
+ if(!valid){$("shotRead").textContent="No quantum measurements needed.";return}
+ const total=shots.reduce((s,x)=>s+x,0);
+ if(total){let hits=0;for(let i=0;i<Q;i++)if(recoveries[i].status==="success")hits+=shots[i];$("shotRead").textContent=total.toLocaleString()+" shots · last c = "+lastShot+" · "+hits.toLocaleString()+" successful factorizations ("+pct(hits/total)+"). "+(mode==="yes"?"Repeated copies conditioned on y = "+selectedY+".":"Independent unconditional runs.")}
+ else $("shotRead").textContent=(cMeasured?"Selected measurement c = "+selectedC+". ":"Inspecting c = "+selectedC+". ")+"Click a peak to inspect it, or draw a random outcome.";
+}
+function render(){
+ const p=stageParts();$("stageTitle").textContent=p[0];$("stageDesc").textContent=p[1];$("stageFormula").textContent=p[2];$("stageIndex").textContent=valid?"Stage "+step+" of 6":"Pre-check";$("circuitStatus").textContent=valid?["Initialize","Hadamards","Modular oracle","Output register","Inverse QFT","Measure c","Classical recovery"][step]:"Factor found by gcd";
+ $("Nread").textContent=N;$("aRead").textContent="Base a = "+a;$("Qread").textContent=Q;$("qubitsRead").textContent=t+" input + "+nOut+" output qubits";$("rRead").textContent=valid?r:"—";$("orderRead").textContent=valid?"Least r with aʳ ≡ 1 mod N":"Not coprime";
+ $("rateNote").textContent=valid?"Ideal spectrum + tested convergents":"Classical gcd shortcut";$("rateRead").textContent=valid?pct(marginal.reduce((s,v,c)=>s+(recoveries[c].status==="success"?v:0),0)):"100%";$("earlyGcd").hidden=valid;$("earlyGcd").innerHTML=valid?"":"<strong>gcd("+a+", "+N+") = "+common+"</strong><p>Nontrivial divisor found without a quantum circuit. "+N+" = "+common+" × "+N/common+". Choose a coprime base for quantum order finding.</p>";
+ $("seek").value=step;$("stepNumber").textContent=step+" / 6";$("prev").disabled=!valid||step===0;$("next").disabled=!valid||step===6;
+ for(const id of ["seek","play","sampleY","residue","sampleC","shot100","shot1000","clearShots","chosenC","phasorC","offset","toggleTerms"])$(id).disabled=!valid||id==="sampleY"&&mode==="no";
+ $("chosenC").value=selectedC;$("phasorC").value=selectedC;$("spectrumBadge").textContent=!valid?"No circuit":step<4?"Inverse QFT preview":mode==="yes"?"Conditional Fourier spectrum":"Marginal Fourier spectrum";
+ $("peakRead").textContent=valid?"Expected peak spacing Q/r ≈ "+(Q/r).toFixed(3)+". Register resolution 1/Q = "+(1/Q).toFixed(7)+". "+(Q>=N*N?"Q ≥ N².":"Q < N²: recovery can be less reliable."):"";
+ $("toggleTerms").textContent=showTerms?"Hide individual terms":"Show individual terms";
+ circuit();renderResidues();periodPlot();inputState();spectrumPlot();phasor();renderPeaks();renderRecovery();renderShots();
+}
+function inspectC(value){if(!valid)return;const v=Number(value);if(!Number.isFinite(v))return;selectedC=Math.max(0,Math.min(Q-1,Math.round(v)));cMeasured=false;render()}
+function measureInput(count){if(!valid)return;stop();ensureY();dist=distribution();for(let i=0;i<count;i++){const c=sampleIndex(dist);shots[c]++;lastShot=c}selectedC=lastShot;cMeasured=true;step=5;render()}
+function example(){stop();N=15;a=2;t=8;mode="yes";$("N").value="15";syncBase();syncT();$("measureMode").value=mode;rebuild();selectedY=1;yCommitted=true;yOrigin="postselected";dist=distribution();selectedC=64;cMeasured=false;step=6;render();$("postBadge").textContent="Worked example · c = 64";$("stageDesc").textContent="Worked example: inspect the possible (not randomly sampled) outcome c = 64. Its continued fraction 1/4 recovers the order, giving factors 3 and 5."}
+$("N").addEventListener("change",()=>{N=Number($("N").value);t=2*Math.ceil(Math.log2(N));syncBase();syncT();rebuild()});
+$("base").addEventListener("change",()=>{a=Number($("base").value);rebuild()});
+$("t").addEventListener("change",()=>{t=Number($("t").value);rebuild()});
+$("measureMode").addEventListener("change",()=>{mode=$("measureMode").value;resetState()});
+$("prev").addEventListener("click",()=>{stop();go(step-1)});$("next").addEventListener("click",()=>{stop();go(step+1)});$("reset").addEventListener("click",resetState);$("play").addEventListener("click",play);$("example").addEventListener("click",example);
+$("seek").addEventListener("input",()=>{stop();go(Number($("seek").value))});$("speed").addEventListener("change",()=>{if(playing){clearTimeout(timer);timer=setTimeout(tick,Number($("speed").value))}});
+$("offset").addEventListener("input",()=>{periodPlot();inputState()});
+$("sampleY").addEventListener("click",()=>{stop();if(valid&&mode==="yes"){chooseY(drawY(),true,"random");step=3;render()}});
+$("residue").addEventListener("change",()=>{stop();chooseY($("residue").value,mode==="yes");if(mode==="yes"){step=Math.max(3,step);render()}});
+function residueClick(e){const b=e.target.closest("[data-y]");if(!b)return;stop();chooseY(b.dataset.y,mode==="yes");if(mode==="yes"){step=Math.max(3,step);render()}}
+$("cycle").addEventListener("click",residueClick);$("residueRows").addEventListener("click",residueClick);
+$("chosenC").addEventListener("change",()=>inspectC($("chosenC").value));$("phasorC").addEventListener("change",()=>inspectC($("phasorC").value));
+$("peaks").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b){stop();inspectC(b.dataset.c)}});
+$("sampleC").addEventListener("click",()=>measureInput(1));$("shot100").addEventListener("click",()=>measureInput(100));$("shot1000").addEventListener("click",()=>measureInput(1000));$("clearShots").addEventListener("click",()=>{resetShots();render()});$("toggleTerms").addEventListener("click",()=>{showTerms=!showTerms;render()});
+$("periodPlot").addEventListener("pointermove",e=>{if(!valid)return;const i=plotInfo.period,j=Math.round((e.clientX-$("periodPlot").getBoundingClientRect().left-i.L)/(i.R-i.L)*(i.m-1));if(j>=0&&j<i.m)$("periodTip").textContent="x = "+(i.start+j)+" · "+a+"^"+(i.start+j)+" mod "+N+" = "+i.values[j]});
+$("periodPlot").addEventListener("pointerdown",e=>{if(!valid)return;const i=plotInfo.period,j=Math.round((e.clientX-$("periodPlot").getBoundingClientRect().left-i.L)/(i.R-i.L)*(i.m-1));if(j>=0&&j<i.m){stop();chooseY(i.values[j],mode==="yes");if(mode==="yes"){step=Math.max(3,step);render()}}});
+function getBin(e){const i=plotInfo.spectrum;if(!i)return null;const j=Math.floor((e.clientX-$("spectrum").getBoundingClientRect().left-i.L)/i.bw);return i.bins[j]}
+$("spectrum").addEventListener("pointermove",e=>{if(!valid)return;const b=getBin(e);if(b)$("spectrumTip").textContent=b.hi-b.lo===1?"c = "+b.lo+" · P = "+pct(b.p):"c = "+b.lo+"–"+(b.hi-1)+" · total P = "+pct(b.p)+" · peak "+b.peak});
+$("spectrum").addEventListener("click",e=>{if(valid){const b=getBin(e);if(b){stop();inspectC(b.peak)}}});
+let resizeTimer;window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{periodPlot();inputState();spectrumPlot()},100)});
+syncBase();syncT();rebuild();
+</script></body></html>
