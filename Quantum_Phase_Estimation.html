@@ -1,0 +1,164 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quantum Phase Estimation</title><style>
+:root{color-scheme:dark;--bg:#0a1120;--panel:#111d30;--panel2:#15243a;--line:#2c405b;--text:#edf4ff;--muted:#9eafc6;--blue:#65c7f7;--gold:#ffcf70;--pink:#fb8da5;--green:#72e3bc;--purple:#ba9dff;--shadow:0 10px 32px #0002}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0,#163352 0,transparent 45%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.5}
+main{max-width:1450px;margin:auto;padding:28px clamp(14px,3vw,36px) 40px}h1{font-size:clamp(32px,4.4vw,55px);line-height:1.06;margin:0 0 10px;letter-spacing:-.045em;font-weight:760}header{margin-bottom:22px}header p{max-width:850px;margin:0;color:var(--muted);font-size:16px}h2{font-size:20px;line-height:1.3;margin:0;font-weight:650;letter-spacing:-.02em}h3{font-size:15px;margin:0 0 7px}p{margin:8px 0}small,.muted{color:var(--muted);font-size:13px}.math{font-family:Georgia,"Times New Roman",serif;font-size:1.09em}.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums}
+.panel{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:15px;padding:19px;box-shadow:var(--shadow);min-width:0}.panel-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px}.two{display:grid;grid-template-columns:minmax(0,1.43fr) minmax(310px,1fr);gap:16px;margin-top:16px}.equal{grid-template-columns:repeat(2,minmax(0,1fr))}.rows{display:grid;gap:16px}.controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.controls label{font-size:13px;color:var(--muted)}button,select,input[type=number]{font:inherit;color:var(--text);background:#17283e;border:1px solid #3b506a;border-radius:8px;min-height:37px;padding:7px 11px;cursor:pointer}button:hover:not(:disabled),select:hover{border-color:var(--blue);background:#203953}button:disabled{opacity:.42;cursor:not-allowed}button.primary{background:var(--blue);color:#082036;border-color:var(--blue);font-weight:700}button.primary:hover{background:#a4e4ff}button.selected{background:#453a29;border-color:var(--gold);color:var(--gold)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}input[type=range]{accent-color:var(--blue);width:100%;margin:8px 0}input[type=checkbox]{accent-color:var(--gold)}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}.stat{padding:11px 13px;background:#0c1728aa;border-radius:10px;border:1px solid #283d58;min-width:0}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:clamp(20px,3vw,31px);letter-spacing:-.04em;font-variant-numeric:tabular-nums;white-space:nowrap}.stat small{display:block}.gold{color:var(--gold)}.blue{color:var(--blue)}.green{color:var(--green)}.purple{color:var(--purple)}.pink{color:var(--pink)}.pill{font-size:12px;font-weight:650;border:1px solid #365572;padding:4px 8px;border-radius:100px;color:var(--blue);background:#122941}.circuit-frame{background:#0a1424;border:1px solid #253952;border-radius:10px;overflow-x:auto;padding:8px 0}.circuit-frame svg{min-width:740px}svg{display:block;width:100%;height:auto}.stepinfo{min-height:110px;padding:13px 0 0}.stepinfo strong{color:var(--blue)}.stepinfo p{font-size:14px}.seek{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.key{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:12px;align-items:center;margin:8px 0}.swatch{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:baseline}.marked-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:5px;max-height:210px;overflow:auto;padding:3px 2px}.marked-grid button{font-family:ui-monospace,monospace;font-size:12px;padding:6px 3px;min-height:32px}.marked-grid button[aria-pressed=true]{color:var(--gold);border-color:var(--gold);background:#493b2b}.marked-grid[hidden]{display:none}.field{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:9px 0}.field select{min-width:80px}.divider{height:1px;background:var(--line);margin:13px 0}.plot{position:relative;background:#0a1424;border:1px solid #253952;border-radius:10px;padding:6px;min-width:0}.plot canvas{display:block;width:100%;height:245px}.plot.large canvas{height:292px}.tooltip{min-height:22px;font-size:13px;color:var(--muted);padding:2px 4px;font-variant-numeric:tabular-nums}.formula{background:#0c1729;border-left:3px solid var(--blue);padding:10px 13px;border-radius:2px 7px 7px 2px;margin:10px 0;overflow-wrap:anywhere}.formula .math{display:block;font-size:18px}.notes{font-size:14px;color:#c7d5e7}.notes .math{color:var(--text)}.readout{margin-top:10px;border:1px solid #334963;border-radius:9px;padding:9px 12px;background:#0b1728;font-size:14px;min-height:42px}.geometry-grid{display:grid;grid-template-columns:1fr;gap:8px}.geometry{max-width:520px;margin:auto;width:100%}.subtle{font-size:12px;color:var(--muted)}.callout{border-left:3px solid var(--gold);padding:8px 12px;background:#302a2066;border-radius:3px;margin-top:12px;font-size:13px}.footer{margin-top:18px;font-size:12px;color:var(--muted)}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.nowrap{white-space:nowrap}.probbar{height:7px;background:#293e56;border-radius:10px;overflow:hidden;margin-top:7px}.probbar div{height:100%;background:var(--gold);transition:width .24s}
+@media(max-width:950px){.two,.equal{grid-template-columns:1fr}.geometry-grid{grid-template-columns:minmax(0,1fr) minmax(0,.9fr);align-items:center}.geometry{max-width:420px}}@media(max-width:620px){main{padding:15px 10px 28px}.panel{padding:13px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.geometry-grid{grid-template-columns:1fr}.plot canvas,.plot.large canvas{height:240px}.controls{gap:6px}button,select{font-size:13px}.stepinfo{min-height:0}.marked-grid button{min-height:37px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.circuit-frame svg{min-width:690px}.circuit-frame{overflow-x:auto}.plot canvas{height:240px}.plot.short canvas{height:185px}.plot.tall canvas{height:275px}.section{margin-top:16px}.controls input[type=range]{width:140px;max-width:100%}.controls input[type=number]{width:90px;max-width:100%}.controls .v{font-size:13px;min-width:50px;color:var(--gold);font-variant-numeric:tabular-nums}.settings{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}.field{margin:0}.parameter{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.parameter label{font-size:13px;color:var(--muted)}.parameter input[type=range]{width:155px}.parameter input[type=number]{width:90px}.parameter select{max-width:100%}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:8px 0}.diagram{max-width:470px;margin:auto}.table-wrap{overflow:auto;max-height:260px;border:1px solid var(--line);border-radius:9px}table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}td,th{padding:8px 10px;border-bottom:1px solid #2c405b;text-align:left}th{background:#0b1728;color:var(--muted);position:sticky;top:0}tr.active{background:#3a3425;color:var(--gold)}.result{background:#0b1728;border:1px solid #334963;border-radius:9px;padding:10px 13px;margin-top:10px;font-size:14px}.result strong{color:var(--green);font-size:19px}.mode-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.mode-tabs button.selected{background:#24445c;border-color:var(--blue);color:var(--blue)}.noWrap{white-space:nowrap}.small-note{font-size:12px;color:var(--muted)}[hidden]{display:none!important}
+@media(max-width:620px){.plot canvas,.plot.tall canvas{height:220px}.plot.short canvas{height:175px}.parameter input[type=range]{width:125px}.metrics .stat strong{font-size:21px}.settings{gap:10px}.circuit-frame svg{min-width:670px}}
+</style></head><body><main><header><h1>Quantum Phase Estimation</h1><p>Estimate an unknown eigenphase by converting controlled unitary powers into phase kickback, then reading the Fourier spectrum of the counting register.</p></header>
+<section class="panel">
+<div class="panel-head"><h2>Phase-estimation circuit</h2><span class="pill" id="stageBadge"></span></div>
+<div class="settings">
+<div class="parameter"><label for="t">Counting qubits</label><select id="t"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
+<div class="parameter"><label for="phi">Eigenphase φ</label><input id="phi" type="range" min="0" max="0.999" step="0.001" value="0.375"><span id="phiRead" class="v">0.375</span></div>
+<div class="parameter"><label for="weight">Target P(|1⟩)</label><input id="weight" type="range" min="0" max="1" step=".01" value="1"><span id="weightRead" class="v">1.00</span></div>
+<button id="exact">Exact 3/8</button><button id="inexact">Inexact 0.333</button><button id="mixed">Superposition</button>
+</div>
+<div class="circuit-frame"><svg id="circuit" role="img" aria-label="Phase estimation circuit with controlled unitary powers and inverse QFT"></svg></div>
+<div class="stepinfo"><strong id="stageTitle"></strong><p id="stageDesc"></p><div class="math" id="stageFormula"></div></div>
+<div class="controls"><button id="prev">← Previous</button><button id="play" class="primary">▶ Play</button><button id="next">Next →</button><button id="reset">Reset</button><button id="end">Final state</button><label for="speed">Speed</label><select id="speed"><option value="1350">0.7×</option><option value="900" selected>1×</option><option value="500">1.8×</option></select></div>
+<div class="seek"><input id="seek" type="range" min="0" max="10" value="0" aria-label="Circuit stage"><span id="stepNum" class="muted mono"></span></div>
+<div class="metrics"><div class="stat"><span>Resolution</span><strong id="resolution" class="blue"></strong><small id="Qread"></small></div><div class="stat"><span>True eigenphase</span><strong class="gold" id="phaseMetric"></strong><small>Eigenphase of |1⟩</small></div><div class="stat"><span>Nearest phase bin</span><strong class="green" id="nearMetric"></strong><small id="nearLabel"></small></div><div class="stat"><span>Controlled U applications</span><strong id="cost"></strong><small>Counting U powers expanded</small></div></div>
+</section>
+<div class="two equal">
+<section class="panel"><div class="panel-head"><h2>Counting-register amplitudes</h2><select id="component" aria-label="Target component to display"><option value="1">Target |1⟩</option><option value="0">Target |0⟩</option></select></div>
+<div class="legend"><span><i class="swatch" style="background:var(--blue)"></i>Real part</span><span><i class="swatch" style="background:var(--purple)"></i>Imaginary part</span></div>
+<div class="plot tall"><canvas id="amps" role="img" aria-label="Complex joint-state amplitudes for selected target eigenstate"></canvas><div class="tooltip mono" id="ampTip">Point at a basis state.</div></div>
+<div class="result" id="amplitudeRead"></div><div class="formula"><span class="math">U = diag(1,e<sup>2πiφ</sup>)</span><span id="targetRead" class="subtle"></span></div>
+</section>
+<section class="panel"><div class="panel-head"><h2>Counting-register probability</h2><span id="shotCount" class="pill">0 shots</span></div>
+<div class="legend"><span><i class="swatch" style="background:var(--blue)"></i>Exact marginal</span><span><i class="swatch" style="background:var(--green)"></i>Observed frequency</span></div>
+<div class="plot tall"><canvas id="probs" role="img" aria-label="Counting-register marginal probabilities by measured c"></canvas><div class="tooltip mono" id="probTip">Click a basis state to inspect.</div></div>
+<div class="controls" style="margin-top:10px"><button id="oneShot" class="primary">Measure once</button><button id="hundred">100 shots</button><button id="thousand">1,000 shots</button><button id="clear">Clear</button><label for="chosen">Inspect c</label><input type="number" id="chosen" min="0" max="15" value="6" step="1"></div>
+<div class="result" id="shotRead"></div></section>
+</div>
+<div class="two">
+<section class="panel"><div class="panel-head"><h2>Fourier interference &amp; estimated phase</h2><span class="muted" id="phasorLabel"></span></div><svg id="phasor" class="diagram" role="img" aria-label="Complex Fourier phasor sum for selected measured outcome"></svg>
+<div class="formula"><span class="math">A(c) = (1/Q) ∑<sub>x=0</sub><sup>Q−1</sup> e<sup>2πix(φ−c/Q)</sup></span><span id="phasorNote" class="subtle"></span></div>
+<div class="result" id="estimate"></div>
+</section>
+<section class="panel"><div class="panel-head"><h2>Controlled powers</h2></div>
+<div class="table-wrap"><table><thead><tr><th>Control</th><th>Power</th><th>Phase on |1⟩</th><th>Status</th></tr></thead><tbody id="powers"></tbody></table></div>
+<div class="formula"><span class="math">U<sup>2ʲ</sup>|u⟩ = e<sup>2πi 2ʲφ</sup>|u⟩</span><span class="subtle">After all controlled powers, each eigenstate component has counting-register amplitudes proportional to e<sup>2πixφ</sup>.</span></div>
+<div class="notes"><h3>Precision and eigenstate preparation</h3><p>When φ is exactly representable with t binary bits, an eigenstate input yields the corresponding integer c with certainty. Otherwise the distribution is spread around the nearest Fourier bins.</p><p>The target can be prepared in a superposition of the two eigenstates of U. The output distribution is then a weighted mixture of peaks at 0 and φ; an individual measurement selects an eigenphase, not an average phase.</p><p>Measurement buttons are enabled after the inverse QFT. Every shot uses a fresh copy of the prepared state. This is the standard, coherent phase-estimation algorithm, with the inverse QFT represented as a logical block.</p></div>
+</section>
+</div>
+<div class="footer">Offline ideal statevector simulation • No external libraries or network connection required • Most-significant bit first</div></main><script>"use strict";
+const $=id=>document.getElementById(id), C={gold:"#ffcf70",blue:"#65c7f7",pink:"#fb8da5",green:"#72e3bc",purple:"#ba9dff",muted:"#9eafc6",text:"#edf4ff",line:"#2c405b",bg:"#0a1424"};
+const pct=x=>(100*x).toFixed(2).replace(/\.00$/,"")+"%";
+const num=x=>Math.abs(x)<1e-10?"0.000":x.toFixed(3);
+const binary=(x,n)=>x.toString(2).padStart(n,"0");
+const norm=s=>s.reduce((a,z)=>a+z[0]*z[0]+z[1]*z[1],0);
+const mag2=z=>z[0]*z[0]+z[1]*z[1];
+const cis=x=>[Math.cos(x),Math.sin(x)];
+const cmul=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]];
+const cadd=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+const scale=(z,a)=>[a*z[0],a*z[1]];
+const cf=z=>num(z[0])+(z[1]<-1e-10?" − ":" + ")+num(Math.abs(z[1]))+"i";
+const zeroState=N=>Array.from({length:N},()=>[0,0]);
+const qmask=(n,q)=>1<<(n-1-q);
+function had(s,n,q){const mask=qmask(n,q),a=s.map(z=>z.slice());for(let i=0;i<a.length;i++)if(!(i&mask)){const j=i|mask; a[i]=scale(cadd(s[i],s[j]),Math.SQRT1_2);a[j]=scale(cadd(s[i],scale(s[j],-1)),Math.SQRT1_2)}return a}
+function phase(s,n,q,ctrl,angle){const m=qmask(n,q),c=ctrl===null?0:qmask(n,ctrl),p=cis(angle);return s.map((z,i)=>(i&m)&&(!c||(i&c))?cmul(z,p):z.slice())}
+function swap(s,n,q1,q2,ctrl=null){const a=qmask(n,q1),b=qmask(n,q2),c=ctrl===null?0:qmask(n,ctrl);return s.map((z,i)=>{const k=(!c||i&c)&&!!(i&a)!==!!(i&b)?i^a^b:i;return s[k].slice()})}
+function fourier(s,sign=1){
+ const n=s.length,out=s.map(z=>z.slice());
+ for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j)[out[i],out[j]]=[out[j],out[i]]}
+ for(let len=2;len<=n;len*=2){const root=cis(sign*2*Math.PI/len);for(let k=0;k<n;k+=len){let w=[1,0];for(let j=0;j<len/2;j++){const u=k+j,v=u+len/2,z=cmul(w,out[v]),a=out[u];out[u]=cadd(a,z);out[v]=cadd(a,scale(z,-1));w=cmul(w,root)}}}
+ return out.map(z=>scale(z,1/Math.sqrt(n)));
+}
+function sample(p){let u=Math.random()*p.reduce((a,b)=>a+b,0);for(let i=0;i<p.length;i++){u-=p[i];if(u<0)return i}return p.length-1}
+let stage=0,ops=[],timer=null,playing=false,shots=[],last=null,selected=0,plotInfo={};
+function stop(){playing=false;if(timer!==null)clearTimeout(timer);timer=null;$("play").textContent="▶ Play"}
+function clearSamples(N=shots.length){shots=Array(N).fill(0);last=null}
+function setStage(s){s=Math.max(0,Math.min(ops.length,Math.round(s)));if(s!==stage){stage=s;clearSamples();}render()}
+function play(){if(playing){stop();return}if(stage===ops.length)setStage(0);playing=true;$("play").textContent="❚❚ Pause";timer=setTimeout(tick,150)}
+function tick(){if(!playing)return;if(stage>=ops.length){stop();return}setStage(stage+1);if(stage>=ops.length){stop();return}timer=setTimeout(tick,Number($("speed").value))}
+function bindSteps(){
+ $("prev").addEventListener("click",()=>{stop();setStage(stage-1)});$("next").addEventListener("click",()=>{stop();setStage(stage+1)});$("play").addEventListener("click",play);$("reset").addEventListener("click",()=>{stop();clearSamples();setStage(0)});$("end").addEventListener("click",()=>{stop();setStage(ops.length)});$("seek").addEventListener("input",()=>{stop();setStage(Number($("seek").value))});$("speed").addEventListener("change",()=>{if(playing){clearTimeout(timer);timer=setTimeout(tick,Number($("speed").value))}});
+}
+function updateSteps(title,desc,formula){$("stageTitle").textContent=title;$("stageDesc").textContent=desc;$("stageFormula").textContent=formula;$("stepNum").textContent=stage+" / "+ops.length;$("seek").max=ops.length;$("seek").value=stage;$("prev").disabled=stage===0;$("next").disabled=stage===ops.length;$("stageBadge").textContent=stage===0?"Initial state":stage===ops.length?"Circuit completed":"Gate "+stage+" of "+ops.length;}
+function measure(p,k){stop();for(let i=0;i<k;i++){last=sample(p);shots[last]++;}selected=last;render()}
+function observed(){const total=shots.reduce((s,v)=>s+v,0);return total?shots.map(v=>v/total):null}
+function drawCircuit(names,ops,stage){
+ const h=Math.max(125,32+names.length*26+35),Y=q=>26+26*q,first=Y(0),lastY=Y(names.length-1);
+ const start=Math.max(0,Math.min(ops.length-9,stage-4)),end=Math.min(ops.length,start+9),count=Math.max(1,end-start),W=810,CW=(W-105)/count;
+ let z='<title>Quantum circuit. Gold highlight identifies the most recently applied gate.</title>';
+ names.forEach((q,i)=>{z+='<text x="10" y="'+(Y(i)+4)+'" fill="'+C.muted+'" font-size="12">'+q+'</text><line x1="90" y1="'+Y(i)+'" x2="800" y2="'+Y(i)+'" stroke="#6a809a" stroke-width="1.4"/>'})
+ if(start>0)z+='<text x="92" y="15" fill="'+C.muted+'" font-size="11">…</text>';
+ function box(x,y,w,hh,text,col,active){return '<rect x="'+(x-w/2)+'" y="'+(y-hh/2)+'" width="'+w+'" height="'+hh+'" rx="5" fill="'+(active?col:"#15273d")+'" stroke="'+col+'" stroke-width="'+(active?2:1.1)+'"/><text x="'+x+'" y="'+(y+4)+'" font-size="'+(text.length>5?10:12)+'" font-weight="620" text-anchor="middle" fill="'+(active?C.bg:col)+'">'+text+'</text>'}
+ for(let i=start;i<end;i++){const g=ops[i],x=95+CW*(i-start+.5),active=i===stage-1,col=active?C.gold:(i<stage?C.green:C.blue),w=Math.min(CW-9,75);
+ if(active)z+='<rect x="'+(x-CW*.44)+'" y="8" width="'+(CW*.88)+'" height="'+(h-29)+'" rx="8" fill="#ffcf7014" stroke="#ffcf7044"/>';
+ if(g.type==="single")z+=box(x,Y(g.q),Math.min(w,45),22,g.label,col,active);
+ else if(g.type==="allH")for(const q of g.targets)z+=box(x,Y(q),Math.min(w,40),22,"H",col,active);
+ else if(g.type==="block"){const lo=Math.min(...g.targets),hi=Math.max(...g.targets),mid=(Y(lo)+Y(hi))/2;z+=box(x,mid,w,Y(hi)-Y(lo)+22,g.label,col,active);}
+ else if(g.type==="controlled"){z+='<line x1="'+x+'" y1="'+Y(g.control)+'" x2="'+x+'" y2="'+Y(g.q)+'" stroke="'+col+'" stroke-width="1.6"/><circle cx="'+x+'" cy="'+Y(g.control)+'" r="4.4" fill="'+col+'"/>'+box(x,Y(g.q),w,22,g.label,col,active)}
+ else if(g.type==="swap"){const qs=g.control===undefined?[g.q,g.q2]:[g.control,g.q,g.q2],lo=Math.min(...qs),hi=Math.max(...qs);z+='<line x1="'+x+'" y1="'+Y(lo)+'" x2="'+x+'" y2="'+Y(hi)+'" stroke="'+col+'" stroke-width="1.6"/>';if(g.control!==undefined)z+='<circle cx="'+x+'" cy="'+Y(g.control)+'" r="4.4" fill="'+col+'"/>';for(const q of [g.q,g.q2])z+='<path d="M '+(x-5)+' '+(Y(q)-5)+' L '+(x+5)+' '+(Y(q)+5)+' M '+(x+5)+' '+(Y(q)-5)+' L '+(x-5)+' '+(Y(q)+5)+'" stroke="'+col+'" stroke-width="2"/>'}
+ z+='<text x="'+x+'" y="'+(h-11)+'" font-size="11" text-anchor="middle" fill="'+(active?C.gold:C.muted)+'">'+(i+1)+'</text>';
+ }
+ if(end<ops.length)z+='<text x="795" y="15" text-anchor="end" fill="'+C.muted+'" font-size="11">…</text>';
+ $("circuit").setAttribute("viewBox","0 0 "+W+" "+h);$("circuit").innerHTML=z;
+}
+function surface(id){const ca=$(id),rect=ca.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1),w=Math.max(200,rect.width),h=Math.max(115,rect.height);ca.width=Math.round(w*dpr);ca.height=Math.round(h*dpr);const ctx=ca.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);return{ca,ctx,w,h}}
+function label(ctx,s,x,y,col=C.muted,align="left",size=11){ctx.fillStyle=col;ctx.textAlign=align;ctx.textBaseline="middle";ctx.font=size+"px system-ui, sans-serif";ctx.fillText(s,x,y)}
+function line(ctx,x,y,X,Y,col=C.line,dash=[]){ctx.strokeStyle=col;ctx.lineWidth=1;ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.stroke();ctx.setLineDash([])}
+function bars(id,series,opt={}){
+ const {ctx,w,h}=surface(id),N=series[0].values.length,L=49,R=w-9,T=14,B=h-37,W=R-L,H=B-T,bw=W/N;
+ const all=series.flatMap(s=>Array.from(s.values)),abs=Math.max(1e-10,...all.map(Math.abs)),max=opt.bound||Math.min(1,Math.max(opt.signed?.12:.02,abs*1.12)),min=opt.signed?-max:0,span=max-min,y=v=>B-(v-min)/span*H,zero=y(0);
+ const nt=opt.signed?4:4;for(let j=0;j<=nt;j++){const v=min+j*span/nt,Y=y(v);line(ctx,L,Y,R,Y,j===2&&opt.signed?"#7086a0":C.line,[3,4]);label(ctx,opt.prob?(100*v).toFixed(Math.abs(v)<.1?1:0)+"%":v.toFixed(2),L-6,Y,C.muted,"right")}
+ if(opt.select!==undefined&&opt.select>=0&&opt.select<N){ctx.fillStyle="#ffcf7019";ctx.fillRect(L+opt.select*bw,T,Math.max(1,bw),H);line(ctx,L+(opt.select+.5)*bw,T,L+(opt.select+.5)*bw,B,C.gold,[3,3])}
+ for(let i=0;i<N;i++){const g=series.length,width=Math.max(.7,bw*.82/g);series.forEach((s,j)=>{const v=s.values[i],Y=y(v);ctx.fillStyle=s.color;const x=L+i*bw+bw*.09+j*bw*.82/g;ctx.fillRect(x,Math.min(Y,zero),width,Math.max(Math.abs(Y-zero),v===0?0:.35))})}
+ const skip=Math.max(1,Math.ceil(N/Math.max(4,Math.floor(W/(opt.bits?50:34)))));for(let i=0;i<N;i+=skip)label(ctx,opt.labels?opt.labels[i]:opt.bits?binary(i,opt.bits):String(i),L+(i+.5)*bw,B+13,C.muted,"center",10);
+ label(ctx,opt.axis||"Basis state",L+W/2,h-6,C.muted,"center",11);
+ plotInfo[id]={L,R,N,bw,series};
+}
+function bindPlot(id,tooltip,click,describe){const ca=$(id);function find(e){const i=plotInfo[id];if(!i)return -1;return Math.floor((e.clientX-ca.getBoundingClientRect().left-i.L)/i.bw)}
+ ca.addEventListener("pointermove",e=>{const j=find(e),i=plotInfo[id];if(i&&j>=0&&j<i.N)$(tooltip).textContent=describe(j)});
+ ca.addEventListener("click",e=>{const j=find(e),i=plotInfo[id];if(i&&j>=0&&j<i.N&&click)click(j)});
+}
+function phasorSvg(id,terms,summary,arrowColor=C.gold){
+ const cx=182,cy=143,R=111;let z='<title>Complex phasor sum</title><circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="'+C.bg+'" stroke="#405770"/><line x1="28" y1="'+cy+'" x2="336" y2="'+cy+'" stroke="#7186a0" stroke-dasharray="4 4"/><line x1="'+cx+'" y1="18" x2="'+cx+'" y2="270" stroke="#7186a0" stroke-dasharray="4 4"/><g fill="'+C.muted+'" font-size="12"><text x="338" y="'+(cy+4)+'">Re</text><text x="'+(cx+5)+'" y="18">Im</text></g>';
+ const denom=Math.max(1e-14,terms.reduce((s,z)=>s+Math.hypot(...z),0));let re=0,im=0,path="M "+cx+" "+cy;
+ for(const v of terms){re+=v[0]/denom;im+=v[1]/denom;path+=" L "+(cx+R*re).toFixed(2)+" "+(cy-R*im).toFixed(2)}
+ const ex=cx+R*re,ey=cy-R*im;z+='<path d="'+path+'" fill="none" stroke="'+C.blue+'" stroke-width="1.6"/><line x1="'+cx+'" y1="'+cy+'" x2="'+ex+'" y2="'+ey+'" stroke="'+arrowColor+'" stroke-width="3"/><circle cx="'+ex+'" cy="'+ey+'" r="5" fill="'+arrowColor+'"/><text x="182" y="289" fill="'+C.muted+'" text-anchor="middle" font-size="11">'+summary+'</text>';
+ $(id).setAttribute("viewBox","0 0 365 300");$(id).innerHTML=z;
+}
+function bindMeasurements(getP,finalOnly=false){for(const [id,k] of [["oneShot",1],["hundred",100],["thousand",1000]])$(id).addEventListener("click",()=>{if(!finalOnly||stage===ops.length)measure(getP(),k)});$("clear").addEventListener("click",()=>{clearSamples();render()})}
+function measurementButtons(finalOnly){for(const id of ["oneShot","hundred","thousand"])$(id).disabled=!!finalOnly&&stage!==ops.length}
+let resizeTimer;window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(render,100)});
+
+let t=4,Q=16,phi=.375,weight=1,component=1,states=[],powers=[];
+function makeQPE(t,phi,weight){
+ const Q=2**t,init=zeroState(2*Q);init[0]=[Math.sqrt(1-weight),0];init[1]=[Math.sqrt(weight),0];const states=[init],gates=[{type:"allH",targets:Array.from({length:t},(_,i)=>i),title:"Hadamards on the counting register",desc:"Prepare all Q control values x with equal amplitude.",formula:"(1/√Q) ∑ₓ |x⟩|ψ⟩"}];
+ let s=zeroState(2*Q);for(let x=0;x<Q;x++){s[2*x]=scale(init[0],1/Math.sqrt(Q));s[2*x+1]=scale(init[1],1/Math.sqrt(Q))}states.push(s);
+ for(let q=0;q<t;q++){const k=2**(t-1-q);gates.push({type:"controlled",control:q,q:t,label:"U^"+k,title:"Controlled U^"+k,desc:"If control q"+q+" is 1, apply U^"+k+" to the target. The |1⟩ eigencomponent acquires a phase.",formula:"e^{2πi·"+k+"·φ} on the controlled |1⟩ component"});
+ const phaseFactor=cis(2*Math.PI*k*phi);s=s.map((z,i)=>i%2&&(Math.floor(i/2)&k)?cmul(z,phaseFactor):z.slice());states.push(s)}
+ const a=fourier(Array.from({length:Q},(_,x)=>s[2*x]),-1),b=fourier(Array.from({length:Q},(_,x)=>s[2*x+1]),-1);s=Array.from({length:2*Q},(_,i)=>i%2?b[i>>1]:a[i>>1]);gates.push({type:"block",targets:Array.from({length:t},(_,i)=>i),label:"QFT†",title:"Inverse quantum Fourier transform",desc:"Interference converts the accumulated phase patterns into peaks in the counting register.",formula:"(F_Q† ⊗ I)|ψ⟩"});states.push(s);return{gates,states}
+}
+const marginal=s=>Array.from({length:s.length/2},(_,x)=>mag2(s[2*x])+mag2(s[2*x+1]));
+function currentP(){return marginal(states[stage])}
+function rebuild(){stop();t=Number($("t").value);Q=2**t;phi=Number($("phi").value);weight=Number($("weight").value);component=Number($("component").value);const run=makeQPE(t,phi,weight);ops=run.gates;states=run.states;stage=0;selected=Math.round(phi*Q)%Q;clearSamples(Q);$("chosen").max=Q-1;render()}
+function choose(i){selected=Math.max(0,Math.min(Q-1,Math.round(i)||0));render()}
+function render(){
+ const s=states[stage],g=ops[stage-1],p=currentP(),obs=observed(),total=shots.reduce((a,b)=>a+b,0),b=Array.from({length:Q},(_,i)=>s[2*i+component]),near=Math.round(phi*Q)%Q,finalP=marginal(states.at(-1)),est=selected/Q,error=Math.min(Math.abs(est-phi),1-Math.abs(est-phi));
+ $("phiRead").textContent=phi.toFixed(3);$("weightRead").textContent=weight.toFixed(2);$("resolution").textContent=(1/Q).toFixed(5);$("Qread").textContent="Q = "+Q+" outcomes";$("phaseMetric").textContent=phi.toFixed(3);$("nearMetric").textContent=(near/Q).toFixed(5);$("nearLabel").textContent="|"+binary(near,t)+"⟩";$("cost").textContent=Q-1;
+ updateSteps(g?g.title:"Initialize the two registers",g?g.desc:"Counting register |0…0⟩, target prepared as a selectable superposition of U's eigenstates.",g?g.formula:"|0…0⟩ (√(1−w)|0⟩ + √w|1⟩)");
+ drawCircuit([...Array.from({length:t},(_,j)=>"q"+j),"target"],ops,stage);
+ bars("amps",[{values:b.map(z=>z[0]),color:C.blue},{values:b.map(z=>z[1]),color:C.purple}],{signed:true,bits:t,select:selected,axis:"Counting basis |x⟩"});
+ bars("probs",[{values:p,color:C.blue},...(obs?[{values:obs,color:C.green}]:[])],{prob:true,bits:t,select:selected,axis:stage===ops.length?"Phase outcome c":"Counting basis x"});
+ $("amplitudeRead").textContent="|"+binary(selected,t)+"⟩|"+component+"⟩ · amplitude "+cf(b[selected])+" · state norm² "+norm(s).toFixed(6);
+ $("targetRead").textContent="|ψ⟩ = √"+(1-weight).toFixed(2)+" |0⟩ + √"+weight.toFixed(2)+" |1⟩; amplitudes shown are joint coefficients, not a normalized conditional state.";
+ $("chosen").value=selected;$("shotCount").textContent=total+" shots";measurementButtons(true);
+ $("shotRead").textContent=stage!==ops.length?"Complete the inverse QFT to sample an eigenphase.":total?"Last c = "+last+" → φ̂ = "+(last/Q).toFixed(6)+". "+shots[selected]+" of "+total+" shots selected.":"Select a peak or measure to estimate its eigenphase.";
+ const phase=component?phi:0,terms=Array.from({length:Q},(_,x)=>scale(cis(2*Math.PI*x*(phase-est)),1/Q)),A=terms.reduce(cadd,[0,0]);
+ phasorSvg("phasor",terms,"Eigenstate amplitude = "+cf(A));$("phasorLabel").textContent="c = "+selected+" · eigenphase "+phase.toFixed(3);
+ $("phasorNote").textContent="Eigenstate |"+component+"⟩ alone: P(c) = "+pct(mag2(A))+". The final marginal combines both components with their preparation weights.";
+ $("estimate").innerHTML="<strong>φ̂ = "+selected+"/"+Q+" = "+est.toFixed(6)+"</strong><p>Binary outcome "+binary(selected,t)+" · circular error relative to φ = "+error.toFixed(6)+". Final marginal probability "+pct(finalP[selected])+". "+(weight<1?"The |0⟩ eigenstate may also be measured; it has eigenphase 0.":"")+"</p>";
+ $("powers").innerHTML=Array.from({length:t},(_,q)=>{const power=2**(t-1-q),applied=stage>=q+2;return '<tr class="'+(stage===q+2?"active":"")+'"><td>q'+q+'</td><td>'+power+'</td><td>'+((power*phi)%1*360).toFixed(1)+'° mod 360°</td><td class="'+(applied?"green":"muted")+'">'+(applied?"Applied":"Pending")+'</td></tr>'}).join("");
+}
+$("t").addEventListener("change",rebuild);$("phi").addEventListener("input",rebuild);$("weight").addEventListener("input",rebuild);$("component").addEventListener("change",()=>{component=Number($("component").value);render()});$("chosen").addEventListener("change",()=>choose(Number($("chosen").value)));
+$("exact").addEventListener("click",()=>{$("phi").value=.375;$("weight").value=1;rebuild()});$("inexact").addEventListener("click",()=>{$("phi").value=.333;$("weight").value=1;rebuild()});$("mixed").addEventListener("click",()=>{$("weight").value=.5;rebuild()});
+bindPlot("amps","ampTip",choose,i=>"x = "+i+" · a = "+cf(states[stage][2*i+component]));bindPlot("probs","probTip",choose,i=>"c = "+i+" · P = "+pct(currentP()[i])+" · c/Q = "+(i/Q).toFixed(6));
+bindSteps();bindMeasurements(currentP,true);$("t").value="4";$("phi").value=".375";$("weight").value="1";$("component").value="1";rebuild();
+</script></body></html>

@@ -1,0 +1,195 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hadamard and SWAP Tests</title><style>
+:root{color-scheme:dark;--bg:#0a1120;--panel:#111d30;--panel2:#15243a;--line:#2c405b;--text:#edf4ff;--muted:#9eafc6;--blue:#65c7f7;--gold:#ffcf70;--pink:#fb8da5;--green:#72e3bc;--purple:#ba9dff;--shadow:0 10px 32px #0002}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0,#163352 0,transparent 45%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.5}
+main{max-width:1450px;margin:auto;padding:28px clamp(14px,3vw,36px) 40px}h1{font-size:clamp(32px,4.4vw,55px);line-height:1.06;margin:0 0 10px;letter-spacing:-.045em;font-weight:760}header{margin-bottom:22px}header p{max-width:850px;margin:0;color:var(--muted);font-size:16px}h2{font-size:20px;line-height:1.3;margin:0;font-weight:650;letter-spacing:-.02em}h3{font-size:15px;margin:0 0 7px}p{margin:8px 0}small,.muted{color:var(--muted);font-size:13px}.math{font-family:Georgia,"Times New Roman",serif;font-size:1.09em}.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums}
+.panel{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:15px;padding:19px;box-shadow:var(--shadow);min-width:0}.panel-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px}.two{display:grid;grid-template-columns:minmax(0,1.43fr) minmax(310px,1fr);gap:16px;margin-top:16px}.equal{grid-template-columns:repeat(2,minmax(0,1fr))}.rows{display:grid;gap:16px}.controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.controls label{font-size:13px;color:var(--muted)}button,select,input[type=number]{font:inherit;color:var(--text);background:#17283e;border:1px solid #3b506a;border-radius:8px;min-height:37px;padding:7px 11px;cursor:pointer}button:hover:not(:disabled),select:hover{border-color:var(--blue);background:#203953}button:disabled{opacity:.42;cursor:not-allowed}button.primary{background:var(--blue);color:#082036;border-color:var(--blue);font-weight:700}button.primary:hover{background:#a4e4ff}button.selected{background:#453a29;border-color:var(--gold);color:var(--gold)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}input[type=range]{accent-color:var(--blue);width:100%;margin:8px 0}input[type=checkbox]{accent-color:var(--gold)}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}.stat{padding:11px 13px;background:#0c1728aa;border-radius:10px;border:1px solid #283d58;min-width:0}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:clamp(20px,3vw,31px);letter-spacing:-.04em;font-variant-numeric:tabular-nums;white-space:nowrap}.stat small{display:block}.gold{color:var(--gold)}.blue{color:var(--blue)}.green{color:var(--green)}.purple{color:var(--purple)}.pink{color:var(--pink)}.pill{font-size:12px;font-weight:650;border:1px solid #365572;padding:4px 8px;border-radius:100px;color:var(--blue);background:#122941}.circuit-frame{background:#0a1424;border:1px solid #253952;border-radius:10px;overflow-x:auto;padding:8px 0}.circuit-frame svg{min-width:740px}svg{display:block;width:100%;height:auto}.stepinfo{min-height:110px;padding:13px 0 0}.stepinfo strong{color:var(--blue)}.stepinfo p{font-size:14px}.seek{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.key{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:12px;align-items:center;margin:8px 0}.swatch{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:baseline}.marked-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:5px;max-height:210px;overflow:auto;padding:3px 2px}.marked-grid button{font-family:ui-monospace,monospace;font-size:12px;padding:6px 3px;min-height:32px}.marked-grid button[aria-pressed=true]{color:var(--gold);border-color:var(--gold);background:#493b2b}.marked-grid[hidden]{display:none}.field{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:9px 0}.field select{min-width:80px}.divider{height:1px;background:var(--line);margin:13px 0}.plot{position:relative;background:#0a1424;border:1px solid #253952;border-radius:10px;padding:6px;min-width:0}.plot canvas{display:block;width:100%;height:245px}.plot.large canvas{height:292px}.tooltip{min-height:22px;font-size:13px;color:var(--muted);padding:2px 4px;font-variant-numeric:tabular-nums}.formula{background:#0c1729;border-left:3px solid var(--blue);padding:10px 13px;border-radius:2px 7px 7px 2px;margin:10px 0;overflow-wrap:anywhere}.formula .math{display:block;font-size:18px}.notes{font-size:14px;color:#c7d5e7}.notes .math{color:var(--text)}.readout{margin-top:10px;border:1px solid #334963;border-radius:9px;padding:9px 12px;background:#0b1728;font-size:14px;min-height:42px}.geometry-grid{display:grid;grid-template-columns:1fr;gap:8px}.geometry{max-width:520px;margin:auto;width:100%}.subtle{font-size:12px;color:var(--muted)}.callout{border-left:3px solid var(--gold);padding:8px 12px;background:#302a2066;border-radius:3px;margin-top:12px;font-size:13px}.footer{margin-top:18px;font-size:12px;color:var(--muted)}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.nowrap{white-space:nowrap}.probbar{height:7px;background:#293e56;border-radius:10px;overflow:hidden;margin-top:7px}.probbar div{height:100%;background:var(--gold);transition:width .24s}
+@media(max-width:950px){.two,.equal{grid-template-columns:1fr}.geometry-grid{grid-template-columns:minmax(0,1fr) minmax(0,.9fr);align-items:center}.geometry{max-width:420px}}@media(max-width:620px){main{padding:15px 10px 28px}.panel{padding:13px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.geometry-grid{grid-template-columns:1fr}.plot canvas,.plot.large canvas{height:240px}.controls{gap:6px}button,select{font-size:13px}.stepinfo{min-height:0}.marked-grid button{min-height:37px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.circuit-frame svg{min-width:690px}.circuit-frame{overflow-x:auto}.plot canvas{height:240px}.plot.short canvas{height:185px}.plot.tall canvas{height:275px}.section{margin-top:16px}.controls input[type=range]{width:140px;max-width:100%}.controls input[type=number]{width:90px;max-width:100%}.controls .v{font-size:13px;min-width:50px;color:var(--gold);font-variant-numeric:tabular-nums}.settings{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}.field{margin:0}.parameter{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.parameter label{font-size:13px;color:var(--muted)}.parameter input[type=range]{width:155px}.parameter input[type=number]{width:90px}.parameter select{max-width:100%}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:8px 0}.diagram{max-width:470px;margin:auto}.table-wrap{overflow:auto;max-height:260px;border:1px solid var(--line);border-radius:9px}table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}td,th{padding:8px 10px;border-bottom:1px solid #2c405b;text-align:left}th{background:#0b1728;color:var(--muted);position:sticky;top:0}tr.active{background:#3a3425;color:var(--gold)}.result{background:#0b1728;border:1px solid #334963;border-radius:9px;padding:10px 13px;margin-top:10px;font-size:14px}.result strong{color:var(--green);font-size:19px}.mode-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.mode-tabs button.selected{background:#24445c;border-color:var(--blue);color:var(--blue)}.noWrap{white-space:nowrap}.small-note{font-size:12px;color:var(--muted)}[hidden]{display:none!important}
+@media(max-width:620px){.plot canvas,.plot.tall canvas{height:220px}.plot.short canvas{height:175px}.parameter input[type=range]{width:125px}.metrics .stat strong{font-size:21px}.settings{gap:10px}.circuit-frame svg{min-width:670px}}
+</style></head><body><main><header><h1>Hadamard and SWAP Tests</h1><p>Use a single ancilla as an interference probe. Estimate a complex expectation value with the Hadamard test, or the fidelity between two pure states with the SWAP test.</p></header>
+<section class="panel">
+<div class="mode-tabs" role="group" aria-label="Quantum test"><button id="hadMode" class="selected">Hadamard test</button><button id="swapMode">SWAP test</button></div>
+<div class="panel-head"><h2 id="settingsTitle">Input state and unitary</h2><span class="pill" id="stageBadge"></span></div>
+<div class="settings">
+<div class="parameter"><label for="theta1">ψ polar θ</label><input type="range" id="theta1" min="0" max="180" step="1" value="75"><span class="v" id="theta1Read"></span></div>
+<div class="parameter"><label for="phi1">ψ azimuth φ</label><input type="range" id="phi1" min="0" max="360" step="1" value="45"><span class="v" id="phi1Read"></span></div>
+<button id="zero">|0⟩</button><button id="plus">|+⟩</button><button id="iplus">|+i⟩</button>
+</div>
+<div class="settings" id="hadSettings">
+<div class="parameter"><label for="unitary">Unitary U</label><select id="unitary"><option value="X">Pauli X</option><option value="Y">Pauli Y</option><option value="Z">Pauli Z</option><option value="Rz" selected>Rz rotation</option><option value="Rx">Rx rotation</option><option value="P">Phase gate</option></select></div>
+<div class="parameter" id="lambdaWrap"><label for="lambda">Rotation angle λ</label><input type="range" id="lambda" min="-360" max="360" value="120" step="1"><span id="lambdaRead" class="v"></span></div>
+<div class="parameter"><label for="quadrature">Measure</label><select id="quadrature"><option value="real">Real part</option><option value="imag">Imaginary part (S†)</option></select></div>
+</div>
+<div class="settings" id="swapSettings" hidden>
+<div class="parameter"><label for="theta2">ϕ polar θ</label><input type="range" id="theta2" min="0" max="180" step="1" value="100"><span id="theta2Read" class="v"></span></div>
+<div class="parameter"><label for="phi2">ϕ azimuth φ</label><input type="range" id="phi2" min="0" max="360" step="1" value="160"><span id="phi2Read" class="v"></span></div><button id="same">Identical state</button><button id="orthogonal">Orthogonal state</button>
+</div>
+<div class="circuit-frame"><svg id="circuit" role="img" aria-label="Hadamard or controlled SWAP test circuit"></svg></div>
+<div class="stepinfo"><strong id="stageTitle"></strong><p id="stageDesc"></p><div class="math" id="stageFormula"></div></div>
+<div class="controls"><button id="prev">← Previous</button><button id="play" class="primary">▶ Play</button><button id="next">Next →</button><button id="reset">Reset</button><button id="end">Final state</button><label for="speed">Speed</label><select id="speed"><option value="1350">0.7×</option><option value="900" selected>1×</option><option value="500">1.8×</option></select></div>
+<div class="seek"><input id="seek" type="range" min="0" max="4" value="0" aria-label="Circuit stage"><span id="stepNum" class="muted mono"></span></div>
+<div class="metrics"><div class="stat"><span id="quantityLabel">Re ⟨ψ|U|ψ⟩</span><strong class="gold" id="quantity"></strong><small>Exact target quantity</small></div><div class="stat"><span>Final P(ancilla = 0)</span><strong class="blue" id="p0"></strong><small>From the statevector</small></div><div class="stat"><span>Final P(ancilla = 1)</span><strong id="p1"></strong><small>Complementary outcome</small></div><div class="stat"><span>Shot estimate</span><strong class="green" id="sampleEstimate">—</strong><small id="shotMetric">No shots</small></div></div>
+</section>
+<div class="two equal">
+<section class="panel"><div class="panel-head"><h2>Input and comparison states</h2><span id="overlapLabel" class="muted"></span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><h3 id="sphere1Title" style="text-align:center">|ψ⟩</h3><svg id="sphere1" viewBox="0 0 230 235" role="img" aria-label="Bloch sphere of the first state"></svg><p class="subtle mono" id="state1Text"></p></div><div><h3 id="sphere2Title" style="text-align:center"></h3><svg id="sphere2" viewBox="0 0 230 235" role="img" aria-label="Bloch sphere of the comparison state"></svg><p class="subtle mono" id="state2Text"></p></div></div>
+<div class="formula"><span class="math">|ψ⟩ = cos(θ/2)|0⟩ + e<sup>iφ</sup> sin(θ/2)|1⟩</span><span class="subtle">Bloch spheres omit global phase. The Hadamard test can detect a relative phase produced by controlled U, even if U|ψ⟩ has the same Bloch vector.</span></div>
+<div class="result" id="overlap"></div>
+</section>
+<section class="panel"><div class="panel-head"><h2>Ancilla measurement</h2><span id="shotCount" class="pill">0 shots</span></div>
+<div class="legend"><span><i class="swatch" style="background:var(--blue)"></i>Exact probability</span><span><i class="swatch" style="background:var(--green)"></i>Observed frequency</span></div>
+<div class="plot tall"><canvas id="probs" role="img" aria-label="Ancilla measurement outcome probabilities"></canvas><div id="probTip" class="tooltip mono">Ancilla outcomes are 0 and 1.</div></div>
+<div class="controls" style="margin-top:10px"><button id="oneShot" class="primary">Measure once</button><button id="hundred">100 shots</button><button id="thousand">1,000 shots</button><button id="clear">Clear</button></div>
+<div class="result" id="shotRead"></div>
+<div class="formula"><span class="math" id="measurementFormula"></span><span class="subtle">Repeated shots prepare independent copies of the final state. The raw estimator 2f₀−1 is not clipped.</span></div>
+</section>
+</div>
+<div class="two equal">
+<section class="panel"><div class="panel-head"><h2>Joint statevector</h2><span class="muted" id="stateNorm"></span></div>
+<div class="legend"><span><i class="swatch" style="background:var(--blue)"></i>Real part</span><span><i class="swatch" style="background:var(--purple)"></i>Imaginary part</span></div>
+<div class="plot"><canvas id="amps" role="img" aria-label="Complex amplitudes of all ancilla and target basis states"></canvas><div class="tooltip mono" id="ampTip">Click to inspect a joint basis state.</div></div><div class="result" id="ampRead"></div>
+</section>
+<section class="panel notes"><div class="panel-head"><h2>Where the signal comes from</h2></div>
+<div id="theory"></div><h3>Experiments</h3><p>For the Hadamard test, select a Pauli operator and an eigenstate, then try a rotation with real and imaginary readout. For the SWAP test, compare identical, orthogonal and intermediate Bloch vectors.</p>
+<p>The SWAP test estimates squared overlap, not the complex phase of the overlap. The ancilla marginal is obtained by summing probabilities over all target basis states.</p>
+</section>
+</div>
+<div class="footer">Offline ideal statevector simulation • No external libraries or network connection required • Most-significant bit first</div></main><script>"use strict";
+const $=id=>document.getElementById(id), C={gold:"#ffcf70",blue:"#65c7f7",pink:"#fb8da5",green:"#72e3bc",purple:"#ba9dff",muted:"#9eafc6",text:"#edf4ff",line:"#2c405b",bg:"#0a1424"};
+const pct=x=>(100*x).toFixed(2).replace(/\.00$/,"")+"%";
+const num=x=>Math.abs(x)<1e-10?"0.000":x.toFixed(3);
+const binary=(x,n)=>x.toString(2).padStart(n,"0");
+const norm=s=>s.reduce((a,z)=>a+z[0]*z[0]+z[1]*z[1],0);
+const mag2=z=>z[0]*z[0]+z[1]*z[1];
+const cis=x=>[Math.cos(x),Math.sin(x)];
+const cmul=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]];
+const cadd=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+const scale=(z,a)=>[a*z[0],a*z[1]];
+const cf=z=>num(z[0])+(z[1]<-1e-10?" − ":" + ")+num(Math.abs(z[1]))+"i";
+const zeroState=N=>Array.from({length:N},()=>[0,0]);
+const qmask=(n,q)=>1<<(n-1-q);
+function had(s,n,q){const mask=qmask(n,q),a=s.map(z=>z.slice());for(let i=0;i<a.length;i++)if(!(i&mask)){const j=i|mask; a[i]=scale(cadd(s[i],s[j]),Math.SQRT1_2);a[j]=scale(cadd(s[i],scale(s[j],-1)),Math.SQRT1_2)}return a}
+function phase(s,n,q,ctrl,angle){const m=qmask(n,q),c=ctrl===null?0:qmask(n,ctrl),p=cis(angle);return s.map((z,i)=>(i&m)&&(!c||(i&c))?cmul(z,p):z.slice())}
+function swap(s,n,q1,q2,ctrl=null){const a=qmask(n,q1),b=qmask(n,q2),c=ctrl===null?0:qmask(n,ctrl);return s.map((z,i)=>{const k=(!c||i&c)&&!!(i&a)!==!!(i&b)?i^a^b:i;return s[k].slice()})}
+function fourier(s,sign=1){
+ const n=s.length,out=s.map(z=>z.slice());
+ for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j)[out[i],out[j]]=[out[j],out[i]]}
+ for(let len=2;len<=n;len*=2){const root=cis(sign*2*Math.PI/len);for(let k=0;k<n;k+=len){let w=[1,0];for(let j=0;j<len/2;j++){const u=k+j,v=u+len/2,z=cmul(w,out[v]),a=out[u];out[u]=cadd(a,z);out[v]=cadd(a,scale(z,-1));w=cmul(w,root)}}}
+ return out.map(z=>scale(z,1/Math.sqrt(n)));
+}
+function sample(p){let u=Math.random()*p.reduce((a,b)=>a+b,0);for(let i=0;i<p.length;i++){u-=p[i];if(u<0)return i}return p.length-1}
+let stage=0,ops=[],timer=null,playing=false,shots=[],last=null,selected=0,plotInfo={};
+function stop(){playing=false;if(timer!==null)clearTimeout(timer);timer=null;$("play").textContent="▶ Play"}
+function clearSamples(N=shots.length){shots=Array(N).fill(0);last=null}
+function setStage(s){s=Math.max(0,Math.min(ops.length,Math.round(s)));if(s!==stage){stage=s;clearSamples();}render()}
+function play(){if(playing){stop();return}if(stage===ops.length)setStage(0);playing=true;$("play").textContent="❚❚ Pause";timer=setTimeout(tick,150)}
+function tick(){if(!playing)return;if(stage>=ops.length){stop();return}setStage(stage+1);if(stage>=ops.length){stop();return}timer=setTimeout(tick,Number($("speed").value))}
+function bindSteps(){
+ $("prev").addEventListener("click",()=>{stop();setStage(stage-1)});$("next").addEventListener("click",()=>{stop();setStage(stage+1)});$("play").addEventListener("click",play);$("reset").addEventListener("click",()=>{stop();clearSamples();setStage(0)});$("end").addEventListener("click",()=>{stop();setStage(ops.length)});$("seek").addEventListener("input",()=>{stop();setStage(Number($("seek").value))});$("speed").addEventListener("change",()=>{if(playing){clearTimeout(timer);timer=setTimeout(tick,Number($("speed").value))}});
+}
+function updateSteps(title,desc,formula){$("stageTitle").textContent=title;$("stageDesc").textContent=desc;$("stageFormula").textContent=formula;$("stepNum").textContent=stage+" / "+ops.length;$("seek").max=ops.length;$("seek").value=stage;$("prev").disabled=stage===0;$("next").disabled=stage===ops.length;$("stageBadge").textContent=stage===0?"Initial state":stage===ops.length?"Circuit completed":"Gate "+stage+" of "+ops.length;}
+function measure(p,k){stop();for(let i=0;i<k;i++){last=sample(p);shots[last]++;}selected=last;render()}
+function observed(){const total=shots.reduce((s,v)=>s+v,0);return total?shots.map(v=>v/total):null}
+function drawCircuit(names,ops,stage){
+ const h=Math.max(125,32+names.length*26+35),Y=q=>26+26*q,first=Y(0),lastY=Y(names.length-1);
+ const start=Math.max(0,Math.min(ops.length-9,stage-4)),end=Math.min(ops.length,start+9),count=Math.max(1,end-start),W=810,CW=(W-105)/count;
+ let z='<title>Quantum circuit. Gold highlight identifies the most recently applied gate.</title>';
+ names.forEach((q,i)=>{z+='<text x="10" y="'+(Y(i)+4)+'" fill="'+C.muted+'" font-size="12">'+q+'</text><line x1="90" y1="'+Y(i)+'" x2="800" y2="'+Y(i)+'" stroke="#6a809a" stroke-width="1.4"/>'})
+ if(start>0)z+='<text x="92" y="15" fill="'+C.muted+'" font-size="11">…</text>';
+ function box(x,y,w,hh,text,col,active){return '<rect x="'+(x-w/2)+'" y="'+(y-hh/2)+'" width="'+w+'" height="'+hh+'" rx="5" fill="'+(active?col:"#15273d")+'" stroke="'+col+'" stroke-width="'+(active?2:1.1)+'"/><text x="'+x+'" y="'+(y+4)+'" font-size="'+(text.length>5?10:12)+'" font-weight="620" text-anchor="middle" fill="'+(active?C.bg:col)+'">'+text+'</text>'}
+ for(let i=start;i<end;i++){const g=ops[i],x=95+CW*(i-start+.5),active=i===stage-1,col=active?C.gold:(i<stage?C.green:C.blue),w=Math.min(CW-9,75);
+ if(active)z+='<rect x="'+(x-CW*.44)+'" y="8" width="'+(CW*.88)+'" height="'+(h-29)+'" rx="8" fill="#ffcf7014" stroke="#ffcf7044"/>';
+ if(g.type==="single")z+=box(x,Y(g.q),Math.min(w,45),22,g.label,col,active);
+ else if(g.type==="allH")for(const q of g.targets)z+=box(x,Y(q),Math.min(w,40),22,"H",col,active);
+ else if(g.type==="block"){const lo=Math.min(...g.targets),hi=Math.max(...g.targets),mid=(Y(lo)+Y(hi))/2;z+=box(x,mid,w,Y(hi)-Y(lo)+22,g.label,col,active);}
+ else if(g.type==="controlled"){z+='<line x1="'+x+'" y1="'+Y(g.control)+'" x2="'+x+'" y2="'+Y(g.q)+'" stroke="'+col+'" stroke-width="1.6"/><circle cx="'+x+'" cy="'+Y(g.control)+'" r="4.4" fill="'+col+'"/>'+box(x,Y(g.q),w,22,g.label,col,active)}
+ else if(g.type==="swap"){const qs=g.control===undefined?[g.q,g.q2]:[g.control,g.q,g.q2],lo=Math.min(...qs),hi=Math.max(...qs);z+='<line x1="'+x+'" y1="'+Y(lo)+'" x2="'+x+'" y2="'+Y(hi)+'" stroke="'+col+'" stroke-width="1.6"/>';if(g.control!==undefined)z+='<circle cx="'+x+'" cy="'+Y(g.control)+'" r="4.4" fill="'+col+'"/>';for(const q of [g.q,g.q2])z+='<path d="M '+(x-5)+' '+(Y(q)-5)+' L '+(x+5)+' '+(Y(q)+5)+' M '+(x+5)+' '+(Y(q)-5)+' L '+(x-5)+' '+(Y(q)+5)+'" stroke="'+col+'" stroke-width="2"/>'}
+ z+='<text x="'+x+'" y="'+(h-11)+'" font-size="11" text-anchor="middle" fill="'+(active?C.gold:C.muted)+'">'+(i+1)+'</text>';
+ }
+ if(end<ops.length)z+='<text x="795" y="15" text-anchor="end" fill="'+C.muted+'" font-size="11">…</text>';
+ $("circuit").setAttribute("viewBox","0 0 "+W+" "+h);$("circuit").innerHTML=z;
+}
+function surface(id){const ca=$(id),rect=ca.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1),w=Math.max(200,rect.width),h=Math.max(115,rect.height);ca.width=Math.round(w*dpr);ca.height=Math.round(h*dpr);const ctx=ca.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);return{ca,ctx,w,h}}
+function label(ctx,s,x,y,col=C.muted,align="left",size=11){ctx.fillStyle=col;ctx.textAlign=align;ctx.textBaseline="middle";ctx.font=size+"px system-ui, sans-serif";ctx.fillText(s,x,y)}
+function line(ctx,x,y,X,Y,col=C.line,dash=[]){ctx.strokeStyle=col;ctx.lineWidth=1;ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.stroke();ctx.setLineDash([])}
+function bars(id,series,opt={}){
+ const {ctx,w,h}=surface(id),N=series[0].values.length,L=49,R=w-9,T=14,B=h-37,W=R-L,H=B-T,bw=W/N;
+ const all=series.flatMap(s=>Array.from(s.values)),abs=Math.max(1e-10,...all.map(Math.abs)),max=opt.bound||Math.min(1,Math.max(opt.signed?.12:.02,abs*1.12)),min=opt.signed?-max:0,span=max-min,y=v=>B-(v-min)/span*H,zero=y(0);
+ const nt=opt.signed?4:4;for(let j=0;j<=nt;j++){const v=min+j*span/nt,Y=y(v);line(ctx,L,Y,R,Y,j===2&&opt.signed?"#7086a0":C.line,[3,4]);label(ctx,opt.prob?(100*v).toFixed(Math.abs(v)<.1?1:0)+"%":v.toFixed(2),L-6,Y,C.muted,"right")}
+ if(opt.select!==undefined&&opt.select>=0&&opt.select<N){ctx.fillStyle="#ffcf7019";ctx.fillRect(L+opt.select*bw,T,Math.max(1,bw),H);line(ctx,L+(opt.select+.5)*bw,T,L+(opt.select+.5)*bw,B,C.gold,[3,3])}
+ for(let i=0;i<N;i++){const g=series.length,width=Math.max(.7,bw*.82/g);series.forEach((s,j)=>{const v=s.values[i],Y=y(v);ctx.fillStyle=s.color;const x=L+i*bw+bw*.09+j*bw*.82/g;ctx.fillRect(x,Math.min(Y,zero),width,Math.max(Math.abs(Y-zero),v===0?0:.35))})}
+ const skip=Math.max(1,Math.ceil(N/Math.max(4,Math.floor(W/(opt.bits?50:34)))));for(let i=0;i<N;i+=skip)label(ctx,opt.labels?opt.labels[i]:opt.bits?binary(i,opt.bits):String(i),L+(i+.5)*bw,B+13,C.muted,"center",10);
+ label(ctx,opt.axis||"Basis state",L+W/2,h-6,C.muted,"center",11);
+ plotInfo[id]={L,R,N,bw,series};
+}
+function bindPlot(id,tooltip,click,describe){const ca=$(id);function find(e){const i=plotInfo[id];if(!i)return -1;return Math.floor((e.clientX-ca.getBoundingClientRect().left-i.L)/i.bw)}
+ ca.addEventListener("pointermove",e=>{const j=find(e),i=plotInfo[id];if(i&&j>=0&&j<i.N)$(tooltip).textContent=describe(j)});
+ ca.addEventListener("click",e=>{const j=find(e),i=plotInfo[id];if(i&&j>=0&&j<i.N&&click)click(j)});
+}
+function phasorSvg(id,terms,summary,arrowColor=C.gold){
+ const cx=182,cy=143,R=111;let z='<title>Complex phasor sum</title><circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="'+C.bg+'" stroke="#405770"/><line x1="28" y1="'+cy+'" x2="336" y2="'+cy+'" stroke="#7186a0" stroke-dasharray="4 4"/><line x1="'+cx+'" y1="18" x2="'+cx+'" y2="270" stroke="#7186a0" stroke-dasharray="4 4"/><g fill="'+C.muted+'" font-size="12"><text x="338" y="'+(cy+4)+'">Re</text><text x="'+(cx+5)+'" y="18">Im</text></g>';
+ const denom=Math.max(1e-14,terms.reduce((s,z)=>s+Math.hypot(...z),0));let re=0,im=0,path="M "+cx+" "+cy;
+ for(const v of terms){re+=v[0]/denom;im+=v[1]/denom;path+=" L "+(cx+R*re).toFixed(2)+" "+(cy-R*im).toFixed(2)}
+ const ex=cx+R*re,ey=cy-R*im;z+='<path d="'+path+'" fill="none" stroke="'+C.blue+'" stroke-width="1.6"/><line x1="'+cx+'" y1="'+cy+'" x2="'+ex+'" y2="'+ey+'" stroke="'+arrowColor+'" stroke-width="3"/><circle cx="'+ex+'" cy="'+ey+'" r="5" fill="'+arrowColor+'"/><text x="182" y="289" fill="'+C.muted+'" text-anchor="middle" font-size="11">'+summary+'</text>';
+ $(id).setAttribute("viewBox","0 0 365 300");$(id).innerHTML=z;
+}
+function bindMeasurements(getP,finalOnly=false){for(const [id,k] of [["oneShot",1],["hundred",100],["thousand",1000]])$(id).addEventListener("click",()=>{if(!finalOnly||stage===ops.length)measure(getP(),k)});$("clear").addEventListener("click",()=>{clearSamples();render()})}
+function measurementButtons(finalOnly){for(const id of ["oneShot","hundred","thousand"])$(id).disabled=!!finalOnly&&stage!==ops.length}
+let resizeTimer;window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(render,100)});
+
+let mode="had",th1=75,ph1=45,th2=100,ph2=160,lambda=120,Uname="Rz",quadrature="real",states=[],psi=[],other=[],zExact=[0,0],quantity=0,jointSelected=0;
+function qubit(th,ph){return [[Math.cos(th*Math.PI/360),0],scale(cis(ph*Math.PI/180),Math.sin(th*Math.PI/360))]}
+function unitary(name,lambda){const u=lambda*Math.PI/180,c=Math.cos(u/2),s=Math.sin(u/2);if(name==="X")return [[[0,0],[1,0]],[[1,0],[0,0]]];if(name==="Y")return [[[0,0],[0,-1]],[[0,1],[0,0]]];if(name==="Z")return [[[1,0],[0,0]],[[0,0],[-1,0]]];if(name==="Rz")return [[cis(-u/2),[0,0]],[[0,0],cis(u/2)]];if(name==="Rx")return [[[c,0],[0,-s]],[[0,-s],[c,0]]];return [[[1,0],[0,0]],[[0,0],cis(u)]]}
+function matvec(U,v){return U.map(row=>row.reduce((s,z,i)=>cadd(s,cmul(z,v[i])),[0,0]))}
+function inner(a,b){return a.reduce((s,z,i)=>cadd(s,cmul([z[0],-z[1]],b[i])),[0,0])}
+function makeTest(mode,psi,second,U,quadrature){
+ const n=mode==="had"?2:3,N=2**n,init=zeroState(N);if(mode==="had"){init[0]=psi[0].slice();init[1]=psi[1].slice()}else for(let i=0;i<2;i++)for(let j=0;j<2;j++)init[i*2+j]=cmul(psi[i],second[j]);
+ const states=[init,had(init,n,0)],gates=[{type:"single",q:0,label:"H",title:"Hadamard on the ancilla",desc:"Create equal coherent branches for the ancilla.",formula:"|0⟩ → (|0⟩ + |1⟩)/√2"}];
+ if(mode==="had"){
+ const s=states.at(-1).map(z=>z.slice()),u=matvec(U,[s[2],s[3]]);s[2]=u[0];s[3]=u[1];states.push(s);gates.push({type:"controlled",control:0,q:1,label:Uname,title:"Controlled unitary",desc:"Apply U only when the ancilla is |1⟩. The two ancilla branches now contain |ψ⟩ and U|ψ⟩.",formula:"(|0⟩|ψ⟩ + |1⟩U|ψ⟩)/√2"});
+ if(quadrature==="imag"){states.push(phase(states.at(-1),n,0,null,-Math.PI/2));gates.push({type:"single",q:0,label:"S†",title:"Ancilla phase shift S†",desc:"Multiply the |1⟩ ancilla branch by −i so the final interference converts the imaginary part to a real population difference.",formula:"(|0⟩|ψ⟩ − i|1⟩U|ψ⟩)/√2"})}
+ }else{states.push(swap(states.at(-1),n,1,2,0));gates.push({type:"swap",control:0,q:1,q2:2,title:"Controlled SWAP (Fredkin)",desc:"Interchange the two targets only on the ancilla 1 branch.",formula:"(|0⟩|ψ⟩|ϕ⟩ + |1⟩|ϕ⟩|ψ⟩)/√2"})}
+ states.push(had(states.at(-1),n,0));gates.push({type:"single",q:0,label:"H",title:"Recombine the ancilla branches",desc:"The final Hadamard converts branch interference into the ancilla measurement probabilities.",formula:"P(0) − P(1) = 2P(0) − 1"});
+ return{gates,states}
+}
+function marginal(s){const h=s.length/2;return[s.slice(0,h).reduce((a,z)=>a+mag2(z),0),s.slice(h).reduce((a,z)=>a+mag2(z),0)]}
+function currentP(){return marginal(states[stage])}
+function updateMode(m){mode=m;$("hadMode").className=mode==="had"?"selected":"";$("swapMode").className=mode==="swap"?"selected":"";$("hadSettings").hidden=mode!=="had";$("swapSettings").hidden=mode!=="swap";rebuild()}
+function rebuild(){
+ stop();th1=Number($("theta1").value);ph1=Number($("phi1").value);th2=Number($("theta2").value);ph2=Number($("phi2").value);lambda=Number($("lambda").value);Uname=$("unitary").value;quadrature=$("quadrature").value;psi=qubit(th1,ph1);const second=qubit(th2,ph2),U=unitary(Uname,lambda);other=mode==="had"?matvec(U,psi):second;zExact=inner(psi,other);quantity=mode==="had"?(quadrature==="real"?zExact[0]:zExact[1]):mag2(zExact);
+ const run=makeTest(mode,psi,second,U,quadrature);ops=run.gates;states=run.states;stage=0;jointSelected=0;selected=0;clearSamples(2);render()
+}
+function bloch(id,vec,color){
+ const q=cmul([vec[0][0],-vec[0][1]],vec[1]),v=[2*q[0],2*q[1],mag2(vec[0])-mag2(vec[1])],cx=115,cy=118,R=86;
+ // Orthographic projection onto two orthonormal viewing axes.
+ const proj=([x,y,z])=>[cx+R*(.8660254*x-.5*y),cy-R*(.25*x+.4330127*y+.8660254*z)];
+ let s='<title>Bloch vector of a pure qubit state</title><circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="'+C.bg+'" stroke="#46617b"/>';
+ function path(points,col,dash){return '<path d="'+points.map((p,i)=>(i?"L":"M")+p[0].toFixed(2)+" "+p[1].toFixed(2)).join(" ")+'" fill="none" stroke="'+col+'" stroke-width="1" '+(dash?'stroke-dasharray="4 4"':'')+'/>'}
+ s+=path(Array.from({length:73},(_,i)=>proj([Math.cos(i*Math.PI/36),Math.sin(i*Math.PI/36),0])),C.line,true);
+ for(const [name,axis] of [["x",[1,0,0]],["y",[0,1,0]],["z",[0,0,1]]]){const p=proj(axis),b=proj(axis.map(x=>-x));s+='<line x1="'+b[0]+'" y1="'+b[1]+'" x2="'+p[0]+'" y2="'+p[1]+'" stroke="#58718c" stroke-dasharray="3 3"/><text x="'+(p[0]+4)+'" y="'+(p[1]-5)+'" font-size="11" fill="'+C.muted+'">'+name+'</text>'}
+ const p=proj(v);s+='<line x1="'+cx+'" y1="'+cy+'" x2="'+p[0]+'" y2="'+p[1]+'" stroke="'+color+'" stroke-width="3.5"/><circle cx="'+p[0]+'" cy="'+p[1]+'" r="5.5" fill="'+color+'"/><g fill="'+C.muted+'" font-size="11"><text x="115" y="24" text-anchor="middle">|0⟩</text><text x="115" y="219" text-anchor="middle">|1⟩</text></g>';
+ $(id).innerHTML=s;
+}
+function render(){
+ const s=states[stage],g=ops[stage-1],p=currentP(),fp=marginal(states.at(-1)),obs=observed(),total=shots.reduce((a,b)=>a+b,0),n=mode==="had"?2:3;
+ $("hadMode").setAttribute("aria-pressed",mode==="had");$("swapMode").setAttribute("aria-pressed",mode==="swap");$("settingsTitle").textContent=mode==="had"?"Input state and unitary":"Two input states";$("theta1Read").textContent=th1+"°";$("phi1Read").textContent=ph1+"°";$("theta2Read").textContent=th2+"°";$("phi2Read").textContent=ph2+"°";$("lambdaRead").textContent=lambda+"°";$("lambdaWrap").hidden=!["Rx","Rz","P"].includes(Uname);
+ updateSteps(g?g.title:"Initialize the ancilla and target"+(mode==="swap"?"s":""),g?g.desc:"Ancilla begins in |0⟩. The target states are prepared using the Bloch sphere controls.",g?g.formula:mode==="had"?"|0⟩|ψ⟩":"|0⟩|ψ⟩|ϕ⟩");
+ drawCircuit(mode==="had"?["ancilla","ψ"]:["ancilla","ψ","ϕ"],ops,stage);
+ const name=mode==="had"?(quadrature==="real"?"Re ⟨ψ|U|ψ⟩":"Im ⟨ψ|U|ψ⟩"):"|⟨ψ|ϕ⟩|²";$("quantityLabel").textContent=name;$("quantity").textContent=quantity.toFixed(5);$("p0").textContent=pct(fp[0]);$("p1").textContent=pct(fp[1]);$("sampleEstimate").textContent=total?(2*shots[0]/total-1).toFixed(5):"—";$("shotMetric").textContent=total+" shots";
+ $("sphere2Title").textContent=mode==="had"?"U|ψ⟩":"|ϕ⟩";bloch("sphere1",psi,C.blue);bloch("sphere2",other,C.gold);
+ $("state1Text").textContent=cf(psi[0])+" |0⟩ + "+cf(psi[1])+" |1⟩";$("state2Text").textContent=cf(other[0])+" |0⟩ + "+cf(other[1])+" |1⟩";
+ $("overlapLabel").textContent=mode==="had"?"Complex expectation":"Pure-state overlap";$("overlap").innerHTML="<strong>"+(mode==="had"?"⟨ψ|U|ψ⟩ = ":"⟨ψ|ϕ⟩ = ")+cf(zExact)+"</strong><p>Squared magnitude = "+mag2(zExact).toFixed(6)+".</p>";
+ bars("probs",[{values:p,color:C.blue},...(obs?[{values:obs,color:C.green}]:[])],{prob:true,bound:1,select:selected,axis:"Ancilla measurement"});bars("amps",[{values:s.map(z=>z[0]),color:C.blue},{values:s.map(z=>z[1]),color:C.purple}],{signed:true,bits:n,select:jointSelected,axis:"Joint basis (ancilla first)"});
+ $("stateNorm").textContent="Norm² = "+norm(s).toFixed(6);$("ampRead").textContent="|"+binary(jointSelected,n)+"⟩ · "+cf(s[jointSelected])+" · P = "+pct(mag2(s[jointSelected]));
+ $("shotCount").textContent=total+" shots";measurementButtons(true);$("shotRead").textContent=stage!==ops.length?"Complete the final Hadamard to sample the ancilla.":total?"0: "+shots[0]+" · 1: "+shots[1]+" · last outcome "+last+" · raw error "+Math.abs(2*shots[0]/total-1-quantity).toFixed(5)+".":"Measure the ancilla repeatedly to estimate the quantity.";
+ $("measurementFormula").textContent="P(0) = (1 + "+name+")/2";
+ $("theory").innerHTML=mode==="had"?'<p>For the real-part test, controlled U creates (|0⟩|ψ⟩ + |1⟩U|ψ⟩)/√2. The last Hadamard forms the sum and difference of the target branches.</p><div class="formula"><span class="math">P(0) = ¼ ‖|ψ⟩ + U|ψ⟩‖² = (1 + Re⟨ψ|U|ψ⟩)/2</span></div><p>Applying S† = diag(1,−i) on the ancilla before the last Hadamard instead gives the imaginary part. Measuring both quadratures estimates the full complex expectation value.</p>':'<p>Controlled SWAP creates two branches |ψ⟩|ϕ⟩ and |ϕ⟩|ψ⟩. Their overlap is ⟨ψ|ϕ⟩⟨ϕ|ψ⟩ = |⟨ψ|ϕ⟩|².</p><div class="formula"><span class="math">P(0) = (1 + |⟨ψ|ϕ⟩|²)/2</span><span class="math">P(1) = (1 − |⟨ψ|ϕ⟩|²)/2</span></div><p>For identical states the ancilla is certainly 0. For orthogonal states it is equally likely to be 0 or 1. A finite-shot raw estimate can be negative even though the physical fidelity is nonnegative.</p>';
+}
+$("hadMode").addEventListener("click",()=>updateMode("had"));$("swapMode").addEventListener("click",()=>updateMode("swap"));
+for(const id of ["theta1","phi1","theta2","phi2","lambda"])$(id).addEventListener("input",rebuild);for(const id of ["unitary","quadrature"])$(id).addEventListener("change",rebuild);
+function preset(th,ph){$("theta1").value=th;$("phi1").value=ph;rebuild()}$("zero").addEventListener("click",()=>preset(0,0));$("plus").addEventListener("click",()=>preset(90,0));$("iplus").addEventListener("click",()=>preset(90,90));
+$("same").addEventListener("click",()=>{$("theta2").value=th1;$("phi2").value=ph1;rebuild()});$("orthogonal").addEventListener("click",()=>{$("theta2").value=180-th1;$("phi2").value=(ph1+180)%360;rebuild()});
+bindPlot("amps","ampTip",i=>{jointSelected=i;render()},i=>"|"+binary(i,mode==="had"?2:3)+"⟩ · "+cf(states[stage][i])+" · P = "+pct(mag2(states[stage][i])));bindPlot("probs","probTip",i=>{selected=i;render()},i=>"Ancilla "+i+" · P = "+pct(currentP()[i]));
+bindSteps();bindMeasurements(currentP,true);$("theta1").value=75;$("phi1").value=45;$("theta2").value=100;$("phi2").value=160;$("lambda").value=120;$("unitary").value="Rz";$("quadrature").value="real";rebuild();
+</script></body></html>

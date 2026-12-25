@@ -1,0 +1,174 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quantum Fourier Transform</title><style>
+:root{color-scheme:dark;--bg:#0a1120;--panel:#111d30;--panel2:#15243a;--line:#2c405b;--text:#edf4ff;--muted:#9eafc6;--blue:#65c7f7;--gold:#ffcf70;--pink:#fb8da5;--green:#72e3bc;--purple:#ba9dff;--shadow:0 10px 32px #0002}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0,#163352 0,transparent 45%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.5}
+main{max-width:1450px;margin:auto;padding:28px clamp(14px,3vw,36px) 40px}h1{font-size:clamp(32px,4.4vw,55px);line-height:1.06;margin:0 0 10px;letter-spacing:-.045em;font-weight:760}header{margin-bottom:22px}header p{max-width:850px;margin:0;color:var(--muted);font-size:16px}h2{font-size:20px;line-height:1.3;margin:0;font-weight:650;letter-spacing:-.02em}h3{font-size:15px;margin:0 0 7px}p{margin:8px 0}small,.muted{color:var(--muted);font-size:13px}.math{font-family:Georgia,"Times New Roman",serif;font-size:1.09em}.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums}
+.panel{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:15px;padding:19px;box-shadow:var(--shadow);min-width:0}.panel-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px}.two{display:grid;grid-template-columns:minmax(0,1.43fr) minmax(310px,1fr);gap:16px;margin-top:16px}.equal{grid-template-columns:repeat(2,minmax(0,1fr))}.rows{display:grid;gap:16px}.controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.controls label{font-size:13px;color:var(--muted)}button,select,input[type=number]{font:inherit;color:var(--text);background:#17283e;border:1px solid #3b506a;border-radius:8px;min-height:37px;padding:7px 11px;cursor:pointer}button:hover:not(:disabled),select:hover{border-color:var(--blue);background:#203953}button:disabled{opacity:.42;cursor:not-allowed}button.primary{background:var(--blue);color:#082036;border-color:var(--blue);font-weight:700}button.primary:hover{background:#a4e4ff}button.selected{background:#453a29;border-color:var(--gold);color:var(--gold)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}input[type=range]{accent-color:var(--blue);width:100%;margin:8px 0}input[type=checkbox]{accent-color:var(--gold)}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}.stat{padding:11px 13px;background:#0c1728aa;border-radius:10px;border:1px solid #283d58;min-width:0}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:clamp(20px,3vw,31px);letter-spacing:-.04em;font-variant-numeric:tabular-nums;white-space:nowrap}.stat small{display:block}.gold{color:var(--gold)}.blue{color:var(--blue)}.green{color:var(--green)}.purple{color:var(--purple)}.pink{color:var(--pink)}.pill{font-size:12px;font-weight:650;border:1px solid #365572;padding:4px 8px;border-radius:100px;color:var(--blue);background:#122941}.circuit-frame{background:#0a1424;border:1px solid #253952;border-radius:10px;overflow-x:auto;padding:8px 0}.circuit-frame svg{min-width:740px}svg{display:block;width:100%;height:auto}.stepinfo{min-height:110px;padding:13px 0 0}.stepinfo strong{color:var(--blue)}.stepinfo p{font-size:14px}.seek{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.key{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:12px;align-items:center;margin:8px 0}.swatch{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:baseline}.marked-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:5px;max-height:210px;overflow:auto;padding:3px 2px}.marked-grid button{font-family:ui-monospace,monospace;font-size:12px;padding:6px 3px;min-height:32px}.marked-grid button[aria-pressed=true]{color:var(--gold);border-color:var(--gold);background:#493b2b}.marked-grid[hidden]{display:none}.field{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:9px 0}.field select{min-width:80px}.divider{height:1px;background:var(--line);margin:13px 0}.plot{position:relative;background:#0a1424;border:1px solid #253952;border-radius:10px;padding:6px;min-width:0}.plot canvas{display:block;width:100%;height:245px}.plot.large canvas{height:292px}.tooltip{min-height:22px;font-size:13px;color:var(--muted);padding:2px 4px;font-variant-numeric:tabular-nums}.formula{background:#0c1729;border-left:3px solid var(--blue);padding:10px 13px;border-radius:2px 7px 7px 2px;margin:10px 0;overflow-wrap:anywhere}.formula .math{display:block;font-size:18px}.notes{font-size:14px;color:#c7d5e7}.notes .math{color:var(--text)}.readout{margin-top:10px;border:1px solid #334963;border-radius:9px;padding:9px 12px;background:#0b1728;font-size:14px;min-height:42px}.geometry-grid{display:grid;grid-template-columns:1fr;gap:8px}.geometry{max-width:520px;margin:auto;width:100%}.subtle{font-size:12px;color:var(--muted)}.callout{border-left:3px solid var(--gold);padding:8px 12px;background:#302a2066;border-radius:3px;margin-top:12px;font-size:13px}.footer{margin-top:18px;font-size:12px;color:var(--muted)}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.nowrap{white-space:nowrap}.probbar{height:7px;background:#293e56;border-radius:10px;overflow:hidden;margin-top:7px}.probbar div{height:100%;background:var(--gold);transition:width .24s}
+@media(max-width:950px){.two,.equal{grid-template-columns:1fr}.geometry-grid{grid-template-columns:minmax(0,1fr) minmax(0,.9fr);align-items:center}.geometry{max-width:420px}}@media(max-width:620px){main{padding:15px 10px 28px}.panel{padding:13px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.geometry-grid{grid-template-columns:1fr}.plot canvas,.plot.large canvas{height:240px}.controls{gap:6px}button,select{font-size:13px}.stepinfo{min-height:0}.marked-grid button{min-height:37px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.circuit-frame svg{min-width:690px}.circuit-frame{overflow-x:auto}.plot canvas{height:240px}.plot.short canvas{height:185px}.plot.tall canvas{height:275px}.section{margin-top:16px}.controls input[type=range]{width:140px;max-width:100%}.controls input[type=number]{width:90px;max-width:100%}.controls .v{font-size:13px;min-width:50px;color:var(--gold);font-variant-numeric:tabular-nums}.settings{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}.field{margin:0}.parameter{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.parameter label{font-size:13px;color:var(--muted)}.parameter input[type=range]{width:155px}.parameter input[type=number]{width:90px}.parameter select{max-width:100%}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:8px 0}.diagram{max-width:470px;margin:auto}.table-wrap{overflow:auto;max-height:260px;border:1px solid var(--line);border-radius:9px}table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}td,th{padding:8px 10px;border-bottom:1px solid #2c405b;text-align:left}th{background:#0b1728;color:var(--muted);position:sticky;top:0}tr.active{background:#3a3425;color:var(--gold)}.result{background:#0b1728;border:1px solid #334963;border-radius:9px;padding:10px 13px;margin-top:10px;font-size:14px}.result strong{color:var(--green);font-size:19px}.mode-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.mode-tabs button.selected{background:#24445c;border-color:var(--blue);color:var(--blue)}.noWrap{white-space:nowrap}.small-note{font-size:12px;color:var(--muted)}[hidden]{display:none!important}
+@media(max-width:620px){.plot canvas,.plot.tall canvas{height:220px}.plot.short canvas{height:175px}.parameter input[type=range]{width:125px}.metrics .stat strong{font-size:21px}.settings{gap:10px}.circuit-frame svg{min-width:670px}}
+</style></head><body><main><header><h1>Quantum Fourier Transform</h1><p>Follow the individual Hadamard, controlled-phase and SWAP gates, and discover how a phase pattern in the computational basis turns into a sharp frequency peak.</p></header>
+<section class="panel">
+<div class="panel-head"><h2>QFT circuit</h2><span class="pill" id="stageBadge"></span></div>
+<div class="settings">
+<div class="parameter"><label for="n">Qubits</label><select id="n"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></div>
+<div class="parameter"><label for="direction">Transform</label><select id="direction"><option value="1">QFT</option><option value="-1">Inverse QFT</option></select></div>
+<div class="parameter"><label for="kind">Input state</label><select id="kind"><option value="basis">Computational basis</option><option value="uniform">Uniform</option><option value="ramp" selected>Phase ramp</option><option value="comb">Periodic comb</option><option value="pair">Two-state superposition</option></select></div>
+<div class="parameter" id="xWrap"><label for="x" id="xLabel">Frequency k</label><input id="x" type="number" min="0" max="15" value="3" step="1"></div>
+<div class="parameter" id="periodWrap" hidden><label for="period">Period r</label><select id="period"></select></div>
+<div class="parameter" id="relativeWrap" hidden><label for="relative">Relative phase</label><input id="relative" type="range" min="0" max="360" value="90"><span id="relativeRead" class="v">90°</span></div>
+</div>
+<div class="circuit-frame"><svg id="circuit" role="img" aria-label="Elementary QFT circuit gates"></svg></div>
+<div class="stepinfo"><div class="row"><strong id="stageTitle"></strong><span class="muted">Highlighted gate is the last applied</span></div><p id="stageDesc"></p><div class="math" id="stageFormula"></div></div>
+<div class="controls"><button id="prev">← Previous</button><button id="play" class="primary">▶ Play</button><button id="next">Next →</button><button id="reset">Reset</button><button id="end">Final state</button><label for="speed">Speed</label><select id="speed"><option value="1350">0.7×</option><option value="900" selected>1×</option><option value="500">1.8×</option></select></div>
+<div class="seek"><input id="seek" type="range" min="0" max="10" value="0" aria-label="Circuit gate"><span id="stepNum" class="muted mono"></span></div>
+<div class="metrics"><div class="stat"><span>Dimension</span><strong id="Nread" class="blue"></strong><small>2ⁿ states</small></div><div class="stat"><span>H / controlled phases</span><strong id="gatesRead"></strong><small>Plus bit-order SWAP gates</small></div><div class="stat"><span>Statevector norm²</span><strong id="normRead" class="green"></strong><small>Unitary evolution</small></div><div class="stat"><span>Largest final peak</span><strong id="peakRead" class="gold"></strong><small id="peakLabel"></small></div></div>
+</section>
+<div class="two equal">
+<section class="panel"><div class="panel-head"><h2>Complex statevector</h2><span id="ampLabel" class="muted"></span></div>
+<div class="legend"><span><i class="swatch" style="background:var(--blue)"></i>Real part</span><span><i class="swatch" style="background:var(--purple)"></i>Imaginary part</span></div>
+<div class="plot tall"><canvas id="amps" role="img" aria-label="Real and imaginary state amplitudes"></canvas><div id="ampTip" class="tooltip mono">Select a basis state to inspect.</div></div>
+<div class="result" id="ampRead"></div></section>
+<section class="panel"><div class="panel-head"><h2>Measurement probabilities</h2><span id="shotCount" class="pill">0 shots</span></div>
+<div class="legend"><span><i class="swatch" style="background:var(--blue)"></i>Exact probability</span><span><i class="swatch" style="background:var(--green)"></i>Observed frequency</span></div>
+<div class="plot tall"><canvas id="probs" role="img" aria-label="Exact and sampled measurement probabilities"></canvas><div id="probTip" class="tooltip mono">Click a basis state to inspect.</div></div>
+<div class="controls" style="margin-top:10px"><button class="primary" id="oneShot">Measure once</button><button id="hundred">100 shots</button><button id="thousand">1,000 shots</button><button id="clear">Clear</button></div><div class="result" id="shotRead"></div></section>
+</div>
+<div class="two">
+<section class="panel"><div class="panel-head"><h2>Fourier interference</h2><span class="muted" id="phasorRead"></span></div>
+<div class="settings"><div class="parameter"><label for="chosen">Inspect final basis y</label><input id="chosen" type="number" min="0" max="15" step="1" value="3"></div><span class="small-note">Head-to-tail phasors are normalised by the sum of their lengths.</span></div>
+<svg id="phasor" class="diagram" role="img" aria-label="Complex sum of Fourier terms for the selected output basis"></svg>
+<div class="formula"><span class="math" id="transformFormula"></span><span class="subtle" id="summationRead"></span></div>
+</section>
+<section class="panel notes"><div class="panel-head"><h2>How the circuit works</h2></div>
+<p>The QFT is the unitary discrete Fourier transform with a positive exponent; the inverse QFT uses a negative exponent.</p>
+<div class="formula"><span class="math">F<sub>N</sub>|x⟩ = N<sup>−1/2</sup> ∑<sub>y=0</sub><sup>N−1</sup> e<sup>2πixy/N</sup>|y⟩</span><span class="math">R<sub>k</sub> = diag(1,e<sup>2πi/2ᵏ</sup>)</span></div>
+<p>Each Hadamard combines the two amplitudes differing in one qubit. A controlled phase introduces a relative phase only when both qubits are 1. The final SWAPs reverse the qubit order in the standard decomposition.</p>
+<h3>Experiments</h3><ul><li>A basis state becomes a uniform distribution with a linear phase ramp.</li><li>A uniform state transforms into |0…0⟩.</li><li>A phase ramp concentrates its probability at a single output.</li><li>A periodic comb generates a comb of Fourier peaks, illustrating Shor's period finding.</li></ul>
+<div class="result" id="convention"></div>
+<p class="subtle">The displayed circuit simulates every elementary gate; the direct Fourier transform is computed independently for comparison. Measurement samples fresh copies of the currently displayed state.</p>
+</section>
+</div>
+<div class="footer">Offline ideal statevector simulation • No external libraries or network connection required • Most-significant bit first</div></main><script>"use strict";
+const $=id=>document.getElementById(id), C={gold:"#ffcf70",blue:"#65c7f7",pink:"#fb8da5",green:"#72e3bc",purple:"#ba9dff",muted:"#9eafc6",text:"#edf4ff",line:"#2c405b",bg:"#0a1424"};
+const pct=x=>(100*x).toFixed(2).replace(/\.00$/,"")+"%";
+const num=x=>Math.abs(x)<1e-10?"0.000":x.toFixed(3);
+const binary=(x,n)=>x.toString(2).padStart(n,"0");
+const norm=s=>s.reduce((a,z)=>a+z[0]*z[0]+z[1]*z[1],0);
+const mag2=z=>z[0]*z[0]+z[1]*z[1];
+const cis=x=>[Math.cos(x),Math.sin(x)];
+const cmul=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]];
+const cadd=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+const scale=(z,a)=>[a*z[0],a*z[1]];
+const cf=z=>num(z[0])+(z[1]<-1e-10?" − ":" + ")+num(Math.abs(z[1]))+"i";
+const zeroState=N=>Array.from({length:N},()=>[0,0]);
+const qmask=(n,q)=>1<<(n-1-q);
+function had(s,n,q){const mask=qmask(n,q),a=s.map(z=>z.slice());for(let i=0;i<a.length;i++)if(!(i&mask)){const j=i|mask; a[i]=scale(cadd(s[i],s[j]),Math.SQRT1_2);a[j]=scale(cadd(s[i],scale(s[j],-1)),Math.SQRT1_2)}return a}
+function phase(s,n,q,ctrl,angle){const m=qmask(n,q),c=ctrl===null?0:qmask(n,ctrl),p=cis(angle);return s.map((z,i)=>(i&m)&&(!c||(i&c))?cmul(z,p):z.slice())}
+function swap(s,n,q1,q2,ctrl=null){const a=qmask(n,q1),b=qmask(n,q2),c=ctrl===null?0:qmask(n,ctrl);return s.map((z,i)=>{const k=(!c||i&c)&&!!(i&a)!==!!(i&b)?i^a^b:i;return s[k].slice()})}
+function fourier(s,sign=1){
+ const n=s.length,out=s.map(z=>z.slice());
+ for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j)[out[i],out[j]]=[out[j],out[i]]}
+ for(let len=2;len<=n;len*=2){const root=cis(sign*2*Math.PI/len);for(let k=0;k<n;k+=len){let w=[1,0];for(let j=0;j<len/2;j++){const u=k+j,v=u+len/2,z=cmul(w,out[v]),a=out[u];out[u]=cadd(a,z);out[v]=cadd(a,scale(z,-1));w=cmul(w,root)}}}
+ return out.map(z=>scale(z,1/Math.sqrt(n)));
+}
+function sample(p){let u=Math.random()*p.reduce((a,b)=>a+b,0);for(let i=0;i<p.length;i++){u-=p[i];if(u<0)return i}return p.length-1}
+let stage=0,ops=[],timer=null,playing=false,shots=[],last=null,selected=0,plotInfo={};
+function stop(){playing=false;if(timer!==null)clearTimeout(timer);timer=null;$("play").textContent="▶ Play"}
+function clearSamples(N=shots.length){shots=Array(N).fill(0);last=null}
+function setStage(s){s=Math.max(0,Math.min(ops.length,Math.round(s)));if(s!==stage){stage=s;clearSamples();}render()}
+function play(){if(playing){stop();return}if(stage===ops.length)setStage(0);playing=true;$("play").textContent="❚❚ Pause";timer=setTimeout(tick,150)}
+function tick(){if(!playing)return;if(stage>=ops.length){stop();return}setStage(stage+1);if(stage>=ops.length){stop();return}timer=setTimeout(tick,Number($("speed").value))}
+function bindSteps(){
+ $("prev").addEventListener("click",()=>{stop();setStage(stage-1)});$("next").addEventListener("click",()=>{stop();setStage(stage+1)});$("play").addEventListener("click",play);$("reset").addEventListener("click",()=>{stop();clearSamples();setStage(0)});$("end").addEventListener("click",()=>{stop();setStage(ops.length)});$("seek").addEventListener("input",()=>{stop();setStage(Number($("seek").value))});$("speed").addEventListener("change",()=>{if(playing){clearTimeout(timer);timer=setTimeout(tick,Number($("speed").value))}});
+}
+function updateSteps(title,desc,formula){$("stageTitle").textContent=title;$("stageDesc").textContent=desc;$("stageFormula").textContent=formula;$("stepNum").textContent=stage+" / "+ops.length;$("seek").max=ops.length;$("seek").value=stage;$("prev").disabled=stage===0;$("next").disabled=stage===ops.length;$("stageBadge").textContent=stage===0?"Initial state":stage===ops.length?"Circuit completed":"Gate "+stage+" of "+ops.length;}
+function measure(p,k){stop();for(let i=0;i<k;i++){last=sample(p);shots[last]++;}selected=last;render()}
+function observed(){const total=shots.reduce((s,v)=>s+v,0);return total?shots.map(v=>v/total):null}
+function drawCircuit(names,ops,stage){
+ const h=Math.max(125,32+names.length*26+35),Y=q=>26+26*q,first=Y(0),lastY=Y(names.length-1);
+ const start=Math.max(0,Math.min(ops.length-9,stage-4)),end=Math.min(ops.length,start+9),count=Math.max(1,end-start),W=810,CW=(W-105)/count;
+ let z='<title>Quantum circuit. Gold highlight identifies the most recently applied gate.</title>';
+ names.forEach((q,i)=>{z+='<text x="10" y="'+(Y(i)+4)+'" fill="'+C.muted+'" font-size="12">'+q+'</text><line x1="90" y1="'+Y(i)+'" x2="800" y2="'+Y(i)+'" stroke="#6a809a" stroke-width="1.4"/>'})
+ if(start>0)z+='<text x="92" y="15" fill="'+C.muted+'" font-size="11">…</text>';
+ function box(x,y,w,hh,text,col,active){return '<rect x="'+(x-w/2)+'" y="'+(y-hh/2)+'" width="'+w+'" height="'+hh+'" rx="5" fill="'+(active?col:"#15273d")+'" stroke="'+col+'" stroke-width="'+(active?2:1.1)+'"/><text x="'+x+'" y="'+(y+4)+'" font-size="'+(text.length>5?10:12)+'" font-weight="620" text-anchor="middle" fill="'+(active?C.bg:col)+'">'+text+'</text>'}
+ for(let i=start;i<end;i++){const g=ops[i],x=95+CW*(i-start+.5),active=i===stage-1,col=active?C.gold:(i<stage?C.green:C.blue),w=Math.min(CW-9,75);
+ if(active)z+='<rect x="'+(x-CW*.44)+'" y="8" width="'+(CW*.88)+'" height="'+(h-29)+'" rx="8" fill="#ffcf7014" stroke="#ffcf7044"/>';
+ if(g.type==="single")z+=box(x,Y(g.q),Math.min(w,45),22,g.label,col,active);
+ else if(g.type==="allH")for(const q of g.targets)z+=box(x,Y(q),Math.min(w,40),22,"H",col,active);
+ else if(g.type==="block"){const lo=Math.min(...g.targets),hi=Math.max(...g.targets),mid=(Y(lo)+Y(hi))/2;z+=box(x,mid,w,Y(hi)-Y(lo)+22,g.label,col,active);}
+ else if(g.type==="controlled"){z+='<line x1="'+x+'" y1="'+Y(g.control)+'" x2="'+x+'" y2="'+Y(g.q)+'" stroke="'+col+'" stroke-width="1.6"/><circle cx="'+x+'" cy="'+Y(g.control)+'" r="4.4" fill="'+col+'"/>'+box(x,Y(g.q),w,22,g.label,col,active)}
+ else if(g.type==="swap"){const qs=g.control===undefined?[g.q,g.q2]:[g.control,g.q,g.q2],lo=Math.min(...qs),hi=Math.max(...qs);z+='<line x1="'+x+'" y1="'+Y(lo)+'" x2="'+x+'" y2="'+Y(hi)+'" stroke="'+col+'" stroke-width="1.6"/>';if(g.control!==undefined)z+='<circle cx="'+x+'" cy="'+Y(g.control)+'" r="4.4" fill="'+col+'"/>';for(const q of [g.q,g.q2])z+='<path d="M '+(x-5)+' '+(Y(q)-5)+' L '+(x+5)+' '+(Y(q)+5)+' M '+(x+5)+' '+(Y(q)-5)+' L '+(x-5)+' '+(Y(q)+5)+'" stroke="'+col+'" stroke-width="2"/>'}
+ z+='<text x="'+x+'" y="'+(h-11)+'" font-size="11" text-anchor="middle" fill="'+(active?C.gold:C.muted)+'">'+(i+1)+'</text>';
+ }
+ if(end<ops.length)z+='<text x="795" y="15" text-anchor="end" fill="'+C.muted+'" font-size="11">…</text>';
+ $("circuit").setAttribute("viewBox","0 0 "+W+" "+h);$("circuit").innerHTML=z;
+}
+function surface(id){const ca=$(id),rect=ca.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1),w=Math.max(200,rect.width),h=Math.max(115,rect.height);ca.width=Math.round(w*dpr);ca.height=Math.round(h*dpr);const ctx=ca.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);return{ca,ctx,w,h}}
+function label(ctx,s,x,y,col=C.muted,align="left",size=11){ctx.fillStyle=col;ctx.textAlign=align;ctx.textBaseline="middle";ctx.font=size+"px system-ui, sans-serif";ctx.fillText(s,x,y)}
+function line(ctx,x,y,X,Y,col=C.line,dash=[]){ctx.strokeStyle=col;ctx.lineWidth=1;ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.stroke();ctx.setLineDash([])}
+function bars(id,series,opt={}){
+ const {ctx,w,h}=surface(id),N=series[0].values.length,L=49,R=w-9,T=14,B=h-37,W=R-L,H=B-T,bw=W/N;
+ const all=series.flatMap(s=>Array.from(s.values)),abs=Math.max(1e-10,...all.map(Math.abs)),max=opt.bound||Math.min(1,Math.max(opt.signed?.12:.02,abs*1.12)),min=opt.signed?-max:0,span=max-min,y=v=>B-(v-min)/span*H,zero=y(0);
+ const nt=opt.signed?4:4;for(let j=0;j<=nt;j++){const v=min+j*span/nt,Y=y(v);line(ctx,L,Y,R,Y,j===2&&opt.signed?"#7086a0":C.line,[3,4]);label(ctx,opt.prob?(100*v).toFixed(Math.abs(v)<.1?1:0)+"%":v.toFixed(2),L-6,Y,C.muted,"right")}
+ if(opt.select!==undefined&&opt.select>=0&&opt.select<N){ctx.fillStyle="#ffcf7019";ctx.fillRect(L+opt.select*bw,T,Math.max(1,bw),H);line(ctx,L+(opt.select+.5)*bw,T,L+(opt.select+.5)*bw,B,C.gold,[3,3])}
+ for(let i=0;i<N;i++){const g=series.length,width=Math.max(.7,bw*.82/g);series.forEach((s,j)=>{const v=s.values[i],Y=y(v);ctx.fillStyle=s.color;const x=L+i*bw+bw*.09+j*bw*.82/g;ctx.fillRect(x,Math.min(Y,zero),width,Math.max(Math.abs(Y-zero),v===0?0:.35))})}
+ const skip=Math.max(1,Math.ceil(N/Math.max(4,Math.floor(W/(opt.bits?50:34)))));for(let i=0;i<N;i+=skip)label(ctx,opt.labels?opt.labels[i]:opt.bits?binary(i,opt.bits):String(i),L+(i+.5)*bw,B+13,C.muted,"center",10);
+ label(ctx,opt.axis||"Basis state",L+W/2,h-6,C.muted,"center",11);
+ plotInfo[id]={L,R,N,bw,series};
+}
+function bindPlot(id,tooltip,click,describe){const ca=$(id);function find(e){const i=plotInfo[id];if(!i)return -1;return Math.floor((e.clientX-ca.getBoundingClientRect().left-i.L)/i.bw)}
+ ca.addEventListener("pointermove",e=>{const j=find(e),i=plotInfo[id];if(i&&j>=0&&j<i.N)$(tooltip).textContent=describe(j)});
+ ca.addEventListener("click",e=>{const j=find(e),i=plotInfo[id];if(i&&j>=0&&j<i.N&&click)click(j)});
+}
+function phasorSvg(id,terms,summary,arrowColor=C.gold){
+ const cx=182,cy=143,R=111;let z='<title>Complex phasor sum</title><circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="'+C.bg+'" stroke="#405770"/><line x1="28" y1="'+cy+'" x2="336" y2="'+cy+'" stroke="#7186a0" stroke-dasharray="4 4"/><line x1="'+cx+'" y1="18" x2="'+cx+'" y2="270" stroke="#7186a0" stroke-dasharray="4 4"/><g fill="'+C.muted+'" font-size="12"><text x="338" y="'+(cy+4)+'">Re</text><text x="'+(cx+5)+'" y="18">Im</text></g>';
+ const denom=Math.max(1e-14,terms.reduce((s,z)=>s+Math.hypot(...z),0));let re=0,im=0,path="M "+cx+" "+cy;
+ for(const v of terms){re+=v[0]/denom;im+=v[1]/denom;path+=" L "+(cx+R*re).toFixed(2)+" "+(cy-R*im).toFixed(2)}
+ const ex=cx+R*re,ey=cy-R*im;z+='<path d="'+path+'" fill="none" stroke="'+C.blue+'" stroke-width="1.6"/><line x1="'+cx+'" y1="'+cy+'" x2="'+ex+'" y2="'+ey+'" stroke="'+arrowColor+'" stroke-width="3"/><circle cx="'+ex+'" cy="'+ey+'" r="5" fill="'+arrowColor+'"/><text x="182" y="289" fill="'+C.muted+'" text-anchor="middle" font-size="11">'+summary+'</text>';
+ $(id).setAttribute("viewBox","0 0 365 300");$(id).innerHTML=z;
+}
+function bindMeasurements(getP,finalOnly=false){for(const [id,k] of [["oneShot",1],["hundred",100],["thousand",1000]])$(id).addEventListener("click",()=>{if(!finalOnly||stage===ops.length)measure(getP(),k)});$("clear").addEventListener("click",()=>{clearSamples();render()})}
+function measurementButtons(finalOnly){for(const id of ["oneShot","hundred","thousand"])$(id).disabled=!!finalOnly&&stage!==ops.length}
+let resizeTimer;window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(render,100)});
+
+let n=4,N=16,sign=1,kind="ramp",x=3,r=4,relative=90,states=[],direct=[];
+function qftOps(n,sign){
+ const a=[];for(let j=0;j<n;j++){a.push({type:"single",label:"H",q:j,title:"Hadamard on q"+j,desc:"Mix each pair of amplitudes differing only in q"+j+".",formula:"H = (1/√2) [[1,1],[1,−1]]"});for(let k=j+1;k<n;k++){const m=k-j+1;a.push({type:"controlled",q:j,control:k,angle:2*Math.PI/2**m,label:"R"+m,title:"Controlled phase R"+m,desc:"Phase shift when q"+k+" and q"+j+" are both 1.",formula:"|11⟩ → exp(2πi/"+(2**m)+") |11⟩"})}}
+ for(let j=0;j<Math.floor(n/2);j++)a.push({type:"swap",q:j,q2:n-1-j,title:"SWAP q"+j+" and q"+(n-1-j),desc:"Reverse the qubit order to obtain the conventional Fourier output.",formula:"|a,b⟩ → |b,a⟩"});
+ return sign===1?a:a.reverse().map(g=>g.angle!==undefined?{...g,angle:-g.angle,label:g.label+"†",title:"Inverse "+g.title,formula:g.formula.replace("2πi/","−2πi/")}:g);
+}
+function inputState(N,kind,x,r,relative){
+ const s=zeroState(N);
+ if(kind==="basis")s[x]=[1,0];else if(kind==="uniform")for(let i=0;i<N;i++)s[i]=[1/Math.sqrt(N),0];
+ else if(kind==="ramp")for(let i=0;i<N;i++)s[i]=scale(cis(2*Math.PI*x*i/N),1/Math.sqrt(N));
+ else if(kind==="comb"){const support=Array.from({length:N},(_,j)=>j).filter(j=>j%r===x%r);for(const j of support)s[j]=[1/Math.sqrt(support.length),0]}
+ else {s[x]=[Math.SQRT1_2,0];s[(x+1)%N]=scale(cis(relative*Math.PI/180),Math.SQRT1_2)}
+ return s;
+}
+function simulateQFT(s,n,sign){const gates=qftOps(n,sign),states=[s];for(const g of gates){const a=states.at(-1);states.push(g.type==="single"?had(a,n,g.q):g.type==="controlled"?phase(a,n,g.q,g.control,g.angle):swap(a,n,g.q,g.q2))}return{gates,states}}
+function readSettings(){n=Number($("n").value);N=2**n;sign=Number($("direction").value);kind=$("kind").value;x=Math.max(0,Math.min(N-1,Math.round(Number($("x").value)||0)));relative=Number($("relative").value);const old=Number($("period").value)||r;r=Math.min(N,Math.max(2,old));$("period").innerHTML=Array.from({length:n},(_,j)=>'<option value="'+2**(j+1)+'">'+2**(j+1)+'</option>').join("");$("period").value=r;$("x").max=N-1;$("x").value=x;$("chosen").max=N-1;$("xWrap").hidden=kind==="uniform";$("xLabel").textContent=kind==="ramp"?"Frequency k":kind==="comb"?"Offset x₀":"Basis x";$("periodWrap").hidden=kind!=="comb";$("relativeWrap").hidden=kind!=="pair";$("relativeRead").textContent=relative+"°"}
+function rebuild(){stop();readSettings();const s=inputState(N,kind,x,r,relative),sim=simulateQFT(s,n,sign);ops=sim.gates;states=sim.states;direct=fourier(s,sign);stage=0;selected=direct.map(mag2).indexOf(Math.max(...direct.map(mag2)));clearSamples(N);render()}
+function currentP(){return states[stage].map(mag2)}
+function describeInput(){if(kind==="basis")return "|ψ⟩ = |"+binary(x,n)+"⟩";if(kind==="uniform")return "|ψ⟩ = (1/√"+N+") ∑ₓ |x⟩";if(kind==="ramp")return "|ψ⟩ = (1/√"+N+") ∑ₓ e^{2πi·"+x+"·x/"+N+"} |x⟩";if(kind==="comb")return "|ψ⟩ ∝ ∑ⱼ |"+(x%r)+" + "+r+"j⟩";return "|ψ⟩ = (|"+binary(x,n)+"⟩ + e^{i"+relative+"°}|"+binary((x+1)%N,n)+"⟩)/√2"}
+function select(i){selected=Math.max(0,Math.min(N-1,Math.round(i)||0));render()}
+function render(){
+ const g=ops[stage-1],s=states[stage],p=s.map(mag2),obs=observed(),total=shots.reduce((a,b)=>a+b,0),max=Math.max(...direct.map(mag2)),peak=direct.map(mag2).indexOf(max);
+ updateSteps(g?g.title:"Prepare the input state",g?g.desc:"Select a computational basis, phase ramp, comb or superposition. The circuit acts on this normalized state.",g?g.formula:describeInput());
+ drawCircuit(Array.from({length:n},(_,i)=>"q"+i),ops,stage);
+ $("Nread").textContent=N;$("gatesRead").textContent=n+" / "+n*(n-1)/2;$("normRead").textContent=norm(s).toFixed(6);$("peakRead").textContent=pct(max);$("peakLabel").textContent="At |"+binary(peak,n)+"⟩";
+ $("ampLabel").textContent="After "+stage+" gate"+(stage===1?"":"s");$("shotCount").textContent=total+" shots";
+ bars("amps",[{values:s.map(z=>z[0]),color:C.blue},{values:s.map(z=>z[1]),color:C.purple}],{signed:true,bits:n,select:selected,axis:"Computational basis |y⟩"});
+ bars("probs",[{values:p,color:C.blue},...(obs?[{values:obs,color:C.green}]:[])],{prob:true,bits:n,select:selected,axis:"Measurement y"});
+ $("ampRead").textContent="|"+binary(selected,n)+"⟩ · amplitude "+cf(s[selected])+" · probability "+pct(p[selected]);
+ $("shotRead").textContent=total?"Last |"+binary(last,n)+"⟩ · "+shots[selected]+" of "+total+" shots in selected state.":"Sample the displayed state; the circuit remains available for repeated independent trials.";
+ $("chosen").value=selected;$("phasorRead").textContent="Output y = "+selected;
+ const terms=states[0].map((z,i)=>scale(cmul(z,cis(sign*2*Math.PI*i*selected/N)),1/Math.sqrt(N)));
+ phasorSvg("phasor",terms,"Final amplitude = "+cf(direct[selected]));$("transformFormula").textContent="bᵧ = (1/√N) ∑ₓ aₓ exp("+(sign===1?"+":"−")+"2πixy/N)";$("summationRead").textContent="At y = "+selected+", bᵧ = "+cf(direct[selected])+"; |bᵧ|² = "+pct(mag2(direct[selected]))+".";
+ const err=Math.max(...direct.map((z,i)=>Math.hypot(z[0]-states.at(-1)[i][0],z[1]-states.at(-1)[i][1])));
+ $("convention").textContent="Gate-by-gate vs direct transform: max amplitude error "+err.toExponential(2)+". "+(kind==="ramp"?"The positive phase ramp peaks at y = "+((N-sign*x)%N)+".":"Change the input or transform direction to explore the interference.");
+}
+for(const id of ["n","direction","kind","x","period"])$(id).addEventListener("change",rebuild);$("relative").addEventListener("input",rebuild);$("chosen").addEventListener("change",()=>select(Number($("chosen").value)));
+bindPlot("amps","ampTip",select,i=>"|"+binary(i,n)+"⟩ · "+cf(states[stage][i])+" · P = "+pct(mag2(states[stage][i])));bindPlot("probs","probTip",select,i=>"y = "+i+" · P = "+pct(currentP()[i]));
+bindSteps();bindMeasurements(currentP);$("n").value="4";$("direction").value="1";$("kind").value="ramp";$("x").value="3";$("relative").value="90";rebuild();
+</script></body></html>
