@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Continued fractions · Find the next good approximation</title>
+<style>
+:root{--wash:#22443b}
+:root{color-scheme:dark;--bg:#101519;--panel:#171e23;--line:#303c43;--fg:#eff5f2;--muted:#a8b9bd;--accent:#7ae3c0;--accent2:#ffc078;--accent3:#b8adff;font:16px/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;color:var(--fg);background:radial-gradient(ellipse at 72% 0%,var(--wash),transparent 48rem),var(--bg)}main{max-width:1260px;margin:auto;padding:clamp(18px,4vw,52px)}header{padding:0 0 24px;border-bottom:1px solid var(--line);margin-bottom:22px}.topic{color:var(--accent);font:700 .82rem system-ui;letter-spacing:.13em;text-transform:uppercase}h1{font:500 clamp(2.1rem,5vw,4.65rem)/1.04 Georgia,serif;letter-spacing:-.035em;margin:.22em 0 .28em}header p{max-width:74ch;color:var(--muted);margin:0}h2{font-size:1.05rem;margin:0 0 10px}p{margin:.65em 0}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,300px);gap:18px;align-items:start}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pane,.side,details{background:var(--panel);border:1px solid var(--line);border-radius:14px}.pane{overflow:hidden}.pane h2{padding:13px 15px 0;margin:0}.caption{color:var(--muted);font-size:.84rem;padding:7px 15px 13px;margin:0}.side{padding:16px}.section+.section{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:.65em 0}button,select,input{font:inherit;color:inherit}button,select,input[type=text]{background:#202a31;border:1px solid #43545d;border-radius:7px;padding:7px 10px}button{cursor:pointer}button:hover{border-color:var(--accent)}button.primary{color:#11191a;background:var(--accent);border-color:var(--accent);font-weight:750}button:disabled{opacity:.5;cursor:default}select,input[type=text]{width:100%}input[type=range]{width:100%;display:block;margin:8px 0;accent-color:var(--accent)}input[type=checkbox]{accent-color:var(--accent)}label{display:block;font-size:.88rem}label+label{margin-top:10px}.range-label{display:flex;justify-content:space-between;gap:8px}.small{font-size:.84rem;color:var(--muted)}.accent{color:var(--accent)}.orange{color:var(--accent2)}.purple{color:var(--accent3)}.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}.metrics div{min-width:0;background:#10171b;border-radius:8px;padding:8px}.metrics dt{color:var(--muted);font-size:.76rem}.metrics dd{font:600 1rem ui-monospace,monospace;margin:3px 0 0;overflow-wrap:anywhere}.below{margin-top:16px}details{padding:12px 16px;margin-top:12px}summary{cursor:pointer;font-weight:650}details p{max-width:90ch;color:var(--muted)}canvas{display:block;width:100%;height:auto;background:#10171c}canvas.drag{touch-action:none;cursor:crosshair}canvas:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}output{font-variant-numeric:tabular-nums}table{width:100%;border-collapse:collapse;text-align:right;font: .87rem ui-monospace,monospace}th,td{padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}th{font-family:system-ui;text-align:right;color:var(--muted)}tr.current{background:#293a3a;color:var(--accent)}td:first-child,th:first-child{text-align:left}.table-wrap{overflow:auto}td button{padding:2px 8px}.formula{font-family:Georgia,serif;font-size:1.12rem;overflow-wrap:anywhere}.error{color:#ffc078}.status{min-height:1.5em}.nowrap{white-space:nowrap}
+@media(max-width:920px){.layout{grid-template-columns:minmax(0,1fr) minmax(220px,255px)}.pair{gap:8px}}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px}.section+.section{margin:0;padding:0;border:0}}
+@media(max-width:520px){.pair{grid-template-columns:1fr}.side{display:block}.section+.section{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}th,td{padding:7px 9px}}
+[hidden]{display:none!important}button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+@media(max-width:520px){canvas{min-height:140px}}
+
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="topic">Continued fractions</div>
+<h1>Find the next good approximation</h1>
+<p>Drag α along the number line or enter an exact fraction. Follow its convergents as they alternate around α, and see how a large partial quotient can make the preceding convergent exceptionally accurate.</p>
+</header>
+<div class="layout">
+<div>
+<section class="pane"><h2>Target and convergents</h2>
+<canvas id="line" class="drag" tabindex="0" aria-label="Number line. Drag the target or use the left and right arrows."></canvas>
+<p class="caption"><span class="accent">◆ Target α</span> &nbsp; <span class="orange">● Convergents below α</span> &nbsp; <span class="purple">● Convergents above α</span></p></section>
+<section class="pane below"><h2>Absolute error</h2><canvas id="plot" aria-label="Convergent error versus denominator, both on logarithmic scales."></canvas>
+<p class="caption">The dashed line is 1/q². Select a point or a table row to inspect a convergent.</p></section>
+</div>
+<aside class="side" aria-label="Continued fraction controls">
+<div class="section"><h2>Choose α</h2>
+<label>Example<select id="example"><option value="pi">π</option><option value="phi">Golden ratio φ</option><option value="sqrt">√2</option><option value="e">Euler’s number e</option><option value="jump">Near 22/7</option><option value="rational">355/113 (exact)</option><option value="custom">Custom</option></select></label>
+<form id="form"><label>Decimal or fraction<input id="target" type="text" placeholder="e.g. 1.4142 or 355/113" maxlength="56" autocomplete="off"></label><div class="row"><button class="primary">Use value</button></div></form>
+<div id="notice" role="status" class="small status"></div></div>
+<div class="section"><h2>Inspect a convergent</h2>
+<label><span class="range-label"><span>Index n</span><output id="index"></output></span><input id="terms" type="range" min="0"></label>
+<label><span class="range-label"><span>Number-line zoom</span><output id="zoomValue"></output></span><input id="zoom" type="range" min="0" max="10" step="1" value="0"></label>
+<dl class="metrics"><div><dt>pₙ / qₙ</dt><dd id="fraction"></dd></div><div><dt>|α − pₙ / qₙ|</dt><dd id="error"></dd></div></dl>
+<p id="expansion" class="formula"></p></div>
+</aside></div>
+<section class="pane below"><h2>Convergents</h2><div class="table-wrap">
+<table aria-label="Continued fraction convergents"><thead><tr><th>n</th><th>aₙ</th><th>pₙ / qₙ</th><th>Signed pₙ/qₙ − α</th><th>qₙ² × error</th></tr></thead><tbody id="rows"></tbody></table>
+</div></section>
+<details><summary>Why the next partial quotient matters</summary>
+<p>The simple continued fraction [a₀; a₁, …] produces pₙ = aₙpₙ₋₁ + pₙ₋₂ and qₙ = aₙqₙ₋₁ + qₙ₋₂, starting from (p₋₂, p₋₁) = (0, 1) and (q₋₂, q₋₁) = (1, 0). If aₙ₊₁ exists, then |α − pₙ/qₙ| ≤ 1/(aₙ₊₁qₙ²). Compare π at 355/113 with the golden ratio, whose partial quotients are all 1.</p>
+<p>Decimal and fraction inputs are treated as exact rationals. Irrational presets use high-precision decimal values for the displayed errors, with the table limited to the first 14 terms. Exact zeros sit in a separate band below the logarithmic plot.</p></details>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const tau = 2*Math.PI;
+const ink = {muted:'#a8b9bd', grid:'#2b3a45', axis:'#617782', paper:'#10171c', white:'#eff5f2', colors:['#7ae3c0','#ffc078','#b8adff']};
+const clamp = (v,lo,hi) => Math.max(lo,Math.min(hi,v));
+const mix = (a,b,t) => a+(b-a)*t;
+const fmt = (x,n=3) => Math.abs(x)<.5*10**(-n) ? (0).toFixed(n) : x.toFixed(n);
+const add = (a,b) => [a[0]+b[0],a[1]+b[1]];
+const sub = (a,b) => [a[0]-b[0],a[1]-b[1]];
+const sc = (a,s) => [a[0]*s,a[1]*s];
+const conj = a => [a[0],-a[1]];
+const mul = (a,b) => [a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]];
+const norm = a => Math.hypot(...a);
+const div = (a,b) => sc(mul(a,conj(b)),1/(b[0]*b[0]+b[1]*b[1]));
+const cis = t => [Math.cos(t),Math.sin(t)];
+const lerp = (a,b,t) => add(a,sc(sub(b,a),t));
+const cross = (a,b) => a[0]*b[1]-a[1]*b[0];
+const dot = (a,b) => a[0]*b[0]+a[1]*b[1];
+const arg = a => Math.atan2(a[1],a[0]);
+function surface(id, ratio=1){
+  const el=$(id), ctx=el.getContext('2d');
+  return {el,ctx,ratio,w:0,h:0,begin(){
+    this.w=el.clientWidth;
+    this.h=Math.max(140,Math.round(this.w*ratio));
+    const d=Math.min(2,window.devicePixelRatio||1);
+    el.style.height=this.h+'px';
+    if(el.width!==Math.round(this.w*d)||el.height!==Math.round(this.h*d)){
+      el.width=Math.round(this.w*d);el.height=Math.round(this.h*d);
+    }
+    ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,this.w,this.h);
+    ctx.lineJoin='round';ctx.lineCap='round';
+  },point(e){const r=el.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}};
+}
+function path(c,pts,color,width=1,fill=null){
+  if(!pts.length)return;
+  c.beginPath();c.moveTo(...pts[0]);
+  for(const p of pts.slice(1))c.lineTo(...p);
+  if(fill){c.closePath();c.fillStyle=fill;c.fill()}
+  if(color){c.strokeStyle=color;c.lineWidth=width;c.stroke()}
+}
+function circle(c,p,r,color,stroke=null,width=1){
+  c.beginPath();c.arc(...p,r,0,tau);
+  if(color){c.fillStyle=color;c.fill()}
+  if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke()}
+}
+function label(c,str,x,y,color=ink.muted,align='left',size=12){
+  c.font=`600 ${size}px system-ui`;c.textAlign=align;c.textBaseline='middle';c.fillStyle=color;c.fillText(str,x,y);
+}
+function marker(c,p,color,r=6){
+  circle(c,p,r+4,ink.paper);circle(c,p,r,color);
+}
+function samples(a,b,n,f){return Array.from({length:n+1},(_,i)=>f(mix(a,b,i/n)))}
+function grid(c,project,bounds,step=1){
+  const [xmin,xmax,ymin,ymax]=bounds;
+  for(let i=Math.ceil(xmin/step);i<=Math.floor(xmax/step);i++){
+    const x=i*step;path(c,[project([x,ymin]),project([x,ymax])],i===0?ink.axis:ink.grid);
+  }
+  for(let i=Math.ceil(ymin/step);i<=Math.floor(ymax/step);i++){
+    const y=i*step;path(c,[project([xmin,y]),project([xmax,y])],i===0?ink.axis:ink.grid);
+  }
+}
+function drag(s,start,move,end=()=>{}){
+  let active=null;
+  s.el.addEventListener('pointerdown',e=>{
+    if(active!==null||e.button!==0||!start(s.point(e),e))return;
+    e.preventDefault();s.el.focus({preventScroll:true});active=e.pointerId;s.el.setPointerCapture(active);
+  });
+  s.el.addEventListener('pointermove',e=>{if(e.pointerId===active)move(s.point(e),e)});
+  for(const event of ['pointerup','pointercancel','lostpointercapture'])s.el.addEventListener(event,e=>{
+    if(e.pointerId!==active)return;
+    active=null;end(s.point(e),e);
+  });
+}
+function fit(draw){let pending=false;new ResizeObserver(()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;draw()})}).observe(document.querySelector('main'))}
+
+
+const cases={
+  pi:'3.14159265358979323846264338327950288419716939937510',
+  phi:'1.61803398874989484820458683436563811772030917980576',
+  sqrt:'1.41421356237309504880168872420969807856967187537695',
+  e:'2.71828182845904523536028747135266249775724709369995',
+  jump:'3.1428574', rational:'355/113'
+};
+const irrational=new Set(['pi','phi','sqrt','e']);
+const line=surface('line',.31),plot=surface('plot',.41);
+let reference, value, convergents=[], chosen=0, center, lineSpan=1, dragFrame, marks=[];
+const exp = x => x===0?'0':Math.abs(x).toExponential(3);
+function parse(text){
+  const s=text.trim();
+  if(/^[+-]?\d+\s*\/\s*[+-]?\d+$/.test(s)){
+    let [a,b]=s.split('/').map(v=>BigInt(v.trim().replace(/^\+/,'')));if(b===0n)throw Error('Use a nonzero denominator.');
+    return b>0n?[a,b]:[-a,-b];
+  }
+  if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s))throw Error('Enter a decimal or a fraction such as -3/7.');
+  const [a,b='']=s.replace(/^[+-]/,'').split('.');
+  return [(s.startsWith('-')?-1n:1n)*BigInt((a||'0')+b),10n**BigInt(b.length)];
+}
+function expand([num,den]){
+  const rows=[];
+  let p0=0n,p1=1n,q0=1n,q1=0n;
+  for(let i=0;i<14&&den!==0n;i++){
+    let a=num/den; if(num%den<0n)a--;
+    const p=a*p1+p0,q=a*q1+q0;
+    const difference=Number(p*reference[1]-q*reference[0])/Number(q*reference[1]);
+    rows.push({a,p,q,difference});
+    [p0,p1,q0,q1,num,den]=[p1,p,q1,q,den,num-a*den];
+  }
+  return rows;
+}
+function load(text,follow=true){
+  const ref=parse(text), next=Number(ref[0])/Number(ref[1]);
+  if(!Number.isFinite(next)||Math.abs(next)>1000)throw Error('Choose a target between −1000 and 1000.');
+  reference=ref;value=next;convergents=expand(ref);
+  if(follow)center=value;
+  chosen=Math.min(chosen,convergents.length-1);
+  draw();
+}
+function drawLine(){
+  line.begin();const {ctx:c,w,h}=line, pad=31, y=h*.59;
+  lineSpan=2*10**(-Number($('zoom').value));
+  const x=d=>w/2+(d+(value-center))/lineSpan*(w-2*pad), target=x(0);
+  path(c,[[pad,y],[w-pad,y]],ink.axis,1.5);
+  for(let j=0;j<=4;j++){
+    const xx=mix(pad,w-pad,j/4);
+    path(c,[[xx,y-4],[xx,y+4]],ink.axis);
+    const dx=(j/4-.5)*lineSpan;
+    label(c,$('zoom').value==='0'?fmt(center+dx,2):(dx===0?'center':dx.toExponential(1)),xx,y+20,ink.muted,'center',11);
+  }
+  convergents.forEach(({difference},i)=>{
+    if(i===chosen)return;
+    const xx=x(difference);if(xx<pad||xx>w-pad)return;
+    const yy=y-9-(i%3)*7;
+    circle(c,[xx,yy],3,difference<=0?ink.colors[1]:ink.colors[2]);
+  });
+  const selected=convergents[chosen],sx=x(selected.difference);
+  if(target>=pad&&target<=w-pad){
+    path(c,[[target,y-37],[target,y+6]],ink.colors[0],1.3);
+    path(c,[[target,y-3],[target+5,y+2],[target,y+7],[target-5,y+2]],null,1,ink.colors[0]);
+    label(c,'α',target,y-47,ink.colors[0],'center',14);
+  }
+  if(sx>=pad&&sx<=w-pad){marker(c,[sx,y-15],selected.difference<=0?ink.colors[1]:ink.colors[2],5)}
+  else {label(c,sx<pad?'← selected convergent':'selected convergent →',sx<pad?pad:w-pad,18,ink.colors[1],sx<pad?'left':'right',11)}
+}
+function drawPlot(){
+  plot.begin();const {ctx:c,w,h}=plot, L=48,R=w-20,T=18,B=h-43;
+  const data=convergents.map(r=>({qx:Math.log10(Number(r.q)),ey:r.difference===0?null:Math.log10(Math.abs(r.difference))}));
+  const qmax=Math.max(1,Math.ceil(Math.max(...data.map(d=>d.qx))));
+  const present=data.map(d=>d.ey).filter(v=>v!==null);
+  const top=Math.max(0,Math.ceil(Math.max(...present)));
+  const lower=Math.min(-2,Math.floor(Math.min(...present,-2*qmax)));
+  const zero=data.some(d=>d.ey===null);
+  const x=v=>mix(L,R,v/qmax),y=v=>mix(T,B,(top-v)/(top-lower));
+  const tickStep=Math.max(1,Math.ceil((top-lower)/4));
+  for(let v=top;v>=lower;v-=tickStep){
+    path(c,[[L,y(v)],[R,y(v)]],ink.grid);label(c,'10^'+v,L-6,y(v),ink.muted,'right',11);
+  }
+  for(let v=0;v<=qmax;v+=Math.max(1,Math.ceil(qmax/4))){
+    path(c,[[x(v),T],[x(v),B]],ink.grid);label(c,v===0?'1':'10^'+v,x(v),h-12,ink.muted,'center',11);
+  }
+  if(zero)label(c,'exact',L-6,B+13,ink.muted,'right',11);
+  c.setLineDash([5,5]);path(c,[[x(0),y(0)],[x(qmax),y(-2*qmax)]],ink.axis,1.5);c.setLineDash([]);
+  marks=data.map(d=>[x(d.qx),d.ey===null?B+13:y(d.ey)]);
+  path(c,data.flatMap((d,i)=>d.ey===null?[]:[marks[i]]),ink.colors[0],1.4);
+  marks.forEach((p,i)=>{if(i===chosen)marker(c,p,ink.colors[1],6);else circle(c,p,3.5,ink.colors[0])});
+  label(c,'q',w-11,h-12,ink.white,'right');
+}
+function draw(){
+  $('terms').max=convergents.length-1;$('terms').value=chosen;
+  $('index').textContent=chosen;$('zoomValue').textContent='×'+10**Number($('zoom').value);
+  const r=convergents[chosen];
+  $('fraction').textContent=r.p+'/'+r.q;$('error').textContent=exp(r.difference);
+  const [head,...tail]=convergents.slice(0,chosen+1).map(row=>String(row.a));
+  $('expansion').textContent='['+head+(tail.length?'; '+tail.join(', '):'')+']';
+  $('rows').innerHTML=convergents.map(({p,q,a,difference},i)=>
+    '<tr'+(i===chosen?' class="current"':'')+'><td><button data-i="'+i+'" aria-pressed="'+(i===chosen)+'">'+i+'</button></td><td>'+a+'</td><td>'+p+'/'+q+'</td><td>'+(difference===0?'0':(difference>0?'+':'−')+exp(difference))+'</td><td>'+exp(difference*Number(q)**2)+'</td></tr>').join('');
+  drawLine();drawPlot();
+}
+function setExample(){
+  const key=$('example').value;if(key==='custom'){$('target').focus();return}
+  $('target').value=irrational.has(key)?'':cases[key];chosen=key==='pi'?3:Math.min(5,chosen+3);
+  $('zoom').value=key==='pi'?6:0;
+  $('notice').textContent=irrational.has(key)?'α ≈ '+Number(cases[key]).toPrecision(12):'Exact input';
+  load(cases[key]);
+}
+function dragTarget(x){
+  const v=clamp(dragFrame.center+(x-line.w/2)/(line.w-62)*dragFrame.span,-1000,1000);
+  const decimals=Number($('zoom').value)+3;
+  const s=v.toFixed(decimals);
+  $('example').value='custom';$('target').value=s;$('notice').textContent='Exact decimal from number line';
+  load(s,false);
+}
+$('example').onchange=setExample;
+$('form').onsubmit=e=>{
+  e.preventDefault();try{load($('target').value);$('example').value='custom';$('notice').textContent='Exact input'}catch(err){$('notice').textContent=err.message}
+};
+$('terms').oninput=()=>{chosen=Number($('terms').value);draw()};
+$('zoom').oninput=()=>{center=value;draw()};
+$('rows').onclick=e=>{const b=e.target.closest('button');if(b){chosen=Number(b.dataset.i);draw();$('rows').querySelector('[data-i="'+chosen+'"]').focus()}};
+plot.el.onclick=e=>{
+  const p=plot.point(e),dist=marks.map(m=>norm(sub(p,m))), best=Math.min(...dist);
+  if(best<23){chosen=dist.indexOf(best);draw()}
+};
+drag(line,([x])=>{dragFrame={center,span:lineSpan};dragTarget(x);return true},([x])=>dragTarget(x));
+line.el.onkeydown=e=>{
+  if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+  e.preventDefault();dragFrame={center:value,span:lineSpan};center=value;
+  dragTarget(line.w/2+(line.w-62)*(e.key==='ArrowRight'?1:-1)/100);
+  center=value;draw();
+};
+setExample();fit(draw);
+
+</script>
+</body>
+</html>

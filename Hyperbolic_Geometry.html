@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hyperbolic geometry · Drag a triangle to infinity</title>
+<style>
+:root{--wash:#263c50}
+:root{color-scheme:dark;--bg:#101519;--panel:#171e23;--line:#303c43;--fg:#eff5f2;--muted:#a8b9bd;--accent:#7ae3c0;--accent2:#ffc078;--accent3:#b8adff;font:16px/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;color:var(--fg);background:radial-gradient(ellipse at 72% 0%,var(--wash),transparent 48rem),var(--bg)}main{max-width:1260px;margin:auto;padding:clamp(18px,4vw,52px)}header{padding:0 0 24px;border-bottom:1px solid var(--line);margin-bottom:22px}.topic{color:var(--accent);font:700 .82rem system-ui;letter-spacing:.13em;text-transform:uppercase}h1{font:500 clamp(2.1rem,5vw,4.65rem)/1.04 Georgia,serif;letter-spacing:-.035em;margin:.22em 0 .28em}header p{max-width:74ch;color:var(--muted);margin:0}h2{font-size:1.05rem;margin:0 0 10px}p{margin:.65em 0}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,300px);gap:18px;align-items:start}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pane,.side,details{background:var(--panel);border:1px solid var(--line);border-radius:14px}.pane{overflow:hidden}.pane h2{padding:13px 15px 0;margin:0}.caption{color:var(--muted);font-size:.84rem;padding:7px 15px 13px;margin:0}.side{padding:16px}.section+.section{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:.65em 0}button,select,input{font:inherit;color:inherit}button,select,input[type=text]{background:#202a31;border:1px solid #43545d;border-radius:7px;padding:7px 10px}button{cursor:pointer}button:hover{border-color:var(--accent)}button.primary{color:#11191a;background:var(--accent);border-color:var(--accent);font-weight:750}button:disabled{opacity:.5;cursor:default}select,input[type=text]{width:100%}input[type=range]{width:100%;display:block;margin:8px 0;accent-color:var(--accent)}input[type=checkbox]{accent-color:var(--accent)}label{display:block;font-size:.88rem}label+label{margin-top:10px}.range-label{display:flex;justify-content:space-between;gap:8px}.small{font-size:.84rem;color:var(--muted)}.accent{color:var(--accent)}.orange{color:var(--accent2)}.purple{color:var(--accent3)}.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}.metrics div{min-width:0;background:#10171b;border-radius:8px;padding:8px}.metrics dt{color:var(--muted);font-size:.76rem}.metrics dd{font:600 1rem ui-monospace,monospace;margin:3px 0 0;overflow-wrap:anywhere}.below{margin-top:16px}details{padding:12px 16px;margin-top:12px}summary{cursor:pointer;font-weight:650}details p{max-width:90ch;color:var(--muted)}canvas{display:block;width:100%;height:auto;background:#10171c}canvas.drag{touch-action:none;cursor:crosshair}canvas:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}output{font-variant-numeric:tabular-nums}table{width:100%;border-collapse:collapse;text-align:right;font: .87rem ui-monospace,monospace}th,td{padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}th{font-family:system-ui;text-align:right;color:var(--muted)}tr.current{background:#293a3a;color:var(--accent)}td:first-child,th:first-child{text-align:left}.table-wrap{overflow:auto}td button{padding:2px 8px}.formula{font-family:Georgia,serif;font-size:1.12rem;overflow-wrap:anywhere}.error{color:#ffc078}.status{min-height:1.5em}.nowrap{white-space:nowrap}
+@media(max-width:920px){.layout{grid-template-columns:minmax(0,1fr) minmax(220px,255px)}.pair{gap:8px}}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px}.section+.section{margin:0;padding:0;border:0}}
+@media(max-width:520px){.pair{grid-template-columns:1fr}.side{display:block}.section+.section{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}th,td{padding:7px 9px}}
+[hidden]{display:none!important}button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+@media(max-width:520px){canvas{min-height:140px}}
+
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="topic">Hyperbolic geometry</div>
+<h1>Drag a triangle to infinity</h1>
+<p>Move the same triangle in two conformal models of the hyperbolic plane. Watch its angles shrink as its vertices approach the boundary and its area approach π.</p>
+</header>
+<div class="layout">
+<div class="pair">
+<section class="pane"><h2>Poincaré disc</h2><canvas id="disc" class="drag" tabindex="0" aria-label="Poincaré disc. Drag A, B or C, or press its letter and use the arrow keys."></canvas><p class="caption">The unit circle is the ideal boundary.</p></section>
+<section class="pane"><h2>Upper half-plane</h2><canvas id="half" class="drag" tabindex="0" aria-label="Upper half-plane. Drag A, B or C, or press its letter and use the arrow keys."></canvas><p class="caption">The real axis and ∞ form the ideal boundary. The chart shows a finite viewport.</p></section>
+</div>
+<aside class="side" aria-label="Triangle controls">
+<div class="section"><h2>Move the vertices</h2>
+<div class="row"><button id="reset">Reset</button><button id="small">Small triangle</button><button class="primary" id="ideal">Ideal triangle</button></div>
+<label><span class="range-label"><span>Move toward boundary</span><output id="out"></output></span><input id="push" type="range" min="0" max="100" value="0"></label>
+<label><span class="range-label"><span>Half-plane extent</span><output id="extent"></output></span><input id="zoom" type="range" min="2" max="16" step=".25" value="4"></label>
+<p class="small">Keyboard on either plot: A, B or C selects a vertex. Arrow keys move it.</p></div>
+<div class="section"><h2>Angles and area</h2><dl class="metrics">
+<div><dt class="accent">Angle A</dt><dd id="aa"></dd></div><div><dt class="orange">Angle B</dt><dd id="ab"></dd></div>
+<div><dt class="purple">Angle C</dt><dd id="ac"></dd></div><div><dt>Angle sum</dt><dd id="sum"></dd></div>
+<div><dt>Area (K = −1)</dt><dd id="area"></dd></div><div><dt>Share of π</dt><dd id="share"></dd></div></dl>
+<p id="status" class="small status" role="status"></p></div>
+</aside></div>
+<details open><summary>Area is angle defect</summary>
+<p>Gauss–Bonnet gives <span class="formula">Area = π − (A + B + C)</span> for a geodesic triangle in curvature −1, with angles in radians. The area tends to zero for small triangles, whose angle sum approaches 180°. Each ideal vertex has angle zero. A triangle with three distinct ideal vertices has area π.</p></details>
+<details><summary>How the models are linked</summary>
+<p>The Cayley map <span class="formula">ζ = i(1 + z)/(1 − z)</span> sends the disc to the upper half-plane and preserves angles. Geodesics are diameters or arcs orthogonal to the unit circle in the disc, and vertical lines or semicircles in the half-plane. A vertex sent to ∞ can be brought back into view by dragging its partner in the disc.</p></details>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const tau = 2*Math.PI;
+const ink = {muted:'#a8b9bd', grid:'#2b3a45', axis:'#617782', paper:'#10171c', white:'#eff5f2', colors:['#7ae3c0','#ffc078','#b8adff']};
+const clamp = (v,lo,hi) => Math.max(lo,Math.min(hi,v));
+const mix = (a,b,t) => a+(b-a)*t;
+const fmt = (x,n=3) => Math.abs(x)<.5*10**(-n) ? (0).toFixed(n) : x.toFixed(n);
+const add = (a,b) => [a[0]+b[0],a[1]+b[1]];
+const sub = (a,b) => [a[0]-b[0],a[1]-b[1]];
+const sc = (a,s) => [a[0]*s,a[1]*s];
+const conj = a => [a[0],-a[1]];
+const mul = (a,b) => [a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]];
+const norm = a => Math.hypot(...a);
+const div = (a,b) => sc(mul(a,conj(b)),1/(b[0]*b[0]+b[1]*b[1]));
+const cis = t => [Math.cos(t),Math.sin(t)];
+const lerp = (a,b,t) => add(a,sc(sub(b,a),t));
+const cross = (a,b) => a[0]*b[1]-a[1]*b[0];
+const dot = (a,b) => a[0]*b[0]+a[1]*b[1];
+const arg = a => Math.atan2(a[1],a[0]);
+function surface(id, ratio=1){
+  const el=$(id), ctx=el.getContext('2d');
+  return {el,ctx,ratio,w:0,h:0,begin(){
+    this.w=el.clientWidth;
+    this.h=Math.max(140,Math.round(this.w*ratio));
+    const d=Math.min(2,window.devicePixelRatio||1);
+    el.style.height=this.h+'px';
+    if(el.width!==Math.round(this.w*d)||el.height!==Math.round(this.h*d)){
+      el.width=Math.round(this.w*d);el.height=Math.round(this.h*d);
+    }
+    ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,this.w,this.h);
+    ctx.lineJoin='round';ctx.lineCap='round';
+  },point(e){const r=el.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}};
+}
+function path(c,pts,color,width=1,fill=null){
+  if(!pts.length)return;
+  c.beginPath();c.moveTo(...pts[0]);
+  for(const p of pts.slice(1))c.lineTo(...p);
+  if(fill){c.closePath();c.fillStyle=fill;c.fill()}
+  if(color){c.strokeStyle=color;c.lineWidth=width;c.stroke()}
+}
+function circle(c,p,r,color,stroke=null,width=1){
+  c.beginPath();c.arc(...p,r,0,tau);
+  if(color){c.fillStyle=color;c.fill()}
+  if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke()}
+}
+function label(c,str,x,y,color=ink.muted,align='left',size=12){
+  c.font=`600 ${size}px system-ui`;c.textAlign=align;c.textBaseline='middle';c.fillStyle=color;c.fillText(str,x,y);
+}
+function marker(c,p,color,r=6){
+  circle(c,p,r+4,ink.paper);circle(c,p,r,color);
+}
+function samples(a,b,n,f){return Array.from({length:n+1},(_,i)=>f(mix(a,b,i/n)))}
+function grid(c,project,bounds,step=1){
+  const [xmin,xmax,ymin,ymax]=bounds;
+  for(let i=Math.ceil(xmin/step);i<=Math.floor(xmax/step);i++){
+    const x=i*step;path(c,[project([x,ymin]),project([x,ymax])],i===0?ink.axis:ink.grid);
+  }
+  for(let i=Math.ceil(ymin/step);i<=Math.floor(ymax/step);i++){
+    const y=i*step;path(c,[project([xmin,y]),project([xmax,y])],i===0?ink.axis:ink.grid);
+  }
+}
+function drag(s,start,move,end=()=>{}){
+  let active=null;
+  s.el.addEventListener('pointerdown',e=>{
+    if(active!==null||e.button!==0||!start(s.point(e),e))return;
+    e.preventDefault();s.el.focus({preventScroll:true});active=e.pointerId;s.el.setPointerCapture(active);
+  });
+  s.el.addEventListener('pointermove',e=>{if(e.pointerId===active)move(s.point(e),e)});
+  for(const event of ['pointerup','pointercancel','lostpointercapture'])s.el.addEventListener(event,e=>{
+    if(e.pointerId!==active)return;
+    active=null;end(s.point(e),e);
+  });
+}
+function fit(draw){let pending=false;new ResizeObserver(()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;draw()})}).observe(document.querySelector('main'))}
+
+
+const d=surface('disc',.99),h=surface('half',.99);
+const initial=[[-.61,-.29],[.51,-.38],[-.07,.61]];
+const names=['A','B','C'];
+let verts=initial.map(p=>p.slice()), base=verts.map(p=>p.slice()), selected=0;
+const toHalf=z=>div(mul([0,1],add([1,0],z)),sub([1,0],z));
+const fromHalf=z=>div(sub(z,[0,1]),add(z,[0,1]));
+const klein=z=>sc(z,2/(1+dot(z,z)));
+const fromKlein=k=>sc(k,1/(1+Math.sqrt(Math.max(0,1-dot(k,k)))));
+const isIdeal=z=>norm(z)>=1-1e-10;
+const geodesic=(a,b)=>samples(0,1,160,t=>t===0?a:t===1?b:fromKlein(lerp(klein(a),klein(b),t)));
+function angle(a,b,c){
+  if(isIdeal(a))return 0;
+  const atOrigin=z=>div(sub(z,a),sub([1,0],mul(conj(a),z)));
+  const u=atOrigin(b),v=atOrigin(c);
+  return Math.atan2(Math.abs(cross(u,v)),dot(u,v));
+}
+function clipFinite(c,pts,paint,width){
+  let group=[];
+  for(const pt of pts){
+    if(pt.every(Number.isFinite)){group.push(pt);continue}
+    path(c,group,paint,width);group=[];
+  }
+  path(c,group,paint,width);
+}
+function makeFrame(s){
+  const radius=s===d?Math.min(s.w,s.h)*.445:s.w/(2*Number($('zoom').value)+.7);
+  const o=s===d?[s.w/2,s.h/2]:[s.w/2,s.h-28];
+  const plane=([x,y])=>[o[0]+radius*x,o[1]-radius*y];
+  return {radius,o,plane, project:s===d?plane:z=>plane(toHalf(z)),
+    unproject:p=>{
+      const z=[(p[0]-o[0])/radius,(o[1]-p[1])/radius];
+      if(s===h)return fromHalf([z[0],Math.max(0,z[1])]);
+      return norm(z)>1?sc(z,1/norm(z)):z;
+    }};
+}
+function drawModel(s,edges,angles,degenerate){
+  s.begin();const {ctx:c,w}=s;const height=s.h, f=makeFrame(s);
+  if(s===d){
+    circle(c,f.o,f.radius,'#15242d',ink.axis,1.5);
+    for(const r of [.25,.5,.75])circle(c,f.o,f.radius*r,null,ink.grid);
+    for(let i=0;i<12;i++)path(c,[f.o,f.plane(cis(i*tau/12))],ink.grid);
+    label(c,'−1',f.o[0]-f.radius,f.o[1]+17,ink.muted,'center');
+    label(c,'1',f.o[0]+f.radius,f.o[1]+17,ink.muted,'center');
+  }else{
+    c.fillStyle='#15242d';c.fillRect(0,0,w,f.o[1]);
+    const e=Number($('zoom').value), step=e>8?2:1;
+    grid(c,f.plane,[-e-.35,e+.35,0,f.o[1]/f.radius],step);
+    path(c,[[0,f.o[1]],[w,f.o[1]]],ink.axis,1.5);
+    for(let i=Math.ceil(-e/step)*step;i<=e;i+=step)label(c,String(i),f.plane([i,0])[0],height-13,ink.muted,'center',11);
+    label(c,'Im ζ',9,13);label(c,'Re ζ',w-7,height-13,ink.muted,'right',11);
+  }
+  c.save();
+  c.beginPath();if(s===d)c.arc(...f.o,f.radius+1,0,tau);else c.rect(0,0,w,f.o[1]+1);c.clip();
+  const polygon=edges.flat().map(f.project);
+  if(!degenerate&&polygon.every(p=>p.every(Number.isFinite))){
+    path(c,polygon.map(p=>p.map(x=>clamp(x,-1e6,1e6))),null,1,'#70dfba39');
+  }else if(!degenerate&&s===h){
+    // The two rays through the ideal vertex at infinity continue beyond the viewport.
+    const finiteEdges=edges.map(edge=>edge.map(z=>z[0]>1-1e-12&&Math.abs(z[1])<1e-12?[NaN,NaN]:f.project(z)));
+    for(let i=0;i<finiteEdges.length;i++){
+      const e=finiteEdges[i];if(!e.at(-1).every(Number.isFinite)){
+        const next=finiteEdges[(i+1)%3],prev=e.at(-2),after=next[1];
+        const top=Math.min(-height,prev[1],after[1]);
+        const joined=[...e.slice(0,-1),[prev[0],top],[after[0],top],...next.slice(1),...finiteEdges[(i+2)%3]];
+        if(joined.every(p=>p.every(Number.isFinite)))path(c,joined,null,1,'#70dfba39');
+      }
+    }
+  }
+  edges.forEach((edge,i)=>clipFinite(c,edge.map(f.project),ink.colors[i],2));
+  if(!degenerate)verts.forEach((z,i)=>{
+    if(isIdeal(z))return;
+    const p=f.project(z), next=f.project(edges[i][1]), prev=f.project(edges[(i+2)%3].at(-2));
+    if(!p.every(Number.isFinite)||!next.every(Number.isFinite)||!prev.every(Number.isFinite))return;
+    const u=sub(next,p),v=sub(prev,p);
+    let a=arg(u),delta=Math.atan2(cross(u,v),dot(u,v));
+    if(Math.abs(delta)>0.005)path(c,samples(a,a+Math.sign(delta)*angles[i],16,t=>add(p,sc(cis(t),18))),ink.colors[i],1.2);
+  });
+  c.restore();
+  verts.forEach((z,i)=>{
+    const p=f.project(z);
+    if(!p.every(Number.isFinite)||p[0]<0||p[0]>w||p[1]<0||p[1]>height)return;
+    if(i===selected)circle(c,p,10,null,ink.colors[i],1);
+    marker(c,p,ink.colors[i],5);
+    label(c,names[i],clamp(p[0]+10,10,w-11),clamp(p[1]-13,10,height-12),ink.colors[i],'left',13);
+  });
+}
+function draw(){
+  const edges=verts.map((a,i)=>geodesic(a,verts[(i+1)%3]));
+  const k=verts.map(klein), degenerate=Math.abs(cross(sub(k[1],k[0]),sub(k[2],k[0])))<1e-10;
+  const angles=verts.map((a,i)=>angle(a,verts[(i+1)%3],verts[(i+2)%3]));
+  const sum=angles.reduce((a,b)=>a+b,0),area=clamp(Math.PI-sum,0,Math.PI);
+  angles.forEach((a,i)=>{$(['aa','ab','ac'][i]).textContent=degenerate?'—':fmt(a*180/Math.PI,2)+'°'});
+  $('sum').textContent=degenerate?'—':fmt(sum*180/Math.PI,2)+'°';
+  $('area').textContent=degenerate?'0':fmt(area,5);
+  $('share').textContent=degenerate?'0%':fmt(100*area/Math.PI,2)+'%';
+  $('out').textContent=$('push').value+'%';$('extent').textContent='±'+$('zoom').value;
+  $('status').textContent=degenerate?'Degenerate triangle':verts.filter(isIdeal).length+' ideal vertices';
+  drawModel(d,edges,angles,degenerate);drawModel(h,edges,angles,degenerate);
+}
+function update(p){
+  if(!p.every(Number.isFinite)||verts.some((v,i)=>i!==selected&&norm(sub(p,v))<.008))return;
+  verts[selected]=p;base=verts.map(v=>v.slice());$('push').value=0;draw();
+}
+function preset(points){verts=points.map(p=>p.slice());base=verts.map(p=>p.slice());$('push').value=0;$('zoom').value=4;draw()}
+for(const s of [d,h]){
+  drag(s,p=>{
+    const distances=verts.map(v=>norm(sub(p,makeFrame(s).project(v)))).map(v=>Number.isFinite(v)?v:Infinity);
+    const min=Math.min(...distances);if(min>23)return false;
+    selected=distances.indexOf(min);draw();return true;
+  },p=>update(makeFrame(s).unproject(p)));
+  s.el.onkeydown=e=>{
+    const i=['a','b','c'].indexOf(e.key.toLowerCase());if(i>=0){selected=i;draw();return}
+    const offsets={ArrowLeft:[-4,0],ArrowRight:[4,0],ArrowUp:[0,-4],ArrowDown:[0,4]};
+    if(!offsets[e.key])return;
+    e.preventDefault();const f=makeFrame(s);update(f.unproject(add(f.project(verts[selected]),offsets[e.key])));
+  };
+}
+$('reset').onclick=()=>preset(initial);
+$('small').onclick=()=>preset(initial.map(v=>sc(v,.2)));
+$('ideal').onclick=()=>{preset([cis(-2.6),cis(-.63),cis(1.62)]);$('push').value=100;draw()};
+$('push').oninput=()=>{verts=base.map(z=>sc(norm(z)<1e-8?[0,1]:sc(z,1/norm(z)),mix(norm(z),1,Number($('push').value)/100)));draw()};
+$('zoom').oninput=draw;draw();fit(draw);
+
+</script>
+</body>
+</html>

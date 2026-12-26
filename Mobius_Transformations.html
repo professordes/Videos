@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Möbius transformations · Turn the plane inside out</title>
+<style>
+:root{--wash:#403450}
+:root{color-scheme:dark;--bg:#101519;--panel:#171e23;--line:#303c43;--fg:#eff5f2;--muted:#a8b9bd;--accent:#7ae3c0;--accent2:#ffc078;--accent3:#b8adff;font:16px/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;color:var(--fg);background:radial-gradient(ellipse at 72% 0%,var(--wash),transparent 48rem),var(--bg)}main{max-width:1260px;margin:auto;padding:clamp(18px,4vw,52px)}header{padding:0 0 24px;border-bottom:1px solid var(--line);margin-bottom:22px}.topic{color:var(--accent);font:700 .82rem system-ui;letter-spacing:.13em;text-transform:uppercase}h1{font:500 clamp(2.1rem,5vw,4.65rem)/1.04 Georgia,serif;letter-spacing:-.035em;margin:.22em 0 .28em}header p{max-width:74ch;color:var(--muted);margin:0}h2{font-size:1.05rem;margin:0 0 10px}p{margin:.65em 0}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,300px);gap:18px;align-items:start}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pane,.side,details{background:var(--panel);border:1px solid var(--line);border-radius:14px}.pane{overflow:hidden}.pane h2{padding:13px 15px 0;margin:0}.caption{color:var(--muted);font-size:.84rem;padding:7px 15px 13px;margin:0}.side{padding:16px}.section+.section{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:.65em 0}button,select,input{font:inherit;color:inherit}button,select,input[type=text]{background:#202a31;border:1px solid #43545d;border-radius:7px;padding:7px 10px}button{cursor:pointer}button:hover{border-color:var(--accent)}button.primary{color:#11191a;background:var(--accent);border-color:var(--accent);font-weight:750}button:disabled{opacity:.5;cursor:default}select,input[type=text]{width:100%}input[type=range]{width:100%;display:block;margin:8px 0;accent-color:var(--accent)}input[type=checkbox]{accent-color:var(--accent)}label{display:block;font-size:.88rem}label+label{margin-top:10px}.range-label{display:flex;justify-content:space-between;gap:8px}.small{font-size:.84rem;color:var(--muted)}.accent{color:var(--accent)}.orange{color:var(--accent2)}.purple{color:var(--accent3)}.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}.metrics div{min-width:0;background:#10171b;border-radius:8px;padding:8px}.metrics dt{color:var(--muted);font-size:.76rem}.metrics dd{font:600 1rem ui-monospace,monospace;margin:3px 0 0;overflow-wrap:anywhere}.below{margin-top:16px}details{padding:12px 16px;margin-top:12px}summary{cursor:pointer;font-weight:650}details p{max-width:90ch;color:var(--muted)}canvas{display:block;width:100%;height:auto;background:#10171c}canvas.drag{touch-action:none;cursor:crosshair}canvas:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}output{font-variant-numeric:tabular-nums}table{width:100%;border-collapse:collapse;text-align:right;font: .87rem ui-monospace,monospace}th,td{padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}th{font-family:system-ui;text-align:right;color:var(--muted)}tr.current{background:#293a3a;color:var(--accent)}td:first-child,th:first-child{text-align:left}.table-wrap{overflow:auto}td button{padding:2px 8px}.formula{font-family:Georgia,serif;font-size:1.12rem;overflow-wrap:anywhere}.error{color:#ffc078}.status{min-height:1.5em}.nowrap{white-space:nowrap}
+@media(max-width:920px){.layout{grid-template-columns:minmax(0,1fr) minmax(220px,255px)}.pair{gap:8px}}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px}.section+.section{margin:0;padding:0;border:0}}
+@media(max-width:520px){.pair{grid-template-columns:1fr}.side{display:block}.section+.section{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}th,td{padding:7px 9px}}
+[hidden]{display:none!important}button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+@media(max-width:520px){canvas{min-height:140px}}
+
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="topic">Möbius transformations</div>
+<h1>Turn the plane inside out</h1>
+<p>Drag three matching points to determine a Möbius map. Follow what happens to a grid, two circles and a right angle as a point passes through infinity.</p>
+</header>
+<div class="layout">
+<div class="pair">
+<section class="pane"><h2>Source plane</h2><canvas id="src" class="drag" tabindex="0" aria-label="Source plane. Drag the anchors or the right-angle probe. Keyboard instructions are below."></canvas><p class="caption">Drag A, B, C or the white right-angle probe. The peach cross marks the pole when it is in view.</p></section>
+<section class="pane"><h2 id="image-title">Image plane</h2><canvas id="dst" class="drag" tabindex="0" aria-label="Image plane or Riemann sphere. Drag the image anchors in plane view."></canvas><p class="caption" id="image-caption">Drag A′, B′ or C′ to change the map.</p></section>
+</div>
+<aside class="side" aria-label="Möbius map controls">
+<div class="section"><h2>Choose a map</h2>
+<div class="row"><button id="invert" class="primary">1/z</button><button id="cayley">Cayley</button><button id="affine">Rotate and shift</button></div>
+<label>Image view<select id="view"><option value="plane">Complex plane</option><option value="sphere">Riemann sphere</option></select></label>
+<label id="extent-control"><span class="range-label"><span>Image extent</span><output id="extent-text"></output></span><input id="extent" type="range" min="1" max="10" value="2.5" step=".1"></label>
+<label id="spin-control" hidden><span class="range-label"><span>Sphere rotation</span><output id="spin-text"></output></span><input id="spin" type="range" min="-180" max="180" value="15"></label>
+<label><input id="showGrid" type="checkbox" checked> Show the grid</label>
+<p class="small">In plane view, focus a plot and press A, B or C, then use the arrow keys. On the source plot press P to select the probe.</p></div>
+<div class="section"><h2>Under the map</h2>
+<dl class="metrics"><div><dt>Pole in source</dt><dd id="pole"></dd></div><div><dt>Image of ∞</dt><dd id="infty"></dd></div><div><dt>Probe z</dt><dd id="probe"></dd></div><div><dt>Image of probe</dt><dd id="probe-image"></dd></div></dl>
+<p class="small status" id="msg" role="status"></p></div>
+</aside></div>
+<details open><summary>Try a circle through the pole</summary>
+<p>Choose <strong>1/z</strong>. The purple source circle passes through 0, so its image is a straight line. Switch the image to the Riemann sphere to follow that line through ∞ and see it close. The teal unit circle remains a circle. With <strong>Cayley</strong>, the disc interior maps to the upper half-plane.</p></details>
+<details><summary>Why three points determine the map</summary>
+<p>The cross-ratio coordinate <span class="formula">T(z) = (z − A)(B − C) / ((z − C)(B − A))</span> takes the anchors to 0, 1 and ∞. The map is <span class="formula">T′⁻¹ ∘ T</span>, where T′ is built from the target anchors. Its derivative is (ad − bc)/(cz + d)² at finite points where cz + d ≠ 0. Local angles are preserved. A generalized circle is sent to another generalized circle.</p></details>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const tau = 2*Math.PI;
+const ink = {muted:'#a8b9bd', grid:'#2b3a45', axis:'#617782', paper:'#10171c', white:'#eff5f2', colors:['#7ae3c0','#ffc078','#b8adff']};
+const clamp = (v,lo,hi) => Math.max(lo,Math.min(hi,v));
+const mix = (a,b,t) => a+(b-a)*t;
+const fmt = (x,n=3) => Math.abs(x)<.5*10**(-n) ? (0).toFixed(n) : x.toFixed(n);
+const add = (a,b) => [a[0]+b[0],a[1]+b[1]];
+const sub = (a,b) => [a[0]-b[0],a[1]-b[1]];
+const sc = (a,s) => [a[0]*s,a[1]*s];
+const conj = a => [a[0],-a[1]];
+const mul = (a,b) => [a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]];
+const norm = a => Math.hypot(...a);
+const div = (a,b) => sc(mul(a,conj(b)),1/(b[0]*b[0]+b[1]*b[1]));
+const cis = t => [Math.cos(t),Math.sin(t)];
+const lerp = (a,b,t) => add(a,sc(sub(b,a),t));
+const cross = (a,b) => a[0]*b[1]-a[1]*b[0];
+const dot = (a,b) => a[0]*b[0]+a[1]*b[1];
+const arg = a => Math.atan2(a[1],a[0]);
+function surface(id, ratio=1){
+  const el=$(id), ctx=el.getContext('2d');
+  return {el,ctx,ratio,w:0,h:0,begin(){
+    this.w=el.clientWidth;
+    this.h=Math.max(140,Math.round(this.w*ratio));
+    const d=Math.min(2,window.devicePixelRatio||1);
+    el.style.height=this.h+'px';
+    if(el.width!==Math.round(this.w*d)||el.height!==Math.round(this.h*d)){
+      el.width=Math.round(this.w*d);el.height=Math.round(this.h*d);
+    }
+    ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,this.w,this.h);
+    ctx.lineJoin='round';ctx.lineCap='round';
+  },point(e){const r=el.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}};
+}
+function path(c,pts,color,width=1,fill=null){
+  if(!pts.length)return;
+  c.beginPath();c.moveTo(...pts[0]);
+  for(const p of pts.slice(1))c.lineTo(...p);
+  if(fill){c.closePath();c.fillStyle=fill;c.fill()}
+  if(color){c.strokeStyle=color;c.lineWidth=width;c.stroke()}
+}
+function circle(c,p,r,color,stroke=null,width=1){
+  c.beginPath();c.arc(...p,r,0,tau);
+  if(color){c.fillStyle=color;c.fill()}
+  if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke()}
+}
+function label(c,str,x,y,color=ink.muted,align='left',size=12){
+  c.font=`600 ${size}px system-ui`;c.textAlign=align;c.textBaseline='middle';c.fillStyle=color;c.fillText(str,x,y);
+}
+function marker(c,p,color,r=6){
+  circle(c,p,r+4,ink.paper);circle(c,p,r,color);
+}
+function samples(a,b,n,f){return Array.from({length:n+1},(_,i)=>f(mix(a,b,i/n)))}
+function grid(c,project,bounds,step=1){
+  const [xmin,xmax,ymin,ymax]=bounds;
+  for(let i=Math.ceil(xmin/step);i<=Math.floor(xmax/step);i++){
+    const x=i*step;path(c,[project([x,ymin]),project([x,ymax])],i===0?ink.axis:ink.grid);
+  }
+  for(let i=Math.ceil(ymin/step);i<=Math.floor(ymax/step);i++){
+    const y=i*step;path(c,[project([xmin,y]),project([xmax,y])],i===0?ink.axis:ink.grid);
+  }
+}
+function drag(s,start,move,end=()=>{}){
+  let active=null;
+  s.el.addEventListener('pointerdown',e=>{
+    if(active!==null||e.button!==0||!start(s.point(e),e))return;
+    e.preventDefault();s.el.focus({preventScroll:true});active=e.pointerId;s.el.setPointerCapture(active);
+  });
+  s.el.addEventListener('pointermove',e=>{if(e.pointerId===active)move(s.point(e),e)});
+  for(const event of ['pointerup','pointercancel','lostpointercapture'])s.el.addEventListener(event,e=>{
+    if(e.pointerId!==active)return;
+    active=null;end(s.point(e),e);
+  });
+}
+function fit(draw){let pending=false;new ResizeObserver(()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;draw()})}).observe(document.querySelector('main'))}
+
+
+const src=surface('src',.99),dst=surface('dst',.99);
+const names=['A','B','C','P'];
+const I=[0,1], one=[1,0],zero=[0,0];
+let source, target, probe, selected=[0,0], coefficients, activePreset;
+const circleSets=[{center:[0,0],r:1,color:ink.colors[0]},{center:[.65,0],r:.65,color:ink.colors[2]}];
+const fmtZ=z=>!z.every(Number.isFinite)?'∞':fmt(z[0],2)+(z[1]<-.005?' − ':' + ')+fmt(Math.abs(z[1]),2)+'i';
+function build(){
+  const [a,b,c]=source,[aa,bb,cc]=target;
+  const u=mul(sub(b,c),sub(bb,aa)),v=mul(sub(b,a),sub(bb,cc));
+  const D=[sub(u,v),sub(mul(c,v),mul(a,u))];
+  const N=[sub(mul(u,cc),mul(v,aa)),sub(mul(mul(c,v),aa),mul(mul(a,u),cc))];
+  coefficients={N,D};
+}
+function projective(z){
+  const {N,D}=coefficients;
+  if(z===null)return [N[0],D[0]];
+  return [add(mul(N[0],z),N[1]),add(mul(D[0],z),D[1])];
+}
+function ratio([n,d]){return norm(d)<1e-12?[Infinity,Infinity]:div(n,d)}
+function frame(s){
+  const extent=s===src?2.1:Number($('extent').value);
+  const R=Math.min(s.w,s.h)/(2*extent), o=[s.w/2,s.h/2];
+  return {extent,R,o,p:z=>[o[0]+R*z[0],o[1]-R*z[1]],u:p=>[(p[0]-o[0])/R,(o[1]-p[1])/R]};
+}
+function planePath(s,pts,color,width){
+  let chunk=[];
+  const limit=Math.max(s.w,s.h)*4;
+  for(const p of pts){
+    const okay=p.every(v=>Number.isFinite(v)&&Math.abs(v)<limit);
+    if(!okay||chunk.length&&norm(sub(p,chunk.at(-1)))>Math.max(s.w,s.h)*.65){
+      path(s.ctx,chunk,color,width);chunk=[];
+    }
+    if(okay)chunk.push(p);
+  }
+  path(s.ctx,chunk,color,width);
+}
+function curveList(sphere=false){
+  const list=[];
+  if($('showGrid').checked){
+    const finiteSpan=5, step=sphere?1:.5;
+    for(let i=-2;i<=2.01;i+=step){
+      const style=i===0?'#6a8ea0':'#456171';
+      for(const swap of [false,true]){
+        const at=t=>swap?[t,i]:[i,t];
+        const pts=sphere?samples(-Math.PI/2,Math.PI/2,240,t=>Math.abs(t)>1.5707?null:at(Math.tan(t))):samples(-finiteSpan,finiteSpan,360,at);
+        list.push({pts,color:style,width:i===0?1.25:1});
+      }
+    }
+  }
+  for(const c of circleSets)list.push({pts:samples(0,tau,480,t=>add(c.center,sc(cis(t),c.r))),color:c.color,width:2.1});
+  return list;
+}
+function probeCurves(){
+  const u=sc(cis(.32),.32),v=mul(I,u);
+  return [samples(0,1,52,t=>add(probe,sc(u,t))),samples(0,1,52,t=>add(probe,sc(v,t)))];
+}
+function drawPlane(s,isSource){
+  s.begin();const {ctx:c,w,h}=s,f=frame(s);
+  const project=isSource?f.p:z=>f.p(ratio(projective(z)));
+  const extent=f.extent;
+  grid(c,f.p,[-extent,extent,-extent,extent],extent>4?2:1);
+  for(const {pts,color,width} of curveList())planePath(s,pts.map(project),color,width);
+  probeCurves().forEach(points=>planePath(s,points.map(project),ink.white,2.2));
+  const pp=project(probe);
+  if(pp.every(Number.isFinite)&&pp[0]>0&&pp[0]<w&&pp[1]>0&&pp[1]<h)marker(c,pp,ink.white,4);
+  if(isSource){
+    const p=f.p(getPole());
+    if(p.every(Number.isFinite)&&p[0]>8&&p[0]<w-8&&p[1]>8&&p[1]<h-8){
+      for(const delta of [[4,4],[4,-4]])path(c,[sub(p,delta),add(p,delta)],ink.colors[1],2);
+    }
+  }
+  const anchors=isSource?source:target;
+  anchors.forEach((z,i)=>{
+    const p=f.p(z);if(p[0]<0||p[0]>w||p[1]<0||p[1]>h)return;
+    if(selected[isSource?0:1]===i)circle(c,p,10,null,ink.colors[i],1);
+    marker(c,p,ink.colors[i],5);
+    label(c,names[i]+(isSource?'':'′'),clamp(p[0]+9,7,w-18),clamp(p[1]-12,9,h-10),ink.colors[i],'left',13);
+  });
+  label(c,isSource?'Re z':'Re w',w-9,h-12,ink.muted,'right',11);
+  label(c,isSource?'Im z':'Im w',10,13,ink.muted,'left',11);
+}
+function drawSphere(){
+  dst.begin();const {ctx:c,w,h}=dst, r=Math.min(w,h)*.43, o=[w/2,h/2];
+  const az=Number($('spin').value)*Math.PI/180, tilt=.72;
+  function project(z){
+    const [n,d]=projective(z), nn=dot(n,n),dd=dot(d,d),sum=nn+dd;
+    const [x,y]=sc(mul(n,conj(d)),2/sum), zz=(nn-dd)/sum;
+    const xx=x*Math.cos(az)-y*Math.sin(az), yy=x*Math.sin(az)+y*Math.cos(az);
+    return [o[0]+r*xx,o[1]-r*(zz*Math.cos(tilt)-yy*Math.sin(tilt)),yy*Math.cos(tilt)+zz*Math.sin(tilt)];
+  }
+  circle(c,o,r,'#192a34','#557481',1.5);
+  const curves=curveList(true).concat(probeCurves().map(pts=>({pts,color:ink.white,width:2.2})));
+  const projected=curves.map(({pts,color,width})=>({pts:pts.map(project),color,width}));
+  for(const front of [false,true]){
+    c.globalAlpha=front?1:.33;c.setLineDash(front?[]:[3,4]);
+    for(const {pts,color,width} of projected){
+      let group=[];
+      for(let i=0;i<pts.length;i++){
+        const p=pts[i];
+        if((p[2]>=0)===front){group.push(p.slice(0,2));continue}
+        if(group.length&&i>0){const a=pts[i-1];group.push(lerp(a,p,a[2]/(a[2]-p[2])))}
+        path(c,group,color,width);group=[];
+        if(i+1<pts.length&&(pts[i+1][2]>=0)===front){
+          const b=pts[i+1];group.push(lerp(p,b,p[2]/(p[2]-b[2])));
+        }
+      }
+      path(c,group,color,width);
+    }
+  }
+  c.setLineDash([]);c.globalAlpha=1;
+  const pole=getPole();
+  const points=source.map((z,i)=>[z,names[i]+'′',ink.colors[i]]);
+  points.push([pole.every(Number.isFinite)?pole:null,'∞',ink.white],[probe,'',ink.white]);
+  points.forEach(([z,name,color])=>{
+    const [x,y,depth]=project(z);
+    c.globalAlpha=depth>=0?1:.45;marker(c,[x,y],color,name==='∞'?6:4);
+    label(c,name,clamp(x+9,7,w-20),clamp(y-12,9,h-9),color,'left',13);
+  });
+  c.globalAlpha=1;
+}
+function getPole(){
+  const {D}=coefficients;return ratio([sc(D[1],-1),D[0]]);
+}
+function draw(){
+  build();const sphere=$('view').value==='sphere';
+  $('image-title').textContent=sphere?'Riemann sphere':'Image plane';
+  $('image-caption').textContent=sphere?'The north pole represents ∞. Dashed curves lie on the far hemisphere.':'Drag A′, B′ or C′ to change the map.';
+  $('extent-control').hidden=sphere;$('spin-control').hidden=!sphere;
+  $('extent-text').textContent='±'+$('extent').value;$('spin-text').textContent=$('spin').value+'°';
+  $('pole').textContent=fmtZ(getPole());$('infty').textContent=fmtZ(ratio(projective(null)));
+  $('probe').textContent=fmtZ(probe);$('probe-image').textContent=fmtZ(ratio(projective(probe)));
+  $('msg').textContent=activePreset||'Map determined by the six anchors.';
+  drawPlane(src,true);
+  if(sphere)drawSphere();else drawPlane(dst,false);
+}
+function preset(kind){
+  source=[[-.8,-.65],[.65,-.45],[.05,.93]];
+  probe=[-.56,.38];
+  let f;
+  if(kind==='invert'){f=z=>div(one,z);activePreset='w = 1/z'}
+  if(kind==='cayley'){f=z=>div(mul(I,add(one,z)),sub(one,z));activePreset='w = i(1 + z)/(1 − z)'}
+  if(kind==='affine'){f=z=>add(mul(cis(.7),z),[.6,.4]);activePreset='w = e⁰·⁷ⁱz + 0.6 + 0.4i'}
+  target=source.map(f);$('extent').value=kind==='cayley'?3.2:2.5;draw();
+}
+[src,dst].forEach((s,side)=>{
+  const anchors=()=>side===0?[...source,probe]:target;
+  const canDrag=()=>side===0||$('view').value==='plane';
+  const move=p=>{
+    if(!canDrag())return;
+    const f=frame(s),z=f.u(p).map(v=>clamp(v,-f.extent+.05,f.extent-.05)),i=selected[side];
+    if(i===3){probe=z;draw();return}
+    const list=side===0?source:target;
+    if(list.some((a,j)=>j!==i&&norm(sub(a,z))<.045))return;
+    list[i]=z;activePreset='';draw();
+  };
+  drag(s,p=>{
+    if(!canDrag())return false;
+    const dist=anchors().map(a=>norm(sub(frame(s).p(a),p))),min=Math.min(...dist);
+    if(min>23)return false;
+    selected[side]=dist.indexOf(min);draw();return true;
+  },move);
+  s.el.onkeydown=e=>{
+    if(!canDrag())return;
+    const i=names.indexOf(e.key.toUpperCase());
+    if(i>=0&&i<anchors().length){selected[side]=i;draw();return}
+    const offsets={ArrowLeft:[-4,0],ArrowRight:[4,0],ArrowUp:[0,-4],ArrowDown:[0,4]};
+    if(offsets[e.key]){e.preventDefault();move(add(frame(s).p(anchors()[selected[side]]),offsets[e.key]))}
+  };
+});
+for(const kind of ['invert','cayley','affine'])$(kind).onclick=()=>preset(kind);
+for(const id of ['view','extent','spin','showGrid'])$(id).oninput=draw;
+preset('invert');fit(draw);
+
+</script>
+</body>
+</html>

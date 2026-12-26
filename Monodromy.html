@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monodromy · Walk around a branch point</title>
+<style>
+:root{--wash:#473523}
+:root{color-scheme:dark;--bg:#101519;--panel:#171e23;--line:#303c43;--fg:#eff5f2;--muted:#a8b9bd;--accent:#7ae3c0;--accent2:#ffc078;--accent3:#b8adff;font:16px/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;color:var(--fg);background:radial-gradient(ellipse at 72% 0%,var(--wash),transparent 48rem),var(--bg)}main{max-width:1260px;margin:auto;padding:clamp(18px,4vw,52px)}header{padding:0 0 24px;border-bottom:1px solid var(--line);margin-bottom:22px}.topic{color:var(--accent);font:700 .82rem system-ui;letter-spacing:.13em;text-transform:uppercase}h1{font:500 clamp(2.1rem,5vw,4.65rem)/1.04 Georgia,serif;letter-spacing:-.035em;margin:.22em 0 .28em}header p{max-width:74ch;color:var(--muted);margin:0}h2{font-size:1.05rem;margin:0 0 10px}p{margin:.65em 0}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,300px);gap:18px;align-items:start}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pane,.side,details{background:var(--panel);border:1px solid var(--line);border-radius:14px}.pane{overflow:hidden}.pane h2{padding:13px 15px 0;margin:0}.caption{color:var(--muted);font-size:.84rem;padding:7px 15px 13px;margin:0}.side{padding:16px}.section+.section{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:.65em 0}button,select,input{font:inherit;color:inherit}button,select,input[type=text]{background:#202a31;border:1px solid #43545d;border-radius:7px;padding:7px 10px}button{cursor:pointer}button:hover{border-color:var(--accent)}button.primary{color:#11191a;background:var(--accent);border-color:var(--accent);font-weight:750}button:disabled{opacity:.5;cursor:default}select,input[type=text]{width:100%}input[type=range]{width:100%;display:block;margin:8px 0;accent-color:var(--accent)}input[type=checkbox]{accent-color:var(--accent)}label{display:block;font-size:.88rem}label+label{margin-top:10px}.range-label{display:flex;justify-content:space-between;gap:8px}.small{font-size:.84rem;color:var(--muted)}.accent{color:var(--accent)}.orange{color:var(--accent2)}.purple{color:var(--accent3)}.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}.metrics div{min-width:0;background:#10171b;border-radius:8px;padding:8px}.metrics dt{color:var(--muted);font-size:.76rem}.metrics dd{font:600 1rem ui-monospace,monospace;margin:3px 0 0;overflow-wrap:anywhere}.below{margin-top:16px}details{padding:12px 16px;margin-top:12px}summary{cursor:pointer;font-weight:650}details p{max-width:90ch;color:var(--muted)}canvas{display:block;width:100%;height:auto;background:#10171c}canvas.drag{touch-action:none;cursor:crosshair}canvas:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}output{font-variant-numeric:tabular-nums}table{width:100%;border-collapse:collapse;text-align:right;font: .87rem ui-monospace,monospace}th,td{padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}th{font-family:system-ui;text-align:right;color:var(--muted)}tr.current{background:#293a3a;color:var(--accent)}td:first-child,th:first-child{text-align:left}.table-wrap{overflow:auto}td button{padding:2px 8px}.formula{font-family:Georgia,serif;font-size:1.12rem;overflow-wrap:anywhere}.error{color:#ffc078}.status{min-height:1.5em}.nowrap{white-space:nowrap}
+@media(max-width:920px){.layout{grid-template-columns:minmax(0,1fr) minmax(220px,255px)}.pair{gap:8px}}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px}.section+.section{margin:0;padding:0;border:0}}
+@media(max-width:520px){.pair{grid-template-columns:1fr}.side{display:block}.section+.section{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}th,td{padding:7px 9px}}
+[hidden]{display:none!important}button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+@media(max-width:520px){canvas{min-height:140px}}
+
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="topic">Monodromy</div>
+<h1>Walk around a branch point</h1>
+<p>Trace a loop in the complex plane and follow a continuous value of a multivalued function. When the base point comes home, check which sheet the lifted point lands on.</p>
+</header>
+<div class="layout">
+<div class="pair">
+<section class="pane"><h2>Loop in the z-plane</h2><canvas id="base" class="drag" aria-label="Complex plane with branch points and a loop. Use Draw loop to trace a new path."></canvas><p class="caption"><span class="accent">● Current z</span> &nbsp; <span class="orange">× Branch point</span> &nbsp; Dashed line = reference cut</p></section>
+<section class="pane"><h2>Lift to the Riemann surface</h2><canvas id="lift" aria-label="Projected surface with the continuously lifted path."></canvas><p class="caption" id="surface-caption"></p></section>
+</div>
+<aside class="side" aria-label="Monodromy controls">
+<div class="section"><h2>Function and loop</h2>
+<label>Function<select id="mode"><option value="sqrt">w = √z</option><option value="cube">w = ∛z</option><option value="log">w = log z</option><option value="double">w = √(z² − 1)</option></select></label>
+<label>Loop example<select id="example"><option value="one">One counterclockwise turn</option><option value="two">Two counterclockwise turns</option><option value="three">Three counterclockwise turns</option><option value="clockwise">One clockwise turn</option><option value="zero">Contractible loop</option><option value="left">Around −1 only</option><option value="both">Around both branch points</option><option value="draw">Draw your own</option></select></label>
+<div class="row"><button id="draw-loop" aria-pressed="false">Draw loop</button><button id="play" class="primary">Play lift</button><button id="restart">Restart</button></div>
+<p class="small status" id="message" role="status"></p></div>
+<div class="section"><h2>Follow the lift</h2>
+<label><span class="range-label"><span>Path progress</span><output id="pct"></output></span><input id="progress" type="range" min="0" max="1000" value="0"></label>
+<label><span class="range-label"><span>Rotate surface</span><output id="yaw-text"></output></span><input id="yaw" type="range" min="-180" max="180" value="-24"></label>
+<dl class="metrics"><div><dt>Current w</dt><dd id="w"></dd></div><div><dt>Current sheet</dt><dd id="sheet"></dd></div><div><dt>Loop winding</dt><dd id="wind"></dd></div><div><dt>Sheet after loop</dt><dd id="end"></dd></div></dl></div>
+</aside></div>
+<details open><summary>What to look for</summary>
+<p>With √z, one counterclockwise circuit adds 2π to the continuously tracked argument of z, so the argument of w increases by π and the sign changes. Two circuits return to the initial value. Try three circuits with ∛z and compare with log z, whose value gains 2πi on each positive circuit.</p>
+<p>For √(z² − 1), a loop around either −1 or +1 interchanges the two sheets. A positive circuit enclosing both has total winding 2 for (z − 1)(z + 1) and returns to the starting sheet. “Sheet 0” refers to the principal root (the product of the two principal square roots in this last example). The reference cuts locate jumps in that convention. The lifted path itself continues across the cuts.</p></details>
+<details><summary>How the lift and the surface are computed</summary>
+<p>The code unwraps each factor’s argument along the path. For z² − 1 it unwraps z − 1 and z + 1 separately and adds them. For a root it divides the unwrapped phase by the root order. For the logarithm it uses the unwrapped phase as Im w. The wireframe uses z = w² or z = w³ for the roots at 0, z = exp(w) for the logarithm, and z = (t + 1/t)/2, w = (t − 1/t)/2 for the two-branch-point surface.</p>
+<p>The right-hand view projects four real coordinates into three before drawing. Curves that appear to cross in the projection can represent different points of the surface.</p></details>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const tau = 2*Math.PI;
+const ink = {muted:'#a8b9bd', grid:'#2b3a45', axis:'#617782', paper:'#10171c', white:'#eff5f2', colors:['#7ae3c0','#ffc078','#b8adff']};
+const clamp = (v,lo,hi) => Math.max(lo,Math.min(hi,v));
+const mix = (a,b,t) => a+(b-a)*t;
+const fmt = (x,n=3) => Math.abs(x)<.5*10**(-n) ? (0).toFixed(n) : x.toFixed(n);
+const add = (a,b) => [a[0]+b[0],a[1]+b[1]];
+const sub = (a,b) => [a[0]-b[0],a[1]-b[1]];
+const sc = (a,s) => [a[0]*s,a[1]*s];
+const conj = a => [a[0],-a[1]];
+const mul = (a,b) => [a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]];
+const norm = a => Math.hypot(...a);
+const div = (a,b) => sc(mul(a,conj(b)),1/(b[0]*b[0]+b[1]*b[1]));
+const cis = t => [Math.cos(t),Math.sin(t)];
+const lerp = (a,b,t) => add(a,sc(sub(b,a),t));
+const cross = (a,b) => a[0]*b[1]-a[1]*b[0];
+const dot = (a,b) => a[0]*b[0]+a[1]*b[1];
+const arg = a => Math.atan2(a[1],a[0]);
+function surface(id, ratio=1){
+  const el=$(id), ctx=el.getContext('2d');
+  return {el,ctx,ratio,w:0,h:0,begin(){
+    this.w=el.clientWidth;
+    this.h=Math.max(140,Math.round(this.w*ratio));
+    const d=Math.min(2,window.devicePixelRatio||1);
+    el.style.height=this.h+'px';
+    if(el.width!==Math.round(this.w*d)||el.height!==Math.round(this.h*d)){
+      el.width=Math.round(this.w*d);el.height=Math.round(this.h*d);
+    }
+    ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,this.w,this.h);
+    ctx.lineJoin='round';ctx.lineCap='round';
+  },point(e){const r=el.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}};
+}
+function path(c,pts,color,width=1,fill=null){
+  if(!pts.length)return;
+  c.beginPath();c.moveTo(...pts[0]);
+  for(const p of pts.slice(1))c.lineTo(...p);
+  if(fill){c.closePath();c.fillStyle=fill;c.fill()}
+  if(color){c.strokeStyle=color;c.lineWidth=width;c.stroke()}
+}
+function circle(c,p,r,color,stroke=null,width=1){
+  c.beginPath();c.arc(...p,r,0,tau);
+  if(color){c.fillStyle=color;c.fill()}
+  if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke()}
+}
+function label(c,str,x,y,color=ink.muted,align='left',size=12){
+  c.font=`600 ${size}px system-ui`;c.textAlign=align;c.textBaseline='middle';c.fillStyle=color;c.fillText(str,x,y);
+}
+function marker(c,p,color,r=6){
+  circle(c,p,r+4,ink.paper);circle(c,p,r,color);
+}
+function samples(a,b,n,f){return Array.from({length:n+1},(_,i)=>f(mix(a,b,i/n)))}
+function grid(c,project,bounds,step=1){
+  const [xmin,xmax,ymin,ymax]=bounds;
+  for(let i=Math.ceil(xmin/step);i<=Math.floor(xmax/step);i++){
+    const x=i*step;path(c,[project([x,ymin]),project([x,ymax])],i===0?ink.axis:ink.grid);
+  }
+  for(let i=Math.ceil(ymin/step);i<=Math.floor(ymax/step);i++){
+    const y=i*step;path(c,[project([xmin,y]),project([xmax,y])],i===0?ink.axis:ink.grid);
+  }
+}
+function drag(s,start,move,end=()=>{}){
+  let active=null;
+  s.el.addEventListener('pointerdown',e=>{
+    if(active!==null||e.button!==0||!start(s.point(e),e))return;
+    e.preventDefault();s.el.focus({preventScroll:true});active=e.pointerId;s.el.setPointerCapture(active);
+  });
+  s.el.addEventListener('pointermove',e=>{if(e.pointerId===active)move(s.point(e),e)});
+  for(const event of ['pointerup','pointercancel','lostpointercapture'])s.el.addEventListener(event,e=>{
+    if(e.pointerId!==active)return;
+    active=null;end(s.point(e),e);
+  });
+}
+function fit(draw){let pending=false;new ResizeObserver(()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;draw()})}).observe(document.querySelector('main'))}
+
+
+const b=surface('base',.99),s=surface('lift',.99);
+const modes={sqrt:{branches:[[0,0]],order:2},cube:{branches:[[0,0]],order:3},log:{branches:[[0,0]],order:0},double:{branches:[[-1,0],[1,0]],order:2}};
+let loop=[],lifts=[],draft=[],drawing=false,draftActive=false,playing=false,lastTime=0,progress=0,raf=0,oldChoice='one';
+const mode=()=>$('mode').value;
+const model=()=>modes[mode()];
+const zlim=3.15;
+function plane(){
+  const R=Math.min(b.w,b.h)/(2*zlim),o=[b.w/2,b.h/2];
+  return {p:([x,y])=>[o[0]+R*x,o[1]-R*y],u:p=>[(p[0]-o[0])/R,(o[1]-p[1])/R]};
+}
+function example(key){
+  const dual=mode()==='double';
+  let center=dual?[1,0]:[0,0],r=dual?.69:1.55,turns=1;
+  if(key==='two')turns=2;
+  if(key==='three')turns=3;
+  if(key==='clockwise')turns=-1;
+  if(key==='zero'){center=dual?[0,1.35]:[1.1,1];r=.48}
+  if(key==='left')center=[-1,0];
+  if(key==='both'){center=[0,0];r=2.15}
+  const points=samples(0,tau*turns,180*Math.abs(turns),t=>add(center,sc(cis(t+.36),r)));
+  points[points.length-1]=points[0].slice();return points;
+}
+function logRadius(z){return model().branches.reduce((sum,p)=>sum+Math.log(norm(sub(z,p))),0)}
+function liftValue(z,theta){
+  const r=logRadius(z),m=model().order;
+  return m?sc(cis(theta/m),Math.exp(r/m)):[r,theta];
+}
+function compute(){
+  const branches=model().branches;
+  let previous=null,angles=[];
+  lifts=loop.map(z=>{
+    const now=branches.map(p=>arg(sub(z,p)));
+    if(previous===null)angles=now.slice();
+    else now.forEach((a,i)=>{angles[i]+=Math.atan2(Math.sin(a-previous[i]),Math.cos(a-previous[i]))});
+    previous=now;
+    const theta=angles.reduce((a,v)=>a+v,0),principal=now.reduce((a,v)=>a+v,0);
+    return {z,w:liftValue(z,theta),theta,angles:angles.slice(),sheet:sheetFor(theta,principal)};
+  });
+}
+function sheetFor(theta,principal){
+  const m=model().order,k=Math.round((theta-principal)/tau);
+  return m?(k%m+m)%m:k;
+}
+function current(){
+  const t=progress*(lifts.length-1),i=Math.floor(t),left=lifts[i],right=lifts[Math.min(i+1,lifts.length-1)],f=t-i;
+  if(f===0)return left;
+  const z=lerp(left.z,right.z,f), p=model().branches.map(branch=>arg(sub(z,branch)));
+  const theta=p.reduce((sum,a,j)=>{
+    const start=arg(sub(left.z,model().branches[j]));
+    return sum+left.angles[j]+Math.atan2(Math.sin(a-start),Math.cos(a-start));
+  },0);
+  return {z,w:liftValue(z,theta),theta,sheet:sheetFor(theta,p.reduce((a,v)=>a+v,0))};
+}
+function drawBase(at){
+  b.begin();const {ctx:c,w,h}=b,f=plane();
+  grid(c,f.p,[-zlim,zlim,-zlim,zlim],.5);
+  for(let i=-2;i<=2;i++)if(i!==0)label(c,String(i),f.p([i,0])[0],h/2+13,ink.muted,'center',11);
+  label(c,'Re z',w-11,h/2+14,ink.muted,'right');label(c,'Im z',w/2+9,13);
+  c.setLineDash([4,5]);path(c,(mode()==='double'?[[-1,0],[1,0]]:[[-zlim,0],[0,0]]).map(f.p),ink.colors[1],1.2);c.setLineDash([]);
+  path(c,loop.map(f.p),'#667f8b',1.8);
+  if(loop.length){
+    const used=loop.slice(0,Math.floor(progress*(loop.length-1))+1).concat([at.z]);
+    path(c,used,ink.colors[0],2.6);
+    circle(c,f.p(loop[0]),7,null,ink.white,1.4);
+  }
+  if(draft.length)path(c,draft.map(f.p),ink.colors[2],2.4);
+  for(const z of model().branches){
+    const p=f.p(z);
+    for(const v of [[4,4],[4,-4]])path(c,[sub(p,v),add(p,v)],ink.colors[1],2);
+    label(c,z[0].toString(),p[0],p[1]+22,ink.colors[1],'center');
+  }
+  marker(c,f.p(at.z),ink.colors[0],5);
+}
+function drawLift(at){
+  s.begin();const {ctx:c,w,h}=s, yaw=Number($('yaw').value)*Math.PI/180;
+  const isLog=mode()==='log', dual=mode()==='double', order=model().order;
+  const relAngles=lifts.map(p=>p.theta);
+  const lo=isLog?Math.min(-Math.PI,...relAngles)-.5:0,hi=isLog?Math.max(Math.PI,...relAngles)+.5:0;
+  const radius=Math.min(w,h)*.116, o=[w/2,h/2];
+  function project({z,w:q}){
+    const x=dot(z,cis(yaw)),y=cross(cis(yaw),z);
+    const height=isLog?mix(-2.65,2.65,(q[1]-lo)/(hi-lo)):q[0]*.85;
+    return [o[0]+radius*x,o[1]+radius*(.46*y-height),y];
+  }
+  function trace(points,color,width){
+    path(c,points.map(project).map(p=>p.slice(0,2)),color,width);
+  }
+  function param(r,a){
+    if(dual){const t=sc(cis(a),r),u=div([1,0],t);return {z:sc(add(t,u),.5),w:sc(sub(t,u),.5)}}
+    if(isLog)return {z:sc(cis(a),r),w:[Math.log(r),a]};
+    return {z:sc(cis(order*a),r**order),w:sc(cis(a),r)};
+  }
+  const rb=dual?[.16,6.25]:isLog?[.12,2.8]:[0,2.9**(1/order)];
+  const ab=isLog?[lo,hi]:[0,tau];
+  const rad=t=>dual?Math.exp(mix(Math.log(rb[0]),Math.log(rb[1]),t)):mix(...rb,t);
+  for(let j=0;j<=10;j++)trace(samples(...ab,160,a=>param(rad(j/10),a)),j%2===0?'#42616e':'#2e4753',1);
+  const ribs=24;
+  for(let j=0;j<ribs;j++){
+    const a=mix(...ab,j/(ribs-1));
+    trace(samples(0,1,70,t=>param(rad(t),a)),'#334e5c',.85);
+  }
+  trace(lifts,'#708590',1.45);
+  trace(lifts.slice(0,Math.floor(progress*(lifts.length-1))+1).concat([at]),ink.colors[0],2.75);
+  const start=project(lifts[0]).slice(0,2);
+  circle(c,start,7,null,ink.white,1.4);
+  marker(c,project(at).slice(0,2),ink.colors[0],5);
+  label(c,isLog?'Height ∝ Im w':'Height ∝ Re w',11,h-13,ink.muted,'left',11);
+}
+function draw(){
+  const at=current(),end=lifts.at(-1),start=lifts[0];
+  const winds=end.angles.map((v,i)=>Math.round((v-start.angles[i])/tau));
+  $('progress').value=Math.round(progress*1000);
+  $('pct').textContent=Math.round(progress*100)+'%';$('yaw-text').textContent=$('yaw').value+'°';
+  $('w').textContent=fmt(at.w[0],2)+(at.w[1]<-.005?' − ':' + ')+fmt(Math.abs(at.w[1]),2)+'i';
+  $('sheet').textContent=at.sheet;$('wind').textContent=winds.join(', ');$('end').textContent=end.sheet;
+  $('surface-caption').textContent=mode()==='log'?'The vertical coordinate tracks the unwrapped argument. The white ring marks the start.':'The graph uses (Re z, Im z, Re w). The white ring marks the start.';
+  drawBase(at);drawLift(at);
+}
+function stop(){playing=false;cancelAnimationFrame(raf);$('play').textContent='Play lift'}
+function animate(time){
+  if(!playing)return;
+  if(lastTime)progress=Math.min(1,progress+Math.min(time-lastTime,60)/6400);
+  lastTime=time;draw();
+  if(progress>=1)stop();else raf=requestAnimationFrame(animate);
+}
+function setLoop(points){stop();loop=points;progress=0;compute();draw()}
+function startDrawing(){
+  stop();drawing=true;draft=[];$('draw-loop').setAttribute('aria-pressed','true');
+  $('message').textContent='Drag in the z-plane, then release. A straight segment closes the loop.';draw();
+}
+function leaveDrawing(){
+  drawing=false;draftActive=false;draft=[];$('draw-loop').setAttribute('aria-pressed','false');
+}
+function choose(key){
+  if(key==='draw'){startDrawing();return}
+  leaveDrawing();oldChoice=key;$('message').textContent='';
+  setLoop(example(key));
+}
+function distanceToSegment(p,a,c){
+  const v=sub(c,a),length=dot(v,v);
+  return norm(sub(p,length?add(a,sc(v,clamp(dot(sub(p,a),v)/length,0,1))):a));
+}
+function closeDraft(){
+  const points=draft.concat([draft[0]]);
+  const fail=points.length<8||model().branches.some(branch=>points.slice(1).some((z,i)=>distanceToSegment(branch,points[i],z)<.05));
+  if(fail){draft=[];$('message').textContent=points.length<8?'Draw a longer loop.':'A segment is too close to a branch point. Draw a loop with more clearance.';draw();return}
+  leaveDrawing();$('example').value='draw';$('message').textContent='Custom loop closed. Play or scrub to follow its lift.';setLoop(points);
+}
+drag(b,p=>{
+  if(!drawing)return false;
+  draft=[plane().u(p)];draftActive=true;draw();return true;
+},p=>{
+  if(!draftActive)return;
+  const z=plane().u(p).map(v=>clamp(v,-zlim,zlim));
+  if(norm(sub(z,draft.at(-1)))>.025&&draft.length<1600){draft.push(z);draw()}
+},(p,e)=>{
+  if(!draftActive)return;
+  draftActive=false;
+  if(e.type==='pointerup')closeDraft();else{draft=[];draw()}
+});
+$('play').onclick=()=>{
+  if(playing){stop();return}
+  if(drawing){leaveDrawing();$('example').value=oldChoice;$('message').textContent=''}
+  if(progress>=1)progress=0;
+  playing=true;lastTime=0;$('play').textContent='Pause';raf=requestAnimationFrame(animate);
+};
+$('restart').onclick=()=>{stop();progress=0;draw()};
+$('draw-loop').onclick=()=>{
+  if(drawing){leaveDrawing();$('example').value=oldChoice;$('message').textContent='';draw();return}
+  $('example').value='draw';startDrawing();
+};
+$('mode').onchange=()=>{
+  const dual=mode()==='double';
+  for(const opt of $('example').options)if(['left','both'].includes(opt.value))opt.hidden=!dual;
+  $('example').value='one';choose('one');
+};
+$('example').onchange=()=>choose($('example').value);
+$('progress').oninput=()=>{stop();progress=Number($('progress').value)/1000;draw()};
+$('yaw').oninput=draw;
+$('mode').onchange();fit(draw);
+
+</script>
+</body>
+</html>
