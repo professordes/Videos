@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Deutsch’s Algorithm — Visual Circuit</title>
+  <style>
+    :root{
+      --bg:#07101f; --card:#111a2e; --line:#243250; --text:#e9eefc;
+      --muted:#92a1c8; --accent:#5ee0ff; --ok:#7ff3b0; --warn:#ff7a7a;
+      --gold:#ffd166;
+    }
+    *{box-sizing:border-box;}
+    body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--text);}
+    .wrap{max-width:1400px;margin:0 auto;padding:24px;}
+    h1{font-size:2.2rem;margin:0 0 6px;}
+    .sub{color:var(--muted);margin-bottom:18px;}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;}
+    .card h2{font-size:1.25rem;margin:0 0 10px;color:var(--accent);}
+    button{border:0;border-radius:10px;padding:12px 16px;background:var(--accent);color:#071018;font-weight:700;cursor:pointer;}
+    button.secondary{background:#1e2a45;color:var(--text);}
+    button.step{background:#2b3a5e;color:var(--text);}
+    button.play{background:var(--ok);color:#071018;}
+    button.pause{background:var(--warn);color:#071018;}
+    .pill{display:inline-block;padding:7px 11px;border-radius:999px;background:#1e2a45;color:var(--muted);}
+    .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;}
+    .choice{display:flex;flex-direction:column;gap:10px;color:white;}
+    .choice label{display:flex;align-items:center;gap:10px;color:white;font-weight:700;}
+    .choice input[type="radio"]{accent-color:var(--accent);}
+    .circuit{overflow-x:auto;}
+    .circuit svg{display:block;width:100%;height:260px;}
+    .gate-buttons{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:12px;}
+    .gate-buttons button{background:#2b3a5e;color:var(--text);}
+    .state{font-family:ui-monospace,monospace;background:#0a111f;border-radius:12px;padding:14px;overflow-x:auto;min-height:120px;}
+    .math{font-family:ui-monospace,monospace;color:#c9d4ff;line-height:1.45;}
+    .matrix{font-family:ui-monospace,monospace;background:#0a111f;border-radius:12px;padding:14px;margin-top:10px;}
+    .measure{font-size:1.8rem;font-weight:800;color:var(--ok);}
+    .small{font-size:.85rem;color:var(--muted);}
+    .table{width:100%;border-collapse:collapse;font-size:.9rem;}
+    .table th,.table td{padding:8px;border:1px solid var(--line);text-align:left;}
+    .table th{background:#17223a;color:var(--accent);}
+    @media(max-width:980px){.grid{grid-template-columns:1fr;}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Deutsch’s Algorithm</h1>
+    <p class="sub">Visual circuit with clickable gates, play/pause stepping, and classical comparison.</p>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Oracle choice</h2>
+        <label class="pill">Choose f(x)</label>
+        <div class="choice">
+          <label><input type="radio" name="oracle" value="constant0" checked> Constant: f(x)=0</label>
+          <label><input type="radio" name="oracle" value="constant1"> Constant: f(x)=1</label>
+          <label><input type="radio" name="oracle" value="balanced"> Balanced: f(x)=x</label>
+        </div>
+        <div class="row">
+          <button id="play" class="play">Play</button>
+          <button id="pause" class="pause">Pause</button>
+          <button id="reset" class="secondary">Reset</button>
+        </div>
+        <div class="small">White text: constant f(x)=0, constant f(x)=1, or balanced f(x)=x.</div>
+      </section>
+
+      <section class="card">
+        <h2>Result</h2>
+        <div id="result"><div class="measure">—</div></div>
+        <div class="results"></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Circuit</h2>
+      <div class="circuit">
+        <svg viewBox="0 0 900 260" xmlns="http://www.w3.org/2000/svg">
+          <!-- input wire -->
+          <line x1="40" y1="80" x2="860" y2="80" stroke="#5ee0ff" stroke-width="4"/>
+          <!-- ancilla wire -->
+          <line x1="40" y1="170" x2="860" y2="170" stroke="#7ff3b0" stroke-width="4"/>
+
+          <!-- H ancilla -->
+          <rect x="120" y="145" width="70" height="50" rx="8" fill="#1e2a45" stroke="#5ee0ff"/>
+          <text x="155" y="175" text-anchor="middle" fill="white" font-size="16" font-weight="700">H</text>
+
+          <!-- H input -->
+          <rect x="230" y="55" width="70" height="50" rx="8" fill="#1e2a45" stroke="#5ee0ff"/>
+          <text x="265" y="85" text-anchor="middle" fill="white" font-size="16" font-weight="700">H</text>
+
+          <!-- oracle -->
+          <rect x="410" y="55" width="90" height="50" rx="8" fill="#1e2a45" stroke="#ffd166"/>
+          <text x="455" y="85" text-anchor="middle" fill="white" font-size="14" font-weight="700">U_f</text>
+          <rect x="410" y="145" width="90" height="50" rx="8" fill="#1e2a45" stroke="#ffd166"/>
+          <text x="455" y="175" text-anchor="middle" fill="white" font-size="14" font-weight="700">U_f</text>
+
+          <!-- H input again -->
+          <rect x="610" y="55" width="70" height="50" rx="8" fill="#1e2a45" stroke="#5ee0ff"/>
+          <text x="645" y="85" text-anchor="middle" fill="white" font-size="16" font-weight="700">H</text>
+
+          <!-- measure ancilla -->
+          <path d="M760 145 L760 190 L800 167.5 L760 145" fill="#1e2a45" stroke="#7ff3b0"/>
+          <text x="775" y="172" text-anchor="middle" fill="white" font-size="12">M</text>
+
+          <text x="40" y="80" fill="#e9eefc" font-size="14" font-weight="700">input</text>
+          <text x="40" y="170" fill="#e9eefc" font-size="14" font-weight="700">ancilla</text>
+        </svg>
+      </div>
+
+      <div class="gate-buttons">
+        <button id="step1" class="step">1: H ancilla</button>
+        <button id="step2" class="step">2: H input</button>
+        <button id="step3" class="step">3: Oracle</button>
+        <button id="step4" class="step">4: H input</button>
+        <button id="step5" class="step">5: Measure</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>State evolution</h2>
+      <div id="state" class="state">Initial: |0⟩|0⟩</div>
+      <div id="amplitudes" class="state">Amplitudes: (1, 0, 0, 0)</div>
+      <div id="matrices" class="matrix">
+        H = 1/√2 [ [1, 1], [1, -1] ]
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Classical comparison</h2>
+      <table class="table">
+        <thead>
+          <tr><th>Oracle type</th><th>Classical worst-case queries</th><th>Deutsch quantum queries</th><th>Outcome</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Constant f(x)=0 or f(x)=1</td><td>2</td><td>1</td><td>Ancilla = f(0)</td></tr>
+          <tr><td>Balanced f(x)=x</td><td>2</td><td>1</td><td>Ancilla = 1</td></tr>
+        </tbody>
+      </table>
+      <p class="small">Classically, both values f(0) and f(1) must be learned. Deutsch uses one query plus interference.</p>
+    </section>
+
+    <section class="card">
+      <h2>PhD-level explanation</h2>
+      <div class="math">
+        Let U_f |x⟩|y⟩ = |x⟩|y ⊕ f(x)⟩.
+        Deutsch uses input qubit i and ancilla qubit a.
+        |ψ0⟩ = |0⟩_i |0⟩_a
+        H_a H_i |ψ0⟩ = |+⟩_i |+⟩_a
+        After U_f:
+          constant f=0: |+⟩_i |+⟩_a
+          constant f=1: |+⟩_i |−⟩_a
+          balanced f=x: 1/√2(|0⟩_i |+⟩_a + |1⟩_i |−⟩_a)
+        After H_i and measuring ancilla:
+          constant f=0 → 0
+          constant f=1 → 1
+          balanced f=x → 1
+      </div>
+      <p>
+        The nontrivial point is interference. The input qubit is placed in |+⟩, so the oracle is evaluated on a superposition of both inputs.
+        For a constant function, the ancilla response is identical for x=0 and x=1, so the ancilla measurement is deterministic and equals the constant value.
+        For a balanced function, the ancilla response flips between the two branches, and the H on the input converts the relative phase into a deterministic ancilla outcome.
+      </p>
+    </section>
+  </div>
+
+  <script>
+    const oracleRadios = document.querySelectorAll('input[name="oracle"]');
+    const playBtn = document.getElementById('play');
+    const pauseBtn = document.getElementById('pause');
+    const resetBtn = document.getElementById('reset');
+    const resultEl = document.getElementById('result');
+    const resultsEl = document.querySelector('.results');
+    const stateEl = document.getElementById('state');
+    const ampEl = document.getElementById('amplitudes');
+    const matrixEl = document.getElementById('matrices');
+
+    const H = [[1/Math.SQRT2, 1/Math.SQRT2], [1/Math.SQRT2, -1/Math.SQRT2]];
+
+    function getOracle() {
+      for (const r of oracleRadios) if (r.checked) return r.value;
+      return 'constant0';
+    }
+
+    function f(x, oracle) {
+      if (oracle === 'constant0') return 0;
+      if (oracle === 'constant1') return 1;
+      if (oracle === 'balanced') return x;
+      return 0;
+    }
+
+    function fmt(x) {
+      return Math.round(x * 1000) / 1000;
+    }
+
+    function applyH(state, qubit) {
+      const out = [0,0,0,0];
+      const s = Math.SQRT2;
+      for (let i = 0; i < 4; i++) {
+        const x = (i >> 1) & 1;
+        const y = i & 1;
+        if (qubit === 0) { // input
+          if (x === 0) {
+            out[y] += state[i] / s;
+            out[2 + y] += state[i] / s;
+          } else {
+            out[y] += state[i] / s;
+            out[2 + y] -= state[i] / s;
+          }
+        } else { // ancilla
+          if (y === 0) {
+            out[x * 2] += state[i] / s;
+            out[x * 2 + 1] += state[i] / s;
+          } else {
+            out[x * 2] += state[i] / s;
+            out[x * 2 + 1] -= state[i] / s;
+          }
+        }
+      }
+      return out;
+    }
+
+    function applyOracle(state, oracle) {
+      const out = [0,0,0,0];
+      for (let i = 0; i < 4; i++) {
+        const x = (i >> 1) & 1;
+        const y = i & 1;
+        const flipped = y ^ f(x, oracle);
+        const idx = (x << 1) | flipped;
+        out[idx] += state[i];
+      }
+      return out;
+    }
+
+    function measureAncilla(state) {
+      const p0 = state[0]*state[0] + state[1]*state[1];
+      const p1 = state[2]*state[2] + state[3]*state[3];
+      return p0 >= p1 ? 0 : 1;
+    }
+
+    function oracleOutcome() {
+      const oracle = getOracle();
+      if (oracle === 'constant0') return 0;
+      if (oracle === 'constant1') return 1;
+      return 1; // balanced
+    }
+
+    function describeState() {
+      const s = state;
+      return `|${fmt(s[0])}⟩|0⟩ + |${fmt(s[1])}⟩|1⟩ + |${fmt(s[2])}⟩|0⟩ + |${fmt(s[3])}⟩|1⟩`;
+    }
+
+    function updatePanels() {
+      const oracle = getOracle();
+      const out = oracleOutcome();
+
+      if (step === 0) {
+        stateEl.textContent = 'Initial: |0⟩|0⟩';
+        ampEl.textContent = 'Amplitudes: (1, 0, 0, 0)';
+        matrixEl.textContent = 'H = 1/√2 [[1, 1], [1, -1]]';
+      } else if (step === 1) {
+        stateEl.textContent = 'After H on ancilla: |0⟩|+⟩';
+        ampEl.textContent = 'Amplitudes: (1/√2, 1/√2, 0, 0)';
+        matrixEl.textContent = 'H_ancilla = 1/√2 [[1, 1], [1, -1]]';
+      } else if (step === 2) {
+        stateEl.textContent = 'After H on input: |+⟩|+⟩';
+        ampEl.textContent = 'Amplitudes: (1/2, 1/2, 1/2, 1/2)';
+        matrixEl.textContent = 'H_input = 1/√2 [[1, 1], [1, -1]]';
+      } else if (step === 3) {
+        const f0 = f(0, oracle);
+        const f1 = f(1, oracle);
+        stateEl.textContent = `After oracle: f(0)=${f0}, f(1)=${f1}`;
+        ampEl.textContent = `Amplitudes: (${fmt(state[0])}, ${fmt(state[1])}, ${fmt(state[2])}, ${fmt(state[3])})`;
+        matrixEl.textContent = 'U_f: |x⟩|y⟩ → |x⟩|y ⊕ f(x)⟩';
+      } else if (step === 4) {
+        stateEl.textContent = 'After H on input: input superposition collapsed';
+        ampEl.textContent = `Amplitudes: (${fmt(state[0])}, ${fmt(state[1])}, ${fmt(state[2])}, ${fmt(state[3])})`;
+        matrixEl.textContent = 'H_input again = 1/√2 [[1, 1], [1, -1]]';
+      } else {
+        stateEl.textContent = `Measured ancilla: ${out}`;
+        ampEl.textContent = `Outcome: ${out}`;
+        matrixEl.textContent = `Measurement: ancilla = ${out}`;
+      }
+    }
+
+    function showResult() {
+      const oracle = getOracle();
+      const out = oracleOutcome();
+      const label = oracle === 'balanced' ? 'balanced' : 'constant';
+      resultEl.innerHTML = `<div class="measure">${out}</div>`;
+      resultsEl.innerHTML = `<strong>Measured ancilla:</strong> ${out}<br><strong>Interpretation:</strong> ${label} oracle.<br><strong>Classical contrast:</strong> constant/balanced decision needs 2 classical queries; Deutsch uses 1 quantum query.`;
+    }
+
+    function reset() {
+      state = [1,0,0,0];
+      step = 0;
+      stopPlay();
+      updatePanels();
+      resultEl.innerHTML = '<div class="measure">—</div>';
+      resultsEl.innerHTML = '';
+    }
+
+    function step1() {
+      state = applyH(state, 1); // ancilla
+      step = 1;
+      updatePanels();
+    }
+
+    function step2() {
+      state = applyH(state, 0); // input
+      step = 2;
+      updatePanels();
+    }
+
+    function step3() {
+      state = applyOracle(state, getOracle());
+      step = 3;
+      updatePanels();
+    }
+
+    function step4() {
+      state = applyH(state, 0); // input
+      step = 4;
+      updatePanels();
+    }
+
+    function step5() {
+      const out = measureAncilla(state);
+      step = 5;
+      updatePanels();
+      showResult();
+    }
+
+    function runStep() {
+      if (step === 0) step1();
+      else if (step === 1) step2();
+      else if (step === 2) step3();
+      else if (step === 3) step4();
+      else if (step === 4) step5();
+    }
+
+    let playing = false;
+    let timer = null;
+
+    function play() {
+      if (playing) return;
+      playing = true;
+      playBtn.textContent = 'Pause';
+      pauseBtn.textContent = 'Play';
+      timer = setInterval(runStep, 900);
+    }
+
+    function pause() {
+      playing = false;
+      if (timer) { clearInterval(timer); timer = null; }
+      playBtn.textContent = 'Play';
+      pauseBtn.textContent = 'Pause';
+    }
+
+    function stopPlay() {
+      playing = false;
+      if (timer) { clearInterval(timer); timer = null; }
+      playBtn.textContent = 'Play';
+      pauseBtn.textContent = 'Pause';
+    }
+
+    playBtn.addEventListener('click', play);
+    pauseBtn.addEventListener('click', pause);
+    resetBtn.addEventListener('click', reset);
+
+    document.getElementById('step1').addEventListener('click', step1);
+    document.getElementById('step2').addEventListener('click', step2);
+    document.getElementById('step3').addEventListener('click', step3);
+    document.getElementById('step4').addEventListener('click', step4);
+    document.getElementById('step5').addEventListener('click', step5);
+
+    oracleRadios.forEach(r => r.addEventListener('change', reset));
+
+    reset();
+  </script>
+</body>
+</html>
