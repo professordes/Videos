@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tai’an &amp; Mount Tai | Visitor map</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous">
+<style>
+:root{color-scheme:light;--paper:#f7f5ee;--ink:#1c332f;--muted:#526462;--rule:#deded1;--city:#934629;--mountain:#176854;--rail:#365b92}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1440px;margin:auto;padding:clamp(14px,3vw,40px)}
+header{margin-bottom:20px}
+h1{font:normal clamp(32px,5vw,60px)/1.04 Georgia,serif;letter-spacing:-.045em;margin:0 0 6px}
+p{margin:0}
+.subtitle,.legend,.sources{color:var(--muted)}
+.subtitle{font-size:16px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,300px);gap:18px;align-items:start}
+.mapframe{position:sticky;top:10px}
+#map{height:clamp(445px,67vh,780px);background:#e4eae2;border:1px solid var(--rule);border-radius:12px}
+#map > p{padding:20px}
+.legend{display:flex;flex-wrap:wrap;gap:5px 16px;margin:9px 0 0;font-size:13px}
+.legend span{white-space:nowrap}
+#overview{color:#155747;background:none;border:0;font:inherit;text-decoration:underline;text-underline-offset:2px;padding:0;cursor:pointer}
+.legend b{display:inline-block;width:9px;height:9px;margin-right:5px;background:var(--pin);border-radius:50%}
+.city{--pin:var(--city)}.mountain{--pin:var(--mountain)}.rail{--pin:var(--rail)}
+aside{border-top:1px solid var(--rule)}
+aside h2{margin:12px 0 4px;font-size:16px}
+.place{display:grid;grid-template-columns:29px 1fr;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--rule);padding:7px 5px;color:inherit;font:inherit;cursor:pointer;border-radius:3px}
+.place:hover,.place[aria-pressed=true]{background:#e8ede4}
+.place:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.place small{display:block;color:var(--muted)}
+.badge,.pin span{border-radius:50%;display:grid;place-items:center;background:var(--pin);color:#fff;font-weight:650;font-size:12px}
+.badge{width:24px;height:24px}
+.pin span{width:22px;height:22px;border:2px solid #fff;box-shadow:0 1px 5px #253e4280}
+.pin:focus-visible{outline:2px solid var(--ink)}
+.leaflet-popup-content strong{font-size:15px}
+.leaflet-popup-content p{margin:6px 0}
+.links{display:flex;gap:12px;flex-wrap:wrap}
+.sources{font-size:13px;margin:14px 0 0}
+a{color:#155747;text-underline-offset:2px}
+#tile-note{font-size:13px;margin-top:6px}
+@media(max-width:710px){.layout{grid-template-columns:1fr}.mapframe{position:static}#map{height:clamp(340px,56vh,480px)}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Tai’an &amp; Mount Tai</h1>
+<p class="subtitle">泰安 · 泰山 &nbsp;·&nbsp; Shandong, China</p>
+</header>
+<div class="layout">
+<section class="mapframe" aria-label="Visitor map">
+<div id="map" aria-label="Interactive map of Tai’an and Mount Tai"><p><a href="https://www.openstreetmap.org/#map=12/36.216/117.075">Open Tai’an on OpenStreetMap</a></p></div>
+<div class="legend" aria-label="Map key">
+<span class="city"><b></b>City and foothill sights</span><span class="mountain"><b></b>Mount Tai</span><span class="rail"><b></b>Railway stations</span><button id="overview" type="button" hidden>Show all places</button>
+</div>
+<p id="tile-note" hidden>Street tiles are unavailable. The numbered locations and their individual map links are still available.</p>
+</section>
+<aside id="places" aria-label="Places to visit"></aside>
+</div>
+<p class="sources">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Visitor information from <a href="https://tsgw.taian.gov.cn/">Mount Tai Scenic Area</a> and <a href="https://whc.unesco.org/en/list/437/">UNESCO</a>. Pins show approximate visitor locations.</p>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous"></script>
+<script>
+const groups = [
+  { label: 'City and foothills', category: 'city', places: [
+    ['Dai Temple', '岱庙', 36.1950, 117.1250, 'Imperial temple complex at the foot of Mount Tai, with historic stone inscriptions and the painted Tiankuang Hall.'],
+    ['Puzhao Temple', '普照寺', 36.2091, 117.1098, 'Buddhist temple on the southern foothills.'],
+    ['Wangmu Pool Temple', '王母池', 36.2068, 117.1255, 'Taoist temple by Tiger Hill, a short detour east of the Red Gate area.'],
+    ['Mount Tai West Lake', '泰山西湖', 36.2126, 117.0096, 'Lakeside park on the west side of the city.']
+  ]},
+  { label: 'Mount Tai', category: 'mountain', places: [
+    ['Hongmen (Red Gate)', '红门', 36.2100, 117.1223, 'Start here for the classic ascent on foot. The stone steps climb via Zhongtianmen and Nantianmen.'],
+    ['Tianwaicun', '天外村', 36.2069, 117.0982, 'Shuttle access to Zhongtianmen, where you can continue by cable car or on foot.'],
+    ['Jingshiyu (Scripture Rock Valley)', '经石峪', 36.2254, 117.1179, 'A short side trip from the Red Gate route to see Buddhist scripture carved into bedrock.'],
+    ['Zhongtianmen (Middle Heaven Gate)', '中天门', 36.2388, 117.1084, 'Where the classic stairway meets the shuttle route and the lower cable-car station area.'],
+    ['Nantianmen (South Heaven Gate)', '南天门', 36.2555, 117.0984, 'Historic gate at the top of the steep Eighteen Bends stairway. Heaven Street leads towards the summit.'],
+    ['Jade Emperor Peak', '玉皇顶', 36.2570, 117.1033, 'Mount Tai’s summit, about 1,530 m, with a hilltop shrine and wide views.']
+  ]},
+  { label: 'Railway stations', category: 'rail', places: [
+    ['Tai’an Railway Station', '泰安站', 36.1720, 117.0293, 'High-speed railway station on the western side of the city.'],
+    ['Taishan Railway Station', '泰山站', 36.1865, 117.1031, 'Conventional railway station closer to the city centre.']
+  ]}
+];
+const placesPanel = document.getElementById('places');
+const allPlaces = groups.flatMap(group => group.places);
+const hasMap = Boolean(window.L);
+const map = hasMap ? L.map('map', {zoomSnap: 0.25, scrollWheelZoom: false}) : null;
+const mapLink = (lat,lon) => `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=17/${lat}/${lon}`;
+const amapLink = chinese => `https://uri.amap.com/search?keyword=${encodeURIComponent(chinese)}&city=${encodeURIComponent('泰安市')}&src=TaiAnVisitorMap`;
+let selected;
+let number = 0;
+if (map) {
+  document.querySelector('#map > p').remove();
+  let tileFailures = 0;
+  const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  });
+  tiles.on('tileerror', () => {
+    if (++tileFailures >= 3) document.getElementById('tile-note').hidden = false;
+  });
+  tiles.on('tileload', () => {
+    tileFailures = 0;
+    document.getElementById('tile-note').hidden = true;
+  });
+  tiles.addTo(map);
+  const showAll = () => map.fitBounds(allPlaces.map(([, , lat, lon]) => [lat,lon]), {padding:[24,24]});
+  showAll();
+  const overview = document.getElementById('overview');
+  overview.hidden = false;
+  overview.addEventListener('click', () => {map.closePopup(); showAll();});
+  map.on('popupclose', () => {selected?.setAttribute('aria-pressed','false'); selected = undefined;});
+}
+for (const { label, category, places } of groups) {
+  const heading = document.createElement('h2');
+  heading.textContent = label;
+  placesPanel.append(heading);
+  for (const [name, chinese, lat, lon, description] of places) {
+    number += 1;
+    const place = document.createElement(hasMap ? 'button' : 'a');
+    place.className = 'place ' + category;
+    place.innerHTML = `<span class="badge" aria-hidden="true">${number}</span><span>${name}<small lang="zh-Hans">${chinese}</small></span>`;
+    placesPanel.append(place);
+    if (!map) {
+      place.href = mapLink(lat,lon);
+      continue;
+    }
+    place.type = 'button';
+    place.setAttribute('aria-pressed','false');
+    const marker = L.marker([lat,lon], {
+      alt: name,
+      icon: L.divIcon({
+        className: 'pin ' + category, html: `<span aria-hidden="true">${number}</span>`,
+        iconSize:[22,22], iconAnchor:[11,11], popupAnchor:[0,-8]
+      })
+    }).addTo(map);
+    marker.getElement().setAttribute('aria-label',name);
+    marker.bindPopup(`<strong>${name}</strong> <span lang="zh-Hans">${chinese}</span><p>${description}</p><div class="links"><a href="${amapLink(chinese)}" target="_blank" rel="noopener">Amap</a><a href="${mapLink(lat,lon)}" target="_blank" rel="noopener">OpenStreetMap</a></div>`);
+    marker.on('popupopen', () => {
+      selected?.setAttribute('aria-pressed','false');
+      selected = place;
+      place.setAttribute('aria-pressed','true');
+    });
+    place.addEventListener('click', () => {
+      map.setView([lat,lon], Math.max(map.getZoom(),15), {animate:false});
+      marker.openPopup();
+    });
+  }
+}
+</script>
+</body>
+</html>
