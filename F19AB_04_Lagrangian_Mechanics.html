@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lagrangian mechanics · F19AB</title>
+<style>
+:root{--ink:#182735;--muted:#496171;--paper:#f7f5ee;--white:#fffefa;--line:#d8dedb;--navy:#132e3d;--teal:#00786d;--rust:#b6422e;--blue:#395a99;--gold:#9a630d;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--serif:Georgia,serif;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);font:16px/1.55 system-ui,-apple-system,sans-serif;color:var(--ink)}
+header{background:var(--navy);color:#fffefa;border-bottom:4px solid #67c6b4}
+.wrap{max-width:1280px;margin:auto;padding-inline:clamp(16px,4vw,55px)}
+.masthead{padding-block:32px 30px}
+.course,.source{font:600 12px/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.course{color:#a7e6d9}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:var(--serif);font-weight:normal;letter-spacing:-.035em;line-height:1.06}
+h1{font-size:clamp(37px,6vw,70px);margin:.2em 0 .22em}
+h2{font-size:clamp(29px,4vw,44px);margin:.16em 0 .24em}
+header p{max-width:70ch;color:#deeeed}
+.labnav{display:flex;flex-wrap:wrap;gap:8px;padding-block:17px;border-bottom:1px solid var(--line)}
+button,select,input{font:inherit}
+button{color:var(--navy);background:var(--white);border:1px solid #aebbbf;border-radius:5px;padding:7px 12px;cursor:pointer;font-weight:630;font-size:14px;min-height:38px}
+button[aria-pressed=true],button.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+button:hover{box-shadow:inset 0 0 0 1px currentColor}
+:focus-visible{outline:3px solid #a96300;outline-offset:3px}
+main{padding-bottom:40px}
+.intro{margin:22px 0 17px}
+.intro p{color:var(--muted);max-width:84ch}
+.source{color:var(--teal)}
+.labgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,295px);gap:18px;align-items:start}
+.stage{background:var(--white);border:1px solid var(--line);border-radius:9px;overflow:hidden;min-width:0}
+.plots{display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding:8px 11px 0}
+.plots.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+figure{margin:0;min-width:0}
+figcaption{font-size:14px;font-weight:680;margin:8px 8px 0}
+canvas{width:100%;height:306px;display:block}
+.plots.two canvas{height:284px}
+.legend{display:flex;flex-wrap:wrap;gap:7px 17px;padding:0 20px 12px;color:var(--muted);font-size:13px}
+.key{display:inline-flex;align-items:center;gap:7px}
+.swatch{width:20px;border-top:3px solid var(--c);display:inline-block}
+.swatch.dash{border-top-style:dashed}
+.readout{display:flex;flex-wrap:wrap;gap:9px 22px;padding:13px 20px;border-top:1px solid var(--line);background:#eef4ef}
+.metric{min-width:85px}
+.metric small{display:block;font-size:12px;color:var(--muted)}
+.metric strong{display:block;font:650 16px/1.35 var(--mono)}
+.controls{background:var(--white);padding:15px 16px;border:1px solid var(--line);border-radius:9px;display:grid;gap:12px}
+.controls h3,.learn h3{font-size:16px}
+.control{display:grid;gap:4px;font-size:13px;font-weight:620;min-width:0}
+.control>span{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+output{color:var(--teal);font:640 13px var(--mono);white-space:nowrap}
+select{max-width:100%;width:100%;background:#fffefa;color:var(--ink);border:1px solid #aebbbf;border-radius:4px;padding:6px;font-size:14px}
+input[type=range]{accent-color:var(--teal);width:100%;margin:0;min-height:25px;cursor:pointer}
+.buttons{display:flex;flex-wrap:wrap;gap:7px}
+.formula{font:16px/1.65 var(--serif);background:#e8efed;color:#172e39;border-left:3px solid var(--teal);margin:17px 0;padding:10px 15px;overflow-wrap:anywhere}
+.formula span{display:block}
+.learn{padding:5px 0;max-width:94ch}
+.learn h3{margin-bottom:3px}
+details{margin-top:8px}
+summary{cursor:pointer;color:var(--teal);font-weight:650}
+details p{padding-block:6px}
+footer{border-top:1px solid var(--line);padding-block:22px 30px;font-size:13px;color:var(--muted)}
+.pan{touch-action:none;cursor:grab}
+.pan:active{cursor:grabbing}
+[hidden]{display:none!important}
+@media(max-width:1050px){.plots.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.labgrid{grid-template-columns:minmax(0,1fr)}.controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}.controls h3,.controls .buttons{grid-column:1/-1}.stage canvas,.plots.two canvas{height:255px}}
+@media(max-width:400px){.stage canvas,.plots.two canvas{height:226px}.masthead{padding-block:23px}.controls{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap masthead"><div class="course">F19AB · Applied Mathematics B · Chapter 9</div><h1>Lagrangian mechanics</h1><p>Explore stationary action, normal modes and the role of constraints in two mechanical systems.</p></div></header>
+<main class="wrap">
+<nav class="labnav" id="labnav" aria-label="Choose an experiment"></nav>
+<div id="experiment"></div>
+<noscript>Enable JavaScript in your browser to use the interactive experiments.</noscript>
+</main>
+<footer class="wrap">Based on <cite>F19AB Applied Mathematics B Lecture Notes, 2025/26</cite>. Section and example references appear above each experiment.</footer>
+<script>
+'use strict';
+const PI=Math.PI, TAU=2*PI;
+const {sin,cos,sqrt,hypot,abs,exp,log,cosh,sinh,atan2,acos,max,min,sign}=Math;
+const C={teal:'#007e72',rust:'#bb452f',blue:'#3d62ac',gold:'#98670b',ink:'#182735',muted:'#506775',grid:'#e2e8e4',faint:'#a5b8b7'};
+const range=(a,b,n=200)=>Array.from({length:n+1},(_,i)=>a+(b-a)*i/n);
+const curve=(a,b,f,n)=>range(a,b,n).map(x=>[x,f(x)]);
+const clamp=(v,a,b)=>max(a,min(b,v));
+const wrap=x=>((x+PI)%TAU+TAU)%TAU-PI;
+const fmt=(v,n=3)=>Number.isFinite(v)?(abs(v)<0.5*10**(-n)?0:v).toFixed(n):'—';
+const sci=v=>Number.isFinite(v)?abs(v)<1e-14?'0':v.toExponential(2):'—';
+const deg=x=>x*PI/180;
+const slider=(id,label,a,b,step,value,unit='',digits=2)=>({id,label,a,b,step,value,unit,digits});
+const choose=(id,label,value,options)=>({id,label,value,options});
+function integrate(f,a,b,n=320){
+  const h=(b-a)/n; let sum=f(a)+f(b);
+  for(let i=1;i<n;i++)sum+=(i%2?4:2)*f(a+i*h);
+  return sum*h/3;
+}
+function bisect(f,a,b){
+  let fa=f(a); if(abs(fa)<1e-14)return a;
+  for(let i=0;i<60;i++){const m=(a+b)/2, fm=f(m); if(sign(fm)===sign(fa)){a=m;fa=fm;}else{b=m;}}
+  return (a+b)/2;
+}
+function rk4(f,y,h){
+  const add=(x,k,v)=>x.map((p,i)=>p+v*k[i]), a=f(y), b=f(add(y,a,h/2)), c=f(add(y,b,h/2)), d=f(add(y,c,h));
+  return y.map((p,i)=>p+h*(a[i]+2*b[i]+2*c[i]+d[i])/6);
+}
+function sampleOrbit(f,y,h,n){
+  const points=[y]; for(let i=0;i<n;i++){y=rk4(f,y,h);points.push(y);} return points;
+}
+function orbitState(points,f,h,u){
+  const j=clamp(u,0,1)*(points.length-1), i=Math.floor(j);
+  return rk4(f,points[i],(j-i)*h);
+}
+const series=(name,color,pts,dash=false)=>({name,color,pts,dash});
+const dot=(x,y,color,r=4.5)=>({x,y,color,r});
+const bounds=(arrays,minimum=.05)=>{
+  const v=arrays.flat().filter(Number.isFinite), lo=min(...v),hi=max(...v), pad=max((hi-lo)*.12,minimum);
+  return [lo-pad,hi+pad];
+};
+function putText(ctx,text,x,y,{align='left',color=C.muted,size=12,weight=500}={}){
+  ctx.save();ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='middle';
+  ctx.font=`${weight} ${size}px system-ui, sans-serif`;ctx.fillText(text,x,y);ctx.restore();
+}
+function stroke(ctx,points,color,width=2,dash=false){
+  ctx.save();ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineJoin='round';ctx.lineCap='round';
+  if(dash)ctx.setLineDash([6,5]);
+  let first=true;
+  for(const p of points){if(!p||!p.every(Number.isFinite)){first=true;continue;} if(first)ctx.moveTo(...p);else ctx.lineTo(...p);first=false;}
+  ctx.stroke();ctx.restore();
+}
+function disk(ctx,x,y,r,color,border){
+  ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fillStyle=color;ctx.fill();
+  if(border){ctx.strokeStyle=border;ctx.lineWidth=1.5;ctx.stroke();}
+}
+function panel(canvas){
+  const w=canvas.clientWidth,h=canvas.clientHeight, device=min(window.devicePixelRatio||1,2);
+  if(canvas.width!==Math.round(w*device)||canvas.height!==Math.round(h*device)){canvas.width=Math.round(w*device);canvas.height=Math.round(h*device);}
+  const ctx=canvas.getContext('2d');ctx.setTransform(device,0,0,device,0,0);ctx.clearRect(0,0,w,h);
+  return {ctx,w,h};
+}
+function numbers(a,b,count){
+  const raw=(b-a)/count,p=10**Math.floor(Math.log10(raw)),u=raw/p;
+  const step=(u<1.5?1:u<3?2:u<7?5:10)*p;
+  const result=[];
+  for(let i=Math.ceil((a-1e-9)/step);i<=Math.floor((b+1e-9)/step);i++)result.push([i*step,Number((i*step).toPrecision(5)).toString()]);
+  return result;
+}
+function plot(canvas,o){
+  const {ctx,w,h}=panel(canvas);
+  if(w<100||h<90)return;
+  const l=w<350?48:57, r=w-13, t=13, b=h-45;
+  let [xmin,xmax]=o.x, [ymin,ymax]=o.y;
+  if(o.equal){
+    const xPer=(xmax-xmin)/(r-l),yPer=(ymax-ymin)/(b-t);
+    if(xPer<yPer){const mid=(xmin+xmax)/2, dx=yPer*(r-l)/2;xmin=mid-dx;xmax=mid+dx;}
+    else{const mid=(ymin+ymax)/2, dy=xPer*(b-t)/2;ymin=mid-dy;ymax=mid+dy;}
+  }
+  const X=x=>l+(x-xmin)*(r-l)/(xmax-xmin), Y=y=>b-(y-ymin)*(b-t)/(ymax-ymin);
+  const xy=(p)=>[X(p[0]),Y(p[1])];
+  ctx.fillStyle='#fbfcf8';ctx.fillRect(l,t,r-l,b-t);
+  for(const [x,label] of numbers(xmin,xmax,w<350?4:6)){
+    stroke(ctx,[[X(x),t],[X(x),b]],C.grid,1);
+    putText(ctx,label,X(x),b+13,{align:'center',size:11});
+  }
+  for(const [y,label] of numbers(ymin,ymax,5)){
+    stroke(ctx,[[l,Y(y)],[r,Y(y)]],C.grid,1);
+    putText(ctx,label,l-6,Y(y),{align:'right',size:11});
+  }
+  ctx.strokeStyle='#bbc8c6';ctx.strokeRect(l,t,r-l,b-t);
+  putText(ctx,o.xLabel,(l+r)/2,h-12,{align:'center',size:12,weight:600});
+  ctx.save();ctx.translate(11,(t+b)/2);ctx.rotate(-PI/2);
+  putText(ctx,o.yLabel,0,0,{align:'center',size:12,weight:600});ctx.restore();
+  ctx.save();ctx.beginPath();ctx.rect(l,t,r-l,b-t);ctx.clip();
+  for(const s of o.fill||[]){
+    ctx.beginPath();s.pts.forEach((p,i)=>i?ctx.lineTo(...xy(p)):ctx.moveTo(...xy(p)));ctx.closePath();ctx.fillStyle=s.color;ctx.fill();
+  }
+  for(const s of o.lines||[])stroke(ctx,s.pts.map(p=>p?xy(p):null),s.color,s.width??2.4,s.dash);
+  for(const d of o.dots||[])disk(ctx,X(d.x),Y(d.y),d.r,d.color,'#fffefa');
+  ctx.restore();
+}
+function projection(w,h,yaw,pitch,span){
+  const s=min(w,h)*.43/span, ca=cos(yaw), sa=sin(yaw), cb=cos(pitch), sb=sin(pitch);
+  return ([x,y,z])=>[w*.5+s*(ca*x-sa*y), h*.5-s*(cb*z-sb*(sa*x+ca*y)), sb*z+cb*(sa*x+ca*y)];
+}
+function mesh(canvas,view,span,wires,paths,marks,sphere=false){
+  const {ctx,w,h}=panel(canvas), project=projection(w,h,view.yaw,view.pitch,span);
+  if(sphere){
+    const r=min(w,h)*.43/span, gradient=ctx.createRadialGradient(w*.5-r*.3,h*.5-r*.35,0,w*.5,h*.5,r);
+    gradient.addColorStop(0,'#f5faf6'); gradient.addColorStop(1,'#c8dddc'); disk(ctx,w*.5,h*.5,r,gradient,'#9eb6b6');
+  }
+  function path(line,layer){
+    const p=line.pts.map(project);
+    if(!sphere){stroke(ctx,p.map(a=>a.slice(0,2)),line.color,line.width??2.4,line.dash);return;}
+    for(let i=1;i<p.length;i++){
+      const a=p[i-1],b=p[i];
+      const back=(a[2]+b[2])<0;
+      if(layer!==back)continue;
+      ctx.globalAlpha=back ? .27 : 1;
+      stroke(ctx,[a.slice(0,2),b.slice(0,2)],line.color,line.width??2.4,line.dash&&i%3===0);
+    }
+    ctx.globalAlpha=1;
+  }
+  if(sphere)for(const s of [...wires,...paths])path(s,true);
+  for(const s of [...wires,...paths])path(s,false);
+  for(const [point,label,color] of marks){
+    const [x,y,z]=project(point);ctx.globalAlpha=sphere&&z<0 ? .45 : 1;
+    disk(ctx,x,y,5,color,'#fff');putText(ctx,label,x+9,y-10,{weight:720,color:C.ink});ctx.globalAlpha=1;
+  }
+}
+function spring(x0,x1,y,coils=9,height=10){
+  const points=[[x0,y],[x0+(x1-x0)*.11,y]];
+  for(let i=0;i<2*coils;i++)points.push([x0+(x1-x0)*(.11+.78*(i+.5)/(2*coils)),y+(i%2?-height:height)]);
+  return [...points,[x1-(x1-x0)*.11,y],[x1,y]];
+}
+function run(labs){
+  const nav=document.getElementById('labnav'), root=document.getElementById('experiment');
+  let frame=0;
+  const buttons=labs.map((lab,i)=>{
+    const b=document.createElement('button');b.type='button';b.textContent=lab.short;
+    b.addEventListener('click',()=>{
+      try{history.replaceState(null,'','#'+lab.id);}catch(error){
+        if(error.name!=='SecurityError')throw error;
+      }
+      open(i);
+    });
+    nav.append(b);return b;
+  });
+  function open(index){
+    cancelAnimationFrame(frame);
+    const lab=labs[index];buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+    root.innerHTML=`
+      <div class="intro"><div class="source">${lab.source}</div><h2>${lab.title}</h2><p>${lab.intro}</p></div>
+      <div class="labgrid">
+        <section class="stage" aria-label="Visual results">
+          <div class="plots ${lab.plots.length===2?'two':''}">${lab.plots.map((n,i)=>`<figure><figcaption>${n}</figcaption><canvas ${i===0&&lab.rotate?'class="pan"':''} role="img" aria-label="${n}"></canvas></figure>`).join('')}</div>
+          <div class="legend"></div><div class="readout"></div>
+        </section><section class="controls" aria-label="Experiment controls"><h3>Controls</h3></section>
+      </div>
+      <div class="formula" aria-label="Equations"></div>
+      <section class="learn"><h3>Try it</h3><p>${lab.question}</p>
+      <details><summary>Worked answer</summary><p>${lab.answer}</p></details></section>`;
+    const canvas=[...root.querySelectorAll('canvas')], controls=root.querySelector('.controls');
+    const readout=root.querySelector('.readout'), legend=root.querySelector('.legend'), formula=root.querySelector('.formula');
+    const state=Object.fromEntries(lab.controls.map(c=>[c.id,c.value]));
+    const view={yaw:lab.yaw??-.55,pitch:lab.pitch??.23};
+    const fields={}; let playing=false,last=0,data;
+    for(const c of lab.controls){
+      const label=document.createElement('label');label.className='control';
+      const labelText=document.createElement('span');labelText.textContent=c.label; label.append(labelText);
+      const input=document.createElement(c.options?'select':'input');
+      if(c.options){
+        for(const [value,name] of c.options){const option=document.createElement('option');option.value=value;option.textContent=name;input.append(option);}
+      }else{
+        Object.assign(input,{type:'range',min:c.a,max:c.b,step:c.step});
+        const output=document.createElement('output');output.setAttribute('for','control-'+c.id);
+        fields[c.id]={input,output,c};labelText.append(output);
+      }
+      input.id='control-'+c.id;input.value=c.value;label.append(input);controls.append(label);
+      input.addEventListener('input',()=>{
+        state[c.id]=c.options?input.value:Number(input.value);
+        if(playing)toggle(false);
+        if(c.id!=='time')rebuild();else draw();
+      });
+    }
+    const actions=document.createElement('div');actions.className='buttons';controls.append(actions);
+    function button(name,fn,primary=false){
+      const b=document.createElement('button');b.type='button';if(primary)b.className='primary';b.textContent=name;actions.append(b);b.addEventListener('click',fn);return b;
+    }
+    const play=lab.seconds?button('Play',()=>toggle(!playing),true):null;
+    for(const action of lab.actions||[])button(action[0],()=>{
+      toggle(false);
+      Object.assign(state,typeof action[1]==='function'?action[1](state):action[1]);
+      sync();rebuild();
+    });
+    button('Reset',()=>{
+      toggle(false);
+      for(const c of lab.controls)state[c.id]=c.value;
+      view.yaw=lab.yaw??-.55;view.pitch=lab.pitch??.23;
+      sync();rebuild();
+    });
+    function sync(){lab.controls.forEach((c,i)=>controls.querySelectorAll('input,select')[i].value=state[c.id]);}
+    function toggle(next){
+      if(!play)return;playing=next;play.textContent=next?'Pause':'Play';
+      if(next){if(state.time>=1)state.time=0;last=0;frame=requestAnimationFrame(tick);}
+      else cancelAnimationFrame(frame);
+    }
+    function tick(now){
+      if(!playing)return;
+      if(last)state.time=min(1,state.time+min(.06,(now-last)/1000)/lab.seconds);
+      last=now; draw();
+      if(state.time>=1)toggle(false);else frame=requestAnimationFrame(tick);
+    }
+    function insert(el,markup){if(el._last!==markup){el.innerHTML=markup;el._last=markup;}}
+    function draw(){
+      const result=lab.draw(canvas,state,data,view);
+      for(const {input,output,c} of Object.values(fields)){
+        if(c.id==='time')input.value=state.time;
+        output.textContent=c.id==='time'?(result.time??fmt(state.time*100,0)+'%'):fmt(state[c.id],c.digits)+c.unit;
+      }
+      const series=result.legend||[];
+      insert(legend,series.map(s=>`<span class="key"><span class="swatch ${s.dash?'dash':''}" style="--c:${s.color}"></span>${s.name}</span>`).join(''));
+      legend.hidden=!series.length;
+      insert(readout,result.values.map(([label,value])=>`<div class="metric"><small>${label}</small><strong>${value}</strong></div>`).join(''));
+      const equations=result.formula||lab.formula;
+      insert(formula,equations.map(f=>`<span>${f}</span>`).join(''));
+    }
+    function rebuild(){data=lab.build?.(state);draw();}
+    if(lab.rotate){
+      let drag=null;const target=canvas[0];
+      target.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];target.setPointerCapture(e.pointerId);});
+      target.addEventListener('pointermove',e=>{if(!drag)return;view.yaw+=(e.clientX-drag[0])*.012;view.pitch=clamp(view.pitch+(e.clientY-drag[1])*.012,-1.45,1.45);drag=[e.clientX,e.clientY];draw();});
+      target.addEventListener('lostpointercapture',()=>drag=null);
+      button('Rotate view',()=>{view.yaw+=PI/5;draw();});
+    }
+    rebuild();
+    if(run.observer)run.observer.disconnect();
+    run.observer=new ResizeObserver(()=>draw());canvas.forEach(c=>run.observer.observe(c));
+  }
+  const initial=labs.findIndex(lab=>'#'+lab.id===location.hash);
+  open(max(initial,0));
+}
+const timeControl=(value=0)=>slider('time','Time',0,1,.001,value);
+
+const g=9.81;
+function oscillatorModes(m1,m2,k2){
+  const a=(1+k2)/m1,d=(1+k2)/m2,b=-k2/sqrt(m1*m2);
+  const gap=hypot(a-d,2*b), low=(a+d-gap)/2,high=(a+d+gap)/2;
+  const theta=.5*atan2(-2*b,d-a);
+  return {freq:[sqrt(low),sqrt(high)],shape:[[cos(theta)/sqrt(m1),sin(theta)/sqrt(m2)],[-sin(theta)/sqrt(m1),cos(theta)/sqrt(m2)]]};
+}
+function pendulumData(s){
+  const m2=s.mass, h2=s.length, A=1+m2, D=m2*h2*h2;
+  const f=([a,b,u,v])=>{
+    const B=m2*h2*cos(a-b), cross=m2*h2*sin(a-b), det=A*D-B*B;
+    const f1=-A*g*sin(a)-cross*v*v, f2=-m2*g*h2*sin(b)+cross*u*u;
+    return [u,v,(D*f1-B*f2)/det,(A*f2-B*f1)/det];
+  };
+  const pos=([a,b])=>[sin(a),-cos(a),sin(a)+h2*sin(b),-cos(a)-h2*cos(b)];
+  const energy=([a,b,u,v])=>.5*(A*u*u+D*v*v+2*m2*h2*cos(a-b)*u*v)-A*g*cos(a)-m2*g*h2*cos(b);
+  const points=sampleOrbit(f,[deg(s.a),deg(s.b),0,0],.004,3000);
+  return {pos,energy,points,duration:12,at:u=>orbitState(points,f,.004,u),h2};
+}
+const labs=[
+{
+ id:'action',short:'Stationary action',title:'When is stationary action a minimum?',source:'§9.2 · Extension of Example 9.2 · pp. 79–81',
+ intro:'The oscillator trajectory x₀(t) = cos t has fixed endpoints on [0,T] for each comparison. Perturb it in a sine mode and watch the curvature of the action change with the time horizon.',
+ plots:['Physical and trial trajectories','Action difference along the variation'],
+ controls:[slider('T','Time horizon T/π',.35,2.5,.001,.75),choose('mode','Variation mode n','1',[['1','n = 1'],['2','n = 2'],['3','n = 3']]),slider('eps','Amplitude ε',-1,1,.01,.65)],
+ actions:[['T = π',{T:1}],['Set ε = 0',{eps:0}]],
+ formula:['Units m = k = 1. S[x] = ½ ∫₀ᵀ (ẋ² − x²) dt.','For x = cos t + ε sin(nπt/T), ΔS = ε²T[(nπ/T)² − 1]/4.'],
+ question:'Set T/π between 1 and 2. Find one direction in which S decreases and another in which it increases. What happens to the first mode at T = π?',
+ answer:'The first mode has a negative coefficient and the second a positive coefficient for π < T < 2π, so the physical path is a saddle. At T = π the first coefficient vanishes. In this quadratic example every amplitude in that mode has the same action and gives another physical trajectory with the same endpoints.',
+ draw([a,b],s){
+   const T=PI*s.T,n=Number(s.mode),k=T*((n/s.T)**2-1)/4, amp=max(abs(k)*1.1,.025);
+   const ref=series('Physical x₀',C.teal,curve(0,T,cos),true);
+   const trial=series('Trial x',C.rust,curve(0,T,t=>cos(t)+s.eps*sin(n*PI*t/T)));
+   plot(a,{x:[0,T],y:[-2.12,2.12],xLabel:'t',yLabel:'Displacement x',lines:[trial,ref],dots:[dot(0,1,C.ink),dot(T,cos(T),C.ink)]});
+   plot(b,{x:[-1,1],y:[-amp,amp],xLabel:'ε',yLabel:'S[x] − S[x₀]',lines:[series('',C.blue,curve(-1,1,e=>k*e*e))],dots:[dot(0,0,C.teal),dot(s.eps,k*s.eps*s.eps,C.rust)]});
+   return {legend:[ref,trial],values:[['ΔS',fmt(k*s.eps*s.eps,5)],['d²S/dε²',fmt(2*k,5)],['Selected direction',abs(k)<1e-10?'Flat':k>0?'Increasing ΔS':'Decreasing ΔS']]};
+ }
+},
+{
+ id:'springs',short:'Two masses and three springs',title:'Separate the two normal modes',source:'§9.3 · Example 9.3 · pp. 81–82',
+ intro:'The outer springs each have stiffness 1 in the chosen units. Vary the middle spring, mass ratio and initial mixture of the two modes. Both masses start at rest.',
+ plots:['Spring and mass geometry','Displacements over time'],
+ controls:[slider('mass','Mass ratio m₂/m₁',.45,3,.05,1.35),slider('k','Middle stiffness k₂',.15,4,.05,1.2),slider('mix','Mode mixture angle',0,90,1,34,'°',0),timeControl()],
+ actions:[['Low mode',{mix:0,time:0}],['High mode',{mix:90,time:0}]],
+ seconds:10,
+ formula:['M ẍ + Kx = 0 with M = diag(m₁,m₂) and K = [[1+k₂, −k₂], [−k₂, 1+k₂]].','The eigenvalues of M⁻¹ᐟ² K M⁻¹ᐟ² are ω₁² and ω₂². The time plots use m₁ = 1.'],
+ question:'Use equal masses and inspect each pure mode. Which frequency changes when you increase the middle stiffness? Explain using the spring extensions.',
+ answer:'In the low mode both masses move together, so the middle spring has zero extension. Its frequency is 1 for m₁ = m₂ = 1. In the high mode the masses move oppositely, stretching the middle spring twice as much as each outer spring. The frequency is √(1 + 2k₂).',
+ build(s){
+   const {freq,shape}=oscillatorModes(1,s.mass,s.k), L=14, a=.48*cos(deg(s.mix)),b=.48*sin(deg(s.mix));
+   const xy=t=>[0,1].map(i=>a*shape[0][i]*cos(freq[0]*t)+b*shape[1][i]*cos(freq[1]*t));
+   const z=xy(0), E=(z[0]**2+z[1]**2+s.k*(z[0]-z[1])**2)/2;
+   const lines=[series('Mass 1',C.teal,curve(0,L,t=>xy(t)[0],420)),series('Mass 2',C.rust,curve(0,L,t=>xy(t)[1],420),true)];
+   return {xy,L,lines,freq,E};
+ },
+ draw([a,b],s,d){
+   const t=s.time*d.L, [u,v]=d.xy(t), p=panel(a), {ctx,w,h}=p;
+   const x0=w*.08, x3=w*.92, y=h*.53, x1=w*(.35+u*.13), x2=w*(.65+v*.13), r=min(19,w*.06);
+   stroke(ctx,[[x0,y-48],[x0,y+48]],C.ink,4);stroke(ctx,[[x3,y-48],[x3,y+48]],C.ink,4);
+   stroke(ctx,spring(x0,x1-r,y,8,9),C.muted);stroke(ctx,spring(x1+r,x2-r,y,8,9),C.blue);
+   stroke(ctx,spring(x2+r,x3,y,8,9),C.muted);
+   disk(ctx,x1,y,r,C.teal,'#fff');disk(ctx,x2,y,r,C.rust,'#fff');
+   putText(ctx,'1',x1,y,{align:'center',color:'#fff',weight:700});putText(ctx,'2',x2,y,{align:'center',color:'#fff',weight:700});
+   putText(ctx,'k₂',w/2,y+38,{align:'center',color:C.blue,weight:700,size:14});
+   plot(b,{x:[0,d.L],y:[-.84,.84],xLabel:'Time t',yLabel:'Displacement',lines:d.lines,dots:[dot(t,u,C.teal),dot(t,v,C.rust)]});
+   return {legend:d.lines,time:fmt(t,2),values:[['ω₁',fmt(d.freq[0],4)],['ω₂',fmt(d.freq[1],4)],['Total energy',fmt(d.E,5)]]};
+ }
+},
+{
+ id:'double',short:'Double pendulum',title:'Use angles to satisfy both rod constraints',source:'§9.4.1 · Example 9.6 · pp. 85–86',
+ intro:'Release a double pendulum from rest. The rod lengths are built into the angle coordinates, so the bob positions satisfy the constraints throughout the motion.',
+ plots:['Motion and recent bob trail','Angles over time'],
+ controls:[slider('a','Initial angle θ₁',-175,175,1,120,'°',0),slider('b','Initial angle θ₂',-175,175,1,-25,'°',0),slider('mass','Mass ratio m₂/m₁',.25,3,.05,1),slider('length','Rod length h₂',.45,1.6,.05,1,' m'),timeControl()],
+ seconds:12,actions:[['Small motion',{a:10,b:3,time:0}]],
+ formula:['r₁ = h₁(sin θ₁, −cos θ₁), and r₂ = r₁ + h₂(sin θ₂, −cos θ₂).','The kinetic energy contains the cross-term m₂h₁h₂ θ̇₁θ̇₂ cos(θ₁ − θ₂). The simulation uses h₁ = 1 m and m₁ = 1 kg.'],
+ question:'Change the initial angles and compare the two bob trajectories. Why is the second angle measured from the vertical in the coordinate formula? Watch the rod lengths as the motion changes.',
+ answer:'Both angles are absolute angles from the downward vertical. The second rod vector can therefore be added directly to r₁. If the second angle were measured relative to the first rod, the second vector would instead use θ₁ plus the relative angle. In either case the vector magnitudes enforce both rod lengths exactly.',
+ build(s){
+   const d=pendulumData(s), sample=d.points.filter((_,i)=>i%8===0);
+   d.lines=[series('θ₁',C.teal,sample.map((p,i)=>[i*.032,p[0]*180/PI])),series('θ₂',C.rust,sample.map((p,i)=>[i*.032,p[1]*180/PI]),true)];
+   d.domain=bounds(d.lines.map(l=>l.pts.map(p=>p[1])),12);return d;
+ },
+ draw([a,b],s,d){
+   const t=s.time*d.duration, y=d.at(s.time), p=d.pos(y), E0=d.energy(d.points[0]);
+   const {ctx,w,h}=panel(a),scale=min(w,h)*.405/(1+d.h2);
+   const P=(x,y)=>[w*.5+x*scale,h*.5-y*scale], pivot=P(0,0), one=P(p[0],p[1]),two=P(p[2],p[3]);
+   stroke(ctx,[P(0,1+d.h2),P(0,-1-d.h2)],C.faint,1,true);
+   const k=Math.floor(s.time*(d.points.length-1)), trail=[];
+   for(let i=max(0,k-680);i<=k;i+=5){const q=d.pos(d.points[i]);trail.push(P(q[2],q[3]));}
+   stroke(ctx,trail,'#bb452f80',2);
+   stroke(ctx,[pivot,one,two],C.ink,3);disk(ctx,...pivot,4,C.ink);disk(ctx,...one,8,C.teal,'#fff');disk(ctx,...two,9,C.rust,'#fff');
+   plot(b,{x:[0,d.duration],y:d.domain,xLabel:'Time (s)',yLabel:'Unwrapped angle (°)',lines:d.lines,dots:[dot(t,y[0]*180/PI,C.teal),dot(t,y[1]*180/PI,C.rust)]});
+   return {legend:d.lines,time:fmt(t,2)+' s',values:[['Rod lengths (m)',fmt(hypot(p[0],p[1]),2)+' / '+fmt(hypot(p[2]-p[0],p[3]-p[1]),2)],['Energy (J)',fmt(d.energy(y),5)],['Energy drift (J)',sci(d.energy(y)-E0)]]};
+ }
+},
+{
+ id:'rolling',short:'Rolling down an incline',title:'Compare rolling and sliding',source:'§9.4.2 · Example 9.7 · pp. 86–87',
+ intro:'Release a solid disc and a frictionless slider on the same incline. For the disc, s − Rθ = 0 couples translation to rotation and fixes the constraint force. Assume sufficient static friction.',
+ plots:['Solid disc and frictionless slider','Distance along the incline'],
+ controls:[slider('angle','Incline angle α',5,45,1,24,'°',0),slider('R','Disc radius',.15,.6,.01,.35,' m'),slider('M','Disc mass',.5,4,.1,1,' kg',1),timeControl()],
+ seconds:6,
+ formula:['I = MR²/2 and s = Rθ. With the notes’ convention L̃ = L + λ(s − Rθ), λ = −M s̈/2.','s̈ = (2/3)g sin α for the disc and g sin α for the frictionless slider.'],
+ question:'Change mass and radius while keeping α fixed. What changes in the motion? What fraction of the rolling disc’s kinetic energy is rotational?',
+ answer:'The acceleration and arrival time depend on α alone. The angular speed changes with R since θ̇ = ṡ/R, and the magnitude of λ is proportional to M. The rotational kinetic energy is Mṡ²/4, one third of the total rolling kinetic energy 3Mṡ²/4.',
+ build(s){
+   const L=6, alpha=deg(s.angle), a=g*sin(alpha)*2/3, slideA=g*sin(alpha), T=sqrt(2*L/a), Ts=sqrt(2*L/slideA);
+   return {L,alpha,a,slideA,T,Ts,lines:[series('Rolling disc',C.teal,curve(0,T,t=>a*t*t/2)),series('Frictionless slider',C.rust,curve(0,Ts,t=>slideA*t*t/2),true)]};
+ },
+ draw([a,b],s,d){
+   const t=s.time*d.T, dist=d.a*t*t/2, slide=min(d.L,d.slideA*t*t/2);
+   const {ctx,w,h}=panel(a), scale=min(w*.75/(d.L*cos(d.alpha)),h*.56/(d.L*sin(d.alpha))), 
+     start=[w*.5-scale*d.L*cos(d.alpha)/2,h*.49-scale*d.L*sin(d.alpha)/2];
+   const tangent=[cos(d.alpha),sin(d.alpha)],normal=[sin(d.alpha),-cos(d.alpha)];
+   const P=(x,y=0)=>start.map((p,i)=>p+scale*(x*tangent[i]+y*normal[i]));
+   const end=P(d.L+.35), left=P(-.35);
+   stroke(ctx,[left,end],C.ink,3);
+   for(const x of range(-.2,d.L+.2,22))stroke(ctx,[P(x),P(x-.10,-.17)],C.faint,1);
+   const r=scale*s.R, center=P(dist,s.R);
+   disk(ctx,...center,r,C.teal,'#fff');
+   const theta=dist/s.R+d.alpha-PI/2;
+   stroke(ctx,[center,[center[0]+.85*r*cos(theta),center[1]+.85*r*sin(theta)]],'#fff',2.5);
+   const block=[P(slide-.16,.02),P(slide+.16,.02),P(slide+.16,.28),P(slide-.16,.28)];
+   ctx.beginPath();block.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.fillStyle=C.rust;ctx.globalAlpha=.82;ctx.fill();ctx.globalAlpha=1;
+   plot(b,{x:[0,d.T*1.04],y:[-.3,d.L+.4],xLabel:'Time (s)',yLabel:'Distance s (m)',lines:d.lines,dots:[dot(t,dist,C.teal),dot(min(t,d.Ts),slide,C.rust)]});
+   const v=d.a*t;
+   return {legend:d.lines,time:fmt(t,2)+' s',values:[['Disc arrival',fmt(d.T)+' s'],['Slider arrival',fmt(d.Ts)+' s'],['λ',fmt(-s.M*d.a/2)+' N'],['K translation / rotation',fmt(.5*s.M*v*v,2)+' / '+fmt(.25*s.M*v*v,2)+' J']]};
+ }
+}];
+
+run(labs);
+</script>
+</body>
+</html>
