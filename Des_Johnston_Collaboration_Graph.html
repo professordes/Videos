@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="en-GB"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Des Johnston · Collaboration graph</title>
+<style>
+:root{--bg:#0b1420;--card:#121f2c;--hi:#192a3b;--line:#314557;--ink:#edf4f4;--muted:#aec1cc;--mint:#83e1cd;--blue:#91baf0;--amber:#ffc184;--focus:#fff0bc;font:16px/1.45 system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg);color-scheme:dark}
+*{box-sizing:border-box}body{margin:0}main{max-width:1420px;margin:auto;padding:24px clamp(12px,3vw,42px) 32px}h1,h2,h3,p{margin:0}h1{font:normal clamp(2.5rem,5.5vw,4.6rem)/1 Georgia,serif;letter-spacing:-.05em;margin:7px 0 9px}h2{font-size:1.05rem}h3{font-size:.91rem}p{color:var(--muted)}header{margin-bottom:20px}header p{font-size:.9rem}
+a{color:var(--mint);text-underline-offset:3px}a:hover{color:#fff}button,input,select{font:inherit;color:inherit}button,select{background:var(--hi);border:1px solid var(--line);border-radius:6px;padding:6px 9px;min-height:36px}button,select,summary,input[type=range],input[type=checkbox]{cursor:pointer}button:hover,select:hover{border-color:var(--mint)}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.controls{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}.timeline,.filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px 15px;padding:10px 12px}.timeline{border-bottom:1px solid var(--line)}.timeline output{font:normal 2.2rem/1 Georgia,serif;font-variant-numeric:tabular-nums;min-width:5ch}.timeline input[type=range]{flex:1 1 150px;min-width:110px;height:32px}.timeline button{min-width:39px}#play{background:var(--mint);color:#102c28;border-color:transparent;font-weight:700;min-width:80px}.filters{font-size:.82rem}.filters label{display:inline-flex;align-items:center;gap:6px;min-height:25px}.filters .delete{margin-left:auto}.swatch{width:18px;border-top:2px solid var(--mint)}.swatch.team{border-color:var(--blue)}.swatch.peer{border-color:var(--amber);border-style:dashed;border-bottom:0;border-right:0;border-left:0}input{accent-color:var(--mint)}#snapshot{padding:8px 3px 0;font-size:.8rem}
+.stats{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px;margin:14px 0}.stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}.stat strong{display:block;font:normal 1.65rem/1.05 Georgia,serif;font-variant-numeric:tabular-nums;margin:0 0 4px}.stat span{display:block;color:var(--muted);font-size:.73rem}
+.graph-grid,.plots{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:12px}.card{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}.bar{padding:9px 12px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:7px}.bar label{font-size:.78rem;color:var(--muted)}.bar select{font-size:.82rem}.graph-stage{background:radial-gradient(ellipse at center,#162939,#0e1926 86%)}#drawing{display:block;width:100%;height:auto;aspect-ratio:720/512}
+.edge-ink{stroke-width:1.15;fill:none;pointer-events:none}.edge-hit{stroke:transparent;stroke-width:9;fill:none;pointer-events:stroke;cursor:pointer}.edge:hover .edge-ink,.edge:focus-visible .edge-ink{stroke-width:3;opacity:1}.node{cursor:pointer}.node .disc{stroke:#0d1823;stroke-width:1.7}.node:hover .disc,.node:focus-visible .disc{stroke:white;stroke-width:2.7}.node text{font:650 12.5px system-ui;fill:var(--ink);paint-order:stroke;stroke:#0b1420;stroke-width:3.5;stroke-linejoin:round;pointer-events:none}.node .target{fill:transparent}
+.caption{padding:8px 12px;font-size:.77rem;border-top:1px solid var(--line)}.inspect{display:flex;flex-direction:column}.inspect .lookup{padding:11px 12px;border-bottom:1px solid var(--line);font-size:.82rem}.lookup select{width:100%;margin-top:4px}#details{padding:13px 12px;overflow:auto;max-height:520px}#details h2{font:normal 1.65rem/1.1 Georgia,serif;margin-bottom:6px}#details p,#details ul,#details button{font-size:.84rem}#details p{margin-bottom:8px}#details ul{list-style:none;padding:0;margin:6px 0 13px}#details li{padding:5px 0;border-bottom:1px solid #31455799;overflow-wrap:anywhere}#details li time{color:var(--muted);margin-right:7px}#details li button{width:100%;text-align:left;border-color:transparent;border-radius:4px;min-height:30px;background:transparent;padding:4px;color:var(--mint)}#details li button:hover{background:var(--hi)}#details label{display:block;font-size:.78rem;color:var(--muted);margin:8px 0}#details select{display:block;width:100%;margin-top:3px;font-size:.84rem}
+.plots{margin-top:12px}.plots svg{display:block;width:100%;height:auto}.plot-label{fill:var(--muted);font:12px system-ui}.plot-grid{stroke:var(--line)}.plot-inner{padding:3px 8px 7px}.method{margin-top:14px;color:var(--muted);font-size:.85rem}.method summary{color:var(--ink);font-weight:650;padding:8px 0}.method p{margin:6px 0;max-width:95ch}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.diagnostics{margin-top:16px}.diagnostics h2{font-size:1.12rem}.diag-controls{display:flex;gap:7px 12px;flex-wrap:wrap}.diag-controls label{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.diag-controls select{max-width:min(100%,29ch)}.diagnostics svg{display:block;width:100%;height:auto}.diag-lead{padding:10px 12px;font-size:.84rem}.table-scroll{overflow-x:auto;padding:0 12px}.table-scroll:focus-visible{outline-offset:-3px}.compare{width:100%;border-collapse:collapse;min-width:590px;font-size:.83rem;text-align:right;font-variant-numeric:tabular-nums}.compare th,.compare td{padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:middle}.compare th:first-child{text-align:left}.compare thead th{color:var(--muted);font-size:.78rem}.compare tbody th{font-weight:500}.compare td small{display:block;color:var(--muted)}.compare td.outside{color:var(--amber)}.diag-plot{max-width:1010px;margin:auto}.diag-key{display:flex;flex-wrap:wrap;gap:5px 17px;padding:4px 12px 9px;font-size:.78rem;color:var(--muted)}.diag-key span{display:flex;align-items:center;gap:6px}.diag-key i{width:17px;height:3px;background:var(--mint)}.diag-key span:nth-child(2) i{background:var(--blue)}.diag-key span:last-child i{height:11px;background:#91baf044}
+@media(max-width:1040px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:780px){.graph-grid,.plots{grid-template-columns:minmax(0,1fr)}.filters .delete{margin-left:0}#details{max-height:none}.stats{margin:10px 0}}
+@media(max-width:460px){.stat{padding:7px}.stat strong{font-size:1.39rem}.timeline input[type=range]{flex-basis:100%;order:1}.stat span{font-size:.68rem}}
+</style></head>
+<body><main>
+<header><p>Des Johnston · Heriot-Watt University</p><h1>Collaboration graph</h1><p>Explore the cumulative co-authorship network from 1985 to the present.</p></header>
+<div class="controls">
+<div class="timeline">
+ <button id="play" type="button">▶ Play</button><button type="button" id="prev" aria-label="Previous year">‹</button><button type="button" id="next" aria-label="Next year">›</button>
+ <output id="year-label" for="year"></output><label class="sr" for="year">Snapshot year</label><input id="year" type="range" min="1985" step="1"><button type="button" id="latest">Latest</button>
+</div>
+<div class="filters">
+ <label><input id="direct" type="checkbox" checked><span class="swatch"></span>Links to Des</label>
+ <label><input id="team" type="checkbox" checked><span class="swatch team"></span>Co-authors on Des’s papers</label>
+ <label><input id="peer" type="checkbox" checked><span class="swatch peer"></span>Independent co-authorship</label>
+ <label class="delete"><input id="without" type="checkbox">Remove Des</label>
+</div>
+</div>
+<p id="snapshot"></p>
+<section class="stats" id="stats" aria-label="Graph statistics"></section>
+<div class="graph-grid">
+<section class="card" aria-labelledby="network-head">
+ <div class="bar"><h2 id="network-head">Network</h2><label>Size nodes by <select id="scale"><option value="degree">Degree</option><option value="between">Betweenness</option><option value="core">Core number</option><option value="uniform">Uniform</option></select></label></div>
+ <div class="graph-stage"><svg id="drawing" viewBox="0 0 720 512" role="group" aria-label="Interactive co-authorship graph"></svg></div>
+ <p class="caption">Click a node or edge for details. An amber ring marks an articulation point. Positions are fixed across years.</p>
+</section>
+<aside class="card inspect" aria-label="Graph details">
+ <div class="lookup"><label for="person">Find a person in this snapshot</label><select id="person"></select></div>
+ <div id="details"></div>
+</aside>
+</div>
+<div class="plots">
+<section class="card"><div class="bar"><h2>Change over time</h2><label><span class="sr">Trend metric</span><select id="trend-metric"></select></label></div><div class="plot-inner"><svg id="trend" viewBox="0 0 680 212" role="img"></svg></div><p class="caption" id="trend-caption">Select a year on the chart to jump to that snapshot.</p></section>
+<section class="card"><div class="bar"><h2>Degree distribution</h2></div><div class="plot-inner"><svg id="hist" viewBox="0 0 360 205" role="img"></svg></div><p class="caption">Each bar counts people with the same number of neighbours.</p></section>
+</div>
+<section class="card diagnostics" aria-labelledby="centrality-title">
+ <div class="bar"><h2 id="centrality-title">Node centrality over time</h2><div class="diag-controls">
+ <label>Person <select id="diagnostic-person"></select></label><label>Measure <select id="node-metric"></select></label>
+ </div></div>
+ <p class="diag-lead" id="node-summary"></p>
+ <div class="plot-inner diag-plot"><svg id="node-trend" viewBox="0 0 680 212" role="img"></svg></div>
+ <p class="caption">Pick any person or click a node in the graph. Gaps indicate years when the person is absent or excluded. Click the chart to change year.</p>
+</section>
+<section class="card diagnostics" aria-labelledby="null-title">
+ <div class="bar"><h2 id="null-title">Comparison with random graphs</h2><div class="diag-controls">
+ <label>Chart model <select id="null-model"></select></label><label>Measure <select id="null-metric"></select></label>
+ </div></div>
+ <p class="diag-lead" id="null-summary"></p>
+ <div class="table-scroll" tabindex="0" role="region" aria-label="Random graph comparison for the selected year"><table class="compare" id="null-table"></table></div>
+ <div class="plot-inner diag-plot"><svg id="null-trend" viewBox="0 0 680 212" role="img"></svg></div>
+ <div class="diag-key"><span><i></i>Observed</span><span><i></i>Simulated mean</span><span><i></i>Central 95% of simulations</span></div>
+ <p class="caption" id="null-status"></p>
+</section>
+<details class="method">
+ <summary>Graph definitions and data coverage</summary>
+ <p>Each year is a cumulative snapshot of a simple, undirected, unweighted graph. A paper with Des creates an edge for every pair of credited authors in this dataset. The independent layer uses the earliest documented work found for each pair on a publication without Des. When a pair has evidence in both layers it still counts as one edge. Evidence is dated by publication year.</p>
+ <p>People enter when first documented in either layer. Hiding a link type keeps the dated roster, so some nodes can become isolated. Removing Des deletes one vertex and its incident edges. Distances count edges. Diameter and mean distance are measured within the largest connected component, with ties broken by the lowest author ID in the dataset. Density is edges divided by possible pairs; transitivity is the fraction of length-two wedges closed into triangles.</p>
+ <p>Degree counts neighbours. Normalised betweenness is the fraction of shortest paths through a vertex, summed over all unordered endpoint pairs and divided by the maximum possible number of such pairs. An articulation point is a vertex whose removal increases the number of components. Core number is the largest k for which the vertex survives iterative pruning of vertices with degree less than k.</p>
+ <p>Raw betweenness credits a person with σ(s,t|v)/σ(s,t) for each reachable pair of other people. Normalised betweenness divides the sum by (n−1)(n−2)/2. Harmonic centrality averages reciprocal distances to all other vertices, with unreachable vertices contributing zero. Local clustering is the fraction of possible edges among a person’s neighbours that exist, shown as zero for degrees below two. Ranks use the current roster and share rank when scores tie.</p>
+ <p>The fixed-edge Erdős–Rényi model G(n,m) draws uniformly from simple labelled graphs with the same counts of vertices and edges. The regular model uses the nearest feasible integer degree k to 2m/n, choosing the lower k if tied. Its edge count can differ. The degree-preserving model keeps every observed degree, including zeros.</p>
+ <p>Each null model uses 128 seeded samples per distinct graph. The regular and degree-preserving models use degree-preserving edge swaps with rejected proposals retained as steps. Their samples are approximate and can be correlated. The table shows the simulated mean and central empirical 95% interval. These are comparisons of individual statistics. A graph can be typical on one measure and unusual on another.</p>
+ <p>Degree spread is the population standard deviation of degrees. Degree assortativity is the Pearson correlation of degrees at opposite ends of an undirected edge. It is undefined when all incident degrees are equal or there are no edges. Reported averages and intervals for assortativity omit undefined samples. The random models operate on the projected graph. Co-author teams naturally create triangles when a paper contributes an edge for every pair.</p>
+ <p>This uses the December 2026 collaboration-network snapshot, covering 112 works with Des and 52 documented independent pairs. The latest works with Des in these records are dated 2025. The 2026 view includes the records available in that snapshot. It carries forward the graph where no later evidence is present. Independent co-authorship coverage is partial.</p>
+</details>
+<p id="announce" class="sr" role="status"></p>
+<noscript><p>Enable JavaScript to explore the graph.</p></noscript>
+</main><script id="data" type="application/json">{"people":[{"name":"Des Johnston","city":"Edinburgh, GB","first":null,"works":{},"xy":[360.42,265.59]},{"name":"Mark B. Hindmarsh","url":"https://openalex.org/A5049855325","city":"London, GB","first":1986,"works":{"3":["1"]},"xy":[443.08,481.0]},{"name":"Hugh F. Jones","url":"https://openalex.org/A5013557366","city":"London, GB","first":1986,"works":{"5":["1"]},"xy":[328.65,31.0]},{"name":"Gerald N. Gilbert","url":"https://openalex.org/A5066589681","city":"Pasadena, US","first":1988,"works":{"11":["2"]},"xy":[537.56,406.76]},{"name":"Clive F. Baillie","url":"https://openalex.org/A5109998323","city":"Pasadena, US","first":1989,"works":{"13":["2"],"16":["2"],"17":["2"],"18":["2"],"19":["2"],"20":["2"],"23":["4"],"24":["2"],"27":["4"],"28":["4"],"29":["4"],"30":["4"],"31":["4"],"32":["4"],"33":["4"],"34":["4"],"36":["4"],"38":["4"],"39":["4"],"40":["4"],"42":["4"],"43":["4"],"44":["4"],"45":["4"],"46":["4"],"49":["4"],"50":["4"],"51":["4"],"53":["4"],"54":["4"],"55":["4"],"61":["4"]},"xy":[263.66,204.93]},{"name":"Roy D. Williams","url":"https://openalex.org/A5104652413","city":"Pasadena, US","first":1990,"works":{"16":["2"],"17":["2"],"18":["2"],"19":["2"],"24":["2"]},"xy":[187.44,223.01]},{"name":"Gregory W. Kilcup","url":"https://openalex.org/A5111953164","city":"Providence, US","first":1990,"works":{"20":["3"]},"xy":[227.62,124.75]},{"name":"Simon M. Catterall","url":"https://openalex.org/A5081278192","city":"Cambridge, GB","first":1991,"works":{"24":["5"]},"xy":[197.41,272.46]},{"name":"Jan Ambjørn","url":"https://openalex.org/A5056082354","city":"Copenhagen, DK","first":1991,"works":{"25":["44"]},"xy":[266.71,342.53]},{"name":"Alessandro Bellini","url":"https://openalex.org/A5009762918","city":"Copenhagen, DK","first":1991,"works":{"25":["44"]},"xy":[183.82,381.42]},{"name":"Wolfhard Janke","url":"https://openalex.org/A5073674820","city":"Mainz, DE","first":1993,"works":{"38":["8"],"44":["8"],"49":["8"],"53":["8"],"55":["8"],"61":["8"],"72":["26"],"75":["26"],"77":["26"],"79":["26"],"81":["26"],"82":["26"],"83":["26"],"84":["26"],"87":["26"],"88":["26"],"94":["26"],"95":["26"],"96":["26"],"97":["26"],"99":["26"],"100":["26"],"101":["26"],"102":["26"],"104":["26"],"105":["26"],"106":["26"],"107":["26"],"108":["26"],"111":["26"],"112":["26"],"117":["26"],"118":["26"],"119":["26"],"121":["26"],"122":["26"],"123":["26"],"124":["26"],"125":["26"]},"xy":[372.92,206.38]},{"name":"Domènec Espriu","url":"https://openalex.org/A5060496342","city":"Barcelona, ES","first":1993,"works":{"39":["9"],"57":["9","21"],"62":["9","21"],"78":["9"]},"xy":[378.04,288.26]},{"name":"J.-P. Kownacki","url":"https://openalex.org/A5051908648","city":"Orsay, FR","first":1994,"works":{"42":["10","11"],"47":["10","11"]},"xy":[241.73,299.02]},{"name":"K. A. Hawick","url":"https://inspirehep.net/authors/2390023","city":"Syracuse, US","first":1994,"works":{"43":["45"]},"xy":[258.86,103.25]},{"name":"Anders Irbäck","url":"https://openalex.org/A5060442147","city":"Lund, SE","first":1994,"works":{"44":["12"]},"xy":[293.15,277.06]},{"name":"André Krzywicki","url":"https://openalex.org/A5084525009","city":"Orsay, FR","first":1995,"works":{"47":["10","11"]},"xy":[242.97,360.85]},{"name":"Petr Plecháč","url":"https://openalex.org/A5014213782","city":"Edinburgh, GB","first":1995,"works":{"49":["13"],"134":["24"],"60":["24"],"65":["24"],"68":["24"]},"xy":[306.99,139.76]},{"name":"Enzo Marinari","url":"https://openalex.org/A5090714150","city":"Cagliari, IT","first":1996,"works":{"51":["15","16"]},"xy":[187.49,176.09]},{"name":"C. Naitza","url":"https://openalex.org/A5032721876","city":"Cagliari, IT","first":1996,"works":{"51":["15","16"]},"xy":[195.88,144.82]},{"name":"R. P. K. C. Malmini Ranasinghe","url":"https://openalex.org/A5051694690","city":"Edinburgh, GB","first":1996,"works":{"52":["13","23"],"57":["13"],"58":["23"],"62":["13"],"86":["23"],"88":["23"],"110":["23"],"136":["23"],"135":["23"],"113":["23"],"115":["23"],"116":["23"],"127":["23"]},"xy":[458.44,233.79]},{"name":"Nick Dorey","url":"https://openalex.org/A5109426056","city":"Swansea, GB","first":1996,"works":{"55":["17"]},"xy":[306.45,174.4]},{"name":"Piotr Białas","url":"https://openalex.org/A5061957501","city":"Amsterdam, NL","first":1997,"works":{"56":["18","19"],"64":["25"],"70":["20"],"74":["20","25"],"90":["25"],"128":["25"],"129":["25"],"130":["25"]},"xy":[254.56,391.34]},{"name":"Zdzisław Burda","url":"https://openalex.org/A5051330273","city":"Bielefeld, DE","first":1997,"works":{"56":["20"],"64":["25"],"70":["25"],"74":["10","25"],"90":["25"],"93":["20","25"],"103":["25"],"128":["42"],"129":["42"],"130":["42"],"131":["42"],"132":["42"]},"xy":[318.65,367.19]},{"name":"M. Baig","url":"https://openalex.org/A5109086052","city":"Bellaterra, ES","first":1997,"works":{"57":["22","52"],"62":["22","52"],"98":["22","52"]},"xy":[476.25,301.85]},{"name":"Emilio N. M. Cirillo","url":"https://openalex.org/A5064487094","city":"Bari, IT","first":1997,"works":{"63":["46","47"]},"xy":[581.6,312.97]},{"name":"Giuseppe Gonnella","url":"https://openalex.org/A5056676751","city":"Bari, IT","first":1997,"works":{"63":["46","47"]},"xy":[585.04,249.48]},{"name":"Alessandro Pelizzola","url":"https://openalex.org/A5069120237","city":"Turin, IT","first":1997,"works":{"63":["48","49"]},"xy":[598.48,281.7]},{"name":"Adam Lipowski","url":"https://openalex.org/A5074329566","city":"Poznań, PL","first":2000,"works":{"73":["13","27"],"76":["13","27"],"78":["27"],"80":["27"],"91":["27"],"110":["27"]},"xy":[444.79,319.8]},{"name":"Leszek Bogacz","url":"https://openalex.org/A5023186549","city":"Kraków, PL","first":2000,"works":{"74":["25"]},"xy":[309.51,324.68]},{"name":"Ramon Villanova","url":"https://openalex.org/A5026603208","city":"Barcelona, ES","first":2000,"works":{"79":["28"],"98":["28"]},"xy":[480.67,262.94]},{"name":"M. Stathakopoulos","url":"https://openalex.org/A5029700076","city":"Edinburgh, GB","first":2001,"works":{"81":["13"],"83":["13"],"84":["13"],"87":["13"]},"xy":[360.86,120.07]},{"name":"Brian P. Dolan","url":"https://openalex.org/A5031946190","city":"Dublin, IE","first":2001,"works":{"83":["29","30"],"89":["29","30"],"92":["30"]},"xy":[403.73,145.1]},{"name":"Pontus Svenson","url":"https://openalex.org/A5007032589","city":"Gothenburg, SE","first":2002,"works":{"85":["31","32"]},"xy":[492.8,443.85]},{"name":"Ralph Kenna","url":"https://openalex.org/A5078376859","city":"Coventry, GB","first":2002,"works":{"92":["33"],"94":["33"],"95":["33"],"96":["33"],"97":["33"],"99":["33"],"100":["33"],"101":["33"],"102":["33"],"104":["33"],"105":["33"],"106":["33"],"107":["33"],"111":["33"],"112":["33"],"116":["33"]},"xy":[461.16,172.78]},{"name":"Jerzy Jurkiewicz","url":"https://openalex.org/A5082026523","city":"Kraków, PL","first":2002,"works":{"93":["25"],"103":["25"]},"xy":[294.56,388.48]},{"name":"M. Kamiński","url":"","city":"Warsaw, PL","first":2002,"works":{"93":["50"],"103":["25"]},"xy":[326.06,455.54]},{"name":"Maciej A. Nowak","url":"https://openalex.org/A5073910184","city":"Kraków, PL","first":2002,"works":{"93":["25"],"103":["25"]},"xy":[295.27,454.9]},{"name":"Gábor Papp","url":"https://openalex.org/A5103226922","city":"Budapest, HU","first":2002,"works":{"93":["53"],"103":["53"]},"xy":[338.08,431.49]},{"name":"Ismaïl Zahed","url":"https://openalex.org/A5032801712","city":"Stony Brook, US","first":2002,"works":{"93":["35"],"103":["37"]},"xy":[284.9,426.06]},{"name":"Richard A. Blythe","url":"https://openalex.org/A5001130167","city":"Manchester, GB","first":2004,"works":{"97":["36"],"101":["36"],"111":["39","40"]},"xy":[459.13,138.02]},{"name":"J. Clua","url":"https://openalex.org/A5067713355","city":"Bellaterra, ES","first":2004,"works":{"98":["22","52"]},"xy":[523.45,326.22]},{"name":"Martin Weigel","url":"https://openalex.org/A5013513472","city":"Edinburgh, GB","first":2006,"works":{"108":["13"],"109":["13","38"]},"xy":[430.31,119.47]},{"name":"Nerses Ananikian","url":"https://openalex.org/A5089217123","city":"Coventry, GB","first":2013,"works":{"116":["33","41"]},"xy":[524.54,198.49]},{"name":"Nikolay Sh. Izmailyan","url":"https://openalex.org/A5109984703","city":"Coventry, GB","first":2013,"works":{"116":["33","41"]},"xy":[519.04,165.62]},{"name":"Marco Mueller","url":"https://openalex.org/A5072489787","city":"Leipzig, DE","first":2014,"works":{"117":["26"],"118":["26"],"119":["26"],"121":["26"],"122":["26"],"123":["26"],"124":["26"],"125":["26"]},"xy":[382.77,90.54]},{"name":"Mario Kieburg","url":"https://openalex.org/A5052697053","city":"Bielefeld, DE","first":2025,"works":{"132":["20","42","43"]},"xy":[395.52,426.97]},{"name":"Wolfgang Beirl","url":"","city":"Vienna, AT","first":1996,"works":{"133":["51"]},"xy":[121.52,225.61]},{"name":"M. S. Stringer","url":"","city":"Edinburgh, GB","first":2012,"works":{"137":["13","38"]},"xy":[486.16,60.49]},{"name":"Martin J. Savage","url":"https://inspirehep.net/authors/990160","city":"Pasadena, US","first":1988,"works":{"138":["2"]},"xy":[141.25,302.19]}],"papers":{"3":{"year":1986,"title":"Convexity of the effective potential","url":"https://doi.org/10.1088/0305-4470/19/1/016"},"5":{"year":1986,"title":"x-space sum rules and the pion wave function in QCD","url":"https://doi.org/10.1007/bf01411147"},"11":{"year":1988,"title":"Equivalence of the Kallosh and Carlip quantizations of the Green–Schwarz action for the heterotic string","url":"https://doi.org/10.1016/0370-2693(88)91663-2"},"13":{"year":1989,"title":"Metropolis and Langevin time","url":"https://doi.org/10.1103/physrevd.39.1246"},"16":{"year":1990,"title":"Computational aspects of simulating dynamically triangulated random surfaces","url":"https://doi.org/10.1016/0010-4655(90)90139-r"},"17":{"year":1990,"title":"Crumpling dynamically triangulated random surfaces in higher dimensions","url":"https://doi.org/10.1016/0370-2693(90)91397-t"},"18":{"year":1990,"title":"Crumpling in dynamically triangulated random surfaces with extrinsic curvature","url":"https://doi.org/10.1016/0550-3213(90)90504-7"},"19":{"year":1990,"title":"Non-universality in dynamically triangulated random surfaces with extrinsic curvature","url":"https://doi.org/10.1142/s021773239000192x"},"20":{"year":1990,"title":"Status and prospects of the computational approach to high-energy physics","url":"https://doi.org/10.1007/bf00127835"},"23":{"year":1991,"title":"Crumpling dynamically triangulated random surfaces in two dimensions","url":"https://doi.org/10.1016/0370-2693(91)91097-f"},"24":{"year":1991,"title":"Further investigations of the crumpling transition in dynamically triangulated random surfaces","url":"https://doi.org/10.1016/0550-3213(91)90204-b"},"25":{"year":1991,"title":"Spiky higher genus strings","url":"https://doi.org/10.1142/s0217732391002906"},"27":{"year":1991,"title":"Weak self-avoidance and crumpling in random surfaces with extrinsic curvature","url":"https://doi.org/10.1016/0370-2693(91)90287-z"},"28":{"year":1992,"title":"A numerical test of KPZ scaling: Potts models coupled to two-dimensional quantum gravity","url":"https://doi.org/10.1142/s0217732392001191"},"29":{"year":1992,"title":"Crossover between weakly and strongly self-avoiding random surfaces","url":"https://doi.org/10.1016/0370-2693(92)91562-n"},"30":{"year":1992,"title":"Effective model for crumpling in two dimensions?","url":"https://doi.org/10.1103/physrevd.46.4761"},"31":{"year":1992,"title":"Modified Steiner functional string action","url":"https://doi.org/10.1103/physrevd.45.r3326"},"32":{"year":1992,"title":"Multiple Potts models coupled to two-dimensional quantum gravity","url":"https://doi.org/10.1016/0370-2693(92)90156-x"},"33":{"year":1992,"title":"Strong self-avoidance and crumpling in random surfaces with extrinsic curvature","url":"https://doi.org/10.1016/0370-2693(92)91426-a"},"34":{"year":1992,"title":"The XY model coupled to two-dimensional quantum gravity","url":"https://doi.org/10.1016/0370-2693(92)91037-a"},"36":{"year":1993,"title":"Freezing a fluid random surface","url":"https://doi.org/10.1103/physrevd.48.5025"},"38":{"year":1993,"title":"Solid on solid on fluid lattices","url":"https://doi.org/10.1016/0370-2693(93)91535-u"},"39":{"year":1993,"title":"Steiner variations on random surfaces","url":"https://doi.org/10.1016/0370-2693(93)91113-2"},"40":{"year":1994,"title":"Damaging 2D quantum gravity","url":"https://doi.org/10.1016/0370-2693(94)91191-6"},"42":{"year":1994,"title":"Ising spins on thin graphs","url":"https://doi.org/10.1016/0550-3213(94)90033-7"},"43":{"year":1994,"title":"Quenching 2D quantum gravity","url":"https://doi.org/10.1016/0370-2693(94)91481-8"},"44":{"year":1994,"title":"Scaling in Steiner random surfaces","url":"https://doi.org/10.1016/0370-2693(94)90069-8"},"45":{"year":1994,"title":"Smooth random surfaces from tight immersions?","url":"https://doi.org/10.1103/physrevd.49.4139"},"46":{"year":1994,"title":"Two-dimensional O(3) model coupled to two-dimensional quantum gravity","url":"https://doi.org/10.1103/physrevd.49.r603"},"47":{"year":1995,"title":"Random geometries and real space renormalization group","url":"https://doi.org/10.1016/0920-5632(95)00364-f"},"49":{"year":1995,"title":"Spin glasses on thin graphs","url":"https://doi.org/10.1016/0550-3213(95)00328-p"},"50":{"year":1995,"title":"Square gravity","url":"https://doi.org/10.1016/0370-2693(95)00915-8"},"51":{"year":1996,"title":"Dynamic behaviour of spin glass systems on quenched φ3 graphs","url":"https://doi.org/10.1088/0305-4470/29/21/004"},"52":{"year":1996,"title":"Gonihedric 3D Ising actions","url":"https://doi.org/10.1016/0370-2693(96)00391-7"},"53":{"year":1996,"title":"Softening of first-order phase transition on quenched random gravity graphs","url":"https://doi.org/10.1016/0370-2693(96)01144-6"},"54":{"year":1996,"title":"Spin models on thin graphs","url":"https://doi.org/10.1016/0920-5632(96)00142-9"},"55":{"year":1996,"title":"The Villain model on thin graphs","url":"https://doi.org/10.1016/0370-2693(95)01526-4"},"56":{"year":1997,"title":"Condensation in the backgammon model","url":"https://doi.org/10.1016/s0550-3213(97)00192-2"},"57":{"year":1997,"title":"Evidence for a first-order transition in a plaquette three-dimensional Ising-like action","url":"https://doi.org/10.1088/0305-4470/30/2/008"},"58":{"year":1997,"title":"Gonihedric Ising actions","url":"https://doi.org/10.1016/s0920-5632(96)00778-5"},"60":{"year":1997,"title":"Potts models on Feynman diagrams","url":"https://doi.org/10.1088/0305-4470/30/21/011"},"61":{"year":1997,"title":"Softening transitions with quenched 2D gravity","url":"https://doi.org/10.1016/s0920-5632(96)00767-0"},"62":{"year":1997,"title":"String tension in gonihedric 3D Ising models","url":"https://doi.org/10.1088/0305-4470/30/22/009"},"63":{"year":1997,"title":"The phase diagram of the gonihedric 3D Ising model via CVM","url":"https://doi.org/10.1016/s0375-9601(96)00918-8"},"64":{"year":1998,"title":"Balls in boxes and quantum gravity","url":"https://doi.org/10.1016/s0920-5632(97)00897-9"},"65":{"year":1998,"title":"Equivalence of ferromagnetic spin models on trees and random graphs","url":"https://doi.org/10.1088/0305-4470/31/2/009"},"68":{"year":1998,"title":"Vertex models on Feynman diagrams","url":"https://doi.org/10.1016/s0375-9601(98)00651-3"},"70":{"year":1999,"title":"Phase diagram of the mean field model of simplicial gravity","url":"https://doi.org/10.1016/s0550-3213(98)00842-6"},"72":{"year":1999,"title":"The wrong kind of gravity","url":"https://doi.org/10.1016/s0370-2693(99)00814-x"},"73":{"year":2000,"title":"Cooling-rate effects in a model of glasses","url":"https://doi.org/10.1103/physreve.61.6375"},"74":{"year":2000,"title":"Finite size scaling of the balls in boxes model","url":"https://doi.org/10.1016/s0550-3213(00)00114-0"},"75":{"year":2000,"title":"Ising and Potts models on quenched random gravity graphs","url":"https://doi.org/10.1016/s0550-3213(00)00047-x"},"76":{"year":2000,"title":"Metastability in a four-spin Ising model","url":"https://doi.org/10.1088/0305-4470/33/24/304"},"77":{"year":2000,"title":"Non-self-averaging in autocorrelations for Potts models on quenched random gravity graphs","url":"https://doi.org/10.1088/0305-4470/33/14/304"},"78":{"year":2000,"title":"Slow dynamics of Ising models with energy barriers","url":"https://doi.org/10.1103/physreve.62.3404"},"79":{"year":2000,"title":"Spin models on random lattices","url":"https://doi.org/10.1016/s0378-4371(00)00014-5"},"80":{"year":2001,"title":"Crystallization of a supercooled liquid and of a glass: Ising model approach","url":"https://doi.org/10.1103/physreve.64.041605"},"81":{"year":2001,"title":"Fat Fisher zeroes","url":"https://doi.org/10.1016/s0550-3213(01)00422-9"},"82":{"year":2001,"title":"Non-Self-Averaging Autocorrelations for Quenched Connectivity Disorder","url":"https://www.physik.uni-leipzig.de/~janke/publications.html"},"83":{"year":2001,"title":"Thin Fisher zeros","url":"https://doi.org/10.1088/0305-4470/34/32/301"},"84":{"year":2002,"title":"A Kertész line on planar random graphs?","url":"https://doi.org/10.1088/0305-4470/35/35/302"},"85":{"year":2002,"title":"Damage spreading in small world Ising models","url":"https://doi.org/10.1103/physreve.65.036105"},"86":{"year":2002,"title":"Decorating random quadrangulations","url":"https://doi.org/10.1088/0305-4470/35/7/102"},"87":{"year":2002,"title":"Fat and thin Fisher zeroes","url":"https://doi.org/10.1016/s0920-5632(01)01905-3"},"88":{"year":2002,"title":"Information geometry of the Ising model on planar random graphs","url":"https://doi.org/10.1103/physreve.66.056119"},"89":{"year":2002,"title":"One-dimensional Potts model, Lee–Yang edges, and chaos","url":"https://doi.org/10.1103/physreve.65.057103"},"90":{"year":2002,"title":"Surplus Anomaly and Random Geometries","url":"https://doi.org/10.1007/0-306-47075-6_18"},"91":{"year":2002,"title":"Tensionless structure of a glassy phase","url":"https://doi.org/10.1103/physreve.65.017103"},"92":{"year":2002,"title":"The information geometry of the one-dimensional Potts model","url":"https://doi.org/10.1088/0305-4470/35/43/303"},"93":{"year":2002,"title":"Wealth condensation in Pareto macroeconomies","url":"https://doi.org/10.1103/physreve.65.026102"},"94":{"year":2003,"title":"Information geometry of the spherical model","url":"https://doi.org/10.1103/physreve.67.046106"},"95":{"year":2003,"title":"Information Geometry, One, Two, Three (and Four)","url":"https://www.actaphys.uj.edu.pl/fulltext?series=Reg&vol=34&page=4923"},"96":{"year":2003,"title":"New methods to measure phase transition strength","url":"https://doi.org/10.1016/s0920-5632(03)01710-9"},"97":{"year":2004,"title":"Dyck paths, Motzkin paths and traffic jams","url":"https://doi.org/10.1088/1742-5468/2004/10/p10007"},"98":{"year":2004,"title":"Fixed boundary conditions analysis of the 3D gonihedric Ising model with κ = 0","url":"https://doi.org/10.1016/j.physletb.2004.02.002"},"99":{"year":2004,"title":"Information geometry and phase transitions","url":"https://doi.org/10.1016/j.physa.2004.01.023"},"100":{"year":2004,"title":"Phase transition strength through densities of general distributions of zeroes","url":"https://doi.org/10.1016/j.nuclphysb.2004.01.028"},"101":{"year":2004,"title":"The grand-canonical asymmetric exclusion process and the one-transit walk","url":"https://doi.org/10.1088/1742-5468/2004/06/p06001"},"102":{"year":2005,"title":"Critical exponents from general distributions of zeroes","url":"https://doi.org/10.1016/j.cpc.2005.03.101"},"103":{"year":2005,"title":"Wealth Condensation and “Corruption” in a Toy Model","url":"https://www.actaphys.uj.edu.pl/fulltext?series=Reg&vol=36&page=2709"},"104":{"year":2006,"title":"Properties of higher-order phase transitions","url":"https://doi.org/10.1016/j.nuclphysb.2005.12.013"},"105":{"year":2006,"title":"Properties of phase transitions of higher order","url":"https://doi.org/10.22323/1.020.0244"},"106":{"year":2006,"title":"Scaling relations for logarithmic corrections","url":"https://doi.org/10.1103/physrevlett.96.115701"},"107":{"year":2006,"title":"Self-consistent scaling theory for logarithmic-correction exponents","url":"https://doi.org/10.1103/physrevlett.97.155702"},"108":{"year":2006,"title":"Two-dimensional quantum gravity – a laboratory for fluctuating graphs and quenched connectivity disorder","url":"https://doi.org/10.5488/cmp.9.2.263"},"109":{"year":2007,"title":"Frustration effects in antiferromagnets on planar random graphs","url":"https://doi.org/10.1103/physrevb.76.054408"},"110":{"year":2008,"title":"The gonihedric Ising model and glassiness","url":"https://doi.org/10.1007/978-3-540-74029-2_7"},"111":{"year":2009,"title":"Continued fractions and the partially asymmetric exclusion process","url":"https://doi.org/10.1088/1751-8113/42/32/325002"},"112":{"year":2010,"title":"Geometrothermodynamics of the Kehagias–Sfetsos black hole","url":"https://doi.org/10.1088/1751-8113/43/42/425206"},"113":{"year":2011,"title":"The dual gonihedric 3D Ising model","url":"https://doi.org/10.1088/1751-8113/44/29/295004"},"115":{"year":2013,"title":"Potts models with (17) invisible states on thin graphs","url":"https://doi.org/10.1088/1751-8113/46/22/225001"},"116":{"year":2013,"title":"Potts models with invisible states on general Bethe lattices","url":"https://doi.org/10.1088/1751-8113/46/38/385002"},"117":{"year":2014,"title":"Multicanonical analysis of the plaquette-only gonihedric Ising model and its dual","url":"https://doi.org/10.1016/j.nuclphysb.2014.09.009"},"118":{"year":2014,"title":"Nonstandard finite-size scaling at first-order phase transitions","url":"https://doi.org/10.1103/physrevlett.112.200601"},"119":{"year":2014,"title":"Transmuted finite-size scaling at first-order phase transitions","url":"https://doi.org/10.1016/j.phpro.2014.08.133"},"121":{"year":2015,"title":"Finite-size scaling and latent heat at the gonihedric first-order phase transition","url":"https://doi.org/10.1088/1742-6596/640/1/012002"},"122":{"year":2015,"title":"Macroscopic degeneracy and order in the 3D plaquette Ising model","url":"https://doi.org/10.1142/s0217984915501092"},"123":{"year":2015,"title":"Planar ordering in the plaquette-only gonihedric Ising model","url":"https://doi.org/10.1016/j.nuclphysb.2015.02.020"},"124":{"year":2017,"title":"Exact solutions to plaquette Ising models with free and periodic boundaries","url":"https://doi.org/10.1016/j.nuclphysb.2016.11.005"},"125":{"year":2017,"title":"Plaquette Ising models, degeneracy and scaling","url":"https://doi.org/10.1140/epjst/e2016-60329-4"},"127":{"year":2020,"title":"(Four) Dual Plaquette 3D Ising Models","url":"https://doi.org/10.3390/e22060633"},"128":{"year":2023,"title":"Random allocation models in the thermodynamic limit","url":"https://doi.org/10.1103/physreve.108.064107"},"129":{"year":2023,"title":"Rényi entropy of zeta urns","url":"https://doi.org/10.1103/physreve.108.064108"},"130":{"year":2024,"title":"Partition function zeros of zeta-urns","url":"https://doi.org/10.5488/cmp.27.33601"},"131":{"year":2025,"title":"Partition function zeros of paths and normalization zeros of ASEPs","url":"https://doi.org/10.3390/e27020183"},"132":{"year":2025,"title":"Yang–Lee zeros for real-space condensation","url":"https://doi.org/10.1103/physreve.111.l012101"},"133":{"year":1996,"url":"https://arxiv.org/abs/hep-lat/9602009","title":"2D Lorentzian Gravity as 2D Euclidean Gravity with Ising Spins","kind":"Preprint"},"134":{"year":1997,"url":"https://arxiv.org/abs/cond-mat/9705101","title":"Percolation on a Feynman Diagram","kind":"Preprint"},"135":{"year":2011,"url":"https://arxiv.org/abs/1106.0325","title":"Another Dual Gonihedric 3D Ising Model","kind":"Preprint"},"136":{"year":2011,"url":"https://arxiv.org/abs/1106.4664","title":"A Gauge Invariant Dual Gonihedric 3D Ising Model","kind":"Preprint"},"137":{"year":2012,"url":"https://arxiv.org/abs/1207.7316","title":"The PASEP at q = −1","kind":"Preprint"},"138":{"year":1988,"url":"https://inspirehep.net/literature/23855","title":"Hot, Sedentary Poles","kind":"Report"}},"evidence":[{"year":1983,"url":"https://rusist.info/book/9056227","title":"1/Q expansions of spin and gauge Potts models: Lagrangian formulation","kind":"Report"},{"year":1984,"url":"https://doi.org/10.1016/0370-2693(84)91628-9","title":"On the size of a Polyakov surface"},{"year":1985,"url":"https://doi.org/10.1103/physrevd.31.1114","title":"Periodic Skyrme solitons"},{"year":1988,"url":"https://doi.org/10.1016/0370-2693(88)91388-3","title":"Ising model on a random lattice with a topology of a torus"},{"year":1988,"url":"https://doi.org/10.1016/0920-5632(88)90088-6","title":"Some MC results of random surfaces with extrinsic curvature"},{"year":1989,"url":"https://doi.org/10.1103/physrevd.40.2072","title":"QCD with dynamical Wilson fermions"},{"year":1989,"url":"https://doi.org/10.1016/0550-3213(89)90178-8","title":"Flavor mixing in the instanton vacuum"},{"year":1990,"url":"https://doi.org/10.1016/0370-2693(90)91399-v","title":"A comment on the nonperturbative d = 1 string theory"},{"year":1990,"url":"https://doi.org/10.1109/dmcc.1990.556382","title":"Numerical simulations of dynamically triangulated random surfaces on parallel computers with 100% speedup","kind":"Proceedings"},{"year":1992,"url":"https://doi.org/10.1016/0370-2693(92)91593-x","title":"Critical properties of the dynamical random surface with extrinsic curvature"},{"year":1992,"url":"https://www.actaphys.uj.edu.pl/fulltext?page=991&series=Reg&vol=23","title":"Quantum gravity represented as dynamical triangulations"},{"year":1992,"url":"https://doi.org/10.1103/physrevb.45.10438","title":"Monte Carlo renormalization-group study of the three-dimensional Ising model"},{"year":1993,"url":"https://doi.org/10.1016/0370-2693(93)91633-x","title":"Ising model universality for two-dimensional lattices"},{"year":1994,"url":"https://doi.org/10.1016/0370-2693(94)90022-1","title":"Effective sampling of random surfaces by baby universe surgery"},{"year":1994,"url":"https://doi.org/10.1103/physrevd.50.5329","title":"Grand-canonical ensemble of random surfaces with four species of Ising spins"},{"year":1994,"url":"https://doi.org/10.1016/0370-2693(94)90165-1","title":"Finite-size analysis of the 4D abelian surface gauge model"},{"year":1995,"url":"https://doi.org/10.1016/0370-2693(95)00852-c","title":"Towards a non-perturbative renormalization of Euclidean quantum gravity"},{"year":1995,"url":"https://doi.org/10.1088/0305-4470/28/4/013","title":"Renormalization-group results for lattice surface models"},{"year":1996,"url":"https://doi.org/10.1016/0550-3213(96)00214-3","title":"Focusing on the fixed point of 4D simplicial gravity"},{"year":1996,"url":"https://doi.org/10.1016/0550-3213(96)00413-0","title":"Dirac spectrum in QCD and quark masses"},{"year":1996,"url":"https://doi.org/10.1103/physreve.53.1479","title":"Folding transitions of the triangular lattice with defects"},{"year":1996,"url":"https://arxiv.org/abs/hep-lat/9607039","title":"Numerical simulation of random paths with a curvature dependent action","kind":"Preprint"},{"year":1996,"url":"https://doi.org/10.1103/physrevlett.77.4876","title":"Macroscopic Universality: Why QCD in Matter is Subtle"},{"year":1997,"url":"https://openalex.org/W2192429766","title":"Chiral symmetry in matter and random matrix models"},{"year":1998,"url":"https://doi.org/10.1002/andp.199851005-628","title":"Numerical tests of conjectures of conformal field theory for three-dimensional systems"},{"year":1998,"url":"https://doi.org/10.1103/physrevlett.81.1698","title":"General Method to Determine Replica Symmetry Breaking Transitions"},{"year":1999,"url":"https://doi.org/10.1002/(sici)1521-3978(199901)47:1/3%3C287::aid-prop287%3E3.0.co;2-0","title":"U(1) lattice gauge theory and N = 2 supersymmetric Yang–Mills theory"},{"year":2001,"url":"https://doi.org/10.1023/a:1004836227767","title":"The Strength of First and Second Order Phase Transitions from Partition Function Zeroes"},{"year":2001,"url":"https://doi.org/10.1016/s0378-4371(01)00294-1","title":"Free random Lévy variables and financial probabilities"},{"year":2001,"url":"https://www.actaphys.uj.edu.pl/fulltext?page=4121&series=Reg&vol=32","title":"Dirac operator and Ising model on a compact 2D random lattice"},{"year":2002,"url":"https://doi.org/10.1016/s0370-2693(02)02906-4","title":"Stripes from (non-commutative) stars"},{"year":2005,"url":"https://doi.org/10.1016/j.cpc.2005.07.010","title":"A program generating homogeneous random graphs with given weights"},{"year":2007,"url":"https://doi.org/10.1021/jp067581k","title":"Differences in Solution Behavior among Four Semiconductor-Binding Peptides"},{"year":2011,"url":"https://doi.org/10.1103/physreve.84.021107","title":"Dimer model on a triangular lattice"},{"year":2014,"url":"https://doi.org/10.1016/j.physa.2013.11.017","title":"Partition function zeros of the antiferromagnetic spin-½ Ising–Heisenberg model on a diamond chain"},{"year":2014,"url":"https://doi.org/10.1088/1751-8113/47/25/255202","title":"Universal microscopic correlation functions for products of truncated unitary matrices"},{"year":2014,"url":"https://doi.org/10.1063/1.4893307","title":"Aggregation of theta-polymers in spherical confinement"},{"year":2015,"url":"https://doi.org/10.1140/epjb/e2014-50683-1","title":"Finite-size scaling above the upper critical dimension in Ising models with long-range interactions"},{"year":2022,"url":"https://arxiv.org/abs/2209.10758","title":"Report of the Snowmass 2021 Topical Group on Lattice Gauge Theory","kind":"Report"}],"edges":[{"works":["3"],"a":0,"b":1},{"works":["5"],"a":0,"b":2},{"works":["11"],"a":0,"b":3},{"works":["13","16","17","18","19","20","23","24","27","28","29","30","31","32","33","34","36","38","39","40","42","43","44","45","46","49","50","51","53","54","55","61"],"a":0,"b":4},{"works":["16","17","18","19","24"],"a":0,"b":5},{"works":["20"],"a":0,"b":6},{"works":["24"],"a":0,"b":7},{"works":["25"],"a":0,"b":8},{"works":["25"],"a":0,"b":9},{"works":["38","44","49","53","55","61","72","75","77","79","81","82","83","84","87","88","94","95","96","97","99","100","101","102","104","105","106","107","108","111","112","117","118","119","121","122","123","124","125"],"a":0,"b":10},{"works":["39","57","62","78"],"a":0,"b":11},{"works":["42","47"],"a":0,"b":12},{"works":["43"],"a":0,"b":13},{"works":["44"],"a":0,"b":14},{"works":["47"],"a":0,"b":15},{"works":["49","134","60","65","68"],"a":0,"b":16},{"works":["51"],"a":0,"b":17},{"works":["51"],"a":0,"b":18},{"works":["88","57","62","52","58","86","110","136","135","113","115","116","127"],"a":0,"b":19},{"works":["55"],"a":0,"b":20},{"works":["56","64","70","74","90","128","129","130"],"a":0,"b":21},{"works":["56","64","70","74","90","128","129","130","93","103","131","132"],"a":0,"b":22},{"works":["57","62","98"],"a":0,"b":23},{"works":["63"],"a":0,"b":24},{"works":["63"],"a":0,"b":25},{"works":["63"],"a":0,"b":26},{"works":["78","110","73","76","80","91"],"a":0,"b":27},{"works":["74"],"a":0,"b":28},{"works":["79","98"],"a":0,"b":29},{"works":["81","83","84","87"],"a":0,"b":30},{"works":["83","89","92"],"a":0,"b":31},{"works":["85"],"a":0,"b":32},{"works":["94","95","96","97","99","100","101","102","104","105","106","107","111","112","116","92"],"a":0,"b":33},{"works":["93","103"],"a":0,"b":34},{"works":["93","103"],"a":0,"b":35},{"works":["93","103"],"a":0,"b":36},{"works":["93","103"],"a":0,"b":37},{"works":["93","103"],"a":0,"b":38},{"works":["97","101","111"],"a":0,"b":39},{"works":["98"],"a":0,"b":40},{"works":["108","109"],"a":0,"b":41},{"works":["116"],"a":0,"b":42},{"works":["116"],"a":0,"b":43},{"works":["117","118","119","121","122","123","124","125"],"a":0,"b":44},{"works":["132"],"a":0,"b":45},{"works":["133"],"a":0,"b":46},{"works":["137"],"a":0,"b":47},{"works":["138"],"a":0,"b":48},{"works":["16","17","18","19","24"],"peer":8,"a":4,"b":5},{"works":["20"],"peer":5,"a":4,"b":6},{"works":["24"],"a":4,"b":7},{"works":["38","44","49","53","55","61"],"a":4,"b":10},{"works":["39"],"a":4,"b":11},{"works":["42"],"a":4,"b":12},{"works":["43"],"peer":11,"a":4,"b":13},{"works":["44"],"a":4,"b":14},{"works":["49"],"a":4,"b":16},{"works":["51"],"a":4,"b":17},{"works":["51"],"a":4,"b":18},{"works":["55"],"a":4,"b":20},{"works":["24"],"a":5,"b":7},{"works":[],"peer":30,"a":7,"b":8},{"works":[],"peer":38,"a":7,"b":48},{"works":["25"],"a":8,"b":9},{"works":[],"peer":26,"a":8,"b":11},{"works":[],"peer":9,"a":8,"b":14},{"works":[],"peer":7,"a":8,"b":15},{"works":[],"peer":13,"a":8,"b":21},{"works":[],"peer":10,"a":8,"b":22},{"works":[],"peer":7,"a":8,"b":34},{"works":[],"peer":2,"a":8,"b":38},{"works":["44"],"peer":32,"a":10,"b":14},{"works":["49"],"a":10,"b":16},{"works":["88"],"a":10,"b":19},{"works":["55"],"a":10,"b":20},{"works":[],"peer":31,"a":10,"b":22},{"works":[],"peer":31,"a":10,"b":28},{"works":["79"],"peer":12,"a":10,"b":29},{"works":["81","83","84","87"],"a":10,"b":30},{"works":["83"],"a":10,"b":31},{"works":["94","95","96","97","99","100","101","102","104","105","106","107","111","112"],"peer":27,"a":10,"b":33},{"works":["97","101","111"],"a":10,"b":39},{"works":["108"],"peer":24,"a":10,"b":41},{"works":["117","118","119","121","122","123","124","125"],"peer":36,"a":10,"b":44},{"works":["57","62"],"a":11,"b":19},{"works":["57","62"],"peer":4,"a":11,"b":23},{"works":["78"],"a":11,"b":27},{"works":["47"],"peer":14,"a":12,"b":15},{"works":[],"peer":16,"a":12,"b":22},{"works":[],"peer":9,"a":14,"b":34},{"works":[],"peer":18,"a":15,"b":21},{"works":[],"peer":16,"a":15,"b":22},{"works":[],"peer":29,"a":15,"b":28},{"works":[],"peer":1,"a":15,"b":34},{"works":["51"],"peer":25,"a":17,"b":18},{"works":["57","62"],"a":19,"b":23},{"works":["110"],"a":19,"b":27},{"works":["116"],"a":19,"b":33},{"works":["116"],"a":19,"b":42},{"works":["116"],"a":19,"b":43},{"works":["56","64","70","74","90","128","129","130"],"peer":13,"a":21,"b":22},{"works":["74"],"a":21,"b":28},{"works":[],"peer":13,"a":21,"b":34},{"works":["74"],"peer":29,"a":22,"b":28},{"works":["93","103"],"peer":3,"a":22,"b":34},{"works":["93","103"],"a":22,"b":35},{"works":["93","103"],"peer":28,"a":22,"b":36},{"works":["93","103"],"peer":28,"a":22,"b":37},{"works":["93","103"],"peer":28,"a":22,"b":38},{"works":["132"],"peer":35,"a":22,"b":45},{"works":["98"],"peer":15,"a":23,"b":29},{"works":["98"],"peer":21,"a":23,"b":40},{"works":["63"],"peer":17,"a":24,"b":25},{"works":["63"],"peer":20,"a":24,"b":26},{"works":["63"],"peer":20,"a":25,"b":26},{"works":[],"peer":29,"a":28,"b":34},{"works":["98"],"a":29,"b":40},{"works":["83"],"a":30,"b":31},{"works":["92"],"a":31,"b":33},{"works":["97","101","111"],"a":33,"b":39},{"works":[],"peer":37,"a":33,"b":41},{"works":["116"],"peer":34,"a":33,"b":42},{"works":["116"],"peer":33,"a":33,"b":43},{"works":["93","103"],"a":34,"b":35},{"works":["93","103"],"peer":19,"a":34,"b":36},{"works":["93","103"],"peer":23,"a":34,"b":37},{"works":["93","103"],"peer":19,"a":34,"b":38},{"works":["93","103"],"a":35,"b":36},{"works":["93","103"],"a":35,"b":37},{"works":["93","103"],"a":35,"b":38},{"works":["93","103"],"peer":22,"a":36,"b":37},{"works":["93","103"],"peer":6,"a":36,"b":38},{"works":["93","103"],"peer":22,"a":37,"b":38},{"works":["116"],"peer":0,"a":42,"b":43}],"latestPaperYear":2025}</script><script>'use strict';
+const $=id=>document.getElementById(id);
+const {people,papers,evidence,edges,latestPaperYear}=JSON.parse($('data').textContent);
+const start=1985,end=2026;
+const years=Array.from({length:end-start+1},(_,i)=>start+i);
+const colours={direct:'#83e1cd',team:'#91baf0',peer:'#ffc184'};
+const svgNS='http://www.w3.org/2000/svg';
+const alphabetical=(a,b)=>people[a].name.localeCompare(people[b].name);
+const entries=people.map(()=>Infinity);
+for(const edge of edges){
+  edge.works.sort((a,b)=>papers[a].year-papers[b].year||papers[a].title.localeCompare(papers[b].title));
+  edge.sharedYear=edge.works.length?papers[edge.works[0]].year:Infinity;
+  edge.peerYear=edge.peer===undefined?Infinity:evidence[edge.peer].year;
+  for(const id of [edge.a,edge.b]) entries[id]=Math.min(entries[id],edge.sharedYear,edge.peerYear);
+}
+let year=end,selected=null,routeTarget=null,playing=null,series=null,current=null;
+const fmt=n=>Number(n.toFixed(2)).toString();
+const metrics=[
+  ['n','People',String],['m','Edges',String],['components','Components',String],
+  ['density','Density',n=>(100*n).toFixed(1)+'%'],['transitivity','Transitivity',n=>(100*n).toFixed(1)+'%'],
+  ['diameter','Largest-component diameter',String],['maxCore','Maximum core',String],
+  ['articulations','Articulation points',String]
+];
+function svg(name,attrs={},value){
+  const el=document.createElementNS(svgNS,name);
+  for(const [key,val] of Object.entries(attrs))el.setAttribute(key,val);
+  if(value!==undefined)el.textContent=value;
+  return el;
+}
+function el(name,value){
+  const item=document.createElement(name);
+  if(value!==undefined)item.textContent=value;
+  return item;
+}
+function flags(){return Object.fromEntries(['direct','team','peer','without'].map(id=>[id,$(id).checked]));}
+function layers(edge,at,f){
+  if(edge.a===0)return f.direct&&edge.sharedYear<=at?['direct']:[];
+  const types=[];
+  if(f.team&&edge.sharedYear<=at)types.push('team');
+  if(f.peer&&edge.peerYear<=at)types.push('peer');
+  return types;
+}
+function search(adj,source,excluded=-1){
+  const n=people.length;
+  const distances=Array(n).fill(-1),paths=Array(n).fill(0),previous=Array.from({length:n},()=>[]);
+  const order=[source];
+  distances[source]=0;paths[source]=1;
+  for(let i=0;i<order.length;i++){
+    const v=order[i];
+    for(const u of adj[v]){
+      if(u===excluded)continue;
+      if(distances[u]<0){distances[u]=distances[v]+1;order.push(u);}
+      if(distances[u]===distances[v]+1){paths[u]+=paths[v];previous[u].push(v);}
+    }
+  }
+  return {distances,paths,previous,order};
+}
+function graphAt(at,f){
+  const ids=people.map((_,id)=>id).filter(id=>id===0?!f.without:entries[id]<=at);
+  const included=new Set(ids),adj=people.map(()=>new Set()),active=[];
+  for(const edge of edges){
+    if(!included.has(edge.a)||!included.has(edge.b))continue;
+    const types=layers(edge,at,f);
+    if(types.length){
+      adj[edge.a].add(edge.b);adj[edge.b].add(edge.a);active.push({...edge,types});
+    }
+  }
+  const n=ids.length,m=active.length,degree=adj.map(row=>row.size),core=degree.slice(),pending=new Set(ids);
+  let maxCore=0;
+  while(pending.size){
+    let v=-1;
+    for(const u of pending){if(v<0||core[u]<core[v])v=u;}
+    pending.delete(v);
+    maxCore=Math.max(maxCore,core[v]);
+    for(const u of adj[v])if(pending.has(u)&&core[u]>core[v])core[u]--;
+  }
+  const between=degree.map(()=>0),cuts=[],components=[],seen=new Set(),routes=[];
+  let wedges=0,closed=0,diameter=0,average=0;
+  for(const v of ids){
+    const route=search(adj,v);
+    routes[v]=route;
+    if(!seen.has(v)){
+      components.push(route.order);
+      for(const u of route.order)seen.add(u);
+    }
+    const dep=degree.map(()=>0);
+    for(const w of route.order.slice().reverse()){
+      for(const u of route.previous[w])dep[u]+=(route.paths[u]/route.paths[w])*(1+dep[w]);
+      if(w!==v)between[w]+=dep[w];
+    }
+    const neighbours=[...adj[v]];
+    if(neighbours.length>1){
+      const reachable=search(adj,neighbours[0],v).distances;
+      if(neighbours.some(u=>reachable[u]<0))cuts.push(v);
+    }
+    for(let a=0;a<neighbours.length;a++){
+      for(let b=a+1;b<neighbours.length;b++){
+        wedges++;
+        if(adj[neighbours[a]].has(neighbours[b]))closed++;
+      }
+    }
+  }
+  const largest=components.slice().sort((a,b)=>b.length-a.length||a[0]-b[0])[0]??[];
+  let lengthSum=0;
+  for(const v of largest)for(const u of largest){
+    const length=routes[v].distances[u];
+    diameter=Math.max(diameter,length);lengthSum+=length;
+  }
+  if(largest.length>1)average=lengthSum/(largest.length*(largest.length-1));
+  const denominator=n>2?(n-1)*(n-2):1;
+  return {ids,included,adj,active,degree,core,routes,cuts,largest,average,
+    between:between.map(score=>score/denominator),triangles:closed/3,
+    n,m,components:components.length,density:n>1?2*m/(n*(n-1)):0,
+    transitivity:wedges?closed/wedges:0,diameter,maxCore,articulations:cuts.length};
+}
+function routeBetween(a,b){
+  const route=current.routes[a];
+  if(!route||route.distances[b]<0)return null;
+  const path=[b];
+  while(path.at(-1)!==a)path.push(route.previous[path.at(-1)][0]);
+  return path.reverse();
+}
+function select(kind,id,focus=false){
+  stop();selected={kind,id};routeTarget=null;
+  if(kind==='person')diagnosticPerson=id;
+  render();
+  if(focus){
+    $('details-title').focus({preventScroll:true});
+    if(matchMedia('(max-width:780px)').matches)$('details-title').scrollIntoView({block:'nearest'});
+  }
+}
+function interactive(node,label,onSelect){
+  node.setAttribute('role','button');node.setAttribute('tabindex','0');node.setAttribute('aria-label',label);
+  node.addEventListener('click',onSelect);
+  node.addEventListener('keydown',event=>{
+    if(event.key==='Enter'||event.key===' '){event.preventDefault();onSelect();}
+  });
+}
+function edgeKey(a,b){return Math.min(a,b)+'-'+Math.max(a,b);}
+function drawGraph(path){
+  const drawing=$('drawing'),mode=$('scale').value;
+  const person=selected?.kind==='person'?selected.id:null;
+  const chosen=selected?.kind==='edge'?selected.id:null;
+  const routeKeys=new Set(path?path.slice(1).map((v,i)=>edgeKey(path[i],v)):[]);
+  const hot=new Set(path??[]);
+  if(person!==null){hot.add(person);if(!path)for(const u of current.adj[person])hot.add(u);}
+  if(chosen)for(const id of chosen.split('-'))hot.add(Number(id));
+  const lineLayer=svg('g'),nodeLayer=svg('g'),labelLayer=svg('g',{'aria-hidden':'true','pointer-events':'none'});
+  const highlights=[];
+  for(const edge of current.active){
+    const {a,b,types}=edge,key=edgeKey(a,b),[x1,y1]=people[a].xy,[x2,y2]=people[b].xy;
+    const active=key===chosen||routeKeys.has(key),related=active||!path&&(a===person||b===person);
+    const g=svg('g',{class:'edge','data-edge':key});
+    const ink=(type,dashed)=>svg('line',{class:'edge-ink',x1,y1,x2,y2,stroke:colours[type],
+      opacity:related?1:hot.size?.12:.59,'stroke-dasharray':dashed?'4 4':'none',
+      style:related?'stroke-width:'+(active?3:2):''});
+    g.append(ink(types[0],types[0]==='peer'));
+    if(types.length===2)g.append(ink('peer',true));
+    g.append(svg('line',{class:'edge-hit',x1,y1,x2,y2}));
+    interactive(g,people[a].name+' and '+people[b].name,()=>select('edge',key,true));
+    if(related)highlights.push(g);else lineLayer.append(g);
+  }
+  lineLayer.append(...highlights);
+  const values=mode==='uniform'?current.degree.map(()=>0):current[mode];
+  const maximum=Math.max(...current.ids.map(id=>values[id]),1e-12);
+  for(const id of current.ids){
+    const [cx,cy]=people[id].xy;
+    const r=5+10*Math.sqrt(values[id]/maximum)+(id===0?2:0);
+    const g=svg('g',{class:'node','data-person':id,opacity:!hot.size||hot.has(id)?1:.48});
+    const title=svg('title',{},people[id].name);
+    const fill=id===0?colours.direct:person===id||path?.includes(id)?'#fff0bc':'#a9cee5';
+    g.append(title,svg('circle',{class:'disc',cx,cy,r,fill}),svg('circle',{class:'target',cx,cy,r:Math.max(10,r)}));
+    if(current.cuts.includes(id))g.append(svg('circle',{cx,cy,r:r+2,fill:'none',stroke:'#ffc184','stroke-width':1.1,'pointer-events':'none'}));
+    interactive(g,people[id].name+', degree '+current.degree[id],()=>select('person',id,true));
+    nodeLayer.append(g);
+    if(person===id||id===0||chosen&&hot.has(id)||!hot.size&&current.ids.length<=8){
+      const right=cx<555;
+      const label=svg('text',{x:cx+(right?1:-1)*(r+4),y:cy-3,'text-anchor':right?'start':'end',
+        fill:'#edf4f4',style:'font:650 12.5px system-ui;paint-order:stroke;stroke:#0b1420;stroke-width:3px;stroke-linejoin:round'},people[id].name);
+      labelLayer.append(label);
+    }
+  }
+  if(!current.ids.length)nodeLayer.append(svg('text',{x:360,y:256,'text-anchor':'middle',fill:'#aec1cc'},'No people in this snapshot'));
+  drawing.replaceChildren(lineLayer,nodeLayer,labelLayer);
+}
+function heading(text){
+  const h=el('h2',text);h.id='details-title';h.tabIndex=-1;$('details').append(h);
+}
+function paragraph(text){$('details').append(el('p',text));}
+function subheading(text){$('details').append(el('h3',text));}
+function detailList(items){
+  const ul=el('ul');
+  for(const item of items){const li=el('li');li.append(...item);ul.append(li);}
+  $('details').append(ul);
+}
+function button(label,onSelect){
+  const item=el('button',label);item.type='button';item.addEventListener('click',onSelect);return item;
+}
+function option(value,label){const item=el('option',label);item.value=value;return item;}
+function resetButton(){const b=button('Show snapshot summary',()=>{selected=null;routeTarget=null;render();});$('details').append(b);}
+function references(records){
+  return records.map(p=>{
+    const link=el('a',p.title);link.href=p.url;link.target='_blank';link.rel='noopener noreferrer';
+    const time=el('time',p.year);time.dateTime=p.year;return [time,link];
+  });
+}
+function inspector(path){
+  $('details').replaceChildren();
+  if(selected?.kind==='person'){
+    const id=selected.id,p=people[id];
+    heading(p.name);
+    paragraph(p.city+' · first recorded link '+(id===0?'1986':entries[id]));
+    paragraph('Degree '+current.degree[id]+' · core '+current.core[id]+' · reaches '+nodeValue(current,id,'reachable')+' others');
+    paragraph('Betweenness '+percent(current.between[id])+' · rank '+metricRank(current,id,'between')+' of '+current.n+' · raw score '+fmt(nodeValue(current,id,'raw')));
+    paragraph('Harmonic centrality '+percent(nodeValue(current,id,'harmonic'))+' · local clustering '+percent(nodeValue(current,id,'local')));
+    if(current.cuts.includes(id))paragraph('Articulation point in this snapshot.');
+    if(current.ids.length>1){
+      const label=el('label','Shortest path to');
+      const picker=el('select');
+      picker.append(option('','Select an endpoint'),...current.ids.filter(u=>u!==id).sort(alphabetical).map(u=>option(u,people[u].name)));
+      if(routeTarget!==null)picker.value=routeTarget;
+      picker.addEventListener('change',()=>{
+        routeTarget=picker.value===''?null:Number(picker.value);
+        const target=routeTarget===null?null:routeBetween(id,routeTarget);
+        $('path-note').textContent=pathNote(id,target);
+        drawGraph(target);
+      });
+      label.append(picker);$('details').append(label);
+      const note=el('p',pathNote(id,path));note.id='path-note';$('details').append(note);
+    }
+    subheading('Neighbours');
+    const neighbours=[...current.adj[id]].sort(alphabetical);
+    if(neighbours.length)detailList(neighbours.map(u=>[button(people[u].name,()=>select('edge',edgeKey(id,u)))]));
+    else paragraph('No incident edges with these filters.');
+    resetButton();return;
+  }
+  if(selected?.kind==='edge'){
+    const edge=current.active.find(e=>edgeKey(e.a,e.b)===selected.id);
+    heading(people[edge.a].name+' + '+people[edge.b].name);
+    paragraph('First visible evidence in '+Math.min(...edge.types.map(type=>type==='peer'?edge.peerYear:edge.sharedYear)));
+    if(edge.types.some(type=>type!=='peer')){
+      subheading('Shared works with Des');
+      detailList(references(edge.works.map(k=>papers[k]).filter(p=>p.year<=year)));
+    }
+    if(edge.types.includes('peer')){
+      subheading('Earliest documented work without Des');
+      detailList(references([evidence[edge.peer]]));
+    }
+    detailList([edge.a,edge.b].map(id=>[button(people[id].name,()=>select('person',id))]));
+    resetButton();return;
+  }
+  heading(year+' snapshot');
+  paragraph('Largest component '+current.largest.length+' of '+current.n+' people · '+current.triangles+' triangles overall.');
+  paragraph('Mean distance in the largest component '+fmt(current.average)+'.');
+  subheading('Highest degree');
+  const top=current.ids.slice().sort((a,b)=>current.degree[b]-current.degree[a]||alphabetical(a,b)).slice(0,6);
+  detailList(top.map(id=>[button(people[id].name+' · '+current.degree[id],()=>select('person',id))]));
+  if(current.cuts.length){
+    subheading('Articulation points');
+    detailList(current.cuts.slice().sort(alphabetical).map(id=>[button(people[id].name,()=>select('person',id))]));
+  }
+}
+function pathNote(id,path){
+  if(routeTarget===null)return '';
+  if(!path)return 'No path from '+people[id].name+' to '+people[routeTarget].name+'.';
+  return (path.length-1)+' '+(path.length===2?'edge':'edges')+' · '+path.map(u=>people[u].name).join(' → ');
+}
+function line(x1,y1,x2,y2,cls='plot-grid'){return svg('line',{x1,y1,x2,y2,class:cls});}
+function text(x,y,value,anchor='start'){return svg('text',{x,y,class:'plot-label','text-anchor':anchor},value);}
+function drawTrend(){
+  const metric=$('trend-metric').value,[,label,format]=metrics.find(item=>item[0]===metric);
+  const root=$('trend'),left=56,right=655,top=18,bottom=174;
+  const hi=Math.max(...series.map(g=>g[metric]));
+  const y=v=>bottom-(v/(hi||1))*(bottom-top);
+  const x=t=>left+(right-left)*(t-start)/(end-start);
+  const parts=[];
+  for(const tick of hi?[0,hi]:[0]){
+    const at=y(tick);parts.push(line(left,at,right,at),text(left-7,at+4,format(tick),'end'));
+  }
+  for(const tick of [1985,1995,2005,2015,2026])parts.push(text(x(tick),bottom+23,tick,'middle'));
+  parts.push(svg('path',{d:series.map((g,i)=>(i?'L':'M')+x(years[i])+','+y(g[metric])).join(' '),
+    fill:'none',stroke:'#83e1cd','stroke-width':2.4}));
+  const cursor=line(x(year),top,x(year),bottom);cursor.setAttribute('stroke-dasharray','3 4');
+  parts.push(cursor,svg('circle',{cx:x(year),cy:y(current[metric]),r:5,fill:'#ffc184'}));
+  root.setAttribute('aria-label',label+' from '+start+' to '+end+'. In '+year+': '+format(current[metric]));
+  root.replaceChildren(...parts);
+}
+function drawHistogram(){
+  const bins=[0],root=$('hist');
+  for(const id of current.ids){const d=current.degree[id];bins[d]=(bins[d]??0)+1;}
+  const left=33,right=343,top=21,bottom=164,maximum=Math.max(1,...bins.filter(n=>n!==undefined));
+  const stride=(right-left)/bins.length;
+  const parts=[line(left,bottom,right,bottom),line(left,top,right,top),text(left-6,top+4,maximum,'end')];
+  bins.forEach((count,i)=>{
+    const height=(bottom-top)*count/maximum;
+    if(count){
+      const bar=svg('rect',{x:left+i*stride+stride*.12,y:bottom-height,width:stride*.76,height,fill:'#91baf0'});
+      bar.append(svg('title',{},count+' '+(count===1?'person':'people')+' with degree '+i));parts.push(bar);
+    }
+  });
+  const last=bins.length-1,tickStep=last>12?Math.ceil(last/7):1;
+  for(let i=0;i<=last;i+=tickStep)parts.push(text(left+(i+.5)*stride,bottom+17,i,'middle'));
+  parts.push(text((left+right)/2,bottom+35,'Degree','middle'));
+  root.setAttribute('aria-label','Degree distribution. Highest degree '+last);
+  root.replaceChildren(...parts);
+}
+function render(){
+  const f=flags();
+  if(!series)series=years.map(at=>graphAt(at,f));
+  current=series[year-start];
+  if(selected?.kind==='person'&&!current.included.has(selected.id))selected=null;
+  if(selected?.kind==='edge'&&!current.active.some(e=>edgeKey(e.a,e.b)===selected.id))selected=null;
+  if(routeTarget!==null&&(!selected||!current.included.has(routeTarget)))routeTarget=null;
+  const options=current.ids.slice().sort(alphabetical).map(id=>option(id,people[id].name));
+  $('person').replaceChildren(option('','Choose a person'),...options);
+  if(selected?.kind==='person')$('person').value=selected.id;
+  $('year').value=year;$('year-label').value=year;$('prev').disabled=year===start;$('next').disabled=year===end;
+  $('direct').disabled=f.without;
+  $('snapshot').textContent=year>latestPaperYear?
+    'Through '+year+' · latest work in the source records dated '+latestPaperYear:
+    'All documented links through '+year+' · includes earlier links already present in '+start;
+  $('stats').replaceChildren(...metrics.map(([id,label,format])=>{
+    const cell=el('div');cell.className='stat';cell.append(el('strong',format(current[id])),el('span',label));return cell;
+  }));
+  $('announce').textContent=year+' snapshot, '+current.n+' people and '+current.m+' edges';
+  const path=routeTarget===null?null:routeBetween(selected.id,routeTarget);
+  drawGraph(path);inspector(path);drawTrend();drawHistogram();updateDiagnostics();
+}
+function choose(at){year=Math.min(end,Math.max(start,at));render();}
+function stop(){
+  if(playing!==null)clearInterval(playing);
+  playing=null;$('play').textContent='▶ Play';
+}
+$('play').addEventListener('click',()=>{
+  if(playing!==null){stop();return;}
+  if(year===end){selected=null;routeTarget=null;choose(start);}
+  $('play').textContent='❚❚ Pause';
+  playing=setInterval(()=>{choose(year+1);if(year===end)stop();},370);
+});
+$('year').max=end;
+$('year').addEventListener('input',()=>{stop();choose(Number($('year').value));});
+for(const [id,pick] of [['prev',()=>year-1],['next',()=>year+1],['latest',()=>end]]){
+  $(id).addEventListener('click',()=>{stop();choose(pick());});
+}
+for(const id of ['direct','team','peer','without'])$(id).addEventListener('change',()=>{series=null;render();});
+$('scale').addEventListener('change',()=>drawGraph(routeTarget===null?null:routeBetween(selected.id,routeTarget)));
+$('person').addEventListener('change',()=>{
+  if($('person').value===''){selected=null;routeTarget=null;render();}else select('person',Number($('person').value));
+});
+$('trend-metric').append(...metrics.map(([id,label])=>option(id,label)));
+$('trend-metric').value='m';$('trend-metric').addEventListener('change',drawTrend);
+$('trend').addEventListener('click',event=>{
+  const plot=$('trend'),point=plot.createSVGPoint();point.x=event.clientX;point.y=event.clientY;
+  const x=point.matrixTransform(plot.getScreenCTM().inverse()).x;
+  stop();choose(Math.round(start+(end-start)*(x-56)/(655-56)));
+});
+
+const percent=x=>fmt(100*x)+'%';
+const nodeMetrics=[
+  ['between','Normalised betweenness',percent],['raw','Raw betweenness',fmt],
+  ['harmonic','Harmonic centrality',percent],['degree','Degree',String],
+  ['local','Local clustering',percent],['core','Core number',String]
+];
+let diagnosticPerson=0;
+function nodeValue(graph,id,metric){
+  if(!graph.included.has(id))return null;
+  if(metric==='raw')return graph.between[id]*(graph.n-1)*(graph.n-2)/2;
+  const route=graph.routes[id];
+  if(metric==='reachable')return route.order.length-1;
+  if(metric==='harmonic'){
+    return route.distances.reduce((sum,d)=>sum+(d>0?1/d:0),0)/Math.max(1,graph.n-1);
+  }
+  if(metric==='local'){
+    const adjacent=[...graph.adj[id]];
+    let links=0;
+    for(let i=0;i<adjacent.length;i++)for(let j=i+1;j<adjacent.length;j++){
+      if(graph.adj[adjacent[i]].has(adjacent[j]))links++;
+    }
+    return 2*links/Math.max(1,adjacent.length*(adjacent.length-1));
+  }
+  return graph[metric][id];
+}
+function metricRank(graph,id,metric){
+  const score=nodeValue(graph,id,metric);
+  return 1+graph.ids.filter(u=>nodeValue(graph,u,metric)>score+1e-12).length;
+}
+
+const sampleCount=128;
+const comparisonMetrics=[
+  ['transitivity','Transitivity',percent],['degreeSpread','Degree spread',fmt],
+  ['assortativity','Degree assortativity',fmt],['largestShare','Largest component',percent],
+  ['components','Components',fmt],['meanDistance','Mean distance in largest component',fmt]
+];
+const nullModels=[['fixed','G(n,m)'],['regular','Random regular'],['degree','Degree-preserving']];
+const nullCache=new Map();
+const descriptions=new WeakMap();
+let nullQueueToken=0,queuedSeries=null;
+
+function describe(graph){
+  if(descriptions.has(graph))return descriptions.get(graph);
+  const reindex=new Map(graph.ids.map((id,i)=>[id,i]));
+  const pairs=graph.active.map(e=>[reindex.get(e.a),reindex.get(e.b)]);
+  const desc={n:graph.n,m:graph.m,pairs,key:graph.n+':'+pairs.map(p=>p.join('-')).join(',')};
+  descriptions.set(graph,desc);
+  return desc;
+}
+function randomGenerator(seed){
+  let word=seed>>>0;
+  return ()=>{
+    word=(word+0x6d2b79f5)|0;
+    let x=Math.imul(word^word>>>15,word|1);
+    x^=x+Math.imul(x^x>>>7,x|61);
+    return ((x^x>>>14)>>>0)/4294967296;
+  };
+}
+function hash(text){
+  let acc=2166136261;
+  for(let i=0;i<text.length;i++)acc=Math.imul(acc^text.charCodeAt(i),16777619);
+  return acc>>>0;
+}
+function fixedEdges(n,m,rng){
+  const pool=[];
+  for(let a=0;a<n;a++)for(let b=a+1;b<n;b++)pool.push([a,b]);
+  return ()=>{
+    for(let i=0;i<m;i++){
+      const j=i+Math.floor(rng()*(pool.length-i));
+      [pool[i],pool[j]]=[pool[j],pool[i]];
+    }
+    return pool.slice(0,m);
+  };
+}
+function regularDegree(n,m){
+  const target=n?2*m/n:0;
+  let best=0;
+  for(let k=1;k<n;k++)if((n*k)%2===0&&Math.abs(k-target)<Math.abs(best-target))best=k;
+  return best;
+}
+function regularSeed(n,k){
+  const pairs=[];
+  for(let v=0;v<n;v++){
+    for(let shift=1;shift<=Math.floor(k/2);shift++)pairs.push([v,(v+shift)%n]);
+    if(k%2===1&&v<n/2)pairs.push([v,v+n/2]);
+  }
+  return pairs;
+}
+function swapChain(n,source,rng){
+  const pairs=source.map(pair=>pair.slice());
+  const has=new Uint8Array(n*n);
+  function set(a,b,value){has[a*n+b]=value;has[b*n+a]=value;}
+  for(const [a,b] of pairs)set(a,b,1);
+  function advance(attempts){
+    if(pairs.length<2)return pairs;
+    for(let step=0;step<attempts;step++){
+      const i=Math.floor(rng()*pairs.length);
+      let j=Math.floor(rng()*(pairs.length-1));
+      if(j>=i)j++;
+      const [a,b]=pairs[i];
+      let [c,d]=pairs[j];
+      if(a===c||a===d||b===c||b===d)continue;
+      if(rng()<.5)[c,d]=[d,c];
+      if(has[a*n+c]||has[b*n+d])continue;
+      set(a,b,0);set(c,d,0);set(a,c,1);set(b,d,1);
+      pairs[i]=[a,c];pairs[j]=[b,d];
+    }
+    return pairs;
+  }
+  advance(Math.max(120,30*pairs.length));
+  return ()=>advance(Math.max(24,4*pairs.length));
+}
+function measures(n,pairs){
+  const neighbours=Array.from({length:n},()=>[]);
+  const adj=new Uint8Array(n*n);
+  for(const [u,v] of pairs){
+    neighbours[u].push(v);neighbours[v].push(u);
+    adj[u*n+v]=1;adj[v*n+u]=1;
+  }
+  const degrees=neighbours.map(row=>row.length),m=pairs.length;
+  let wedges=0,closed=0,degreeSquares=0,products=0,endSquares=0;
+  for(let v=0;v<n;v++){
+    const row=neighbours[v],d=row.length;
+    degreeSquares+=d*d;wedges+=d*(d-1)/2;
+    for(let a=0;a<d;a++)for(let b=a+1;b<d;b++)closed+=adj[row[a]*n+row[b]];
+  }
+  for(const [a,b] of pairs){
+    products+=degrees[a]*degrees[b];
+    endSquares+=degrees[a]**2+degrees[b]**2;
+  }
+  const endMean=m?degreeSquares/(2*m):0;
+  const endVariance=m?endSquares/(2*m)-endMean**2:0;
+  const assortativity=endVariance>1e-12?(products/m-endMean**2)/endVariance:null;
+  const distances=new Int16Array(n),queue=new Uint16Array(n);
+  function traverse(start,seen){
+    distances.fill(-1);distances[start]=0;queue[0]=start;
+    let size=1,total=0;
+    for(let head=0;head<size;head++){
+      const v=queue[head],d=distances[v]+1;
+      if(seen)seen[v]=1;
+      for(const u of neighbours[v]){
+        if(distances[u]!==-1)continue;
+        distances[u]=d;total+=d;queue[size++]=u;
+      }
+    }
+    return {size,total};
+  }
+  const seen=new Uint8Array(n);
+  let components=0,largest=[];
+  for(let v=0;v<n;v++){
+    if(seen[v])continue;
+    const {size}=traverse(v,seen);components++;
+    if(size>largest.length)largest=queue.slice(0,size);
+  }
+  let total=0;
+  for(const v of largest)total+=traverse(v).total;
+  return {transitivity:wedges?closed/wedges:0,
+    degreeSpread:n?Math.sqrt(Math.max(0,degreeSquares/n-(2*m/n)**2)):0,
+    assortativity,largestShare:n?largest.length/n:0,components,
+    meanDistance:total/Math.max(1,largest.length*(largest.length-1))};
+}
+function simulate(desc){
+  const {n,m,pairs,key}=desc,k=regularDegree(n,m);
+  const anchor=hash(key);
+  const draw={
+    fixed:fixedEdges(n,m,randomGenerator(anchor^0x13893da3)),
+    regular:swapChain(n,regularSeed(n,k),randomGenerator(anchor^0x6a8fa909)),
+    degree:swapChain(n,pairs,randomGenerator(anchor^0xfbbeefa2))
+  };
+  const models={};
+  for(const [id] of nullModels){
+    const values=Object.fromEntries(comparisonMetrics.map(([metric])=>[metric,[]]));
+    for(let repetition=0;repetition<sampleCount;repetition++){
+      const stats=measures(n,draw[id]());
+      for(const [metric] of comparisonMetrics)if(stats[metric]!==null)values[metric].push(stats[metric]);
+    }
+    models[id]={};
+    for(const [metric] of comparisonMetrics){
+      const points=values[metric].sort((a,b)=>a-b),count=points.length;
+      if(!count){models[id][metric]=null;continue;}
+      const at=q=>points[Math.max(0,Math.ceil(q*count)-1)];
+      models[id][metric]={low:at(.025),high:at(.975),count,mean:points.reduce((a,b)=>a+b,0)/count};
+    }
+  }
+  return {models,k,observed:measures(n,pairs)};
+}
+function baseline(graph){
+  const desc=describe(graph);
+  if(!nullCache.has(desc.key))nullCache.set(desc.key,simulate(desc));
+  return nullCache.get(desc.key);
+}
+function comparativeChart(id,observed,format,label,benchmarks=[]){
+  const root=$(id);
+  const left=56,right=655,top=18,bottom=174;
+  const x=i=>left+(right-left)*i/(years.length-1);
+  const raw=observed.filter(v=>v!==null);
+  for(const stats of benchmarks)if(stats)raw.push(stats.low,stats.high);
+  const max=Math.max(0,...raw),min=Math.min(0,...raw),hi=max===min?1:max;
+  const y=v=>bottom-(v-min)/(hi-min)*(bottom-top);
+  const parts=[];
+  for(const tick of [min,...(min<0&&hi>0?[0]:[]),hi]){
+    const at=y(tick);parts.push(line(left,at,right,at),text(left-7,at+4,format(tick),'end'));
+  }
+  for(const t of [1985,1995,2005,2015,2026])parts.push(text(x(t-start),bottom+23,t,'middle'));
+  function runs(values){
+    const segments=[];
+    let segment=[];
+    values.forEach((value,i)=>{
+      if(value===null){if(segment.length)segments.push(segment);segment=[];}
+      else segment.push([i,value]);
+    });
+    if(segment.length)segments.push(segment);
+    return segments;
+  }
+  const path=(pts,v)=>pts.map(([i,item],j)=>(j?'L':'M')+x(i)+','+y(v(item))).join(' ');
+  for(const pts of runs(benchmarks)){
+    const area=path(pts,stat=>stat.high)+' '+path(pts.slice().reverse(),stat=>stat.low).replace('M','L')+' Z';
+    parts.push(svg('path',{d:area,fill:'#91baf044'}));
+    parts.push(svg('path',{d:path(pts,stat=>stat.mean),fill:'none',stroke:'#91baf0','stroke-width':1.8}));
+  }
+  for(const pts of runs(observed)){
+    parts.push(svg('path',{d:path(pts,value=>value),fill:'none',stroke:'#83e1cd','stroke-width':2.3}));
+  }
+  const index=year-start,active=observed[index];
+  const cursor=line(x(index),top,x(index),bottom);
+  cursor.setAttribute('stroke-dasharray','3 4');parts.push(cursor);
+  if(active!==null)parts.push(svg('circle',{cx:x(index),cy:y(active),r:5,fill:'#ffc184'}));
+  root.setAttribute('aria-label',label+' in '+year+': '+(active===null?'not available':format(active)));
+  root.replaceChildren(...parts);
+}
+function drawNodeDiagnostics(){
+  const metric=$('node-metric').value,[,name,format]=nodeMetrics.find(row=>row[0]===metric);
+  const values=series.map(g=>nodeValue(g,diagnosticPerson,metric)),value=values[year-start];
+  const person=people[diagnosticPerson].name;
+  $('node-summary').textContent=value===null?
+    person+' is absent or excluded in '+year+'.':
+    person+' · '+year+' · '+name+' '+format(value)+' · rank '+metricRank(current,diagnosticPerson,metric)+' of '+current.n;
+  comparativeChart('node-trend',values,format,person+' · '+name);
+}
+function drawNullComparison(){
+  const now=baseline(current);
+  const thead=el('thead'),labels=el('tr');
+  for(const text of ['Statistic','Observed',...nullModels.map(row=>row[0]==='regular'?'Regular (k='+now.k+')':row[1])]){
+    const cell=el('th',text);cell.scope='col';labels.append(cell);
+  }
+  thead.append(labels);
+  const body=el('tbody');
+  for(const [key,label,format] of comparisonMetrics){
+    const tr=el('tr'),head=el('th',label);head.scope='row';
+    const observed=now.observed[key];
+    tr.append(head,el('td',observed===null?'—':format(observed)));
+    for(const [id] of nullModels){
+      const sample=now.models[id][key],td=el('td');
+      if(sample===null)td.textContent='—';
+      else{
+        const marker=observed===null?'':observed<sample.low-1e-12?' ↓':observed>sample.high+1e-12?' ↑':'';
+        if(marker)td.className='outside';
+        td.append(el('span',format(sample.mean)+marker),el('small',format(sample.low)+' to '+format(sample.high)));
+        if(sample.count<sampleCount)td.append(el('small',sample.count+' defined samples'));
+      }
+      tr.append(td);
+    }
+    body.append(tr);
+  }
+  $('null-table').replaceChildren(thead,body);
+  const regularEdges=now.k*current.n/2;
+  $('null-summary').textContent=year+' · observed '+current.n+' people and '+current.m+
+    ' edges · regular reference has '+regularEdges+' edges. Cells show simulated means and 95% intervals. Arrows mark observations above or below an interval.';
+}
+function drawNullTrend(){
+  if(!series)return;
+  const model=$('null-model').value,metric=$('null-metric').value;
+  const [,label,format]=comparisonMetrics.find(row=>row[0]===metric);
+  const results=series.map(g=>nullCache.get(describe(g).key)??null);
+  const actual=series.map((g,i)=>results[i]?.observed[metric]??observedMetric(g,metric));
+  const benchmarks=results.map(g=>g?.models[model][metric]??null);
+  const ready=results.filter(Boolean).length;
+  comparativeChart('null-trend',actual,format,label,benchmarks);
+  $('null-status').textContent=(ready<years.length?'Computing references · '+ready+' of '+years.length+' years ready. ':'')+
+    sampleCount+' simulations per model for each distinct graph. Click the chart to change year.';
+}
+function observedMetric(g,metric){
+  if(!g.diagnostics)g.diagnostics=measures(g.n,describe(g).pairs);
+  return g.diagnostics[metric];
+}
+function updateDiagnostics(){
+  $('diagnostic-person').value=diagnosticPerson;
+  drawNodeDiagnostics();drawNullComparison();drawNullTrend();
+  if(queuedSeries===series)return;
+  queuedSeries=series;
+  const token=++nullQueueToken,working=series;
+  let index=0;
+  function nextChunk(){
+    if(token!==nullQueueToken)return;
+    let computed=0;
+    while(index<working.length&&computed<3){
+      const g=working[index++];
+      if(!nullCache.has(describe(g).key)){baseline(g);computed++;}
+    }
+    drawNullTrend();
+    if(index<working.length)setTimeout(nextChunk,0);
+  }
+  setTimeout(nextChunk,0);
+}
+function choosePlotYear(event){
+  const plot=event.currentTarget,p=plot.createSVGPoint();p.x=event.clientX;p.y=event.clientY;
+  const x=p.matrixTransform(plot.getScreenCTM().inverse()).x;
+  stop();choose(Math.round(start+(end-start)*(x-56)/(655-56)));
+}
+$('diagnostic-person').append(...people.map((_,i)=>i).sort(alphabetical).map(id=>option(id,people[id].name)));
+$('node-metric').append(...nodeMetrics.map(([id,label])=>option(id,label)));
+$('node-metric').value='between';
+$('null-metric').append(...comparisonMetrics.map(([id,label])=>option(id,label)));
+$('null-metric').value='transitivity';
+$('null-model').append(...nullModels.map(([id,label])=>option(id,label)));
+$('null-model').value='degree';
+$('diagnostic-person').addEventListener('change',()=>{
+  diagnosticPerson=Number($('diagnostic-person').value);
+  if(current.included.has(diagnosticPerson))select('person',diagnosticPerson);
+  else{selected=null;routeTarget=null;render();}
+});
+$('node-metric').addEventListener('change',drawNodeDiagnostics);
+$('null-metric').addEventListener('change',drawNullTrend);
+$('null-model').addEventListener('change',drawNullTrend);
+for(const id of ['node-trend','null-trend'])$(id).addEventListener('click',choosePlotYear);
+render();
+</script></body></html>
