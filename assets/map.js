@@ -5,7 +5,9 @@ const search = document.querySelector('#search');
 const status = document.querySelector('#status');
 const results = document.querySelector('#results');
 const markerLayer = L.layerGroup();
+const bounds = L.latLngBounds(hills.map(hill => [hill.lat,hill.lon]));
 const map = L.map('map', { preferCanvas: true, scrollWheelZoom: false });
+map.setView(bounds.getCenter(), 6);
 const formatDate = new Intl.DateTimeFormat('en-GB', {dateStyle:'long',timeZone:'UTC'});
 const normalise = value => value.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'').replace(/['’]/g,'');
 const height = hill => `${hill.height.toLocaleString('en-GB')} m`;
@@ -19,8 +21,15 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 L.control.scale({imperial:false}).addTo(map);
 markerLayer.addTo(map);
 
-const bounds = L.latLngBounds(hills.map(hill => [hill.lat,hill.lon]));
-const fitAll = () => map.fitBounds(bounds,{padding:[24,24],maxZoom:8});
+function fitAll() {
+  const frame = map.getContainer();
+  // An embedded map can start hidden or with a provisional size.
+  if (frame.clientWidth < 160 || frame.clientHeight < 160) return false;
+  map.invalidateSize({animate:false});
+  map.fitBounds(bounds,{padding:[24,24],maxZoom:8,animate:false});
+  return true;
+}
+
 const reset = L.control({position:'topleft'});
 reset.onAdd = () => {
   const frame = L.DomUtil.create('div','leaflet-bar');
@@ -137,5 +146,10 @@ function render() {
 search.addEventListener('input',render);
 status.addEventListener('change',render);
 document.querySelector('#progress').textContent = `${hills.filter(hill => hill.dates).length} of ${hills.length} climbed`;
-fitAll();
+if (!fitAll() && typeof ResizeObserver !== 'undefined') {
+  const initialFit = new ResizeObserver(() => {
+    if (fitAll()) initialFit.disconnect();
+  });
+  initialFit.observe(map.getContainer());
+}
 render();
