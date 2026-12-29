@@ -1,0 +1,928 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Murmuration · 3D flock simulator</title>
+<style>
+:root{color-scheme:dark;--body:#11141d;--surface:#1b202c;--seam:#323b4d;--sub:#adb9ce;--ink:#f3f2ef;--peach:#ffbd94;--mint:#83e4da;font:15px/1.48 system-ui,-apple-system,BlinkMacSystemFont,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 18% -22%,#553947,transparent 48%),var(--body);color:var(--ink);min-height:100vh}
+main{width:min(1510px,100%);margin:auto;padding:clamp(14px,3.1vw,45px)}h1,h2,h3,p{margin:0}
+h1{font-family:Georgia,serif;font-size:clamp(2.85rem,6vw,5.55rem);line-height:.96;letter-spacing:-.066em;font-weight:400}
+h2{font-size:1.05rem;letter-spacing:-.015em}h3{font-size:.89rem}small,p{color:var(--sub)}
+a{color:var(--mint);text-underline-offset:.2em}
+.title{margin-bottom:20px}.title p{margin-top:11px;font-size:clamp(.88rem,2vw,1.08rem);max-width:69ch}
+button,select,input{font:inherit}button,select{min-height:37px;border:1px solid var(--seam);background:#252d3c;color:var(--ink);border-radius:8px}button{font-size:.84rem;font-weight:650;cursor:pointer;padding:6px 11px}select{width:100%;padding:5px 8px}
+button:hover:enabled{border-color:#8da5bd;background:#35425a}button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true],button.play{background:var(--peach);color:#261d27;border-color:var(--peach)}
+button[aria-pressed=true]:hover:enabled,button.play:hover:enabled{background:#ffd1b4;color:#261d27}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px}input[type=range]{width:100%;margin:0;accent-color:var(--peach)}input[type=checkbox]{accent-color:var(--peach)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(235px,288px);gap:14px;align-items:start}.experiment{min-width:0}
+.card{border:1px solid var(--seam);border-radius:15px;background:var(--surface);overflow:hidden}
+.presets,.row{display:flex;align-items:center;flex-wrap:wrap;gap:7px}.presets{margin-bottom:14px}.presets h2{margin-right:7px}
+.row{padding:10px 12px}.row .push{margin-left:auto}.row select{width:auto;min-height:33px;font-size:.78rem}.check{display:inline-flex;align-items:center;gap:4px;font-size:.8rem;white-space:nowrap}
+.view-row{border-bottom:1px solid var(--seam)}.view-row label{color:var(--sub)}
+.stage{position:relative;background:#8196ae}canvas{display:block;width:100%}
+#scene{height:clamp(285px,42vw,570px);cursor:grab;touch-action:none}.stage #scene.dragging{cursor:grabbing}.stage #scene.fixed{cursor:crosshair;touch-action:pan-y}
+.stage-caption{position:absolute;left:13px;bottom:12px;max-width:calc(100% - 26px);padding:4px 8px;color:#f4f6f7;background:rgb(16 26 44 / .85);border:1px solid rgb(231 245 255 / .22);border-radius:6px;font-size:.74rem;pointer-events:none}
+.bank-key{bottom:auto;top:12px;display:flex;align-items:center;gap:6px}.bank-key i{width:58px;height:5px;border-radius:5px;background:linear-gradient(90deg,#66dbdf,#253047,#ffd0a6)}
+.timeline{color:var(--sub);font-size:.8rem;font-variant-numeric:tabular-nums}
+.numbers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--seam)}
+.number{padding:9px 11px;min-width:0}.number+.number{border-left:1px solid var(--seam)}
+.number small{display:block;font-size:.72rem}.number output{color:var(--mint);display:block;font-size:clamp(.86rem,1.8vw,1.42rem);font-weight:700;font-variant-numeric:tabular-nums}.number:nth-child(2) output,.number:nth-child(3) output{color:var(--peach)}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.chart{padding:10px 12px;min-width:0}.chart canvas{height:120px}.chart p{font-size:.74rem;margin-top:2px}.chart h3{margin-bottom:3px}.chart .cyan{color:var(--mint)}.chart .orange{color:var(--peach)}
+.controls{padding:13px}.controls h2{margin-bottom:8px}.control{display:grid;grid-template-columns:1fr auto;gap:2px 6px;align-items:center;margin-top:8px}.control label{font-size:.8rem;font-weight:650}.control output{color:var(--mint);font-size:.75rem;font-variant-numeric:tabular-nums}.control input,.control select,.control small{grid-column:1/-1}.control small{font-size:.72rem}
+details.model{margin-top:13px;padding:0 13px}details.model summary,details.flight summary{padding:10px 0;cursor:pointer;font-weight:650}
+details.flight{margin-top:10px;border-top:1px solid var(--seam)}
+[hidden]{display:none!important}
+.explain{padding-bottom:14px;display:grid;gap:7px;font-size:.86rem}
+@media(max-width:840px){.layout{grid-template-columns:minmax(0,1fr) minmax(198px,225px)}.row .push{margin-left:0}}
+@media(max-width:650px){.layout{display:flex;flex-direction:column}.experiment,.controls{width:100%}.basic,.flight-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.row,.chart{padding:8px}.number{padding:6px 7px}.numbers{grid-template-columns:1fr 1fr}.number:nth-child(3){border-left:0}.number:nth-child(n+3){border-top:1px solid var(--seam)}}
+@media(max-width:376px){.charts{grid-template-columns:1fr}button{padding-inline:7px}}
+</style>
+</head>
+<body>
+<main>
+<header class="title">
+  <h1>Murmuration</h1>
+  <p>A three-dimensional flock with local alignment, banked turns and flight around a communal roost.</p>
+</header>
+<nav class="presets" aria-label="Scenarios">
+  <h2>Presets</h2>
+  <button type="button" data-preset="display" aria-pressed="true">Roost display</button>
+  <button type="button" data-preset="flat" aria-pressed="false">Banking off</button>
+  <button type="button" data-preset="transit" aria-pressed="false">Open flight</button>
+</nav>
+<div class="layout">
+ <section class="experiment" aria-label="3D view and flock measurements">
+  <div class="card">
+   <div class="row view-row">
+    <button type="button" id="orbit" aria-pressed="true">Orbit view</button>
+    <button type="button" id="ground" aria-pressed="false">Ground observer</button>
+    <button type="button" id="home">Reset camera</button>
+    <label class="check push"><input type="checkbox" id="shape"> Shape axes</label>
+    <label class="check" title="Colour birds by their current bank angle"><input type="checkbox" id="bankColour"> Colour by bank</label>
+   </div>
+   <div class="stage">
+    <canvas id="scene" tabindex="0" aria-label="Perspective view of the flock. Arrow keys orbit, plus and minus zoom, and Home resets the camera."></canvas>
+    <div id="bankKey" class="stage-caption bank-key" hidden>Right bank <i aria-hidden="true"></i> Left bank</div>
+    <output id="viewHelp" class="stage-caption" aria-live="off"></output>
+   </div>
+   <div class="row">
+    <button type="button" class="play" id="play">Pause</button>
+    <button type="button" id="step">Step</button>
+    <button type="button" id="restart">Restart</button>
+    <button type="button" id="seed">New seed</button>
+    <label class="timeline" for="rate">Playback</label>
+    <select id="rate"><option value=".25">¼×</option><option value=".5">½×</option><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select>
+    <output id="time" class="timeline push" aria-live="off"></output>
+   </div>
+   <div class="numbers">
+    <div class="number"><small>Polarisation</small><output id="polar"></output></div>
+    <div class="number"><small>Mean absolute bank</small><output id="bank"></output></div>
+    <div class="number"><small>Flock height</small><output id="height"></output></div>
+    <div class="number"><small>Principal RMS dimensions</small><output id="dimensions"></output></div>
+   </div>
+  </div>
+  <div class="charts">
+   <section class="card chart"><h3>Shape over time</h3><canvas id="ratios" role="img" aria-label="Middle and shortest principal RMS dimensions divided by the longest"></canvas><p><span class="cyan">Width ÷ length</span> · <span class="orange">thickness ÷ length</span></p></section>
+   <section class="card chart"><h3>Banking and altitude</h3><canvas id="turns" role="img" aria-label="Mean absolute bank angle and centroid altitude change relative to the preferred flight height"></canvas><p><span class="cyan">Mean bank (°)</span> · <span class="orange">height minus target (m)</span></p></section>
+  </div>
+ </section>
+ <aside class="card controls" aria-label="Model controls">
+  <h2>Flock controls</h2>
+  <div class="basic">
+   <div class="control"><label for="count">Birds</label><output id="countVal" for="count"></output><input type="range" id="count" min="100" max="2400" step="100"><small>Changing flock size restarts the run.</small></div>
+   <div class="control"><label for="mode">Interaction neighbourhood</label><select id="mode"><option value="topological">Nearest neighbours</option><option value="metric">Within a fixed radius</option></select><small id="meanN"></small></div>
+   <div class="control" id="kGroup"><label for="k">Neighbours per bird</label><output id="kVal" for="k"></output><input type="range" id="k" min="1" max="32" step="1"></div>
+   <div class="control" id="metricGroup" hidden><label for="metric">Interaction radius</label><output id="metricVal" for="metric"></output><input type="range" id="metric" min=".75" max="12" step=".25"></div>
+   <div class="control"><label for="alignment">Alignment</label><output id="alignmentVal" for="alignment"></output><input type="range" id="alignment" min="0" max="6" step=".05"></div>
+   <div class="control"><label for="cohesion">Attraction</label><output id="cohesionVal" for="cohesion"></output><input type="range" id="cohesion" min="0" max="4" step=".05"></div>
+   <div class="control"><label for="avoidance">Separation strength</label><output id="avoidanceVal" for="avoidance"></output><input type="range" id="avoidance" min="0" max="20" step=".5"></div>
+   <div class="control"><label for="noise">Steering noise</label><output id="noiseVal" for="noise"></output><input type="range" id="noise" min="0" max="3" step=".01"></div>
+  </div>
+  <details class="flight" open>
+   <summary>Flight and roost</summary>
+   <div class="flight-grid">
+    <div class="control"><label for="banking">Turning model</label><select id="banking"><option value="on">Banked flight</option><option value="off">Direct steering</option></select></div>
+    <div class="control" id="responseGroup"><label for="response">Roll response time</label><output id="responseVal" for="response"></output><input type="range" id="response" min=".08" max="1.5" step=".01"></div>
+    <div class="control"><label for="speed">Cruise speed</label><output id="speedVal" for="speed"></output><input type="range" id="speed" min="5" max="18" step=".25"></div>
+    <div class="control"><label for="roost">Roost steering</label><output id="roostVal" for="roost"></output><input type="range" id="roost" min="0" max="2.5" step=".05"></div>
+    <div class="control"><label for="radius">Roost radius</label><output id="radiusVal" for="radius"></output><input type="range" id="radius" min="35" max="150" step="5"></div>
+    <div class="control"><label for="altitude">Target flight height</label><output id="altitudeVal" for="altitude"></output><input type="range" id="altitude" min="20" max="105" step="1"></div>
+    <div class="control"><label for="spacing">Separation distance</label><output id="spacingVal" for="spacing"></output><input type="range" id="spacing" min=".25" max="3" step=".05"></div>
+   </div>
+  </details>
+ </aside>
+</div>
+<details class="card model">
+ <summary>Equations, measurements and sources</summary>
+ <div class="explain">
+  <p>This simplified model uses metres and seconds. Each bird aligns with the velocities of its selected neighbours, moves towards their local centre and avoids birds inside the separation distance. Attraction is stronger near the edge of the flock. Neighbour lists and social accelerations are refreshed every four integration steps (about 0.13 s). Nearest-neighbour links may be directed.</p>
+  <p>Outside the roost radius, a bird steers back inwards with a shared tangential bias, continuing until it reaches 72% of the radius. In banked flight the roll angle relaxes towards arctan(lateral steering acceleration ÷ g). The lift term is resolved into sideways and upward components, so banking can cause altitude loss. In direct steering the sideways command acts directly. A speed controller, altitude feedback and bounded steering noise complete the model.</p>
+  <p>Principal RMS dimensions are square roots of eigenvalues of the 3D position covariance, sorted largest to smallest. The optional ellipsoid has semiaxes of two RMS dimensions. A dark or compact outline in the ground view can reflect changes in projected geometry. The rendered birds have slightly enlarged silhouettes for readability.</p>
+  <p>The simulator uses StarDisplay’s design principles with simplified forces and roost steering. It has not been fitted to field recordings. The matched presets share the same seeded positions and headings. Extreme settings can disperse the flock.</p>
+  <p><a href="https://doi.org/10.1093/beheco/arq149">Hildenbrandt, Carere &amp; Hemelrijk (2010)</a> · <a href="https://doi.org/10.1371/journal.pone.0022479">Hemelrijk &amp; Hildenbrandt (2011)</a> · <a href="https://doi.org/10.1073/pnas.0711437105">Ballerini et al. (2008)</a></p>
+ </div>
+</details>
+</main>
+<script>
+"use strict";
+
+const TAU = 2 * Math.PI;
+const DT = 1 / 30;
+const GRAVITY = 9.81;
+const MAX_ROLL = 58 * Math.PI / 180;
+const NEIGHBOUR_INTERVAL = 4;
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+const baseline = {
+  count: 1000, mode: "topological", k: 7, metric: 3.5, alignment: 2.6,
+  cohesion: 1.25, avoidance: 8, spacing: 1.35, speed: 11,
+  radius: 80, altitude: 59, roost: 1.15, noise: 0.34,
+  banking: true, response: 0.46, seed: 2029
+};
+const presets = {
+  display: {...baseline},
+  flat: {...baseline, banking: false},
+  transit: {...baseline, roost: 0}
+};
+
+function rng(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let x = Math.imul(state ^ (state >>> 15), 1 | state);
+    x ^= x + Math.imul(x ^ (x >>> 7), 61 | x);
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// Implicit balanced k-d tree. A node is the median index of its interval.
+class NeighbourIndex {
+  constructor(flock) {
+    this.p = flock.p;
+    this.order = Int32Array.from({length: flock.n}, (_, i) => i);
+    this.found = new Int32Array(flock.n);
+    this.distances = new Float64Array(flock.n);
+    this.axes = new Uint8Array(flock.n);
+    this.n = flock.n;
+  }
+  rebuild() { this.partition(0, this.n - 1); }
+  partition(lo, hi) {
+    if (lo >= hi) return;
+    const order = this.order, p = this.p;
+    let xmin = Infinity, ymin = Infinity, zmin = Infinity;
+    let xmax = -Infinity, ymax = -Infinity, zmax = -Infinity;
+    for (let j = lo; j <= hi; j++) {
+      const q = 3 * order[j], x = p[q], y = p[q+1], z = p[q+2];
+      if (x<xmin) xmin=x; if (x>xmax) xmax=x;
+      if (y<ymin) ymin=y; if (y>ymax) ymax=y;
+      if (z<zmin) zmin=z; if (z>zmax) zmax=z;
+    }
+    const width = xmax-xmin, depth = ymax-ymin, height = zmax-zmin;
+    const axis = height > Math.max(width,depth) ? 2 : (depth > width ? 1 : 0);
+    const middle = (lo + hi) >> 1;
+    this.axes[middle] = axis;
+    let left = lo, right = hi;
+    while (left < right) {
+      const pivot = p[3 * order[(left + right) >> 1] + axis];
+      let a = left, b = right;
+      while (a <= b) {
+        while (p[3 * order[a] + axis] < pivot) a++;
+        while (p[3 * order[b] + axis] > pivot) b--;
+        if (a <= b) {
+          const swap = order[a]; order[a++] = order[b]; order[b--] = swap;
+        }
+      }
+      if (middle <= b) right = b;
+      else if (middle >= a) left = a;
+      else break;
+    }
+    this.partition(lo, middle - 1);
+    this.partition(middle + 1, hi);
+  }
+  query(i, k, radius, exclusion) {
+    const q = 3 * i;
+    this.self = i;
+    this.x = this.p[q];
+    this.y = this.p[q+1];
+    this.z = this.p[q+2];
+    this.limit = k;
+    this.radius2 = radius * radius;
+    this.exclusion2 = exclusion * exclusion;
+    this.size = 0;
+    this.sx = 0; this.sy = 0; this.sz = 0;
+    this.scan(0, this.n - 1);
+  }
+  scan(lo, hi) {
+    if (lo > hi) return;
+    const mid = (lo + hi) >> 1, j = this.order[mid], r = 3 * j;
+    const dx = this.p[r] - this.x, dy = this.p[r+1] - this.y, dz = this.p[r+2] - this.z;
+    const d2 = dx*dx + dy*dy + dz*dz;
+    if (j !== this.self) {
+      if (d2 < this.exclusion2 && d2 > 1e-14) {
+        const d = Math.sqrt(d2);
+        const weight = (1 - d / Math.sqrt(this.exclusion2)) / d;
+        this.sx -= dx * weight;
+        this.sy -= dy * weight;
+        this.sz -= dz * weight;
+      }
+      if (this.limit) {
+        const {found,distances,limit} = this;
+        if (this.size < limit || d2 < distances[limit-1]) {
+          let slot = Math.min(this.size, limit-1);
+          while (slot > 0 && d2 < distances[slot-1]) {
+            distances[slot] = distances[slot-1]; found[slot] = found[slot-1]; slot--;
+          }
+          distances[slot] = d2;
+          found[slot] = j;
+          if (this.size < limit) this.size++;
+        }
+      } else if (d2 <= this.radius2) {
+        this.found[this.size++] = j;
+      }
+    }
+    if (lo === hi) return;
+    const axis = this.axes[mid];
+    const delta = axis === 0 ? dx : (axis === 1 ? dy : dz);
+    if (delta > 0) this.scan(lo, mid - 1);
+    else this.scan(mid + 1, hi);
+    const cutoff = this.limit
+      ? (this.size < this.limit ? Infinity : this.distances[this.limit-1]) : this.radius2;
+    if (delta*delta <= Math.max(cutoff, this.exclusion2)) {
+      if (delta > 0) this.scan(mid + 1, hi);
+      else this.scan(lo, mid - 1);
+    }
+  }
+}
+
+class Flock {
+  constructor(settings) {
+    const {count,seed,radius,altitude,speed} = settings;
+    this.n = count;
+    this.tick = 0;
+    this.random = rng(seed);
+    this.p = new Float64Array(count * 3);
+    this.v = new Float64Array(count * 3);
+    this.roll = new Float64Array(count);
+    this.returning = new Uint8Array(count);
+    this.acceleration = new Float64Array(count * 3);
+    this.home = new Float64Array(count);
+    this.pace = new Float64Array(count);
+    this.links = new Int32Array(80);
+    this.linkCount = 0;
+    this.linkTotal = 0;
+    this.meanNeighbours = 0;
+    const scale = (count / 1000) ** (1/3);
+    for (let i = 0; i < count; i++) {
+      let x, y, z;
+      do {
+        x=2*this.random()-1;
+        y=2*this.random()-1;
+        z=2*this.random()-1;
+      } while (x*x+y*y+z*z>1);
+      const j = 3 * i;
+      this.p[j] = radius * .60 + scale * (x*20 - y*6);
+      this.p[j+1] = -radius * .19 + scale * (y*12 + x*9);
+      this.p[j+2] = altitude + scale * (z*3.7 + y*1.8);
+      this.home[i] = 2.4 * (this.random() - .5);
+      this.pace[i] = 0.94 + 0.12 * this.random();
+      const heading = .48 + .14*(this.random()-.5);
+      this.v[j] = Math.cos(heading) * speed * this.pace[i];
+      this.v[j+1] = Math.sin(heading) * speed * this.pace[i];
+      this.v[j+2] = .5*(this.random()-.5);
+    }
+    this.index = new NeighbourIndex(this);
+  }
+
+  steering(params, pick = -1) {
+    const {n,p,v,index,acceleration} = this;
+    const k = params.mode === "topological" ? Math.min(n-1, params.k) : 0;
+    let total = 0;
+    this.linkCount = 0;
+    this.linkTotal = 0;
+    index.rebuild();
+    for (let i = 0; i < n; i++) {
+      index.query(i, k, params.metric, params.spacing);
+      const size = index.size;
+      total += size;
+      if (i === pick) {
+        this.linkCount = Math.min(size,this.links.length);
+        this.linkTotal = size;
+        this.links.set(index.found.subarray(0,this.linkCount));
+      }
+      const a = 3 * i;
+      let cx=0, cy=0, cz=0, ax=0, ay=0, az=0, bx=0, by=0, bz=0;
+      for (let q = 0; q < size; q++) {
+        const b = 3 * index.found[q];
+        const dx=p[b]-p[a], dy=p[b+1]-p[a+1], dz=p[b+2]-p[a+2];
+        const d=Math.sqrt(dx*dx+dy*dy+dz*dz);
+        const factor = d > 1e-7 ? 1/d : 0;
+        if (d > .75 * params.spacing) {cx+=dx; cy+=dy; cz+=dz;}
+        bx+=dx*factor; by+=dy*factor; bz+=dz*factor;
+        ax+=v[b]; ay+=v[b+1]; az+=v[b+2];
+      }
+      const inv = size ? 1/size : 0;
+      const peripheral = clamp(1.65*Math.sqrt(bx*bx+by*by+bz*bz)*inv,0,1);
+      const c = params.cohesion * (.34+.66*peripheral)
+        / Math.max(1, Math.sqrt(cx*cx+cy*cy+cz*cz)*inv/4) * inv;
+      const aWeight = size ? params.alignment : 0;
+      const s = params.avoidance / Math.max(1,Math.hypot(index.sx,index.sy,index.sz)/1.8);
+      acceleration[a] = c*cx + aWeight*(ax*inv-v[a]) + s*index.sx;
+      acceleration[a+1] = c*cy + aWeight*(ay*inv-v[a+1]) + s*index.sy;
+      acceleration[a+2] = c*cz + aWeight*(az*inv-v[a+2]) + s*index.sz;
+    }
+    this.meanNeighbours = total / n;
+  }
+
+  step(params, pick = -1) {
+    if (this.tick % NEIGHBOUR_INTERVAL === 0) this.steering(params,pick);
+    const {n,p,v,acceleration,roll,home,pace,random,returning} = this;
+    const blend = 1-Math.exp(-DT/params.response);
+    for (let i=0; i<n; i++) {
+      const j = 3*i;
+      const x=p[j], y=p[j+1], z=p[j+2];
+      let vx=v[j], vy=v[j+1], vz=v[j+2];
+      const flatSpeed = Math.max(.001,Math.hypot(vx,vy));
+      const fx=vx/flatSpeed, fy=vy/flatSpeed;
+      const lx=-fy, ly=fx;
+      let turn = acceleration[j]*lx + acceleration[j+1]*ly;
+      const along = acceleration[j]*fx + acceleration[j+1]*fy;
+      const distance = Math.hypot(x,y);
+      // A local boundary response. The tangent breaks left–right ties
+      // and the inward component sends birds back across the roost.
+      if (distance < .72*params.radius || params.roost === 0) returning[i]=0;
+      if (distance > params.radius && params.roost > 0) returning[i]=1;
+      if (returning[i]) {
+        const nx=x/distance, ny=y/distance;
+        const tx=-.70*ny-nx, ty=.70*nx-ny;
+        const error=Math.atan2(fx*ty-fy*tx,fx*tx+fy*ty);
+        const strength=clamp((distance/params.radius-.72)/.25,0,1);
+        turn+=params.roost*strength*clamp(8*error,-12,12);
+      }
+      const jitter = params.noise * (2*random()-1);
+      turn = clamp(turn+jitter,-12,12);
+      const rollTarget = params.banking ? clamp(Math.atan2(turn,GRAVITY),-MAX_ROLL,MAX_ROLL) : 0;
+      roll[i] += blend*(rollTarget-roll[i]);
+      const floorTerm = z<5 ? (5-z)*1.8 + Math.max(0,-vz)*1.6 : 0;
+      const vertical = .21*(params.altitude+home[i]-z) - .83*vz
+        + acceleration[j+2]*.87 + floorTerm + params.noise*(2*random()-1);
+      const lift = clamp(GRAVITY+vertical,2.6,27);
+      const lateral = params.banking ? lift*Math.sin(roll[i]) : turn;
+      const up = params.banking ? lift*Math.cos(roll[i])-GRAVITY : lift-GRAVITY;
+      const forward = 1.06*(params.speed*pace[i]-flatSpeed) + clamp(.38*along,-4.3,4.3);
+      vx += DT*(lateral*lx+forward*fx);
+      vy += DT*(lateral*ly+forward*fy);
+      vz += DT*up;
+      const plane = Math.hypot(vx,vy);
+      if (plane < 2.8 || plane > 24) {
+        const factor = clamp(plane,2.8,24)/Math.max(.001,plane);
+        vx*=factor; vy*=factor;
+      }
+      v[j]=vx; v[j+1]=vy; v[j+2]=vz;
+      p[j]+=DT*vx; p[j+1]+=DT*vy; p[j+2]+=DT*vz;
+    }
+    this.tick++;
+  }
+}
+
+function eigensystem(cov) {
+  const a = new Float64Array(cov);
+  const out = [1,0,0, 0,1,0, 0,0,1];
+  for (let iter=0; iter<20; iter++) {
+    let i=0,j=1, biggest=Math.abs(a[1]);
+    if (Math.abs(a[2])>biggest) {j=2;biggest=Math.abs(a[2]);}
+    if (Math.abs(a[5])>biggest) {i=1;j=2;biggest=Math.abs(a[5]);}
+    if (biggest<1e-10) break;
+    const angle=.5*Math.atan2(2*a[3*i+j],a[3*j+j]-a[3*i+i]);
+    const c=Math.cos(angle),s=Math.sin(angle);
+    const u=a[3*i+i], w=a[3*j+j], h=a[3*i+j];
+    a[3*i+i]=c*c*u-2*c*s*h+s*s*w;
+    a[3*j+j]=s*s*u+2*s*c*h+c*c*w;
+    a[3*i+j]=a[3*j+i]=0;
+    for(let k=0;k<3;k++){
+      if(k!==i&&k!==j){
+        const ai=a[3*k+i], aj=a[3*k+j];
+        a[3*k+i]=a[3*i+k]=c*ai-s*aj;
+        a[3*k+j]=a[3*j+k]=s*ai+c*aj;
+      }
+      const vi=out[3*k+i],vj=out[3*k+j];
+      out[3*k+i]=c*vi-s*vj;
+      out[3*k+j]=s*vi+c*vj;
+    }
+  }
+  const indices=[0,1,2].sort((i,j)=>a[4*j]-a[4*i]);
+  return {
+    axes:indices.map(i=>[out[i],out[3+i],out[6+i]]),
+    sigmas:indices.map(i=>Math.sqrt(Math.max(0,a[4*i])))
+  };
+}
+
+function describe(flock) {
+  const {n,p,v,roll} = flock;
+  const center=[0,0,0], mean=[0,0,0];
+  let meanBank=0;
+  for (let i=0; i<n; i++) {
+    const j=3*i, norm=Math.max(.001,Math.hypot(v[j],v[j+1],v[j+2]));
+    for(let a=0;a<3;a++){center[a]+=p[j+a];mean[a]+=v[j+a]/norm;}
+    meanBank+=Math.abs(roll[i]);
+  }
+  for(let a=0;a<3;a++){center[a]/=n;mean[a]/=n;}
+  let xx=0,xy=0,xz=0,yy=0,yz=0,zz=0;
+  for(let i=0;i<n;i++){
+    const j=3*i,dx=p[j]-center[0],dy=p[j+1]-center[1],dz=p[j+2]-center[2];
+    xx+=dx*dx;xy+=dx*dy;xz+=dx*dz;yy+=dy*dy;yz+=dy*dz;zz+=dz*dz;
+  }
+  const {axes,sigmas}=eigensystem([xx,xy,xz,xy,yy,yz,xz,yz,zz].map(v=>v/n));
+  return {center,axes,sigmas,polar:Math.hypot(...mean),meanBank:meanBank/n*180/Math.PI};
+}
+
+const dot = (a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross = (a,b) => [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const unit = a => {
+  const norm=Math.hypot(...a)||1;
+  return a.map(v=>v/norm);
+};
+
+function canvasSurface(canvas) {
+  const {width:w,height:h}=canvas.getBoundingClientRect();
+  if(w<1||h<1) return null;
+  const ratio=Math.min(2,window.devicePixelRatio||1);
+  const pw=Math.round(w*ratio), ph=Math.round(h*ratio);
+  if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;}
+  const ctx=canvas.getContext("2d");
+  ctx.setTransform(pw/w,0,0,ph/h,0,0);
+  ctx.clearRect(0,0,w,h);
+  return {ctx,w,h};
+}
+
+function cameraPose(camera,center,w,h) {
+  let eye, focal;
+  if(camera.mode==="ground"){
+    eye=[6,-104,1.7];
+    focal=Math.min(h*1.64,w*1.35)*camera.groundZoom;
+  }else{
+    const r=camera.distance, c=Math.cos(camera.elevation);
+    eye=[
+      center[0]+r*c*Math.cos(camera.yaw),
+      center[1]+r*c*Math.sin(camera.yaw),
+      center[2]+r*Math.sin(camera.elevation)
+    ];
+    focal=Math.min(h*1.04,w*.91);
+  }
+  const forward=unit(center.map((v,i)=>v-eye[i]));
+  const right=unit(cross(forward,[0,0,1]));
+  const up=cross(right,forward);
+  return {eye,forward,right,up,focal,cx:w/2,cy:h/2};
+}
+
+function projection(camera,x,y,z) {
+  const {eye,right,up,forward,cx,cy,focal}=camera;
+  const dx=x-eye[0],dy=y-eye[1],dz=z-eye[2];
+  const depth=forward[0]*dx+forward[1]*dy+forward[2]*dz;
+  if(depth<.8)return null;
+  const X=right[0]*dx+right[1]*dy+right[2]*dz;
+  const Y=up[0]*dx+up[1]*dy+up[2]*dz;
+  const zoom=focal/depth;
+  return {x:cx+X*zoom,y:cy-Y*zoom,depth,zoom,X,Y};
+}
+
+function skyBackdrop(ctx,w,h,mode) {
+  const gradient=ctx.createLinearGradient(0,0,0,h);
+  gradient.addColorStop(0,mode==="orbit"?"#425777":"#3e4d72");
+  gradient.addColorStop(.55,mode==="orbit"?"#98a9bf":"#8e9ab7");
+  gradient.addColorStop(.84,"#d0b5b7");
+  gradient.addColorStop(1,"#e9bfaa");
+  ctx.fillStyle=gradient;
+  ctx.fillRect(0,0,w,h);
+  const haze=ctx.createRadialGradient(.20*w,h*.92,0,.20*w,h*.92,Math.max(w,h)*.72);
+  haze.addColorStop(0,"rgba(255, 214, 160, .37)");
+  haze.addColorStop(1,"rgba(255, 214, 160, 0)");
+  ctx.fillStyle=haze;ctx.fillRect(0,0,w,h);
+}
+
+function traceWorld(ctx,camera,points) {
+  let open=false;
+  ctx.beginPath();
+  for(const v of points){
+    const p=projection(camera,...v);
+    if(!p){open=false;continue;}
+    if(open) ctx.lineTo(p.x,p.y);
+    else {ctx.moveTo(p.x,p.y);open=true;}
+  }
+  ctx.stroke();
+}
+
+function roostContext(ctx,cam,settings,mode) {
+  if(settings.roost===0)return;
+  const {radius}=settings;
+  const altitude=0;
+  ctx.lineWidth=.8;
+  ctx.strokeStyle=mode==="orbit"?"rgba(35, 54, 75, .23)":"rgba(33, 37, 62, .26)";
+  const grid=radius/4;
+  for(let i=-4;i<=4;i++){
+    const offset=i*grid;
+    const end=Math.sqrt(Math.max(0,radius*radius-offset*offset));
+    traceWorld(ctx,cam,[[-end,offset,altitude],[end,offset,altitude]]);
+    traceWorld(ctx,cam,[[offset,-end,altitude],[offset,end,altitude]]);
+  }
+  ctx.strokeStyle="rgba(33, 43, 65, .56)";
+  ctx.lineWidth=1;
+  ctx.setLineDash([4,5]);
+  traceWorld(ctx,cam,Array.from({length:97},(_,i)=>[radius*Math.cos(i*TAU/96),radius*Math.sin(i*TAU/96),altitude]));
+  ctx.setLineDash([]);
+}
+
+function shapeOverlay(ctx,cam,stats) {
+  const {center,axes,sigmas}=stats;
+  const colors=["#e6fff9","#ffe7d0","#f4cce5"];
+  ctx.lineWidth=1.05;
+  ctx.setLineDash([4,4]);
+  ctx.strokeStyle="rgba(244, 253, 255, .68)";
+  for (const [a,b] of [[0,1],[1,2],[0,2]]) {
+    const points=Array.from({length:73},(_,i)=>{
+      const t=i*TAU/72, u=2*sigmas[a]*Math.cos(t), v=2*sigmas[b]*Math.sin(t);
+      return center.map((c,d)=>c+axes[a][d]*u+axes[b][d]*v);
+    });
+    traceWorld(ctx,cam,points);
+  }
+  ctx.setLineDash([]);
+  ctx.font="12px system-ui";
+  for(let i=0;i<3;i++) {
+    const u=axes[i], length=2*sigmas[i];
+    const a=center.map((v,j)=>v-u[j]*length), b=center.map((v,j)=>v+u[j]*length);
+    ctx.strokeStyle=colors[i];
+    traceWorld(ctx,cam,[a,b]);
+    const endpoint=projection(cam,...b);
+    if(endpoint){
+      ctx.fillStyle=colors[i];ctx.strokeStyle="#314355";ctx.lineWidth=2.5;
+      const name=["L","W","T"][i];
+      ctx.strokeText(name,endpoint.x+4,endpoint.y-4);
+      ctx.fillText(name,endpoint.x+4,endpoint.y-4);
+      ctx.lineWidth=1.05;
+    }
+  }
+}
+
+const bankColours = [
+  "#66dbdf","#58bdcc","#4195af","#2e6b8e","#284862","#253047",
+  "#5e4158","#955770","#c5757a","#ef9a8c","#ffd0a6"
+];
+const birdOutline = [
+  [.17,0,0],[.04,.075,0],[-.035,.28,1],[-.11,.15,.43],[-.13,.044,0],
+  [-.20,0,0],[-.13,-.044,0],[-.11,-.15,.43],[-.035,-.28,1],[.04,-.075,0]
+];
+function birdSilhouette(ctx,cam,point,flock,i,paintBank) {
+  const {v,roll,tick}=flock;
+  const j=3*i;
+  const vx=v[j],vy=v[j+1],vz=v[j+2];
+  const hz=Math.max(.01,Math.hypot(vx,vy)), speed=Math.hypot(hz,vz);
+  const forward=[vx/speed,vy/speed,vz/speed];
+  const wing=[-vy/hz,vx/hz,0], normal=cross(forward,wing);
+  const angle=roll[i], s=Math.sin(angle),c=Math.cos(angle);
+  const side=wing.map((u,d)=>u*c-normal[d]*s);
+  const up=normal.map((u,d)=>u*c+wing[d]*s);
+  const flex=.026*Math.sin((4.6*(tick*DT)+i*.173)*TAU);
+  const {x,y,X,Y,zoom,depth}=point;
+  ctx.fillStyle=paintBank
+    ? bankColours[clamp(Math.round(5+5*angle/MAX_ROLL),0,10)] : "#202438";
+  if(zoom<2.65){ctx.fillRect(x-.5,y-.42,1,.84);return;}
+  ctx.beginPath();
+  for(let k=0;k<birdOutline.length;k++){
+    const [fore,span,flexWeight]=birdOutline[k];
+    const lift=flex*flexWeight;
+    const delta=[
+      fore*forward[0]+span*side[0]+lift*up[0],
+      fore*forward[1]+span*side[1]+lift*up[1],
+      fore*forward[2]+span*side[2]+lift*up[2]
+    ];
+    const z=cam.focal/(depth+dot(delta,cam.forward));
+    const sx=cam.cx+(X+dot(delta,cam.right))*z;
+    const sy=cam.cy-(Y+dot(delta,cam.up))*z;
+    if(k===0)ctx.moveTo(sx,sy);
+    else ctx.lineTo(sx,sy);
+  }
+  ctx.closePath();ctx.fill();
+  // The head remains visible even when both wings present edge on.
+  ctx.fillRect(x-.43,y-.43,.86,.86);
+}
+
+function renderScene(canvas,flock,stats,camera,settings,options) {
+  const surface=canvasSurface(canvas);
+  if(!surface)return [];
+  const {ctx,w,h}=surface,cam=cameraPose(camera,stats.center,w,h);
+  skyBackdrop(ctx,w,h,camera.mode);
+  roostContext(ctx,cam,settings,camera.mode);
+  const points=[];
+  const projected=new Array(flock.n);
+  for(let i=0;i<flock.n;i++){
+    const j=3*i,q=projection(cam,flock.p[j],flock.p[j+1],flock.p[j+2]);
+    if(q&&q.x>-15&&q.x<w+15&&q.y>-15&&q.y<h+15){q.i=i;points.push(q);projected[i]=q;}
+  }
+  points.sort((a,b)=>b.depth-a.depth);
+  for(const q of points)birdSilhouette(ctx,cam,q,flock,q.i,options.bankColour);
+  if(options.shape)shapeOverlay(ctx,cam,stats);
+  const selected=projected[options.pick];
+  if(selected){
+    ctx.strokeStyle="#79f9e9";ctx.lineWidth=1.05;
+    ctx.beginPath();
+    for(let i=0;i<flock.linkCount;i++){
+      const q=projected[flock.links[i]];
+      if(!q)continue;
+      ctx.moveTo(selected.x,selected.y);ctx.lineTo(q.x,q.y);
+      ctx.moveTo(q.x+2.5,q.y);ctx.arc(q.x,q.y,2.5,0,TAU);
+    }
+    ctx.stroke();
+    ctx.strokeStyle="#e7fff7";
+    ctx.beginPath();ctx.arc(selected.x,selected.y,7,0,TAU);ctx.stroke();
+  }
+  return points;
+}
+
+function chart(canvas,records,now,curves) {
+  const surface=canvasSurface(canvas);
+  if(!surface)return;
+  const {ctx,w,h}=surface;
+  const start=Math.max(0,now-32),finish=Math.max(now,start+8);
+  const left=28,right=w-32,top=11,bottom=h-21;
+  const xx=t=>left+(t-start)/(finish-start)*(right-left);
+  const yy=(v,axis)=>bottom-(v-axis.min)/(axis.max-axis.min)*(bottom-top);
+  ctx.font="10px system-ui";
+  for(let i=0;i<=4;i++){
+    const py=bottom-i*(bottom-top)/4;
+    ctx.strokeStyle="#344058";
+    ctx.beginPath();ctx.moveTo(left,py);ctx.lineTo(right,py);ctx.stroke();
+    if(i%2===1)continue;
+    ctx.textAlign="right";ctx.fillStyle=curves[0].colour;
+    const v=curves[0].min+i*(curves[0].max-curves[0].min)/4;
+    ctx.fillText(curves[0].format(v),left-4,py+3);
+    if(curves[1].unit){
+      const q=curves[1].min+i*(curves[1].max-curves[1].min)/4;
+      ctx.textAlign="left";ctx.fillStyle=curves[1].colour;
+      ctx.fillText(curves[1].format(q),right+4,py+3);
+    }
+  }
+  for(const curve of curves){
+    ctx.save();
+    ctx.beginPath();ctx.rect(left,top-1,right-left+3,bottom-top+2);ctx.clip();
+    ctx.beginPath();
+    let moved=false;
+    const chosen=records.filter(q=>q.t>=start);
+    for(const q of chosen){
+      const x=xx(q.t),y=yy(q[curve.key],curve);
+      if(moved)ctx.lineTo(x,y);
+      else {ctx.moveTo(x,y);moved=true;}
+    }
+    ctx.strokeStyle=curve.colour;ctx.lineWidth=1.8;ctx.stroke();
+    const last=chosen[chosen.length-1];
+    if(last){
+      ctx.fillStyle=curve.colour;ctx.beginPath();
+      ctx.arc(xx(last.t),yy(last[curve.key],curve),2.3,0,TAU);ctx.fill();
+    }
+    ctx.restore();
+  }
+  ctx.fillStyle="#adb9ce";
+  ctx.textAlign="left";ctx.fillText(start.toFixed(0)+" s",left,h-4);
+  ctx.textAlign="right";ctx.fillText(finish.toFixed(0)+" s",right,h-4);
+}
+
+const $=id=>document.getElementById(id);
+const canvas=$("scene");
+const buttons=[...document.querySelectorAll("[data-preset]")];
+const cameraDefault={mode:"orbit",yaw:-1.53,elevation:.38,distance:64,groundZoom:1};
+const camera={...cameraDefault};
+const options={shape:false,bankColour:false,pick:-1};
+const sliders={
+  count:[0,""], k:[0,""], metric:[2," m"], alignment:[2," s⁻¹"],
+  cohesion:[2," s⁻²"], avoidance:[1," m/s²"], noise:[2," m/s²"],
+  response:[2," s"], speed:[2," m/s"], roost:[2,""],
+  radius:[0," m"], altitude:[0," m"], spacing:[2," m"]
+};
+const ratioAxes=[
+  {key:"width",min:0,max:1,format:v=>v.toFixed(1),colour:"#83e4da"},
+  {key:"thin",min:0,max:1,format:v=>v.toFixed(1),colour:"#ffbd94"}
+];
+let settings={...presets.display}, selected="display";
+let running=!window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let playback=1, dirty=true, history=[], points=[], flock, stats;
+let last=null, lastDraw=-Infinity, carry=0, drag=null;
+
+function sync() {
+  for(const [key,[places,unit]] of Object.entries(sliders)){
+    $(key).value=String(settings[key]);
+    $(key+"Val").textContent=settings[key].toFixed(places)+unit;
+  }
+  $("mode").value=settings.mode;
+  $("banking").value=settings.banking?"on":"off";
+  $("responseGroup").hidden=!settings.banking;
+  $("kGroup").hidden=settings.mode!=="topological";
+  $("metricGroup").hidden=settings.mode!=="metric";
+  $("play").textContent=running?"Pause":"Play";
+  $("step").disabled=running;
+  $("rate").value=String(playback);
+  $("orbit").setAttribute("aria-pressed",String(camera.mode==="orbit"));
+  $("ground").setAttribute("aria-pressed",String(camera.mode==="ground"));
+  canvas.classList.toggle("fixed",camera.mode==="ground");
+  for(const button of buttons)button.setAttribute("aria-pressed",String(button.dataset.preset===selected));
+}
+
+function sample() {
+  stats=describe(flock);
+  const [a,b,c]=stats.sigmas;
+  history.push({
+    t:flock.tick*DT,width:a>0?b/a:0,thin:a>0?c/a:0,
+    bank:stats.meanBank,altitude:stats.center[2]-settings.altitude
+  });
+  if(history.length>180)history.shift();
+}
+
+function restart() {
+  flock=new Flock(settings);
+  options.pick=-1;
+  flock.steering(settings);
+  history=[];
+  sample();
+  last=null;carry=0;dirty=true;
+  sync();
+}
+
+function step() {
+  flock.step(settings,options.pick);
+  if(flock.tick%6===0)sample();
+  dirty=true;
+}
+
+function turnAxes() {
+  let altitudeExtent=8,bankExtent=40;
+  for(const p of history){
+    altitudeExtent=Math.max(altitudeExtent,Math.abs(p.altitude));
+    bankExtent=Math.max(bankExtent,p.bank);
+  }
+  altitudeExtent=Math.ceil(altitudeExtent/4)*4;
+  bankExtent=Math.ceil(bankExtent/10)*10;
+  return [
+    {key:"bank",min:0,max:bankExtent,colour:"#83e4da",format:v=>v.toFixed(0)+"°"},
+    {key:"altitude",min:-altitudeExtent,max:altitudeExtent,colour:"#ffbd94",
+      format:v=>(v>0?"+":"")+v.toFixed(0),unit:"m"}
+  ];
+}
+
+function draw(now) {
+  stats=describe(flock);
+  points=renderScene(canvas,flock,stats,camera,settings,options);
+  const when=flock.tick*DT;
+  chart($("ratios"),history,when,ratioAxes);
+  chart($("turns"),history,when,turnAxes());
+  $("polar").textContent=stats.polar.toFixed(3);
+  $("bank").textContent=stats.meanBank.toFixed(1)+"°";
+  $("height").textContent=stats.center[2].toFixed(1)+" m";
+  $("dimensions").textContent=stats.sigmas.map(x=>x.toFixed(1)).join(" × ")+" m";
+  $("time").textContent=when.toFixed(1)+" s · seed "+settings.seed;
+  $("meanN").textContent="Mean "+flock.meanNeighbours.toFixed(1)+" neighbours per bird";
+  if(options.pick>=0){
+    const tail=flock.linkTotal>flock.linkCount?" · "+flock.linkCount+" links drawn":"";
+    $("viewHelp").textContent="Bird "+(options.pick+1)+" · "+flock.linkTotal+" neighbours"+tail;
+  }else if(camera.mode==="orbit"){
+    $("viewHelp").textContent="Drag to orbit · scroll to zoom · click a bird to inspect";
+  }else{
+    $("viewHelp").textContent="Fixed ground position · camera tracks the flock · scroll to zoom";
+  }
+  lastDraw=now;dirty=false;
+}
+
+function animate(now) {
+  if(running&&last!==null){
+    carry=Math.min(8,carry+Math.min(.12,(now-last)/1000)*playback/DT);
+    const t0=performance.now();
+    while(carry>=1){
+      step();carry--;
+      if(performance.now()-t0>13)break;
+    }
+  }
+  last=now;
+  if(dirty&&(!running||now-lastDraw>=27))draw(now);
+  requestAnimationFrame(animate);
+}
+
+function resetCamera() {
+  const mode=camera.mode;
+  Object.assign(camera,cameraDefault,{mode});
+  dirty=true;
+}
+
+function zoom(factor) {
+  if(camera.mode==="orbit")camera.distance=clamp(camera.distance/factor,18,270);
+  else camera.groundZoom=clamp(camera.groundZoom*factor,.28,4.5);
+  dirty=true;
+}
+
+function selectBird(x,y) {
+  const bounds=canvas.getBoundingClientRect();
+  let best=100,id=-1;
+  for(let j=points.length-1;j>=0;j--){
+    const q=points[j],d=(q.x-(x-bounds.left))**2+(q.y-(y-bounds.top))**2;
+    if(d<best){best=d;id=q.i;}
+  }
+  options.pick=options.pick===id?-1:id;
+  if(options.pick>=0){
+    // Inspection queries the current positions without changing the sampled forces.
+    const tree=flock.index;
+    tree.rebuild();
+    tree.query(options.pick,settings.mode==="topological"?settings.k:0,settings.metric,settings.spacing);
+    flock.linkCount=Math.min(tree.size,flock.links.length);
+    flock.linkTotal=tree.size;
+    flock.links.set(tree.found.subarray(0,flock.linkCount));
+  }
+  dirty=true;
+}
+
+for(const button of buttons){
+  button.addEventListener("click",()=>{
+    selected=button.dataset.preset;
+    settings={...presets[selected]};
+    restart();
+  });
+}
+for(const key of Object.keys(sliders)){
+  const control=$(key);
+  control.addEventListener(key==="count"?"change":"input",e=>{
+    selected=null;
+    settings[key]=e.target.valueAsNumber;
+    if(key==="count")restart();
+    else {
+      if(["k","metric","spacing","alignment","cohesion","avoidance"].includes(key))flock.steering(settings,options.pick);
+      sync();dirty=true;
+    }
+  });
+}
+$("count").addEventListener("input",e=>{$("countVal").textContent=e.target.value;});
+$("mode").addEventListener("change",e=>{
+  selected=null;settings.mode=e.target.value;
+  flock.steering(settings,options.pick);
+  sync();dirty=true;
+});
+$("banking").addEventListener("change",e=>{
+  selected=null;settings.banking=e.target.value==="on";
+  if(!settings.banking)flock.roll.fill(0);
+  sync();dirty=true;
+});
+$("play").addEventListener("click",()=>{running=!running;carry=0;last=null;sync();});
+$("step").addEventListener("click",()=>{if(!running)step();});
+$("restart").addEventListener("click",restart);
+$("seed").addEventListener("click",()=>{
+  settings.seed=(Math.imul(1664525,settings.seed)+1013904223)>>>0;restart();
+});
+$("rate").addEventListener("change",e=>{playback=Number(e.target.value);});
+$("shape").addEventListener("change",e=>{options.shape=e.target.checked;dirty=true;});
+$("bankColour").addEventListener("change",e=>{
+  options.bankColour=e.target.checked;
+  $("bankKey").hidden=!options.bankColour;
+  dirty=true;
+});
+for(const mode of ["orbit","ground"]){
+  $(mode).addEventListener("click",()=>{camera.mode=mode;sync();dirty=true;});
+}
+$("home").addEventListener("click",resetCamera);
+canvas.addEventListener("pointerdown",e=>{
+  if(e.button!==0||drag)return;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,total:0};
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener("pointermove",e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  drag.x=e.clientX;drag.y=e.clientY;drag.total+=Math.hypot(dx,dy);
+  if(camera.mode!=="orbit"||drag.total<4)return;
+  camera.yaw-=dx*.009;
+  camera.elevation=clamp(camera.elevation+dy*.009,-.9,1.42);
+  canvas.classList.add("dragging");dirty=true;
+});
+canvas.addEventListener("pointerup",e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  if(drag.total<4)selectBird(e.clientX,e.clientY);
+  drag=null;canvas.classList.remove("dragging");
+});
+canvas.addEventListener("lostpointercapture",()=>{drag=null;canvas.classList.remove("dragging");});
+canvas.addEventListener("wheel",e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0013));},{passive:false});
+canvas.addEventListener("keydown",e=>{
+  if(e.key==="Home")resetCamera();
+  else if(e.key==="+"||e.key==="=")zoom(1.1);
+  else if(e.key==="-")zoom(1/1.1);
+  else if(e.key==="Escape"){options.pick=-1;dirty=true;}
+  else if(camera.mode!=="orbit")return;
+  else if(e.key==="ArrowLeft")camera.yaw+=.15;
+  else if(e.key==="ArrowRight")camera.yaw-=.15;
+  else if(e.key==="ArrowUp")camera.elevation=clamp(camera.elevation+.12,-.9,1.42);
+  else if(e.key==="ArrowDown")camera.elevation=clamp(camera.elevation-.12,-.9,1.42);
+  else return;
+  e.preventDefault();dirty=true;
+});
+new ResizeObserver(()=>{dirty=true;}).observe(document.querySelector(".experiment"));
+restart();
+requestAnimationFrame(animate);
+
+</script>
+</body>
+</html>
