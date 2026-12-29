@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Constant Width at Relativistic Speed</title>
+<style>
+:root{color-scheme:dark;--paper:#10191e;--panel:#172329;--raised:#1d2c34;--line:#39515b;--ink:#edf4f2;--mute:#acbec3;--aqua:#76dac9;--gold:#f5bd76;--pale:#d4e0e2;--bg:#081116;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink)}
+main{width:min(1240px,100%);margin:auto;padding:clamp(16px,3vw,40px)}
+h1,h2,p{margin:0}
+h1{font-size:clamp(28px,4.6vw,58px);line-height:1.04;letter-spacing:-.045em}
+h2{font-size:1.02rem;font-weight:650}
+header p,.note{color:var(--mute);line-height:1.5}
+header p{margin-top:12px;max-width:76ch}
+button,select,input{font:inherit}
+.controls{display:grid;grid-template-columns:auto minmax(175px,1.45fr) minmax(138px,1fr) minmax(128px,.8fr) minmax(140px,.85fr);gap:14px;align-items:end;margin:24px 0 16px}
+.control{min-width:0;display:grid;gap:6px}
+.control span{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:.82rem;color:var(--mute)}
+output,.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+output{color:var(--ink)}
+button,select{min-height:39px;padding:7px 10px;border:1px solid var(--line);border-radius:7px;color:var(--ink);background:var(--raised)}
+select{width:100%;min-width:0}
+button{cursor:pointer}
+button:hover,select:hover{border-color:var(--aqua)}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--aqua);outline-offset:3px}
+#play{font-weight:670;background:var(--aqua);border-color:var(--aqua);color:#102220;white-space:nowrap}
+input[type=range]{width:100%;margin:0;accent-color:var(--aqua);min-height:35px}
+.panels{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(300px,1fr);gap:15px}
+.card{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.card-head,.card-foot{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:12px 15px}
+.card-head span,.card-foot{font-size:.81rem;color:var(--mute)}
+.card-foot{border-top:1px solid var(--line)}
+canvas{display:block;width:100%}
+#camera{height:clamp(285px,39vw,445px);background:var(--bg)}
+#path{height:98px}
+#coordinates{height:220px}
+.right{display:grid;gap:15px;align-content:start}
+.switches{display:flex;flex-wrap:wrap;gap:7px;padding:11px 14px;border-bottom:1px solid var(--line)}
+.switches button{min-height:32px;font-size:.83rem;padding:4px 9px}
+.switches button[aria-pressed=true]{border-color:var(--aqua);background:#243e43}
+.width-card{margin-top:15px}
+.width-grid{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.width-pane{min-width:0;padding:10px 14px 5px}
+.width-pane+ .width-pane{border-left:1px solid var(--line)}
+.width-pane h3{font-size:.9rem;font-weight:620;margin:0 0 3px}
+.width-pane p{font-size:.78rem;color:var(--mute)}
+#physicalPlot,#opticalPlot{height:133px}
+#caliper{max-width:175px;min-height:26px}
+.angle-control{display:flex;align-items:center;gap:10px;font-size:.83rem;color:var(--mute)}
+.legend{display:flex;align-items:center;flex-wrap:wrap;gap:8px 17px;font-size:.78rem;color:var(--mute);padding:0 15px 11px}
+.key:before{content:"";display:inline-block;width:15px;vertical-align:middle;margin-right:6px;border-top:3px solid currentColor}
+.key.rest{color:var(--aqua)}.key.boost{color:var(--gold)}
+details{margin-top:17px;color:var(--mute);line-height:1.55}
+summary{cursor:pointer;color:var(--pale);font-weight:590}
+details p{margin-top:9px;max-width:97ch}
+details a{color:var(--aqua)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+@media(max-width:900px){.controls{grid-template-columns:auto 1.2fr 1fr}.panels{grid-template-columns:minmax(0,1.5fr) minmax(255px,1fr)}}
+@media(max-width:690px){.panels{grid-template-columns:1fr}.right{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.flight{grid-row:1;grid-column:1 / -1}.controls #play{grid-row:2}.width-grid{grid-template-columns:1fr}.width-pane+ .width-pane{border-left:none;border-top:1px solid var(--line)}#coordinates{height:185px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>A constant-width solid at relativistic speed</h1>
+  <p>Fly past a smooth constant-width solid. Compare the light arriving at the camera with the shape measured simultaneously in each inertial frame.</p>
+</header>
+
+<div class="controls" aria-label="Flyby controls">
+  <button id="play" type="button">Play flyby</button>
+  <label class="control flight" for="position">
+    <span>Along the flyby <output id="positionOut">Abeam</output></span>
+    <input id="position" type="range" min="-7" max="13" step="0.01" value="0">
+  </label>
+  <label class="control" for="speed">
+    <span>Observer speed <output id="speedOut">0.95c</output></span>
+    <input id="speed" type="range" min="0" max="0.98" step="0.01" value="0.95">
+  </label>
+  <label class="control" for="shape">
+    <span>Solid</span>
+    <select id="shape"><option value="width">Constant-width solid</option><option value="sphere">Sphere</option></select>
+  </label>
+  <label class="control" for="aim">
+    <span>Camera aim</span>
+    <select id="aim"><option value="magnify">Track and magnify</option><option value="track">Fixed-field tracking</option><option value="forward">Keep looking forward</option></select>
+  </label>
+</div>
+
+<div class="panels">
+  <section class="card" aria-labelledby="opticalHead">
+    <div class="card-head"><h2 id="opticalHead">Moving observer’s camera</h2><span id="cameraMode">Tracking · auto magnification</span></div>
+    <div class="switches" aria-label="Flyby positions">
+      <button id="approach" type="button" aria-pressed="false">Approach</button>
+      <button id="abeam" type="button" aria-pressed="true">Abeam</button>
+      <button id="recede" type="button" aria-pressed="false">After passing</button>
+    </div>
+    <canvas id="camera" role="img" aria-label="Optical image of the solid with two parallel caliper lines. The camera uses relativistic aberration."></canvas>
+    <div class="card-foot">
+      <span>Centre bearing <output id="bearingOut">18.19° from forward</output></span>
+      <span>Impact parameter <output>2.75 R</output></span>
+    </div>
+  </section>
+  <div class="right">
+    <section class="card" aria-labelledby="pathHead">
+      <div class="card-head"><h2 id="pathHead">Flyby from above</h2><span>Solid’s rest frame</span></div>
+      <canvas id="path" role="img" aria-label="Observer moves along a straight path beside the stationary solid."></canvas>
+    </section>
+    <section class="card" aria-labelledby="coordsHead">
+      <div class="card-head"><h2 id="coordsHead">Simultaneous shape</h2><span>Common scale · orthographic</span></div>
+      <canvas id="coordinates" role="img" aria-label="The solid’s rest-frame outline is compared to its Lorentz-contracted outline on an equal-time slice."></canvas>
+      <div class="card-foot">
+        <span>Rest width <output>2R</output></span>
+        <span>Moving frame along motion <output id="shortOut">0.6245 R</output></span>
+      </div>
+    </section>
+  </div>
+</div>
+
+<section class="card width-card" aria-labelledby="widthHead">
+  <div class="card-head">
+    <h2 id="widthHead">Width between parallel calipers</h2>
+    <label class="angle-control" for="caliper">Direction <output id="angleOut">0°</output>
+      <input id="caliper" type="range" min="0" max="180" value="0" step="1">
+    </label>
+  </div>
+  <div class="width-grid">
+    <section class="width-pane">
+      <h3>Simultaneous width ÷ rest width · <output id="physicalOut">0.3122</output></h3>
+      <p>0° is along the motion. 90° is transverse.</p>
+      <canvas id="physicalPlot" role="img" aria-label="Rest width is constant. Simultaneous width in the moving frame is smallest along the boost direction."></canvas>
+    </section>
+    <section class="width-pane">
+      <h3>Image width ÷ widest image caliper · <output id="opticalOut">1.0000</output></h3>
+      <p>0° is screen horizontal. <span id="spread">Image spread is 0.00%.</span></p>
+      <canvas id="opticalPlot" role="img" aria-label="Width measured on the stereographic camera image, normalized by its maximum. The vertical scale adjusts to make small differences visible."></canvas>
+    </section>
+  </div>
+  <div class="legend"><span class="key rest">Rest-frame width</span><span class="key boost">Moving-frame measurement or image</span></div>
+</section>
+
+<details>
+  <summary>Why these widths differ</summary>
+  <p>The solid has support function h(n) = R[1 + 0.18 P₃(n · a)], with P₃(s) = (5s³ − 3s)/2. The cubic term is odd, so h(n) + h(−n) = 2R in every direction. The sphere option sets the cubic term to zero.</p>
+  <p>On an equal-time slice in the moving frame, Lorentz contraction multiplies the coordinate along the motion by 1/γ. The width in a unit direction making angle φ with the motion is 2R√(1 − β² cos²φ). At 0.95c the longitudinal width is 31.2% of the transverse width.</p>
+  <p>The camera collects null rays from the static surface and boosts their directions by relativistic aberration. The plotted image width is a planar measurement in the selected stereographic projection. At β = 0, scrubbing compares stationary cameras placed along the same path. Perspective alone can give a nonconstant image width. A sphere is a special case: its tangent rays make a circle on the sky, which projects to a circle in this lens. With the camera fixed forward, aberration itself is a uniform rescaling in stereographic coordinates. Tracking the solid changes the projection axis. Auto magnification changes every image length by the same factor and leaves the width ratios intact. The colours are surface markings and schematic illumination.</p>
+  <p><a href="https://people.reed.edu/~ormsbyk/projectproject/posts/constant-width-2.html">Support functions for bodies of constant width</a> · <a href="https://doi.org/10.1017/S0305004100033776">Penrose on the apparent shape of a moving sphere</a></p>
+</details>
+<p id="announcement" class="sr-only" aria-live="polite"></p>
+</main>
+<script>
+"use strict";
+const get = id => document.getElementById(id);
+const palette = {ink:"#edf4f2", muted:"#acbec3", line:"#39515b", aqua:"#76dac9", gold:"#f5bd76", bg:"#081116"};
+const state = {position:0,beta:.95,angle:0,epsilon:.18,aim:"magnify"};
+const firstPosition=-7, lastPosition=13, impact=2.75;
+const axis=unit([.18,.87,.46]);
+const side=unit(cross(axis,[1,0,0]));
+const third=cross(axis,side);
+const tau=2*Math.PI;
+const limCount=240;
+let playing=false, playedOnce=false, animation=0, previousTime=null, redrawQueued=false;
+
+function add(a,b){return [a[0]+b[0],a[1]+b[1],a[2]+b[2]];}
+function sub(a,b){return [a[0]-b[0],a[1]-b[1],a[2]-b[2]];}
+function scale(a,c){return [a[0]*c,a[1]*c,a[2]*c];}
+function dot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
+function cross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
+function unit(a){return scale(a,1/Math.sqrt(dot(a,a)));}
+function lerp(a,b,t){return a+(b-a)*t;}
+function support(mu,epsilon){return 1+epsilon*(5*mu**3-3*mu)/2;}
+function boundary(n,epsilon){
+  const mu=dot(n,axis);
+  const deriv=epsilon*(15*mu*mu-3)/2;
+  return add(scale(n,support(mu,epsilon)-deriv*mu),scale(axis,deriv));
+}
+function aberration(n,beta,invGamma){
+  const d=1+beta*n[2];
+  return [n[0]*invGamma/d,n[1]*invGamma/d,(n[2]+beta)/d];
+}
+function cameraBasis(forward){
+  const right=unit(cross([0,1,0],forward));
+  return {right,up:cross(forward,right),forward};
+}
+function project(point,scene){
+  const d=aberration(unit(sub(point,scene.eye)),scene.beta,scene.invGamma);
+  const denominator=1+dot(d,scene.basis.forward);
+  return [dot(d,scene.basis.right)/denominator,dot(d,scene.basis.up)/denominator];
+}
+function tangentContour(scene){
+  // In each plane through the eye and origin, locate the supporting plane
+  // whose outward normal n satisfies n·eye = h(n).
+  const normalAxis=unit(scene.eye);
+  const first=unit(cross([0,1,0],normalAxis));
+  const second=cross(normalAxis,first);
+  const distance=Math.sqrt(dot(scene.eye,scene.eye));
+  const result=[];
+  for(let k=0;k<limCount;k++){
+    const phi=tau*k/limCount;
+    const tangent=add(scale(first,Math.cos(phi)),scale(second,Math.sin(phi)));
+    const a=dot(axis,normalAxis), b=dot(axis,tangent);
+    let lo=0,hi=Math.PI/2;
+    for(let j=0;j<34;j++){
+      const mid=(lo+hi)/2, c=Math.cos(mid), s=Math.sin(mid);
+      if(distance*c>support(a*c+b*s,scene.epsilon))lo=mid;
+      else hi=mid;
+    }
+    const theta=(lo+hi)/2;
+    const normal=add(scale(normalAxis,Math.cos(theta)),scale(tangent,Math.sin(theta)));
+    result.push(project(boundary(normal,scene.epsilon),scene));
+  }
+  return result;
+}
+function sceneAt(position,beta,epsilon,aim){
+  const eye=[-impact,0,position];
+  const invGamma=Math.sqrt(1-beta*beta);
+  const centre=aberration(unit(scale(eye,-1)),beta,invGamma);
+  const basis=cameraBasis(aim==="forward"?[0,0,1]:centre);
+  return {eye,beta,invGamma,epsilon,centre,basis};
+}
+function calipers(outline,angle){
+  const a=Math.cos(angle), b=Math.sin(angle);
+  let min=Infinity,max=-Infinity;
+  for(const [x,y] of outline){
+    const d=a*x+b*y;
+    min=Math.min(min,d);
+    max=Math.max(max,d);
+  }
+  return {min,max,width:max-min};
+}
+function widthProfile(outline,selectedAngle,isSphere){
+  if(isSphere){
+    // Fit the radius to three separated points of the circular boundary.
+    const [a,b,c]=[outline[0],outline[80],outline[160]];
+    const s=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+    const twiceArea=Math.abs((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]));
+    const diameter=s(a,b)*s(b,c)*s(c,a)/twiceArea;
+    const bounds=calipers(outline,selectedAngle);
+    const midpoint=(bounds.min+bounds.max)/2;
+    return {min:diameter,max:diameter,values:Array(181).fill(1),selected:1,
+      bounds:{min:midpoint-diameter/2,max:midpoint+diameter/2}};
+  }
+  const values=Array.from({length:181},(_,i)=>calipers(outline,i*Math.PI/180).width);
+  const max=Math.max(...values), min=Math.min(...values);
+  const bounds=calipers(outline,selectedAngle);
+  return {values:values.map(x=>x/max), min,max,bounds,selected:bounds.width/max};
+}
+function frameFor(canvas){
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  if(w<1||h<1)return null;
+  const pixelRatio=Math.min(window.devicePixelRatio||1,2);
+  canvas.width===Math.round(w*pixelRatio)||(canvas.width=Math.round(w*pixelRatio));
+  canvas.height===Math.round(h*pixelRatio)||(canvas.height=Math.round(h*pixelRatio));
+  const ctx=canvas.getContext("2d");
+  ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
+  ctx.clearRect(0,0,w,h);
+  return {ctx,w,h};
+}
+function line(ctx,coords,color,width=1,dash=[]){
+  ctx.beginPath();ctx.setLineDash(dash);ctx.strokeStyle=color;ctx.lineWidth=width;
+  coords.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+  ctx.stroke();ctx.setLineDash([]);
+}
+function polygon(ctx,coords){
+  ctx.beginPath();
+  coords.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+  ctx.closePath();
+}
+function label(ctx,str,x,y,color=palette.muted,align="left",size=11){
+  ctx.font=size+"px system-ui,sans-serif";ctx.textAlign=align;ctx.textBaseline="middle";
+  ctx.fillStyle=color;ctx.fillText(str,x,y);
+}
+function circle(ctx,x,y,r,color){
+  ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fillStyle=color;ctx.fill();
+}
+function lerpedRgb(a,b,t){return a.map((x,i)=>Math.round(lerp(x,b[i],t)));}
+const light=unit([-.51,.72,-.45]);
+function surfaceColor(normal){
+  const mu=dot(axis,normal);
+  const phi=Math.atan2(dot(normal,third),dot(normal,side));
+  const shade=.45+.55*Math.max(0,dot(normal,light));
+  const golden=Math.abs(mu-.26)<.047;
+  const stripe=Math.abs(Math.atan2(Math.sin(phi+1.1),Math.cos(phi+1.1)))<.14;
+  const color=golden?[242,187,111]:stripe?[46,112,126]:lerpedRgb([64,158,159],[130,224,203],(mu+1)/2);
+  return "rgb("+color.map(x=>Math.round(x*shade)).join(",")+")";
+}
+function sphereNormal(lat,phi){
+  return add(scale(axis,Math.cos(lat)),
+             add(scale(side,Math.sin(lat)*Math.cos(phi)),scale(third,Math.sin(lat)*Math.sin(phi))));
+}
+let cachedMesh=null;
+function meshFor(epsilon){
+  if(cachedMesh?.epsilon===epsilon)return cachedMesh;
+  const nLat=40,nLon=72;
+  const vertices=[],faces=[],guides=[];
+  for(let i=0;i<=nLat;i++){
+    for(let j=0;j<nLon;j++)vertices.push(boundary(sphereNormal(Math.PI*i/nLat,tau*j/nLon),epsilon));
+  }
+  for(let i=0;i<nLat;i++)for(let j=0;j<nLon;j++){
+    const a=i*nLon+j,b=i*nLon+(j+1)%nLon;
+    const normal=sphereNormal(Math.PI*(i+.5)/nLat,tau*(j+.5)/nLon);
+    faces.push({indices:[a,a+nLon,b+nLon,b],normal,p:boundary(normal,epsilon),color:surfaceColor(normal)});
+  }
+  for(let i=5;i<nLat;i+=5)guides.push(Array.from({length:nLon+1},(_,j)=>i*nLon+j%nLon));
+  for(let j=0;j<nLon;j+=9)guides.push(Array.from({length:nLat+1},(_,i)=>i*nLon+j));
+  cachedMesh={epsilon,vertices,faces,guides,nLat,nLon};
+  return cachedMesh;
+}
+function caliperLines(ctx,origin,zoom,bounds,angle,extent,centre=[0,0]){
+  const normal=[Math.cos(angle),Math.sin(angle)];
+  const tangent=[-normal[1],normal[0]];
+  const offset=centre[0]*tangent[0]+centre[1]*tangent[1];
+  for(const value of [bounds.min,bounds.max]){
+    const p=[origin[0]+zoom*(normal[0]*value+tangent[0]*offset),
+             origin[1]-zoom*(normal[1]*value+tangent[1]*offset)];
+    line(ctx,[[p[0]-tangent[0]*extent,p[1]+tangent[1]*extent],
+              [p[0]+tangent[0]*extent,p[1]-tangent[1]*extent]],palette.gold,1,[5,5]);
+  }
+}
+function renderCamera(scene,outline,widthModel,angle){
+  const layer=frameFor(get("camera"));
+  if(!layer)return;
+  const {ctx,w,h}=layer;
+  const xb=calipers(outline,0),yb=calipers(outline,Math.PI/2);
+  const centre=[(xb.min+xb.max)/2,(yb.min+yb.max)/2];
+  const magnify=state.aim==="magnify";
+  // Magnification after projection is isotropic and leaves width ratios intact.
+  const zoom=magnify?Math.min(w*.64/xb.width,h*.63/yb.width):
+      Math.min(w,h*1.55)/(2*Math.tan(98*Math.PI/720));
+  const origin=magnify?[w/2-zoom*centre[0],h/2+zoom*centre[1]]:[w/2,h/2];
+  const onScreen=([x,y])=>[origin[0]+x*zoom,origin[1]-y*zoom];
+  const grad=ctx.createRadialGradient(w/2,h/2,0,w/2,h/2,Math.max(w,h)*.68);
+  grad.addColorStop(0,"#192e36");grad.addColorStop(1,palette.bg);
+  ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
+  for(const r of [.16,.32,.48]){
+    ctx.beginPath();ctx.arc(w/2,h/2,h*r,0,tau);ctx.strokeStyle="#274049";ctx.stroke();
+  }
+  line(ctx,[[w/2-9,h/2],[w/2+9,h/2]],"#57737c");
+  line(ctx,[[w/2,h/2-9],[w/2,h/2+9]],"#57737c");
+  const limb=outline.map(onScreen);
+  const mesh=meshFor(scene.epsilon);
+  const points=mesh.vertices.map(p=>onScreen(project(p,scene)));
+  ctx.save();
+  polygon(ctx,limb);ctx.clip();
+  ctx.fillStyle="#224951";ctx.fillRect(0,0,w,h);
+  for(const face of mesh.faces){
+    if(dot(face.normal,sub(scene.eye,face.p)) < -.025)continue;
+    polygon(ctx,face.indices.map(i=>points[i]));
+    ctx.fillStyle=face.color;ctx.strokeStyle=face.color;ctx.lineWidth=.78;
+    ctx.fill();ctx.stroke();
+  }
+  for(const guide of mesh.guides){
+    let run=[];
+    for(const i of guide){
+      const lat=Math.PI*Math.floor(i/mesh.nLon)/mesh.nLat;
+      const phi=tau*(i%mesh.nLon)/mesh.nLon;
+      const n=sphereNormal(lat,phi);
+      if(dot(n,sub(scene.eye,mesh.vertices[i]))>0)run.push(points[i]);
+      else if(run.length){if(run.length>1)line(ctx,run,"rgba(12,57,66,.60)",.75);run=[];}
+    }
+    if(run.length>1)line(ctx,run,"rgba(12,57,66,.60)",.75);
+  }
+  ctx.restore();
+  polygon(ctx,limb);ctx.strokeStyle="#95ddd9";ctx.lineWidth=1.15;ctx.stroke();
+  if(state.aim!=="forward"){
+    const extent=Math.max(30,Math.min(h*.42,widthModel.max*zoom*.73));
+    caliperLines(ctx,origin,zoom,widthModel.bounds,angle,extent,centre);
+  } else {
+    const outside=limb.every(([x])=>x<0)||limb.every(([x])=>x>w)||
+                  limb.every(([,y])=>y<0)||limb.every(([,y])=>y>h);
+    if(outside)label(ctx,"Solid outside the forward view",w/2,h*.78,palette.ink,"center",13);
+  }
+  label(ctx,magnify?"Isotropic magnification":state.aim==="track"?"Fixed field of view":"Forward direction",13,h-15);
+}
+function renderPath(){
+  const layer=frameFor(get("path"));
+  if(!layer)return;
+  const {ctx,w,h}=layer;
+  const map = z => lerp(23,w-25,(z-firstPosition)/(lastPosition-firstPosition));
+  const x0=map(0), x=map(state.position), y=h*.66;
+  line(ctx,[[map(firstPosition),y],[map(lastPosition),y]],palette.line,2);
+  line(ctx,[[w-31,y-4],[w-25,y],[w-31,y+4]],palette.muted,1.4);
+  line(ctx,[[x0,28],[x0,y+15]],palette.line,1,[3,3]);
+  line(ctx,[[x,y],[x0,24]],palette.aqua,1,[4,4]);
+  circle(ctx,x0,24,7,palette.aqua);circle(ctx,x,y,5,palette.gold);
+  label(ctx,"Solid",x0+13,23,palette.muted);
+  label(ctx,"Abeam",x0,h-12,palette.muted,"center");
+}
+function orthoContour(epsilon,invGamma){
+  const outline=[];
+  for(let k=0;k<limCount;k++){
+    const angle=tau*k/limCount;
+    const n=unit([0,Math.sin(angle),invGamma*Math.cos(angle)]);
+    const p=boundary(n,epsilon);
+    outline.push([invGamma*p[2],p[1]]);
+  }
+  return outline;
+}
+function renderCoordinates(scene,angle){
+  const layer=frameFor(get("coordinates"));
+  if(!layer)return;
+  const {ctx,w,h}=layer;
+  const zoom=Math.min(w*.175,h*.36);
+  for(const [i,invGamma,color,name] of [[0,1,palette.aqua,"Rest frame"],[1,scene.invGamma,palette.gold,"Observer frame"]]){
+    const origin=[w*(.255+.49*i),h*.47];
+    const p=orthoContour(scene.epsilon,invGamma);
+    const scaled=p.map(([x,y])=>[origin[0]+zoom*x,origin[1]-zoom*y]);
+    line(ctx,[[origin[0]-zoom*1.27,origin[1]],[origin[0]+zoom*1.27,origin[1]]],palette.line);
+    line(ctx,[[origin[0],origin[1]-zoom*1.21],[origin[0],origin[1]+zoom*1.21]],palette.line);
+    polygon(ctx,scaled);ctx.fillStyle=i?"#513e2d":"#254c4a";ctx.fill();ctx.strokeStyle=color;ctx.lineWidth=1.8;ctx.stroke();
+    caliperLines(ctx,origin,zoom,calipers(p,angle),angle,zoom*1.27);
+    label(ctx,name,origin[0],h-23,color,"center",12);
+  }
+}
+function renderPlot(id,values,chosen,minY,maxY,isPhysical){
+  const layer=frameFor(get(id));
+  if(!layer)return;
+  const {ctx,w,h}=layer;
+  const left=42,right=w-18,top=13,bottom=h-28;
+  const X=i=>lerp(left,right,i/180);
+  const Y=v=>lerp(bottom,top,(v-minY)/(maxY-minY));
+  const decimals=minY>.96?3:2;
+  for(const v of [minY,(minY+maxY)/2,maxY]){
+    line(ctx,[[left,Y(v)],[right,Y(v)]],palette.line);
+    label(ctx,v.toFixed(decimals),left-6,Y(v),palette.muted,"right");
+  }
+  for(const i of [0,45,90,135,180])label(ctx,i+"°",X(i),h-11,palette.muted,"center");
+  if(isPhysical)line(ctx,[[left,Y(1)],[right,Y(1)]],palette.aqua,1.4,[5,4]);
+  line(ctx,values.map((v,i)=>[X(i),Y(v)]),palette.gold,2);
+  line(ctx,[[X(chosen),top],[X(chosen),bottom]],palette.muted,1,[3,3]);
+  circle(ctx,X(chosen),Y(values[chosen]),3.8,palette.gold);
+}
+function observe(){
+  const scene=sceneAt(state.position,state.beta,state.epsilon,state.aim);
+  const outline=tangentContour(scene);
+  const angle=state.angle*Math.PI/180;
+  const widths=widthProfile(outline,angle,state.epsilon===0);
+  const physical=i=>Math.sqrt(1-state.beta*state.beta*Math.cos(i*Math.PI/180)**2);
+  const bearing=Math.acos(Math.max(-1,Math.min(1,scene.centre[2])))*180/Math.PI;
+  const phase=Math.abs(state.position)<.015?"Abeam":state.position<0?"Approaching":"After passing";
+  get("position").value=state.position.toFixed(2);
+  get("positionOut").textContent=phase;
+  get("speedOut").textContent=state.beta.toFixed(2)+"c";
+  get("bearingOut").textContent=bearing.toFixed(2)+"° from forward";
+  get("shortOut").textContent=(2*scene.invGamma).toFixed(4)+" R";
+  get("angleOut").textContent=state.angle+"°";
+  get("physicalOut").textContent=physical(state.angle).toFixed(4);
+  get("opticalOut").textContent=widths.selected.toFixed(4);
+  get("spread").textContent="Image spread "+(100*(1-widths.min/widths.max)).toFixed(2)+"%.";
+  get("cameraMode").textContent=state.aim==="magnify"?"Tracking · auto magnification":
+      (state.aim==="track"?"Tracking":"Forward-fixed")+" · fixed stereographic lens";
+  for(const [id,on] of [["approach",state.position<-.015],["abeam",phase==="Abeam"],["recede",state.position>.015]]){
+    get(id).setAttribute("aria-pressed",String(on));
+  }
+  renderCamera(scene,outline,widths,angle);
+  renderPath();
+  renderCoordinates(scene,angle);
+  renderPlot("physicalPlot",Array.from({length:181},(_,i)=>physical(i)),state.angle,0,1,true);
+  const opticalFloor=Math.max(0,Math.min(.998,Math.floor((widths.min/widths.max-.0005)*1000)/1000));
+  renderPlot("opticalPlot",widths.values,state.angle,opticalFloor,1,false);
+}
+function schedule(){
+  if(redrawQueued)return;
+  redrawQueued=true;
+  requestAnimationFrame(()=>{redrawQueued=false;observe();});
+}
+function stop(){
+  playing=false;previousTime=null;cancelAnimationFrame(animation);
+  get("play").textContent=state.position>=lastPosition?"Replay flyby":"Play flyby";
+}
+function animate(now){
+  if(!playing)return;
+  if(previousTime===null||now-previousTime>=24){
+    if(previousTime!==null){
+      // Uniform progress in coordinate position, with slowed playback.
+      state.position=Math.min(lastPosition,state.position+Math.min(now-previousTime,100)*.00165);
+    }
+    previousTime=now;observe();
+  }
+  if(state.position>=lastPosition)stop();
+  else animation=requestAnimationFrame(animate);
+}
+get("play").addEventListener("click",()=>{
+  if(playing){stop();return;}
+  if(!playedOnce||state.position>=lastPosition)state.position=firstPosition;
+  playedOnce=true;playing=true;get("play").textContent="Pause";animation=requestAnimationFrame(animate);
+});
+function setPosition(z){
+  playedOnce=true;state.position=z;stop();schedule();
+}
+get("position").addEventListener("input",e=>setPosition(e.target.valueAsNumber));
+get("speed").addEventListener("input",e=>{state.beta=e.target.valueAsNumber;schedule();});
+get("caliper").addEventListener("input",e=>{state.angle=e.target.valueAsNumber;schedule();});
+get("shape").addEventListener("change",e=>{state.epsilon=e.target.value==="sphere"?0:.18;schedule();});
+get("aim").addEventListener("change",e=>{state.aim=e.target.value;schedule();});
+for(const [id,z] of [["approach",-4],["abeam",0],["recede",7.5]]){
+  get(id).addEventListener("click",()=>setPosition(z));
+}
+for(const id of ["position","speed","shape","aim","caliper"]){
+  get(id).addEventListener("change",()=>{
+    get("announcement").textContent=get("positionOut").textContent+". "+
+      get("bearingOut").textContent+". "+get("spread").textContent;
+  });
+}
+new ResizeObserver(schedule).observe(document.querySelector("main"));
+observe();
+</script>
+</body>
+</html>
