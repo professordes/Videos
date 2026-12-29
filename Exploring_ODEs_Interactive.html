@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Exploring ODEs · Interactive numerical examples</title>
+<style>
+:root{color-scheme:dark;--page:#101521;--panel:#192232;--rim:#33425b;--ink:#f3f7ff;--muted:#b1c0d7;--mint:#7de7d1;--amber:#ffbf83;font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,sans-serif}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 45% -20%,#24445b 0%,transparent 57%),var(--page);min-height:100vh}
+main{width:min(1490px,100%);margin:auto;padding:clamp(15px,3vw,42px)}h1,h2,h3,p{margin:0}
+h1{font:400 clamp(2.8rem,6.8vw,5.65rem)/.94 Georgia,serif;letter-spacing:-.075em}
+header>p{color:var(--muted);margin-top:11px;max-width:68ch}
+header{margin-bottom:20px}
+button,input,select{font:inherit}button,select,input[type=search]{color:var(--ink);border:1px solid var(--rim);border-radius:8px;background:#223047;min-height:36px;padding:5px 8px}
+button{cursor:pointer;font-weight:670;font-size:.83rem}button:hover{background:#304562}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+input[type=range]{width:100%;margin:0;accent-color:var(--mint)}select{width:100%;font-size:.84rem}
+.frame{display:grid;grid-template-columns:minmax(185px,252px) minmax(0,1fr);gap:14px;align-items:start}
+.card{border:1px solid var(--rim);border-radius:15px;background:var(--panel);overflow:hidden}
+.catalogue{padding:11px;position:sticky;top:10px}.catalogue label{display:block;font-size:.81rem;margin:0 0 5px;color:var(--muted)}
+.catalogue input{width:100%}.catalogue select{margin-top:7px}.catalogue nav{margin-top:10px;max-height:min(64vh,720px);overflow:auto;padding:1px 3px 2px 1px;scrollbar-width:thin}
+.catalogue h3{font-size:.74rem;color:var(--muted);padding:9px 2px 4px}
+.catalogue .item{display:block;width:100%;text-align:left;padding:6px 7px;margin-bottom:3px;line-height:1.3;border-color:transparent;background:transparent}
+.catalogue .item:hover{background:#304562}.catalogue .item[aria-current=true]{background:#274c53;color:#ccfff2;border-color:#447777}
+.catalogue .tag{display:block;font-size:.67rem;color:#b5c4d5;font-weight:450;margin-bottom:2px}
+.intro{padding:clamp(10px,2vw,21px)}#reference{color:var(--mint);letter-spacing:.045em;font-size:.76rem;font-weight:700}
+h2{margin:5px 0 7px;font-size:clamp(1.45rem,3.4vw,2.6rem);line-height:1.13;letter-spacing:-.045em}
+.equation{display:block;width:max-content;max-width:100%;overflow-wrap:anywhere;padding:5px 8px;background:#111c2a;border:1px solid #33475d;border-radius:6px;font:clamp(.8rem,1.7vw,1rem)/1.45 ui-monospace,SFMono-Regular,monospace;color:#e6f1ff}
+.note{color:var(--muted);margin-top:9px;font-size:.88rem;max-width:78ch}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:8px}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,212px);gap:12px;margin-top:11px;align-items:start}
+.charts{min-width:0;display:grid;gap:10px}
+.chart{padding:9px 10px 8px}.chart h3{font-size:.9rem;margin:1px 1px 3px}
+.chart canvas{display:block;width:100%;height:clamp(245px,30vw,345px)}
+.legend{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:.72rem;color:var(--muted);padding:3px 3px 0}
+.legend i{display:inline-block;width:14px;height:2px;background:var(--col);vertical-align:.23em;margin-right:5px}
+.controls{padding:10px}.controls h3{font-size:.91rem}.control{display:grid;grid-template-columns:1fr auto;gap:4px 7px;font-size:.79rem;margin:8px 0}
+.control label{font-weight:650}.control output{font-variant-numeric:tabular-nums;color:var(--mint)}.control input{grid-column:1/-1}
+#reading{color:var(--amber);font-size:.83rem;margin:8px 0 0;font-variant-numeric:tabular-nums}
+.methods{margin-top:12px;padding:0 11px}.methods summary{font-weight:670;padding:8px 0;cursor:pointer}.methods p{font-size:.82rem;padding-bottom:10px;color:var(--muted)}
+.empty{color:var(--muted);padding:11px}
+.phone{display:none}
+@media(max-width:910px){.frame{grid-template-columns:minmax(150px,203px) minmax(0,1fr)}.lab{grid-template-columns:minmax(0,1fr)}.controls{order:-1}.control-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}}
+@media(max-width:590px){.frame{display:block}.catalogue{position:static;margin-bottom:10px;display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}.catalogue label,.catalogue .tag,.catalogue nav{display:none}.catalogue select{margin:0}.catalogue .phone{display:block;grid-column:1/-1;min-width:0}.chart canvas{height:250px}.chart{padding:7px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Exploring ODEs</h1><p>Numerical experiments from Trefethen, Birkisson and Driscoll. Choose an example, then change its parameters and see how the solution responds.</p></header>
+<div class="frame">
+  <aside class="card catalogue">
+    <label for="search">Find an example</label><input id="search" type="search" aria-label="Find an example" placeholder="Search titles and chapters">
+    <select id="group" aria-label="Topic"><option value="">All topics</option></select>
+    <select id="quick" class="phone" aria-label="Choose an example"></select>
+    <nav id="list" aria-label="Numerical examples"></nav>
+  </aside>
+  <section id="lab">
+    <div class="card intro">
+      <div class="actions"><button type="button" id="prev" aria-label="Previous example">← Previous</button><button type="button" id="next" aria-label="Next example">Next →</button></div>
+      <div id="reference"></div><h2 id="name"></h2><div id="equation" class="equation"></div><p id="note" class="note"></p>
+      <p id="reading"></p>
+    </div>
+    <div class="lab">
+      <div class="charts" id="charts"></div>
+      <aside class="card controls"><h3>Parameters</h3><div class="control-grid" id="settings"></div><button type="button" id="reset">Reset parameters</button></aside>
+    </div>
+    <details class="card methods">
+      <summary>Source and numerical methods</summary>
+      <p>Selected worked examples from <em>Exploring ODEs</em> by Lloyd N. Trefethen, Ásgeir Birkisson and Tobin A. Driscoll (SIAM, 2018). The gallery includes at least one example from each of the 22 chapters and two from Appendix B. Equations and initial or boundary data come from the book. The controls extend individual examples where noted.</p>
+      <p>The browser generates fresh plots from locally implemented Runge–Kutta integration, exact solution formulas, shooting, finite differences and an implicit diffusion step. In the random example a seeded Fourier field substitutes for Chebfun’s random function. Chaotic trajectories should be compared by their early evolution and qualitative behaviour.</p>
+    </details>
+  </section>
+</div>
+</main>
+<script>
+"use strict";
+const PI = Math.PI, TAU = 2 * PI;
+const range = (a,b,n=601) => Array.from({length:n},(_,i)=>a+(b-a)*i/(n-1));
+const line = (label,x,y) => ({label,x,y});
+const panel = (title,xlabel,ylabel,...lines) => ({title,xlabel,ylabel,lines});
+const result = (reading,...charts) => ({reading,charts});
+const fmt = (x,d=4) => Number.isFinite(x) ? Number(x.toFixed(d)).toString() : "∞";
+const clip = (x,lo,hi) => Math.max(lo,Math.min(x,hi));
+
+function integrate(f,b,initial,n=601,maxStep=.025,a=0) {
+  const x=range(a,b,n), values=initial.map(y=>[y]);
+  let y=initial.slice(), t=a;
+  for(let i=1;i<n;i++){
+    const m=Math.max(1,Math.ceil((x[i]-x[i-1])/maxStep)),h=(x[i]-x[i-1])/m;
+    for(let j=0;j<m;j++){
+      const k=f(t,y);
+      const l=f(t+h/2,y.map((v,q)=>v+h*k[q]/2));
+      const m1=f(t+h/2,y.map((v,q)=>v+h*l[q]/2));
+      const p=f(t+h,y.map((v,q)=>v+h*m1[q]));
+      y=y.map((v,q)=>v+h*(k[q]+2*l[q]+2*m1[q]+p[q])/6);
+      t+=h;
+    }
+    t=x[i];
+    for(let q=0;q<y.length;q++)values[q].push(y[q]);
+  }
+  return {x,values};
+}
+function bisect(f,a,b){
+  let fa=f(a);
+  for(let i=0;i<55;i++){
+    const c=(a+b)/2,fc=f(c);
+    if(Math.abs(fc)<1e-11)return c;
+    if(fa*fc>0){a=c;fa=fc;}else b=c;
+  }
+  return (a+b)/2;
+}
+function thomas(lower,diag,upper,rhs){
+  const n=rhs.length,c=new Float64Array(n),r=new Float64Array(n);
+  c[0]=upper[0]/diag[0];r[0]=rhs[0]/diag[0];
+  for(let i=1;i<n;i++){
+    const d=diag[i]-lower[i]*c[i-1];
+    c[i]=upper[i]/d;
+    r[i]=(rhs[i]-lower[i]*r[i-1])/d;
+  }
+  for(let i=n-2;i>=0;i--)r[i]-=c[i]*r[i+1];
+  return Array.from(r);
+}
+function fieldRandom(seed,length){
+  let state=seed;
+  function uniform(){state=(16807*state)%2147483647;return state/2147483647;}
+  const freq=[], coeff=[],phase=[];
+  for(let i=1;i<=40;i++){
+    const w=i*.45;
+    freq.push(w);
+    coeff.push(Math.exp(-.25*(w*length)**2)*Math.sqrt(-2*Math.log(uniform())));
+    phase.push(TAU*uniform());
+  }
+  const norm=Math.sqrt(coeff.reduce((a,v)=>a+v*v,0)/2);
+  return t=>freq.reduce((a,w,i)=>a+coeff[i]*Math.cos(w*t+phase[i]),0)/norm;
+}
+const bratuLambda = a=>2*a*a/Math.cosh(a/2)**2;
+const alphaFold = bisect(a=>a*Math.tanh(a/2)-2,.01,6);
+const lambdaFold = bratuLambda(alphaFold);
+const bratuShape = (x,a)=>2*Math.log(Math.cosh(a/2)/Math.cosh(a*(x-.5)));
+function reactionDiffusion(lo,hi,diffusivity,initial,react,times,cutoff=Infinity) {
+  const n=119, x=range(lo,hi,n+2), dx=(hi-lo)/(n+1), h0=.0075;
+  let u=x.slice(1,-1).map(initial),t=0, stopped=false;
+  const curves=[];
+  for(const target of times){
+    while(t<target-1e-11&&!stopped){
+      const h=Math.min(h0,target-t),z=diffusivity*h/(dx*dx);
+      const diagonal=new Float64Array(n).fill(1+2*z);
+      const off=new Float64Array(n).fill(-z);
+      u=thomas(off,diagonal,off,u.map(v=>v+h*react(v)));
+      t+=h;
+      stopped=Math.max(...u)>=cutoff;
+    }
+    curves.push({t,y:[0,...u,0]});
+  }
+  return {x,curves,stopped};
+}
+
+const cases = {
+  decay({k,y0}){
+    const {x,values:[y]}=integrate((_,[v])=>[-k*v],3,[y0]);
+    const exact=x.map(t=>y0*Math.exp(-k*t));
+    const err=Math.max(...y.map((z,i)=>Math.abs(z-exact[i])));
+    return result("Maximum numerical error "+err.toExponential(2)+".",
+      panel("Decay","t","y",line("Integrated",x,y),line("Exact",x,exact)));
+  },
+  vdp({m,T}){
+    const {x,values:[y,v]}=integrate((_,[u,v])=>[v,((1-u*u)*v-u)/m],T,[1,0],901,.004);
+    const peaks=x.filter((_,i)=>i>0&&i<y.length-1&&y[i]>y[i-1]&&y[i]>y[i+1]);
+    const d=peaks.length>=2?"Last peak spacing "+fmt(peaks.at(-1)-peaks.at(-2),3)+".":"Extend time to estimate a period.";
+    return result(d,panel("Displacement","t","y",line("y",x,y)),panel("Limit cycle","y","y′",line("Phase path",y,v)));
+  },
+  relay({k}){
+    const {x,values:[smooth]}=integrate((t,[y])=>[Math.sin(t*t)-k*y],8,[0],1201,.004);
+    let j=0, t0=0,y0=0,sign=1;
+    const relay=x.map(t=>{
+      while(Math.sqrt((j+1)*PI)<t){
+        const target=Math.sqrt((j+1)*PI), h=target-t0, d=Math.exp(-k*h);
+        y0=d*y0+sign*(-Math.expm1(-k*h))/k;
+        t0=target; j++; sign=-sign;
+      }
+      return Math.exp(-k*(t-t0))*y0+sign*(-Math.expm1(-k*(t-t0)))/k;
+    });
+    return result("On [0, 8] the switching input has "+Math.floor(64/PI)+" interior switches.",
+      panel("Filtered outputs","t","y",line("Sine drive",x,smooth),line("Sign drive",x,relay)),
+      panel("Driving terms","t","f(t)",line("sin(t²)",x,x.map(t=>Math.sin(t*t))),line("Relay",x,x.map(t=>Math.sign(Math.sin(t*t))))));
+  },
+  blowup({y0}){
+    const p=1/y0,q=Math.log1p(1/y0), t=range(0,1.16*p,1151);
+    const a=t.map(x=>x<p&&1/(p-x)<30?1/(p-x):null);
+    const b=t.map(x=>x<q&&y0*Math.exp(x)/(1-y0*Math.expm1(x))<30?y0*Math.exp(x)/(1-y0*Math.expm1(x)):null);
+    return result("Pole times "+fmt(p,6)+" and "+fmt(q,6)+".",
+      panel("Two blow-up profiles","t","y",line("Quadratic growth",t,a),line("Linear plus quadratic",t,b)));
+  },
+  damping({eps}){
+    const solve=e=>integrate((_,[y,v])=>[v,-y-e*v],20,[1,0],701,.015);
+    const a=solve(eps),b=solve(2),c=solve(10);
+    return result(eps<2?"The selected oscillator is underdamped.":eps===2?"The selected oscillator is critically damped.":"The selected oscillator is overdamped.",
+      panel("Displacement","t","y",line("Selected",a.x,a.values[0]),line("Critical ε = 2",b.x,b.values[0]),line("Overdamped ε = 10",c.x,c.values[0])));
+  },
+  picard({n,T}){
+    const {x,values:[exact]}=integrate((t,[y])=>[Math.sin(y)+Math.sin(t)],T,[1],1001,.008);
+    const h=x[1]-x[0];
+    let y=x.map(()=>1), prev=y;
+    for(let k=0;k<n;k++){
+      prev=y;
+      const f=prev.map((v,i)=>Math.sin(v)+Math.sin(x[i]));
+      y=[1];
+      for(let i=1;i<x.length;i++)y.push(y[i-1]+h*(f[i-1]+f[i])/2);
+    }
+    return result("Maximum error of the selected iterate "+fmt(Math.max(...y.map((v,i)=>Math.abs(v-exact[i]))),7)+".",
+      panel("Iterates and IVP solution","t","y",line("IVP reference",x,exact),line("Iteration "+n,x,y),line("Iteration "+(n-1),x,prev)));
+  },
+  nonunique({delay}){
+    const t=range(0,4);
+    return result("All displayed curves satisfy the same initial condition.",
+      panel("Delayed departures","t","y",...[0,.5*delay,delay,1.5*delay].map(a=>line("Delay "+fmt(a),t,t.map(x=>Math.max(0,x-a)**2/4))),line("Never departs",t,t.map(()=>0))));
+  },
+  random({length,seed}){
+    const f=fieldRandom(seed,length);
+    const {x,values:[a,b]}=integrate((t,[p,q])=>[p+f(t),-q+f(t)],5,[0,0],701,.012);
+    return result("Same forcing in both runs. Seed "+seed+".",
+      panel("Damped response and input","t","amplitude",line("Damped response",x,b),line("Forcing",x,x.map(f))),
+      panel("Growing response","t","y",line("Growth plus forcing",x,a)));
+  },
+  linearize({t0}){
+    const t=range(0,.91), a=1/(1-t0);
+    const approximate=t.map(x=>x<t0?null:a+.5*a*Math.expm1(2*a*(x-t0)));
+    return result("Frozen Jacobian "+fmt(2*a)+".",
+      panel("Reference and frozen linear model","t","y",line("Nonlinear",t,t.map(x=>1/(1-x))),line("Frozen at t₀",t,approximate)));
+  },
+  periodic({a,y0}){
+    const f=(t,[y,h])=>[1-(a+Math.cos(t))*y,-(a+Math.cos(t))*h];
+    const period=integrate(f,TAU,[0,1],401,.025);
+    const multiplier=Math.exp(-a*TAU), fixed=period.values[0].at(-1)/(1-multiplier);
+    const {x,values:[s,h]}=integrate(f,5*TAU,[0,1],1001,.015);
+    return result("Initial value on the periodic orbit "+fmt(fixed,6)+" · multiplier "+fmt(multiplier,6)+".",
+      panel("Convergence to the periodic response","t","y",line("Periodic",x,s.map((v,i)=>v+fixed*h[i])),line("Transient",x,s.map((v,i)=>v+y0*h[i]))));
+  },
+  complex({h}){
+    const x=range(-4,4,1001), re=[],im=[],mod=[];
+    for(const s of x){
+      const a=1+s*s-h*h,b=2*s*h,m=a*a+b*b;
+      re.push(m>1/144?a/m:null);
+      im.push(m>1/144?-b/m:null);
+      mod.push(m>1/144?1/Math.sqrt(m):null);
+    }
+    return result("Distance of the path from the nearest pole "+fmt(Math.abs(1-Math.abs(h)))+".",
+      panel("Values along the horizontal path","Re z","components",line("Real part",x,re),line("Imaginary part",x,im),line("Modulus",x,mod)));
+  },
+  logistic({y0}){
+    const t=range(0,5), curve=a=>t.map(s=>a/(a+(1-a)*Math.exp(-s)));
+    return result("The stable positive equilibrium is 1.",
+      panel("Logistic trajectories","t","y",line("Selected initial value",t,curve(y0)),line("Initial value 2",t,curve(2)),line("Equilibrium 1",t,curve(1))));
+  },
+  boundary({L}){
+    const s=Math.sin(L);
+    if(Math.abs(s)<1e-10)return result("The endpoint conditions are incompatible at this length.");
+    const x=range(0,L,1201),y=x.map(t=>Math.sin(L-t)/s);
+    return result("Required left slope "+fmt(-Math.cos(L)/s,6)+" · sin L = "+fmt(s,6)+".",
+      panel("Dirichlet solution","x","y",line("y",x,y)));
+  },
+  eigen({L,mode,n}){
+    const x=range(0,L,501),nodes=range(0,L,n+2), modes=range(1,8,8);
+    const dx=L/(n+1), exact=k=>-((k*PI/L)**2), disc=k=>-4*Math.sin(k*PI/(2*(n+1)))**2/dx**2;
+    return result("Selected λ = "+fmt(exact(mode),7)+" · grid λ = "+fmt(disc(mode),7)+".",
+      panel("Mode "+mode,"x","y",line("Exact mode",x,x.map(s=>Math.sin(mode*PI*s/L))),line("Grid samples",nodes,nodes.map(s=>Math.sin(mode*PI*s/L)))),
+      panel("Eigenvalues of the second derivative","mode index","λ",line("Exact",modes,modes.map(exact)),line("Finite differences",modes,modes.map(disc))));
+  },
+  interface({q}){
+    const k=Math.sqrt(q),kL=10*k, sh=Math.sinh(kL),ch=Math.cosh(kL),sn=Math.sin(kL),cs=Math.cos(kL);
+    const den=cs+sn*ch/sh;
+    if(Math.abs(den)<1e-10)return result("No finite solution at this singular coefficient.");
+    const y0=(1+sn/sh)/den, v0=(1-y0*ch)/sh;
+    const x=range(-10,10,1201);
+    const y=x.map(s=>s<=0?y0*Math.cos(k*s)+v0*Math.sin(k*s):(y0*Math.sinh(k*(10-s))+Math.sinh(k*s))/sh);
+    return result("Interface value "+fmt(y0,6)+" · interface slope "+fmt(k*v0,6)+".",
+      panel("Matched solution","x","y",line("y",x,y)));
+  },
+  resonance({nu,eps}){
+    const solve=d=>integrate((t,[y,v])=>[v,Math.sin(nu*t)-y-d*v],200,[0,0],1801,.034);
+    const {x,values:[a]}=solve(eps),{values:[b]}=solve(0);
+    const freq=range(.65,1.3,651);
+    const gain=f=>1/Math.hypot(1-f*f,eps*f);
+    return result(eps>0?"Steady-state gain at selected frequency "+fmt(gain(nu),5)+".":"Undamped response has a pole at ν = 1.",
+      panel("Forced motion","t","y",line("Selected damping",x,a),line("Undamped",x,b)),
+      panel("Steady-state gain","ν","amplitude",line("Gain",freq,freq.map(f=>gain(f)<1000?gain(f):null))));
+  },
+  cubic({b}){
+    const solve=(s,n=61)=>integrate((_,[y,v])=>[v,-(y**3)],1,[1,s],n,.006);
+    const shoots=s=>solve(s).values[0].at(-1)-b;
+    const slopes=range(-50,50,151), error=slopes.map(shoots), roots=[];
+    for(let i=1;i<slopes.length;i++){
+      if(error[i]===0)roots.push(slopes[i]);
+      else if(error[i]*error[i-1]<0)roots.push(bisect(shoots,slopes[i-1],slopes[i]));
+    }
+    const profiles=roots.map(a=>{const p=solve(a,401);return line("Slope "+fmt(a,4),p.x,p.values[0]);});
+    return result(roots.length+" shooting roots in the displayed interval · "+roots.map(x=>fmt(x,4)).join(", ")+".",
+      panel("Shooting residual","initial slope","y(1) − b",line("Mismatch",slopes,error),line("Target",slopes,slopes.map(()=>0))),
+      panel("Boundary-value solutions","x","y",...profiles));
+  },
+  bratu({lam}){
+    const a=range(0,14,701), lp=a.map(bratuLambda), peaks=a.map(v=>2*Math.log(Math.cosh(v/2))),x=range(0,1);
+    const branches=Math.abs(lam-lambdaFold)<1e-9 ? [alphaFold] :
+      lam<lambdaFold ? [bisect(v=>bratuLambda(v)-lam,0,alphaFold),bisect(v=>bratuLambda(v)-lam,alphaFold,30)] : [];
+    return result("Fold λ ≈ "+fmt(lambdaFold,8)+" · "+branches.length+" solutions at the selected λ.",
+      panel("Fold curve","λ","peak y",line("Family",lp,peaks),line("Selected λ",[lam,lam],[0,peaks.at(-1)])),
+      panel("Profiles at selected λ","x","y",...branches.map((v,i)=>line(branches.length===1?"Fold profile":i?"Upper branch":"Lower branch",x,x.map(s=>bratuShape(s,v))))));
+  },
+  boundarylayer({eps}){
+    const x=range(-1,1,1001),k=1/Math.sqrt(eps);
+    const r=s=>Math.exp(k*(s-2))*(-Math.expm1(-2*k*s))/(-Math.expm1(-4*k));
+    const outer=x.map(s=>-2*s),y=x.map(s=>-2*s-r(1-s)+3*r(s+1));
+    return result("Characteristic layer thickness √ε = "+fmt(Math.sqrt(eps),6)+".",
+      panel("Full solution and outer approximation","x","y",line("Full solution",x,y),line("Reduced outer solution",x,outer)));
+  },
+  interiorlayer({eps}){
+    // h is small enough that the centred advection term is resolved.
+    const n=Math.max(800,Math.ceil(4/(.8*eps))),h=4/(n+1);
+    const solve=e=>{
+      const l=new Float64Array(n),d=new Float64Array(n),u=new Float64Array(n),b=new Float64Array(n);
+      for(let i=0;i<n;i++){
+        const x=-2+(i+1)*h;
+        l[i]=e/h**2-x/(2*h);d[i]=-2*e/h**2+x;u[i]=e/h**2+x/(2*h);
+      }
+      b[0]=4*l[0]; b[n-1]=-2*u[n-1];
+      return [-4,...thomas(l,d,u,b),2];
+    };
+    const a=solve(eps),b=solve(-eps);
+    const sample=Array.from({length:1201},(_,i)=>Math.round(i*(n+1)/1200));
+    const x=sample.map(i=>-2+i*h);
+    return result(n.toLocaleString()+" interior points · h = "+fmt(h,7)+".",
+      panel("Interior and endpoint layers","x","y",line("+ε",x,sample.map(i=>a[i])),line("−ε",x,sample.map(i=>b[i]))));
+  },
+  pendulum({b,mu}){
+    const {x,values:[y,v]}=integrate((_,[q,p])=>[p,-Math.sin(q)-mu*p],8*PI,[0,b],1001,.016);
+    const rotated=y.some(x=>x>PI);
+    return result(rotated?"The pendulum goes over the top at least once.":"No full escape from the first well in the displayed interval.",
+      panel("Unwrapped motion","t","θ",line("θ",x,y)),panel("Phase plane","θ","θ′",line("Orbit",y,v)));
+  },
+  spiral({r}){
+    const {x,values:[u,v]}=integrate((_,[a,b])=>{const s=a*a+b*b;return [-b-a*s,a-b*s];},30,[r,0],1001);
+    const y=u.map((a,i)=>Math.hypot(a,v[i]));
+    return result("Exact radius r₀/√(1+2r₀²t).",
+      panel("Phase plane","u","v",line("Orbit",u,v)),panel("Radial decay","t","radius",line("Integrated",x,y),line("Exact",x,x.map(t=>r/Math.sqrt(1+2*r*r*t)))));
+  },
+  predator({d,u0}){
+    const {x,values:[u,v]}=integrate((_,[a,b])=>[a*(1-b),b*(a-d)],60,[u0,1],1001,.02);
+    const invariant=(a,b)=>a-d*Math.log(a)+b-Math.log(b);
+    const first=invariant(u[0],v[0]), drift=Math.max(...u.map((a,i)=>Math.abs(invariant(a,v[i])-first)));
+    return result("Largest drift of the first integral "+drift.toExponential(2)+".",
+      panel("Population trajectories","t","density",line("Prey",x,u),line("Predator",x,v)),
+      panel("Phase plane","prey","predator",line("Orbit",u,v),line("Equilibrium",[d],[1])));
+  },
+  lorenz({rho,logdelta,T}){
+    const f=(_, [x,y,z])=>[10*(y-x),x*(rho-z)-y,x*y-8*z/3];
+    const a=integrate(f,T,[-15,-15,20],1601,.0012),b=integrate(f,T,[-15,-15,20+10**logdelta],1601,.0012);
+    const [x,y,z]=a.values,[X,Y,Z]=b.values;
+    const distance=x.map((q,i)=>Math.log10(Math.max(1e-15,Math.hypot(q-X[i],y[i]-Y[i],z[i]-Z[i]))));
+    return result("Perturbation 10^"+fmt(logdelta,2)+" in the starting z coordinate.",
+      panel("Attractor projection","x","z",line("Reference orbit",x,z),line("Perturbed orbit",X,Z)),
+      panel("Separation","t","log₁₀ distance",line("Distance",a.x,distance)));
+  },
+  fixedpoints({kind}){
+    const matrices=[[-2,0,0,-1],[-1,1,-1,-1],[-1,2.5,0,-.5],[-1,2,0,1]];
+    const [a,b,c,d]=matrices[kind], paths=[];
+    for(let i=0;i<8;i++){
+      const phi=i*TAU/8;
+      const {values:[x,y]}=integrate((_,[u,v])=>[a*u+b*v,c*u+d*v],1.4,[Math.cos(phi),Math.sin(phi)],141,.022);
+      paths.push(line("Start "+(i+1),x,y));
+    }
+    const classification=["Stable node","Stable focus","Stable non-normal node","Saddle"][kind];
+    return result(classification+" · J = ["+[a,b].join(", ")+"; "+[c,d].join(", ")+"].",
+      panel("Linear phase portrait","u","v",...paths));
+  },
+  pitchfork({y0,gamma}){
+    const {x,values:[y]}=integrate((t,[a,v])=>[v,2*(-2+t/150)*a-4*a**3-gamma*v],600,[y0,0],1801,.04);
+    const eq=x.map(t=>t>=300?Math.sqrt((-2+t/150)/2):null);
+    return result("The instantaneous origin changes type at t = 300.",
+      panel("Time-dependent trajectory","t","y",line("Integrated",x,y),line("Positive equilibrium",x,eq),line("Negative equilibrium",x,eq.map(v=>v===null?null:-v))));
+  },
+  modulated({a}){
+    const {x,values:[y,v]}=integrate((t,[y,v])=>[v,-y-a*Math.sin(t/10)*v],200,[1,0],1401,.04);
+    return result("Mechanical energy satisfies E′ = −a sin(t/10) (y′)².",
+      panel("Motion","t","y",line("y",x,y)),panel("Energy","t","E",line("Energy",x,y.map((z,i)=>(z*z+v[i]*v[i])/2))));
+  },
+  heat({k,t}){
+    const n=119,x=range(-PI,PI,n+2),dx=TAU/(n+1);
+    const init=x.map((z,i)=>i===0||i===n+1?0:Math.exp(-50*(z-1)**4));
+    const modes=Array.from({length:n},(_,q)=>{
+      const j=q+1,u=x.map((_,i)=>Math.sin(i*j*PI/(n+1)));
+      const a=2*u.reduce((sum,s,i)=>sum+s*init[i],0)/(n+1);
+      return {u,a,lam:-4*k*Math.sin(j*PI/(2*(n+1)))**2/dx**2};
+    });
+    const y=x.map((_,i)=>modes.reduce((sum,p)=>sum+p.u[i]*p.a*Math.exp(p.lam*t),0));
+    return result("Snapshot at t = "+fmt(t,3)+".",
+      panel("Temperature profile","x","u",line("Initial",x,init),line("Selected time",x,y)));
+  },
+  thermal({amp,t}){
+    const a=bisect(x=>bratuLambda(x)-3,alphaFold,30), aLow=bisect(x=>bratuLambda(x)-3,0,alphaFold);
+    const initial=x=>amp*bratuShape((x+PI)/TAU,a);
+    const trace=range(0,t,81);
+    const p=reactionDiffusion(-PI,PI,1,initial,u=>.75/PI**2*Math.exp(u),trace,8);
+    const last=p.curves.at(-1);
+    return result(p.stopped?"Stopped at t = "+fmt(last.t,3)+" after crossing max u = 8.":"Computed through t = "+fmt(last.t,3)+".",
+      panel("Temperature profiles","x","u",line("Initial",p.x,p.curves[0].y),line("Current",p.x,last.y),
+        line("Lower steady profile",p.x,p.x.map(x=>bratuShape((x+PI)/TAU,aLow)))),
+      panel("Evolution of the peak","t","max u",line("Peak",p.curves.map(q=>q.t),p.curves.map(q=>Math.max(...q.y)))));
+  },
+  allen({eps,t}){
+    const init=x=>.5*Math.cos(PI*x/2)+.7*Math.sin(PI*x);
+    const p=reactionDiffusion(-1,1,eps,init,u=>u-u**3,[0,t]);
+    const q=reactionDiffusion(-1,1,.5,init,u=>u-u**3,[t]);
+    return result("Compare the selected diffusivity with ε = 0.5 at t = "+fmt(t,3)+".",
+      panel("Allen–Cahn profiles","x","u",line("Initial",p.x,p.curves[0].y),line("Selected ε",p.x,p.curves[1].y),line("Reference ε = 0.5",q.x,q.curves[0].y)));
+  }
+};
+
+const catalogue = [{"key":"decay","group":"ivp","source":"Ch. 1 · Eq. (1.1)","title":"Exponential decay","equation":"y′ = −ky,   y(0) = y₀","note":"Compare the integrated solution and the exact exponential. The book uses k = y₀ = 1.","params":[["k","Decay rate k",0.1,4,0.1,1],["y0","Initial value",0.25,3,0.05,1]]},{"key":"vdp","group":"ivp","source":"Ch. 1 · Eq. (1.2)","title":"Van der Pol relaxation","equation":"m y″ − (1 − y²)y′ + y = 0,   y(0) = 1, y′(0) = 0","note":"Lower m to accentuate the fast jumps. The book uses m = 0.3.","params":[["m","Coefficient m",0.05,1,0.01,0.3],["T","End time",10,40,1,20]]},{"key":"relay","group":"ivp","source":"Ch. 2 · Eqs. (2.14)–(2.15)","title":"Smooth versus switching forcing","equation":"y′ + ky = f(t),   f(t) = sin(t²) or sign(sin(t²)),   y(0) = 0","note":"Both drives switch direction increasingly often. The relay solution is propagated exactly between its switching times.","params":[["k","Decay rate k",0.2,3,0.1,1]]},{"key":"blowup","group":"ivp","source":"Ch. 3 · Eqs. (3.9), (3.11)","title":"Two finite-time poles","equation":"y′ = y²  or  y′ = y + y²,   y(0) = y₀","note":"The plot stops each exact curve at y = 30 for readability. The pole times are shown separately.","params":[["y0","Initial value",0.35,2,0.05,1]]},{"key":"damping","group":"ivp","source":"Ch. 4 · Eq. (4.17)","title":"Three damping regimes","equation":"y″ + εy′ + y = 0,   y(0) = 1, y′(0) = 0","note":"The fixed ε = 2 and ε = 10 curves give critical and overdamped references.","params":[["eps","Damping ε",0,10,0.1,0.1]]},{"key":"picard","group":"ivp","source":"Ch. 11 · Eq. (11.5)","title":"Picard iteration","equation":"y′ = sin(y) + sin(t),   y(0) = 1","note":"The integration operator is iterated by the trapezoidal rule. Later iterates approach the numerical IVP solution.","params":[["n","Iterations",1,24,1,6],["T","End time",1,10,0.25,8]]},{"key":"nonunique","group":"ivp","source":"Ch. 3 · Eq. (3.16) and Ch. 11","title":"When uniqueness fails","equation":"y′ = √y,   y(0) = 0","note":"A solution can wait at zero for any time a, then depart as (t−a)²/4. This family uses the slider and two multiples of its delay.","params":[["delay","Delay a",0.25,2,0.05,1]]},{"key":"random","group":"ivp","source":"Ch. 12 · Eqs. (12.4)–(12.5)","title":"Random forcing with growth or damping","equation":"y′ = ± y + f(t),   y(0) = 0","note":"A smooth seeded Fourier field substitutes for the book’s Chebfun random function. Both equations see the same field.","params":[["length","Correlation length",0.12,1.8,0.01,0.4],["seed","Seed",1,99,1,3]]},{"key":"linearize","group":"ivp","source":"Ch. 14 · Eqs. (14.20)–(14.21)","title":"Local linearisation before a pole","equation":"y′ = y²,   y(0) = 1","note":"Freeze the Jacobian at t₀ and solve the resulting affine equation there. The approximation is local.","params":[["t0","Linearisation time",0,0.65,0.01,0.3]]},{"key":"periodic","group":"ivp","source":"Ch. 19 · Eq. (19.1)","title":"Periodic forcing and the periodic orbit","equation":"y′ + (a + cos t)y = 1","note":"One integration across a period determines the fixed point of the return map. Compare the periodic orbit with the transient from y₀.","params":[["a","Mean coefficient a",0.2,2,0.05,1],["y0","Transient initial value",0,3,0.05,0]]},{"key":"complex","group":"ivp","source":"Ch. 21 · Eq. (21.4)","title":"Near a pole in complex time","equation":"dy/dz = −2zy²,   y(z) = 1/(1 + z²)","note":"Follow the analytic continuation of the real solution along z = x + ih. Heights h = ±1 meet a pole. Curves are clipped at modulus 12.","params":[["h","Path height h",-1.55,1.55,0.01,0]]},{"key":"logistic","group":"ivp","source":"Appendix B · Example 6","title":"Logistic approach to carrying capacity","equation":"y′ = y(1 − y)","note":"Compare an adjustable initial value with the equilibria at zero and one and a reference curve starting at two.","params":[["y0","Initial value",0.05,2.8,0.05,0.25]]},{"key":"boundary","group":"bvp","source":"Ch. 5 · Eq. (5.1)","title":"Length-sensitive boundary data","equation":"y″ = −y,   y(0) = 1, y(L) = 0","note":"When L approaches a multiple of π, the required initial slope can become large. At the exact multiple, these boundary conditions are incompatible.","params":[["L","Interval length L",54,64,0.01,60]]},{"key":"eigen","group":"bvp","source":"Ch. 6 · Eq. (6.2), homogeneous Dirichlet case","title":"Dirichlet eigenfunctions and eigenvalues","equation":"y″ = λy,   y(0) = y(L) = 0","note":"Compare exact eigenvalues with the centred finite-difference spectrum. The mode curve uses exact nodal samples.","params":[["L","Interval length",20,80,1,60],["mode","Mode index",1,8,1,3],["n","Interior grid points",8,80,1,20]]},{"key":"interface","group":"bvp","source":"Ch. 7 · Eq. (7.1)","title":"Oscillation meets exponential decay","equation":"y″ − q sign(x)y = 0,   y(−10) = y(10) = 1","note":"Solve on each half-interval and match y and y′ at the interface. Certain q values make this matching problem nearly singular.","params":[["q","Coefficient q",0.15,12,0.05,10]]},{"key":"resonance","group":"bvp","source":"Ch. 8 · Eqs. (8.5), (8.7)","title":"Beats and resonance","equation":"y″ + εy′ + y = sin(νt),   y(0) = y′(0) = 0","note":"Compare the damped and ideal oscillators. The book compares ν = 0.7 and 0.95, and illustrates damping with ε = 0.04.","params":[["nu","Forcing frequency ν",0.65,1.3,0.005,0.95],["eps","Damping ε",0,0.3,0.005,0.04]]},{"key":"cubic","group":"bvp","source":"Ch. 16 · Eqs. (16.2)–(16.3)","title":"One boundary problem, several solutions","equation":"y″ = −y³,   y(0) = 1, y(1) = b","note":"The shooting residual is y(1;s) − b for initial slope s. Each visible crossing gives a different solution of the boundary problem.","params":[["b","Right boundary b",0.55,1.6,0.01,1]]},{"key":"bratu","group":"bvp","source":"Chs. 16 & 18 · Eqs. (16.4), (18.3)","title":"Follow the Bratu fold","equation":"y″ + λeʸ = 0,   y(0) = y(1) = 0","note":"The exact one-parameter family traces this fold. It illustrates the branch geometry of continuation using an explicit parameter, with solutions on both sides of the turning point.","params":[["lam","Loading λ",0.25,4.25,0.005,3]]},{"key":"boundarylayer","group":"bvp","source":"Ch. 20 · Eq. (20.5)","title":"Thin layers at both endpoints","equation":"εy″ = y + 2x,   y(−1) = y(1) = 1","note":"The reduced outer solution is −2x. The exact solution adds two exponential corrections to fit the endpoints.","params":[["eps","Diffusion ε",0.0005,0.03,0.0005,0.0025]]},{"key":"interiorlayer","group":"bvp","source":"Chs. 7 & 20 · Eqs. (20.6), (20.12)","title":"Changing the sign moves the layers","equation":"±εy″ + xy′ + xy = 0,   y(−2) = −4, y(2) = 2","note":"Small positive ε creates an interior transition. With the opposite sign the rapid changes are concentrated at the endpoints. Both solves use a mesh refined with ε.","params":[["eps","Magnitude ε",0.0005,0.01,0.0005,0.001]]},{"key":"pendulum","group":"dynamics","source":"Ch. 9 · Eqs. (9.7)–(9.8)","title":"Swing or go over the top","equation":"θ″ = −sin θ − μθ′,   θ(0) = 0, θ′(0) = b","note":"For μ = 0, the separatrix crosses θ = 0 at speed two. The phase plane uses an unwrapped angle.","params":[["b","Initial angular velocity",0.35,3.8,0.025,2.2],["mu","Damping μ",0,0.5,0.01,0.1]]},{"key":"spiral","group":"dynamics","source":"Ch. 10 · Eq. (10.3)","title":"A spiral that decays algebraically","equation":"u′ = −v − u(u² + v²),   v′ = u − v(u² + v²)","note":"Comparing the numerical radius with the exact formula shows how slowly the spiral contracts.","params":[["r","Initial radius",0.15,2,0.05,1]]},{"key":"predator","group":"dynamics","source":"Ch. 10 · Lotka–Volterra example","title":"A predator–prey cycle","equation":"u′ = u(1−v),   v′ = v(u−d),   u(0) = u₀, v(0) = 1","note":"The book uses d = 0.2 and u₀ = 1. Use the phase plot to see the closed orbit and the equilibrium.","params":[["d","Predator death rate d",0.1,1.1,0.025,0.2],["u0","Initial prey",0.1,2,0.05,1]]},{"key":"lorenz","group":"dynamics","source":"Chs. 10 & 13 · Eq. (10.7)","title":"Lorenz trajectories separate","equation":"x′ = 10(y−x),   y′ = x(ρ−z)−y,   z′ = xy−8z/3","note":"The source pair starts at (−15, −15, 20) with a perturbation in z. Long-time pointwise agreement across numerical solvers is sensitive to the time step and tolerances.","params":[["rho","Parameter ρ",18,40,0.25,28],["logdelta","log₁₀ initial perturbation",-8,-2,0.25,-5],["T","End time",12,45,1,30]]},{"key":"fixedpoints","group":"dynamics","source":"Ch. 15 · Linear phase portraits","title":"A node, a focus or a saddle","equation":"w′ = Jw","note":"Four matrices from the chapter are selectable. The trajectories start on the same circle.","params":[["kind","Matrix index",0,3,1,1]]},{"key":"pitchfork","group":"dynamics","source":"Ch. 17 · Eq. (17.6) and a damped variant","title":"Sweep through a pitchfork","equation":"y″ = 2c(t)y − 4y³ − γy′,   c(t) = −2 + t/150","note":"The book’s symmetric sweep begins at y = 0.02 and zero velocity. The instantaneous nonzero equilibria are drawn for reference.","params":[["y0","Initial displacement",-0.1,0.1,0.002,0.02],["gamma","Optional damping γ",0,0.5,0.01,0]]},{"key":"modulated","group":"dynamics","source":"Appendix B · Example 12","title":"Alternating damping and amplification","equation":"y″ + a sin(t/10)y′ + y = 0,   y(0) = 1, y′(0) = 0","note":"The sign of the instantaneous energy derivative flips with the damping coefficient. The appendix uses a = 0.06.","params":[["a","Damping amplitude a",0,0.14,0.005,0.06]]},{"key":"heat","group":"pde","source":"Ch. 22 · Heat equation","title":"A warm bump spreads out","equation":"uₜ = κuₓₓ,   x ∈ [−π, π],   u(±π,t)=0","note":"The initial bump exp(−50(x−1)⁴) is the book’s example. A discrete sine expansion evolves the zero-Dirichlet spatial grid exactly in time.","params":[["k","Diffusivity κ",0.15,2,0.05,1],["t","Snapshot time",0,16,0.01,1]]},{"key":"thermal","group":"pde","source":"Ch. 22 · Diffusion with exponential reaction","title":"Relaxation or thermal runaway","equation":"uₜ = uₓₓ + (0.75/π²)eᵘ,   u(±π,t)=0","note":"Start from a multiple of the upper steady profile, as in the book’s 0.9 and 1.1 comparison. The browser and notebook stop a run when max u reaches 8.","params":[["amp","Upper-profile multiplier",0.7,1.22,0.005,1.1],["t","Snapshot time",0,20,0.05,8]]},{"key":"allen","group":"pde","source":"Ch. 22 · Allen–Cahn example","title":"Diffusion versus two preferred states","equation":"uₜ = εuₓₓ + u − u³,   x ∈ [−1,1],   u(±1,t)=0","note":"The book compares ε = 0.5 and 0.15 for the initial profile 0.5 cos(πx/2) + 0.7 sin(πx).","params":[["eps","Diffusivity ε",0.06,0.75,0.01,0.15],["t","Snapshot time",0,12,0.05,4]]}];
+const chapters = {"ivp": "Initial value problems", "bvp": "Boundary values, spectra and resonance", "dynamics": "Phase planes, chaos and bifurcation", "pde": "Time-dependent partial differential equations"};
+const $ = id => document.getElementById(id);
+const colors=["#77e5cd","#ffb983","#a8b8ff","#f1a5d7","#e8db91","#8ac7f5","#93cb8c","#f3a8a2"];
+const state={current:Math.max(0,catalogue.findIndex(x=>x.key===location.hash.slice(1))), values:{}, result:null, dirty:true};
+const plots=[];
+const make=(tag,value,cls)=>{
+  const element=document.createElement(tag);
+  if(value!==undefined)element.textContent=value;
+  if(cls)element.className=cls;
+  return element;
+};
+
+function populateList(){
+  const words=$("search").value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const group=$("group").value;
+  const list=$("list"),quick=$("quick");
+  list.replaceChildren();
+  quick.replaceChildren();
+  let count=0;
+  for(const [key,title] of Object.entries(chapters)){
+    const candidates=catalogue.map((m,i)=>({m,i})).filter(({m})=>
+      m.group===key&&(!group||m.group===group)&&words.every(w=>(
+        m.title+" "+m.source+" "+m.equation+" "+m.note).toLowerCase().includes(w)));
+    if(!candidates.length)continue;
+    list.append(make("h3",title));
+    const options=document.createElement("optgroup");
+    options.label=title;
+    for(const {m,i} of candidates){
+      count++;
+      const button=make("button",undefined,"item");
+      button.type="button";button.setAttribute("aria-current",String(i===state.current));
+      button.append(make("span",m.source,"tag"),document.createTextNode(m.title));
+      button.addEventListener("click",()=>choose(i));
+      list.append(button);
+      const option=make("option",m.title);
+      option.value=String(i);
+      options.append(option);
+    }
+    quick.append(options);
+  }
+  if(!count){
+    list.append(make("p","No matching examples.","empty"));
+    quick.append(make("option","No matching examples"));
+  }
+  quick.value=String(state.current);
+  $("prev").disabled=state.current<=0;
+  $("next").disabled=state.current>=catalogue.length-1;
+}
+
+function choose(i,updateHash=true){
+  state.current=clip(i,0,catalogue.length-1);
+  const ex=catalogue[state.current];
+  $("reference").textContent=ex.source;
+  $("name").textContent=ex.title;
+  $("equation").textContent=ex.equation;
+  $("note").textContent=ex.note;
+  state.values=Object.fromEntries(ex.params.map(([key,,,,,initial])=>[key,initial]));
+  $("settings").replaceChildren();
+  for(const [key,label,min,max,step,initial] of ex.params){
+    const box=make("div",undefined,"control"),l=make("label",label),v=make("output",String(initial));
+    const input=make("input");
+    input.id="parameter-"+key; input.type="range";
+    input.min=String(min);input.max=String(max);input.step=String(step);input.value=String(initial);
+    l.htmlFor=input.id;v.htmlFor=input.id;
+    input.addEventListener("input",()=>{
+      state.values[key]=input.valueAsNumber;
+      v.textContent=String(input.valueAsNumber);
+      state.dirty=true;
+    });
+    box.append(l,v,input);$("settings").append(box);
+  }
+  if(updateHash){
+    try{history.replaceState(null,"","#"+ex.key);}catch(_){/* Share links are optional in embedded viewers. */}
+  }
+  populateList();
+  state.dirty=true;
+}
+
+function canvasContext(canvas){
+  const {width:w,height:h}=canvas.getBoundingClientRect();
+  if(w<10||h<10)return null;
+  const ratio=Math.min(2,window.devicePixelRatio||1);
+  const W=Math.round(w*ratio),H=Math.round(h*ratio);
+  if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H;}
+  const c=canvas.getContext("2d");
+  c.setTransform(W/w,0,0,H/h,0,0);
+  c.clearRect(0,0,w,h);
+  return {c,w,h};
+}
+
+function renderChart(canvas,spec){
+  const box=canvasContext(canvas);
+  if(!box)return;
+  const {c,w,h}=box;
+  c.fillStyle="#131c2a";c.fillRect(0,0,w,h);
+  let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
+  for(const l of spec.lines){
+    for(let i=0;i<l.y.length;i++){
+      const x=l.x[i],y=l.y[i];
+      if(!Number.isFinite(x)||!Number.isFinite(y))continue;
+      xmin=Math.min(xmin,x);xmax=Math.max(xmax,x);ymin=Math.min(ymin,y);ymax=Math.max(ymax,y);
+    }
+  }
+  if(!Number.isFinite(xmin)){
+    c.font="13px system-ui";c.textAlign="center";c.fillStyle="#b1c0d7";
+    c.fillText("No profiles in this parameter range",w/2,h/2);
+    return;
+  }
+  if(xmax===xmin){xmin-=.5;xmax+=.5;}
+  if(ymax===ymin){ymin-=.25;ymax+=.25;}
+  const pad=.06*(ymax-ymin);
+  ymin-=pad;ymax+=pad;
+  const left=64,right=w-12,top=13,bottom=h-39;
+  const X=x=>left+(right-left)*(x-xmin)/(xmax-xmin);
+  const Y=y=>bottom-(bottom-top)*(y-ymin)/(ymax-ymin);
+  function tick(v){
+    if(Math.abs(v)<1e-10)return "0";
+    return Math.abs(v)>=1e4||Math.abs(v)<.001?v.toExponential(1):Number(v.toPrecision(3)).toString();
+  }
+  c.font="10px system-ui";c.lineWidth=1;
+  for(let i=0;i<=5;i++){
+    const x=xmin+(xmax-xmin)*i/5, y=ymin+(ymax-ymin)*i/5;
+    c.strokeStyle="#2d3c51";
+    c.beginPath();c.moveTo(X(x),top);c.lineTo(X(x),bottom);c.moveTo(left,Y(y));c.lineTo(right,Y(y));c.stroke();
+    c.fillStyle="#b1c0d7";c.textAlign="center";c.fillText(tick(x),X(x),bottom+13);
+    c.textAlign="right";c.fillText(tick(y),left-6,Y(y)+3);
+  }
+  c.textAlign="center";c.fillText(spec.xlabel,(left+right)/2,h-6);
+  c.save();c.translate(13,(top+bottom)/2);c.rotate(-PI/2);c.fillText(spec.ylabel,0,0);c.restore();
+  spec.lines.forEach((l,j)=>{
+    const color=colors[j%colors.length];
+    c.strokeStyle=color;c.fillStyle=color;c.lineWidth=j===0?1.9:1.55;
+    if(l.x.length<=12){
+      for(let i=0;i<l.x.length;i++){
+        if(!Number.isFinite(l.x[i])||!Number.isFinite(l.y[i]))continue;
+        c.beginPath();c.arc(X(l.x[i]),Y(l.y[i]),j?2.6:3.3,0,TAU);c.fill();
+      }
+      return;
+    }
+    c.setLineDash(j===0||spec.lines.length>4?[]:j%2?[6,3]:[2,3]);
+    c.beginPath();
+    let open=false;
+    for(let i=0;i<l.x.length;i++){
+      if(!Number.isFinite(l.x[i])||!Number.isFinite(l.y[i])){open=false;continue;}
+      const x=X(l.x[i]),y=Y(l.y[i]);
+      if(open)c.lineTo(x,y);else {c.moveTo(x,y);open=true;}
+    }
+    c.stroke();c.setLineDash([]);
+  });
+}
+
+function rebuildCharts(result){
+  $("charts").replaceChildren();plots.length=0;
+  for(const p of result.charts){
+    const card=make("section",undefined,"card chart"),heading=make("h3",p.title);
+    const canvas=make("canvas");
+    canvas.setAttribute("role","img");
+    canvas.setAttribute("aria-label",p.title+", "+p.ylabel+" versus "+p.xlabel);
+    const legend=make("div",undefined,"legend");
+    for(const [j,l] of p.lines.entries()){
+      const text=make("span"),swatch=make("i");
+      swatch.style.setProperty("--col",colors[j%colors.length]);
+      swatch.setAttribute("aria-hidden","true");
+      text.append(swatch,document.createTextNode(l.label));legend.append(text);
+    }
+    card.append(heading,canvas,legend);$("charts").append(card);plots.push({canvas,p});
+  }
+  if(!result.charts.length)$("charts").append(make("p","No finite solution for these parameters.","card empty"));
+  for(const {canvas,p} of plots)renderChart(canvas,p);
+}
+
+for(const [key,title] of Object.entries(chapters)){
+  const o=make("option",title);o.value=key;$("group").append(o);
+}
+$("search").addEventListener("input",populateList);
+$("group").addEventListener("change",populateList);
+$("quick").addEventListener("change",e=>{if(e.target.value!=="")choose(Number(e.target.value));});
+$("prev").addEventListener("click",()=>choose(state.current-1));
+$("next").addEventListener("click",()=>choose(state.current+1));
+$("reset").addEventListener("click",()=>choose(state.current,false));
+window.addEventListener("hashchange",()=>{
+  const i=catalogue.findIndex(x=>x.key===location.hash.slice(1));if(i>=0)choose(i,false);
+});
+if(typeof ResizeObserver==="function")new ResizeObserver(()=>{
+  if(!state.dirty)for(const {canvas,p} of plots)renderChart(canvas,p);
+}).observe($("lab"));
+else window.addEventListener("resize",()=>{for(const {canvas,p} of plots)renderChart(canvas,p);});
+
+function render(){
+  if(state.dirty){
+    state.dirty=false;
+    const ex=catalogue[state.current];
+    try{
+      state.result=cases[ex.key](state.values);
+      $("reading").textContent=state.result.reading;
+      rebuildCharts(state.result);
+    }catch(error){
+      $("reading").textContent="The calculation could not be displayed.";
+      $("charts").replaceChildren(make("p",String(error),"card empty"));
+      plots.length=0;
+    }
+  }
+  requestAnimationFrame(render);
+}
+choose(state.current,false);
+requestAnimationFrame(render);
+
+</script>
+</body>
+</html>
