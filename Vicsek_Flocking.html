@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Vicsek flocking simulator</title>
+<style>
+:root{color-scheme:dark;--bg:#0b111a;--panel:#121d2b;--deep:#0a141e;--line:#27374a;--ink:#eff4fb;--muted:#a4b5c9;--teal:#75e3ce;--orange:#ffb775;--radius:17px;font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 34% -26%,#193b4a 0,transparent 56%),var(--bg);min-height:100vh}
+main{width:min(1440px,100%);margin:auto;padding:clamp(18px,3vw,44px)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(2.05rem,4.4vw,3.76rem);line-height:1.04;letter-spacing:-.06em;font-weight:760}
+h2{font-size:1.06rem;letter-spacing:-.015em}
+h3{font-size:.92rem}
+p,small{color:var(--muted)}
+a{color:var(--teal);text-underline-offset:.2em}
+button,select,input{font:inherit}
+button,select{min-height:37px;border:1px solid var(--line);background:#182738;color:var(--ink);border-radius:8px}
+button{padding:5px 12px;cursor:pointer;font-size:.88rem;font-weight:640}
+button:hover:enabled{border-color:#69939e;background:#223748}
+button:disabled{opacity:.44;cursor:default}
+button[aria-pressed="true"],.play{color:#092921;background:var(--teal);border-color:var(--teal)}
+button.play:hover:enabled,button[aria-pressed="true"]:hover:enabled{color:#092921;background:#a1f2e2}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+select{width:100%;padding:5px 8px}
+input[type=range]{width:100%;margin:0;accent-color:var(--teal);cursor:pointer}
+input[type=checkbox]{accent-color:var(--teal)}
+header{margin-bottom:22px}
+header p{margin-top:11px;font-size:1.02rem}
+.presetbar{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin-bottom:16px}
+.presetbar h2{margin-right:6px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,292px);gap:16px;align-items:start}
+.surface{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.stage-head{display:flex;align-items:start;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:14px 16px}
+.stage-head p{font-size:.82rem;margin-top:3px}
+.check{display:flex;align-items:center;gap:5px;font-size:.8rem;white-space:nowrap}
+.scene{background:var(--deep);border-block:1px solid var(--line);padding:10px}
+canvas{display:block;width:100%}
+#flock{height:clamp(215px,32vw,450px)}
+.key{display:flex;align-items:center;flex-wrap:wrap;gap:9px 20px;margin-top:3px;color:var(--muted);font-size:.75rem;padding:4px 7px}
+.headingkey{display:flex;gap:6px;align-items:center}
+.headingkey i{width:76px;height:5px;border-radius:5px;background:linear-gradient(90deg,hsl(185 84% 67%),hsl(275 84% 67%),hsl(5 84% 67%),hsl(95 84% 67%),hsl(185 84% 67%))}
+.densitykey{display:flex;gap:6px;align-items:center}
+.densitykey i{width:54px;height:7px;border-radius:5px;background:linear-gradient(90deg,#0c1b28,#8a552c)}
+.toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:10px 14px}
+.toolbar output{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums;font-size:.8rem}
+.numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
+.number{padding:10px 14px;min-width:0}
+.number + .number{border-left:1px solid var(--line)}
+.number small{display:block;font-size:.76rem}
+.number output{font-size:clamp(1.15rem,2.4vw,1.75rem);line-height:1.2;font-weight:700;font-variant-numeric:tabular-nums;color:var(--teal)}
+.number:nth-child(2) output{color:var(--orange)}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.chart{min-width:0;padding:12px}
+.chart header{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:0 0 4px}
+.chart select{width:auto;min-height:29px;font-size:.75rem;padding:2px 4px}
+.chart small{font-size:.74rem}
+.plot{height:129px}
+.controls{padding:15px}
+.controls h2{margin-bottom:8px}
+.control{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 8px;margin-top:10px}
+.control label{font-size:.82rem;font-weight:640}
+.control output{font-size:.77rem;color:var(--teal);font-variant-numeric:tabular-nums}
+.control input,.control select,.control small{grid-column:1/-1}
+.control small{font-size:.73rem}
+.control .hint{min-height:2.8em}
+.controls hr{height:1px;border:0;background:var(--line);margin:13px 0}
+.notes{padding:0 15px;margin-top:13px}
+.notes summary{padding:11px 0;cursor:pointer;font-weight:650}
+.notes-body{padding:0 0 14px;display:grid;gap:9px;font-size:.87rem}
+.notes-body ul{margin:0;padding-left:21px;color:var(--muted)}
+.notes-body li+li{margin-top:4px}
+.eq{color:var(--ink);font-family:ui-monospace,SFMono-Regular,monospace;font-size:.88em}
+@media(max-width:875px){.layout{grid-template-columns:minmax(0,1fr) minmax(210px,230px)}.chart{padding:9px}}
+@media(max-width:695px){.layout{display:flex;flex-direction:column}.experiment,.controls{width:100%}.controls{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.controls h2,.controls hr{grid-column:1/-1}.controls h2{margin-bottom:1px}.stage-head{padding:10px 12px}.number{padding:9px}.toolbar output{margin-left:4px}}
+@media(max-width:380px){.charts{grid-template-columns:1fr}.control .hint{min-height:0}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Vicsek flocking simulator</h1>
+  <p>Explore how local alignment and noise produce collective motion in two dimensions.</p>
+</header>
+<nav class="presetbar" aria-label="Example regimes">
+  <h2>Presets</h2>
+  <button type="button" data-preset="gas" aria-pressed="false">Disordered gas</button>
+  <button type="button" data-preset="band" aria-pressed="true">Travelling band</button>
+  <button type="button" data-preset="liquid" aria-pressed="false">Polar liquid</button>
+</nav>
+<div class="layout">
+  <section class="experiment" aria-label="Simulation and measurements">
+    <div class="surface">
+      <div class="stage-head">
+        <div><h2>Periodic simulation box</h2><p id="regime"></p></div>
+        <label class="check"><input type="checkbox" id="heat" checked> Density overlay</label>
+      </div>
+      <div class="scene">
+        <canvas id="flock" role="img" aria-label="Flock in two dimensions. Colour indicates each particle’s heading."></canvas>
+        <div class="key">
+          <span class="headingkey">Heading <i aria-hidden="true"></i> → ↓ ← ↑ →</span>
+          <span class="densitykey" id="densityKey">Relative density <i aria-hidden="true"></i> 0 to 4× mean</span>
+        </div>
+      </div>
+      <div class="toolbar">
+        <button type="button" class="play" id="play">Pause</button>
+        <button type="button" id="step">Step</button>
+        <button type="button" id="restart">Restart</button>
+        <button type="button" id="reseed">New seed</button>
+        <output id="clock" aria-live="off"></output>
+      </div>
+      <div class="numbers">
+        <div class="number"><small>Polarisation</small><output id="polar">0.00</output></div>
+        <div class="number"><small>Excess density contrast</small><output id="contrast">0.00</output></div>
+        <div class="number"><small>Particles</small><output id="count"></output></div>
+      </div>
+    </div>
+    <div class="charts">
+      <section class="surface chart">
+        <header><h3>Polarisation history</h3></header>
+        <canvas id="history" class="plot" role="img" aria-label="Recent polarisation as a function of time step"></canvas>
+        <small>0 means no net heading. 1 means full alignment.</small>
+      </section>
+      <section class="surface chart">
+        <header><h3>Density profile</h3><select id="profileAxis" aria-label="Density profile axis"><option value="x">Along x</option><option value="y">Along y</option></select></header>
+        <canvas id="profile" class="plot" role="img" aria-label="Strip-averaged density relative to the global mean"></canvas>
+        <small>Density across strips. The dashed line marks the mean.</small>
+      </section>
+    </div>
+  </section>
+  <aside class="surface controls" aria-label="Model parameters">
+    <h2>Model controls</h2>
+    <div class="control"><label for="noise">Noise type</label><select id="noise"><option value="uniform">Uniform angular</option><option value="gauss">Gaussian angular</option><option value="vector">Vectorial</option></select><small id="noiseHelp" class="hint"></small></div>
+    <div class="control"><label for="eta">Noise amplitude η</label><output id="etaVal" for="eta"></output><input type="range" id="eta" min="0" max="1.5" step=".005"></div>
+    <div class="control"><label for="speed">Speed per step</label><output id="speedVal" for="speed"></output><input type="range" id="speed" min="0" max="1" step=".01"></div>
+    <hr>
+    <div class="control"><label for="density">Mean density ρ</label><output id="densityVal" for="density"></output><input type="range" id="density" min=".2" max="2.5" step=".05"></div>
+    <div class="control"><label for="length">Box width</label><output id="lengthVal" for="length"></output><input type="range" id="length" min="24" max="96" step="4"></div>
+    <div class="control"><label for="aspect">Box aspect ratio</label><select id="aspect"><option value="1">1:1 · square</option><option value="2">2:1</option><option value="3">3:1</option><option value="4">4:1</option></select></div>
+    <div class="control"><label for="initial">Initial condition</label><select id="initial"><option value="random">Random</option><option value="band">Seeded band</option><option value="polar">Polarised</option></select><small>Density, box size and initial condition restart the run.</small></div>
+    <hr>
+    <div class="control"><label for="rate">Playback target</label><output id="rateVal" for="rate"></output><input type="range" id="rate" min="10" max="240" step="10" value="60"><small>Playback changes the display rate in steps/s.</small></div>
+  </aside>
+</div>
+<details class="surface notes">
+  <summary>Model, noise conventions and what to look for</summary>
+  <div class="notes-body">
+    <p>Each particle has a unit heading. At every step it sums the old headings within distance <span class="eq">R = 1</span>, including its own. All particles choose new headings simultaneously, then move one step at speed <span class="eq">v₀</span> along those headings. Distances use the shortest separation on the periodic box.</p>
+    <ul>
+      <li><strong>Uniform angular.</strong> Add a fresh angle uniformly drawn from <span class="eq">[−πη, πη]</span> after averaging.</li>
+      <li><strong>Gaussian angular.</strong> Add a Gaussian angle of standard deviation <span class="eq">πη/√3</span> before reducing modulo 2π. The unwrapped angle has the same variance as uniform angular noise at equal η.</li>
+      <li><strong>Vectorial.</strong> Add an isotropic vector of length η to the <em>mean</em> neighbour heading vector before taking its angle. A poorly aligned neighbourhood is more sensitive to the same η.</li>
+    </ul>
+    <p>Excess density contrast is the spatial RMS fluctuation of cell occupancies divided by their mean, after subtracting the uniform independent-particle variance from the measured variance and flooring the result at zero. A band is visible as a moving density peak. Polarisation alone cannot distinguish a band from spatially uniform order.</p>
+    <p>The presets share geometry, density, speed and noise type. They change noise amplitude and initial condition. The band starts from a dense aligned strip that evolves freely, and the liquid starts with aligned headings. Select <strong>Random</strong> to test formation from scratch. At finite size, outcomes and transients depend on geometry, seed, noise type and run length.</p>
+    <p><a href="https://doi.org/10.1103/PhysRevLett.75.1226">Vicsek et al. (1995)</a> · <a href="https://arxiv.org/abs/0712.2062">Chaté et al. (2008)</a> · <a href="https://arxiv.org/abs/1406.6088">Solon, Chaté and Tailleur (2015)</a></p>
+  </div>
+</details>
+</main>
+<script>
+"use strict";
+
+const TAU = 2 * Math.PI;
+const clamp = (x, min, max) => Math.max(min, Math.min(max, x));
+const gaussianScale = Math.PI / Math.sqrt(3);
+const preset = {
+  gas:    { noise: "vector", eta: 0.88, density: 1.4, length: 72, aspect: 3, speed: 0.5, initial: "random", seed: 4107 },
+  band:   { noise: "vector", eta: 0.62, density: 1.4, length: 72, aspect: 3, speed: 0.5, initial: "band", seed: 4107 },
+  liquid: { noise: "vector", eta: 0.18, density: 1.4, length: 72, aspect: 3, speed: 0.5, initial: "polar", seed: 4107 }
+};
+
+function randomStream(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let bits = Math.imul(state ^ (state >>> 15), 1 | state);
+    bits ^= bits + Math.imul(bits ^ (bits >>> 7), 61 | bits);
+    return ((bits ^ (bits >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+class Vicsek {
+  constructor({length, aspect, density, initial, seed}) {
+    this.width = length;
+    this.height = length / aspect;
+    this.n = Math.round(density * this.width * this.height);
+    this.t = 0;
+    this.random = randomStream(seed);
+    this.x = new Float64Array(this.n);
+    this.y = new Float64Array(this.n);
+    this.ux = new Float64Array(this.n);
+    this.uy = new Float64Array(this.n);
+    this.sx = new Float64Array(this.n);
+    this.sy = new Float64Array(this.n);
+    this.count = new Uint32Array(this.n);
+    this.columns = Math.floor(this.width);
+    this.rows = Math.floor(this.height);
+    this.head = new Int32Array(this.columns * this.rows);
+    this.next = new Int32Array(this.n);
+    this.forward = new Int32Array(this.head.length * 4);
+    this.invCellWidth = this.columns / this.width;
+    this.invCellHeight = this.rows / this.height;
+    this.px = 0;
+    this.py = 0;
+    for (let row = 0; row < this.rows; row++) {
+      for (let col = 0; col < this.columns; col++) {
+        const right = (col + 1) % this.columns;
+        const left = (col + this.columns - 1) % this.columns;
+        const nextRow = ((row + 1) % this.rows) * this.columns;
+        const index = 4 * (row * this.columns + col);
+        this.forward[index] = row * this.columns + right;
+        this.forward[index + 1] = nextRow + left;
+        this.forward[index + 2] = nextRow + col;
+        this.forward[index + 3] = nextRow + right;
+      }
+    }
+    for (let i = 0; i < this.n; i++) {
+      const stripe = initial === "band" && this.random() < 0.49;
+      this.x[i] = stripe ? this.width * (0.22 + 0.14 * this.random()) : this.width * this.random();
+      this.y[i] = this.height * this.random();
+      const angle = (stripe || initial === "polar")
+        ? 0.65 * (this.random() - 0.5) : TAU * this.random();
+      this.ux[i] = Math.cos(angle);
+      this.uy[i] = Math.sin(angle);
+      this.px += this.ux[i] / this.n;
+      this.py += this.uy[i] / this.n;
+    }
+  }
+
+  collectNeighbours() {
+    const {n,x,y,head,next,ux,uy,sx,sy,count,columns,invCellWidth,invCellHeight,forward,width,height} = this;
+    const halfW = width / 2, halfH = height / 2;
+    head.fill(-1);
+    count.fill(1);
+    sx.set(ux);
+    sy.set(uy);
+    for (let i = 0; i < n; i++) {
+      const cell = Math.floor(y[i] * invCellHeight) * columns + Math.floor(x[i] * invCellWidth);
+      next[i] = head[cell];
+      head[cell] = i;
+    }
+    for (let cell = 0; cell < head.length; cell++) {
+      for (let i = head[cell]; i !== -1; i = next[i]) {
+        const xi = x[i], yi = y[i], uxi = ux[i], uyi = uy[i];
+        let sumX = 0, sumY = 0, neighbours = 0;
+        // Each pair is visited once, with simultaneous contributions to both agents.
+        for (let side = -1; side < 4; side++) {
+          const first = side === -1 ? next[i] : head[forward[4 * cell + side]];
+          for (let j = first; j !== -1; j = next[j]) {
+            let dx = x[j] - xi;
+            if (dx > halfW) dx -= width;
+            if (dx < -halfW) dx += width;
+            if (dx * dx > 1) continue;
+            let dy = y[j] - yi;
+            if (dy > halfH) dy -= height;
+            if (dy < -halfH) dy += height;
+            if (dx * dx + dy * dy > 1) continue;
+            sumX += ux[j];
+            sumY += uy[j];
+            sx[j] += uxi;
+            sy[j] += uyi;
+            count[j]++;
+            neighbours++;
+          }
+        }
+        sx[i] += sumX;
+        sy[i] += sumY;
+        count[i] += neighbours;
+      }
+    }
+  }
+
+  advance({noise, eta, speed}) {
+    this.collectNeighbours();
+    const {n,x,y,ux,uy,sx,sy,count,width,height,random} = this;
+    let sumX = 0, sumY = 0;
+    for (let i = 0; i < n; i++) {
+      const theta = TAU * random();
+      let ax = sx[i], ay = sy[i], perturbation = 0;
+      if (noise === "vector") {
+        ax += eta * count[i] * Math.cos(theta);
+        ay += eta * count[i] * Math.sin(theta);
+      } else if (noise === "gauss") {
+        perturbation = gaussianScale * eta * Math.cos(theta) * Math.sqrt(-2 * Math.log(1 - random()));
+      } else {
+        perturbation = eta * (theta - Math.PI);
+      }
+      const base = ax !== 0 || ay !== 0 ? Math.atan2(ay, ax) : Math.atan2(uy[i], ux[i]);
+      const angle = base + perturbation;
+      ux[i] = Math.cos(angle);
+      uy[i] = Math.sin(angle);
+      sumX += ux[i];
+      sumY += uy[i];
+      let nextX = x[i] + speed * ux[i], nextY = y[i] + speed * uy[i];
+      if (nextX < 0) nextX += width;
+      if (nextX >= width) nextX -= width;
+      if (nextY < 0) nextY += height;
+      if (nextY >= height) nextY -= height;
+      x[i] = nextX;
+      y[i] = nextY;
+    }
+    this.px = sumX / n;
+    this.py = sumY / n;
+    this.t++;
+  }
+  get polar() { return Math.hypot(this.px, this.py); }
+}
+
+function densityMeasurements(model, axis) {
+  const {x,y,width,height,n} = model;
+  const cols = Math.max(6, Math.round(width / 3));
+  const rows = Math.max(4, Math.round(height / 3));
+  const count = new Uint32Array(cols * rows);
+  const profileX = new Uint32Array(cols);
+  const profileY = new Uint32Array(rows);
+  for (let i = 0; i < n; i++) {
+    const col = Math.min(cols - 1, Math.floor(x[i] / width * cols));
+    const row = Math.min(rows - 1, Math.floor(y[i] / height * rows));
+    count[row * cols + col]++;
+    profileX[col]++;
+    profileY[row]++;
+  }
+  const expected = n / count.length;
+  let variance = 0;
+  for (const value of count) variance += (value - expected) ** 2;
+  variance /= count.length;
+  const excess = Math.sqrt(Math.max(0, variance - expected * (1 - 1 / count.length))) / expected;
+  const profile = axis === "x" ? profileX : profileY;
+  const relative = Float64Array.from(profile, v => v * profile.length / n);
+  return {cols,rows,count,expected,excess,relative};
+}
+
+const $ = id => document.getElementById(id);
+const canvas = $("flock"), historyCanvas = $("history"), profileCanvas = $("profile");
+const presetButtons = [...document.querySelectorAll("[data-preset]")];
+const noiseHelp = {
+  uniform: "Add an angle drawn uniformly from ±πη.",
+  gauss: "Add a Gaussian angle with standard deviation πη/√3.",
+  vector: "Add a random vector of length η to the local mean heading."
+};
+const presetInfo = {
+  gas: "High noise · from random headings",
+  band: "Intermediate noise · from a seeded stripe",
+  liquid: "Low noise · from aligned headings"
+};
+const palette = Array.from({length: 20}, (_, i) => "hsl(" + (185 + 18 * i) + " 85% 68%)");
+const historyLimit = 201;
+const sampleSpacing = 3;
+let settings = {...preset.band};
+let model;
+let measurements;
+let history = [];
+let running = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let selected = "band";
+let target = 60;
+let overlay = true;
+let axis = "x";
+let dirty = true;
+let lastFrame = null;
+let lastDraw = -Infinity;
+let carry = 0;
+const headBuckets = Array.from({length: palette.length}, () => []);
+
+function freshRun() {
+  model = new Vicsek(settings);
+  history = [{t:0, polar:model.polar}];
+  measurements = densityMeasurements(model, axis);
+  carry = 0;
+  lastFrame = null;
+  syncControls();
+  dirty = true;
+}
+
+function syncControls() {
+  for (const name of ["noise","eta","speed","density","length","aspect","initial"]) {
+    $(name).value = String(settings[name]);
+  }
+  $("eta").max = settings.noise === "vector" ? "1.5" : "1";
+  $("eta").value = String(settings.eta);
+  $("etaVal").textContent = settings.eta.toFixed(3);
+  $("speedVal").textContent = settings.speed.toFixed(2) + " R";
+  $("densityVal").textContent = settings.density.toFixed(2) + " / R²";
+  $("lengthVal").textContent = settings.length + " R";
+  $("rateVal").textContent = target + " steps/s";
+  $("noiseHelp").textContent = noiseHelp[settings.noise];
+  $("play").textContent = running ? "Pause" : "Play";
+  $("step").disabled = running;
+  $("regime").textContent = selected ? presetInfo[selected] : "Custom parameters · interaction radius R = 1";
+  for (const button of presetButtons) {
+    button.setAttribute("aria-pressed", String(selected === button.dataset.preset));
+  }
+}
+
+function advance() {
+  model.advance(settings);
+  if (model.t % sampleSpacing === 0) {
+    history.push({t:model.t, polar:model.polar});
+    if (history.length > historyLimit) history.shift();
+  }
+}
+
+function contextFor(canvas) {
+  const bounds = canvas.getBoundingClientRect();
+  const w = bounds.width, h = bounds.height;
+  if (w < 1 || h < 1) return null;
+  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  const width = Math.round(w * ratio), height = Math.round(h * ratio);
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width;
+    canvas.height = height;
+  }
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(width / w, 0, 0, height / h, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return {ctx,w,h};
+}
+
+function drawFlock() {
+  const surface = contextFor(canvas);
+  if (!surface) return;
+  const {ctx,w,h} = surface;
+  const {x,y,ux,uy,width,height,n} = model;
+  const scale = Math.min((w - 12) / width, (h - 15) / height);
+  const boxW = width * scale, boxH = height * scale;
+  const left = (w - boxW) / 2, top = (h - boxH) / 2;
+  ctx.fillStyle = "#0b1a27";
+  ctx.fillRect(left, top, boxW, boxH);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(left, top, boxW, boxH);
+  ctx.clip();
+  if (overlay) {
+    const {cols,rows,count,expected} = measurements;
+    const cw = boxW / cols, ch = boxH / rows;
+    for (let iy = 0; iy < rows; iy++) {
+      for (let ix = 0; ix < cols; ix++) {
+        const relative = clamp(count[iy * cols + ix] / expected / 4, 0, 1);
+        ctx.fillStyle = "rgb(" + Math.round(11 + 127 * relative) + " " + Math.round(26 + 59 * relative) + " " + Math.round(39 + 5 * relative) + ")";
+        ctx.fillRect(left + ix * cw, top + iy * ch, cw + .4, ch + .4);
+      }
+    }
+  }
+  for (const bucket of headBuckets) bucket.length = 0;
+  for (let i = 0; i < n; i++) {
+    const theta = Math.atan2(uy[i], ux[i]);
+    const index = Math.floor(theta / TAU * palette.length + palette.length + .5) % palette.length;
+    headBuckets[index].push(i);
+  }
+  const marker = clamp(scale * .36, 1.7, 5.4);
+  for (let k = 0; k < palette.length; k++) {
+    ctx.fillStyle = palette[k];
+    ctx.beginPath();
+    for (const i of headBuckets[k]) {
+      const sx = left + x[i] * scale, sy = top + y[i] * scale;
+      const dx = ux[i] * marker, dy = uy[i] * marker;
+      ctx.moveTo(sx + dx, sy + dy);
+      ctx.lineTo(sx - .54 * dx - .48 * dy, sy - .54 * dy + .48 * dx);
+      ctx.lineTo(sx - .54 * dx + .48 * dy, sy - .54 * dy - .48 * dx);
+      ctx.closePath();
+    }
+    ctx.fill();
+  }
+  ctx.restore();
+  ctx.strokeStyle = "#567583";
+  ctx.lineWidth = 1;
+  ctx.setLineDash([4,4]);
+  ctx.strokeRect(left+.5,top+.5,boxW-1,boxH-1);
+  ctx.setLineDash([]);
+  const scaleX = left + 10, scaleY = top + boxH - 12;
+  ctx.fillStyle = "rgb(5 13 21 / .86)";
+  ctx.fillRect(scaleX - 5, scaleY - 21, 5 * scale + 10, 27);
+  ctx.fillStyle = "#e4edf8";
+  ctx.fillRect(scaleX, scaleY, 5 * scale, 2);
+  ctx.font = "11px system-ui";
+  ctx.textAlign = "left";
+  ctx.fillText("5 R", scaleX, scaleY - 5);
+}
+
+function axisFrame(ctx,w,h,ticks,format,max) {
+  const left = 29, right = w - 7, top = 10, bottom = h - 23;
+  const yy = v => bottom - (v / max) * (bottom - top);
+  ctx.font = "10px system-ui";
+  ctx.textAlign = "right";
+  ctx.lineWidth = 1;
+  for (const y of ticks) {
+    const py = yy(y);
+    ctx.fillStyle = "#a4b5c9";
+    ctx.fillText(format(y),left-5,py+3);
+    ctx.strokeStyle = "#304257";
+    ctx.beginPath();
+    ctx.moveTo(left,py);
+    ctx.lineTo(right,py);
+    ctx.stroke();
+  }
+  return {left,right,top,bottom,yy};
+}
+
+function drawHistory() {
+  const surface = contextFor(historyCanvas);
+  if (!surface) return;
+  const {ctx,w,h} = surface;
+  const {left,right,top,bottom,yy} = axisFrame(ctx,w,h,[0,.5,1],v=>v.toFixed(1),1);
+  const finish = Math.max(60, model.t);
+  const start = Math.max(0, finish - sampleSpacing * (historyLimit - 2));
+  const xx = step => left + (right - left) * (step - start) / (finish - start);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(left,top-2,right-left+3,bottom-top+4);
+  ctx.clip();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = "#75e3ce";
+  ctx.beginPath();
+  for (const [i,sample] of history.entries()) {
+    const x = xx(sample.t), y = yy(sample.polar);
+    if (i === 0) ctx.moveTo(x,y);
+    else ctx.lineTo(x,y);
+  }
+  ctx.lineTo(xx(model.t),yy(model.polar));
+  ctx.stroke();
+  ctx.fillStyle = "#75e3ce";
+  ctx.beginPath();
+  ctx.arc(xx(model.t), yy(model.polar), 2.5, 0, TAU);
+  ctx.fill();
+  ctx.restore();
+  ctx.fillStyle = "#a4b5c9";
+  ctx.textAlign = "left";
+  ctx.fillText(String(start),left,h-5);
+  ctx.textAlign = "right";
+  ctx.fillText(String(finish)+" steps",right,h-5);
+}
+
+function drawProfile() {
+  const surface = contextFor(profileCanvas);
+  if (!surface) return;
+  const {ctx,w,h} = surface;
+  const q = measurements.relative;
+  const desired = Math.max(2, Math.max(...q) * 1.08);
+  const max = desired <= 2 ? 2 : Math.ceil(desired / 2) * 2;
+  const {left,right,bottom,yy} = axisFrame(ctx,w,h,[0,max/2,max],v=>v.toFixed(0),max);
+  const stride = (right-left) / q.length;
+  ctx.fillStyle = "#e8a369";
+  for (let i = 0; i < q.length; i++) {
+    const y = yy(q[i]);
+    ctx.fillRect(left+i*stride+.3,y,Math.max(.7,stride-1),bottom-y);
+  }
+  ctx.strokeStyle = "#dce9f4";
+  ctx.lineWidth = 1;
+  ctx.setLineDash([4,4]);
+  ctx.beginPath();
+  ctx.moveTo(left,yy(1));
+  ctx.lineTo(right,yy(1));
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = "#a4b5c9";
+  ctx.textAlign = "left";
+  ctx.fillText("0",left,h-5);
+  ctx.textAlign = "right";
+  const length = axis === "x" ? model.width : model.height;
+  ctx.fillText(Number(length.toFixed(1))+" R",right,h-5);
+}
+
+function draw(now) {
+  measurements = densityMeasurements(model, axis);
+  drawFlock();
+  drawHistory();
+  drawProfile();
+  $("clock").textContent = "Step " + model.t.toLocaleString() + " · seed " + settings.seed;
+  $("polar").textContent = model.polar.toFixed(3);
+  $("contrast").textContent = measurements.excess.toFixed(2);
+  $("count").textContent = model.n.toLocaleString();
+  lastDraw = now;
+  dirty = false;
+}
+
+function frame(now) {
+  if (running && lastFrame !== null) {
+    carry = Math.min(8, carry + Math.min(.1,(now-lastFrame)/1000) * target);
+    const start = performance.now();
+    while (carry >= 1) {
+      advance();
+      carry--;
+      dirty = true;
+      if (performance.now()-start>15) break;
+    }
+  }
+  lastFrame = now;
+  if (dirty && (!running || now-lastDraw>=28)) draw(now);
+  requestAnimationFrame(frame);
+}
+
+for (const button of presetButtons) {
+  button.addEventListener("click", () => {
+    selected = button.dataset.preset;
+    settings = {...preset[selected]};
+    freshRun();
+  });
+}
+$("restart").addEventListener("click", freshRun);
+$("reseed").addEventListener("click", () => {
+  settings.seed = (Math.imul(1664525,settings.seed) + 1013904223) >>> 0;
+  freshRun();
+});
+$("play").addEventListener("click", () => {
+  running = !running;
+  carry = 0;
+  lastFrame = null;
+  syncControls();
+});
+$("step").addEventListener("click", () => {
+  if (running) return;
+  advance();
+  dirty = true;
+});
+$("heat").addEventListener("change", e => {
+  overlay = e.target.checked;
+  $("densityKey").style.display = overlay ? "" : "none";
+  dirty = true;
+});
+$("profileAxis").addEventListener("change", e => {axis = e.target.value;dirty = true;});
+$("rate").addEventListener("input", e => {
+  target = e.target.valueAsNumber;
+  $("rateVal").textContent = target + " steps/s";
+});
+for (const name of ["eta","speed","noise"]) {
+  $(name).addEventListener(name === "noise" ? "change" : "input", e => {
+    selected = null;
+    settings[name] = name === "noise" ? e.target.value : e.target.valueAsNumber;
+    if (name === "noise" && settings.noise !== "vector") settings.eta = Math.min(1,settings.eta);
+    syncControls();
+  });
+}
+for (const name of ["density","length","aspect","initial"]) {
+  const element = $(name);
+  if (element.type === "range") {
+    element.addEventListener("input", e => {
+      const v = e.target.valueAsNumber;
+      $(name+"Val").textContent = name === "density" ? v.toFixed(2)+" / R²" : v+" R";
+    });
+  }
+  element.addEventListener("change", e => {
+    selected = null;
+    settings[name] = name === "initial" ? e.target.value : Number(e.target.value);
+    freshRun();
+  });
+}
+new ResizeObserver(() => { dirty = true; }).observe(document.querySelector(".experiment"));
+freshRun();
+requestAnimationFrame(frame);
+
+</script>
+</body>
+</html>
