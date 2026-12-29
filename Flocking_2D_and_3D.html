@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flock dynamics in 2D and 3D</title>
+<style>
+:root{color-scheme:dark;--page:#101820;--panel:#17242e;--panel2:#1d303b;--edge:#344e5b;--fg:#edf5f3;--muted:#aec5cc;--teal:#72dec4;--violet:#b4acfa;--gold:#edbf7c;--rose:#f19b94;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--fg)}
+main{width:min(1320px,100%);margin:auto;padding:clamp(14px,3vw,35px)}
+h1,h2,p{margin:0}
+h1{font-size:clamp(31px,5vw,61px);letter-spacing:-.05em;line-height:1.04}
+h2{font-size:1rem;font-weight:690}
+header p{color:var(--muted);line-height:1.53;max-width:74ch;margin-top:9px}
+button,select,input{font:inherit}
+button,select{min-height:36px;border-radius:7px;border:1px solid var(--edge);padding:6px 10px;background:var(--panel2);color:var(--fg)}
+button{cursor:pointer}
+select{width:100%;min-width:0}
+:where(button,select):hover{border-color:var(--teal)}
+:where(button,select,input,summary,canvas):focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+input[type=range]{width:100%;min-height:30px;margin:0;accent-color:var(--teal)}
+input[type=checkbox]{width:1rem;height:1rem;accent-color:var(--teal);vertical-align:middle}
+output,.numeric{font-family:ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;color:var(--fg)}
+.bar{display:flex;gap:7px 10px;align-items:center;flex-wrap:wrap;margin:18px 0 12px}
+#play{background:var(--teal);color:#0c2823;border-color:var(--teal);font-weight:740;min-width:86px}
+#step:disabled{opacity:.55;cursor:default}
+.bar label,.tag,.hint,.panel-foot,.rule-copy{font-size:.8rem;color:var(--muted)}
+.bar label{display:inline-flex;align-items:center;gap:5px;padding:0 5px}
+.bar output{font-size:.82rem;margin-left:auto}
+.view-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.view,.box{border:1px solid var(--edge);border-radius:12px;background:var(--panel);min-width:0;overflow:hidden}
+.panel-head,.panel-foot{display:flex;justify-content:space-between;align-items:baseline;gap:5px 12px;flex-wrap:wrap;padding:10px 13px}
+.panel-foot{border-top:1px solid var(--edge);min-height:44px}
+canvas{width:100%;height:clamp(242px,31vw,387px);display:block;background:#0b1821}
+canvas#space{cursor:grab;touch-action:none}
+canvas#space.dragging{cursor:grabbing}
+canvas#plane{cursor:crosshair}
+.metrics{display:flex;gap:5px 13px;flex-wrap:wrap}
+.metric{display:inline-flex;gap:5px;align-items:baseline}
+.pick{color:var(--gold)}
+.lab{margin-top:14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.box{padding:11px 13px}
+.rule-grid{display:grid;gap:6px;margin-top:8px}
+.rule{display:grid;grid-template-columns:108px 1fr;column-gap:8px;align-items:center;padding:4px 0}
+.rule button{padding:3px 7px;min-height:32px;font-size:.81rem;justify-self:start;width:100%;text-align:left}
+.rule button[aria-pressed=true]{border-color:var(--swatch);color:var(--fg);background:color-mix(in srgb,var(--swatch) 14%,var(--panel2))}
+.rule button:before{content:"";display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;border:1px solid var(--swatch);vertical-align:1px}
+.rule button[aria-pressed=true]:before{background:var(--swatch)}
+.rule-copy{grid-column:1/-1;margin-top:2px}
+.field{min-width:0;display:grid;gap:3px}
+.field>span{display:flex;justify-content:space-between;align-items:baseline;gap:3px 7px;flex-wrap:wrap;color:var(--muted);font-size:.80rem}
+.rule .field span{justify-content:flex-end}
+.rule input{accent-color:var(--swatch)}
+.rule input:disabled{opacity:.4}
+.settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 13px;margin-top:9px}
+.settings .setting-full{grid-column:1/-1}
+.inspection{display:flex;gap:5px 14px;align-items:center;flex-wrap:wrap;margin-top:11px;color:var(--muted);font-size:.80rem}
+.inspection[hidden]{display:none}
+.inspection span{display:inline-flex;gap:5px;align-items:center}
+.inspection i{display:inline-block;width:13px;height:2px;background:var(--key)}
+details{margin-top:13px;color:var(--muted);line-height:1.55;font-size:.89rem}
+details p{margin-top:7px;max-width:98ch}
+summary{cursor:pointer;color:var(--fg);font-weight:650}
+details a{color:var(--teal)}
+@media(max-width:700px){.view-grid,.lab{grid-template-columns:1fr}canvas{height:clamp(245px,68vw,355px)}}
+@media(max-width:355px){.settings{grid-template-columns:1fr}.bar output{margin-left:0}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Flock dynamics in 2D and 3D</h1>
+    <p>Each boid steers using its local neighbours. Apply the same rules to a plane and a volume, then watch how the groups organise.</p>
+  </header>
+
+  <div class="bar" aria-label="Simulation playback">
+    <button type="button" id="play">Pause</button>
+    <button type="button" id="step" disabled>Step</button>
+    <button type="button" id="reset" title="Restart both flocks from the same seed">Restart</button>
+    <button type="button" id="shuffle" title="Start both flocks from a new seed">New seed</button>
+    <label><input id="trails" type="checkbox" checked> Trails</label>
+    <output id="clock" aria-label="Simulation time">0.0 s</output>
+  </div>
+
+  <div class="view-grid">
+    <section class="view" aria-labelledby="planeTitle">
+      <div class="panel-head">
+        <h2 id="planeTitle">2D flock</h2>
+        <span class="tag">View from above</span>
+      </div>
+      <canvas id="plane" role="img" aria-label="A two-dimensional flock. Click a boid to show its local neighbours and steering vectors."></canvas>
+      <div class="panel-foot">
+        <div class="metrics"><span class="metric">Polarisation <output id="p2">—</output></span><span class="metric">Mean neighbours <output id="n2">—</output></span></div>
+        <span class="pick" id="i2">Click a boid to inspect it</span>
+      </div>
+    </section>
+
+    <section class="view" aria-labelledby="spaceTitle">
+      <div class="panel-head">
+        <h2 id="spaceTitle">3D flock</h2>
+        <span class="tag">Drag to orbit · scroll to zoom</span>
+      </div>
+      <canvas id="space" tabindex="0" role="img" aria-label="A three-dimensional flock. Click a boid to inspect it. Drag or use arrow keys to rotate the view. Scroll or use plus and minus to zoom. Home resets the camera."></canvas>
+      <div class="panel-foot">
+        <div class="metrics"><span class="metric">Polarisation <output id="p3">—</output></span><span class="metric">Mean neighbours <output id="n3">—</output></span></div>
+        <span class="pick" id="i3">Click a boid to inspect it</span>
+      </div>
+    </section>
+  </div>
+
+  <div class="lab">
+    <section class="box" aria-labelledby="rulesTitle">
+      <h2 id="rulesTitle">Steering rules</h2>
+      <div class="rule-grid">
+        <div class="rule" style="--swatch:var(--rose)">
+          <button id="separationToggle" type="button" aria-pressed="true">Separation</button>
+          <label class="field" for="separation"><span><output id="separationOut">1.55</output></span><input id="separation" aria-label="Separation strength" type="range" min="0" max="3" step=".05" value="1.55"></label>
+          <p class="rule-copy">Steer away from close neighbours.</p>
+        </div>
+        <div class="rule" style="--swatch:var(--teal)">
+          <button id="alignmentToggle" type="button" aria-pressed="true">Alignment</button>
+          <label class="field" for="alignment"><span><output id="alignmentOut">1.20</output></span><input id="alignment" aria-label="Alignment strength" type="range" min="0" max="3" step=".05" value="1.2"></label>
+          <p class="rule-copy">Steer toward the neighbours’ mean velocity.</p>
+        </div>
+        <div class="rule" style="--swatch:var(--violet)">
+          <button id="cohesionToggle" type="button" aria-pressed="true">Cohesion</button>
+          <label class="field" for="cohesion"><span><output id="cohesionOut">0.72</output></span><input id="cohesion" aria-label="Cohesion strength" type="range" min="0" max="3" step=".01" value=".72"></label>
+          <p class="rule-copy">Steer toward the neighbours’ centre.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="box" aria-labelledby="settingsTitle">
+      <h2 id="settingsTitle">Neighbourhood and motion</h2>
+      <div class="settings">
+        <label class="field" for="count"><span>Boids per flock <output id="countOut">120</output></span><input id="count" type="range" min="12" max="300" step="1" value="120"></label>
+        <label class="field" for="range"><span>Neighbour radius <output id="rangeOut">24% of width</output></span><input id="range" type="range" min=".06" max=".44" step=".01" value=".24"></label>
+        <label class="field" for="fov"><span>Field of view <output id="fovOut">270°</output></span><input id="fov" type="range" min="30" max="360" step="5" value="270"></label>
+        <label class="field" for="speed"><span>Cruising speed <output id="speedOut">0.20 widths/s</output></span><input id="speed" type="range" min=".05" max=".50" step=".01" value=".20"></label>
+        <label class="field setting-full" for="boundary"><span>Boundary</span><select id="boundary"><option value="wrap">Wrap at edges</option><option value="walls">Avoid walls</option></select></label>
+      </div>
+    </section>
+  </div>
+
+  <div class="inspection" id="key" hidden aria-label="Selected boid steering colours">
+    <span><i style="--key:var(--gold)"></i>Visible neighbours</span>
+    <span><i style="--key:var(--rose)"></i>Separation</span>
+    <span><i style="--key:var(--teal)"></i>Alignment</span>
+    <span><i style="--key:var(--violet)"></i>Cohesion</span>
+  </div>
+  <details>
+    <summary>How the model works</summary>
+    <p>Each agent sums the enabled steering terms, scaled by the sliders, using positions and velocities from the same time step. All terms use neighbours within range and within the field of view. Separation takes effect inside 44% of the chosen range and grows stronger at short distances. A gentle speed relaxation maintains the chosen cruising speed.</p>
+    <p>Polarisation is the length of the mean unit heading. A value of 1 means every boid travels in the same direction. In wrap mode an agent can interact across an edge using the shortest periodic displacement. Avoid-walls mode adds a repulsion near the boundaries.</p>
+    <p>The square and cube run independently with the same settings and side length. With the same number of boids and radius, each agent typically has fewer neighbours in the 3D volume. Changing the population restarts both flocks. The Step button advances one 1/60-second simulation step while paused.</p>
+    <p><a href="https://www.red3d.com/cwr/boids/">Craig Reynolds’s Boids model</a></p>
+  </details>
+</main>
+<script>
+"use strict";
+
+const TAU=2*Math.PI;
+const DT=1/60;
+const HISTORY=12;
+const rules=["separation","alignment","cohesion"];
+const defaults={count:120,radius:.24,fov:270,speed:.20,boundary:"wrap",
+  strength:{separation:1.55,alignment:1.20,cohesion:.72},
+  enabled:{separation:true,alignment:true,cohesion:true}};
+const clamp=(a,min,max)=>Math.max(min,Math.min(max,a));
+const wrap=x=>x-Math.floor(x);
+const delta=(x,periodic)=>periodic?x-Math.round(x):x;
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const minus=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const scale=(a,s)=>[a[0]*s,a[1]*s,a[2]*s];
+const plus=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+const norm=a=>Math.hypot(a[0],a[1],a[2]);
+const unit=a=>scale(a,1/Math.max(1e-12,norm(a)));
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function randomSource(seed){
+  let n=seed>>>0;
+  return ()=>{
+    n=(Math.imul(1664525,n)+1013904223)>>>0;
+    return n/4294967296;
+  };
+}
+
+class Flock{
+  constructor(dim,params,seed){
+    this.dim=dim;
+    this.n=params.count;
+    this.p=new Float64Array(3*this.n);
+    this.v=new Float64Array(3*this.n);
+    this.nextV=new Float64Array(3*this.n);
+    this.chain=new Int32Array(this.n);
+    this.cellOf=new Int32Array(this.n);
+    this.history=Array.from({length:HISTORY},()=>new Float32Array(3*this.n));
+    this.headHistory=0;
+    this.historyUsed=1;
+    this.steps=0;
+    this.gridKey="";
+    this.gridFresh=false;
+    this.forces=new Float64Array(10);
+    this.hitPoints=[];
+    this.pick=-1;
+    const random=randomSource(seed);
+    for(let i=0;i<this.n;i++){
+      const j=3*i;
+      // Draw matching x, y and azimuthal seeds in both dimensions.
+      this.p[j]=.07+.86*random();
+      this.p[j+1]=.07+.86*random();
+      const z=.07+.86*random();
+      this.p[j+2]=dim===3?z:.5;
+      const azimuth=TAU*random();
+      const u=2*random()-1;
+      const vz=dim===3?u:0;
+      const horizontal=Math.sqrt(1-vz*vz);
+      this.v[j]=params.speed*horizontal*Math.cos(azimuth);
+      this.v[j+1]=params.speed*horizontal*Math.sin(azimuth);
+      this.v[j+2]=params.speed*vz;
+    }
+    this.history[0].set(this.p);
+    this.stats(params);
+  }
+  grid(params){
+    const n=Math.max(2,Math.floor(1/params.radius));
+    const nz=this.dim===3?n:1;
+    const periodic=params.boundary==="wrap";
+    const key=n+":"+periodic;
+    if(this.gridKey!==key){
+      this.gridKey=key;
+      this.head=new Int32Array(n*n*nz);
+      this.adjacent=Array(this.head.length);
+      for(let z=0;z<nz;z++)for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+        const around=new Set();
+        for(let dz=this.dim===3?-1:0;dz<=(this.dim===3?1:0);dz++){
+          for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+            let X=x+dx,Y=y+dy,Z=z+dz;
+            if(periodic){
+              X=(X+n)%n;Y=(Y+n)%n;Z=(Z+nz)%nz;
+            }else if(X<0||X>=n||Y<0||Y>=n||Z<0||Z>=nz)continue;
+            around.add(X+n*(Y+n*Z));
+          }
+        }
+        this.adjacent[x+n*(y+n*z)]=Int32Array.from(around);
+      }
+      this.gridFresh=false;
+    }
+    if(this.gridFresh)return;
+    this.head.fill(-1);
+    for(let i=0;i<this.n;i++){
+      const j=3*i;
+      const x=Math.min(n-1,Math.floor(this.p[j]*n));
+      const y=Math.min(n-1,Math.floor(this.p[j+1]*n));
+      const z=this.dim===3?Math.min(n-1,Math.floor(this.p[j+2]*n)):0;
+      const cell=x+n*(y+n*z);
+      this.cellOf[i]=cell;
+      this.chain[i]=this.head[cell];
+      this.head[cell]=i;
+    }
+    this.gridFresh=true;
+  }
+  interactions(i,params,visible=null){
+    const u=3*i,p=this.p,v=this.v;
+    const radius=params.radius,inner=.44*radius,periodic=params.boundary==="wrap";
+    const angle=params.fov===360?-2:Math.cos(params.fov*Math.PI/360);
+    const velocity=Math.hypot(v[u],v[u+1],v[u+2]);
+    let n=0,near=0,sx=0,sy=0,sz=0,ax=0,ay=0,az=0,cx=0,cy=0,cz=0;
+    for(const cell of this.adjacent[this.cellOf[i]]){
+      for(let j=this.head[cell];j>=0;j=this.chain[j]){
+        if(j===i)continue;
+        const k=3*j;
+        const x=delta(p[k]-p[u],periodic),y=delta(p[k+1]-p[u+1],periodic),z=delta(p[k+2]-p[u+2],periodic);
+        const d2=x*x+y*y+z*z;
+        if(d2>radius*radius||d2<1e-16)continue;
+        const d=Math.sqrt(d2);
+        if(x*v[u]+y*v[u+1]+z*v[u+2]<angle*d*velocity)continue;
+        n++;
+        if(visible)visible.push(j);
+        cx+=x;cy+=y;cz+=z;
+        ax+=v[k];ay+=v[k+1];az+=v[k+2];
+        if(d<inner){
+          near++;
+          const repulsion=(1-d/inner)/d;
+          sx-=x*repulsion;sy-=y*repulsion;sz-=z*repulsion;
+        }
+      }
+    }
+    const out=this.forces;
+    const S=params.enabled.separation&&near?params.strength.separation/near:0;
+    const A=params.enabled.alignment&&n?params.strength.alignment/params.speed:0;
+    const C=params.enabled.cohesion&&n?params.strength.cohesion/(n*radius):0;
+    const invN=n?1/n:0;
+    out[0]=S*sx;out[1]=S*sy;out[2]=S*sz;
+    out[3]=A*(ax*invN-v[u]);out[4]=A*(ay*invN-v[u+1]);out[5]=A*(az*invN-v[u+2]);
+    out[6]=C*cx;out[7]=C*cy;out[8]=C*cz;
+    out[9]=n;
+    return out;
+  }
+  wall(x){
+    const margin=.12;
+    if(x<margin)return 1.30*(1-x/margin)**2;
+    if(x>1-margin)return -1.30*(1-(1-x)/margin)**2;
+    return 0;
+  }
+  stats(params){
+    this.grid(params);
+    let neighbors=0,Hx=0,Hy=0,Hz=0;
+    for(let i=0;i<this.n;i++){
+      neighbors+=this.interactions(i,params)[9];
+      const j=3*i,x=this.v[j],y=this.v[j+1],z=this.v[j+2];
+      const speed=Math.hypot(x,y,z);
+      Hx+=x/speed;Hy+=y/speed;Hz+=z/speed;
+    }
+    this.meanNeighbors=neighbors/this.n;
+    this.polarisation=clamp(Math.hypot(Hx,Hy,Hz)/this.n,0,1);
+  }
+  step(params){
+    this.grid(params);
+    const periodic=params.boundary==="wrap";
+    const p=this.p,v=this.v,next=this.nextV,cruise=params.speed;
+    let neighbors=0,Hx=0,Hy=0,Hz=0;
+    for(let i=0;i<this.n;i++){
+      const j=3*i;
+      const f=this.interactions(i,params);
+      neighbors+=f[9];
+      let x=f[0]+f[3]+f[6],y=f[1]+f[4]+f[7],z=f[2]+f[5]+f[8];
+      if(!periodic){
+        x+=this.wall(p[j]);y+=this.wall(p[j+1]);
+        if(this.dim===3)z+=this.wall(p[j+2]);
+      }
+      const magn=Math.hypot(x,y,z);
+      const fcap=magn>.9?.9/magn:1;
+      x=v[j]+x*fcap*DT;y=v[j+1]+y*fcap*DT;z=v[j+2]+z*fcap*DT;
+      let s=Math.hypot(x,y,z);
+      if(s<1e-10){x=v[j];y=v[j+1];z=v[j+2];s=Math.hypot(x,y,z);}
+      const target=clamp(s+(cruise-s)*.85*DT,.38*cruise,1.55*cruise);
+      next[j]=x*target/s;next[j+1]=y*target/s;next[j+2]=this.dim===3?z*target/s:0;
+    }
+
+    // Apply all new velocities only after all steering has read the old state.
+    for(let i=0;i<this.n;i++){
+      const j=3*i;
+      for(let axis=0;axis<this.dim;axis++){
+        const k=j+axis;
+        let x=p[k]+DT*next[k];
+        if(periodic)x=wrap(x);
+        else if(x<0||x>1){
+          x=x<0?-x:2-x;
+          next[k]=-next[k];
+        }
+        p[k]=x;
+      }
+      const magnitude=Math.hypot(next[j],next[j+1],next[j+2]);
+      Hx+=next[j]/magnitude;Hy+=next[j+1]/magnitude;Hz+=next[j+2]/magnitude;
+    }
+    this.v=next;
+    this.nextV=v;
+    this.meanNeighbors=neighbors/this.n;
+    this.polarisation=clamp(Math.hypot(Hx,Hy,Hz)/this.n,0,1);
+    this.gridFresh=false;
+    this.steps++;
+    if(this.steps%4===0){
+      this.headHistory=(this.headHistory+1)%HISTORY;
+      this.history[this.headHistory].set(this.p);
+      this.historyUsed=Math.min(this.historyUsed+1,HISTORY);
+    }
+  }
+  inspect(params){
+    if(this.pick<0)return null;
+    this.grid(params);
+    const ids=[];
+    const values=this.interactions(this.pick,params,ids);
+    return {ids,parts:[0,3,6].map(i=>[values[i],values[i+1],values[i+2]])};
+  }
+}
+
+const $=id=>document.getElementById(id);
+const palette={mint:"#72dec4",violet:"#b4acfa",gold:"#edbf7c",rose:"#f19b94",soft:"#b2cbd3",dark:"#0b1821"};
+const camera={yaw:.72,elevation:.48,zoom:1};
+const CAST=[palette.rose,palette.mint,palette.violet];
+
+function frame(id){
+  const el=$(id),w=el.clientWidth,h=el.clientHeight;
+  if(w<2||h<2)return null;
+  const d=Math.min(window.devicePixelRatio||1,2),pw=Math.round(w*d),ph=Math.round(h*d);
+  if(el.width!==pw)el.width=pw;
+  if(el.height!==ph)el.height=ph;
+  const ctx=el.getContext("2d");
+  if(!ctx)return null;
+  ctx.setTransform(pw/w,0,0,ph/h,0,0);
+  ctx.clearRect(0,0,w,h);
+  return {ctx,w,h};
+}
+function line(ctx,points,color,width=1,dashes=[]){
+  if(points.length<2)return;
+  ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineJoin="round";ctx.lineCap="round";
+  ctx.setLineDash(dashes);
+  points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+  ctx.stroke();ctx.setLineDash([]);
+}
+function triangle(ctx,a,b,c,color){
+  ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.closePath();
+  ctx.fillStyle=color;ctx.fill();
+}
+function ring(ctx,x,y,r,color,width=1,fill=null){
+  ctx.beginPath();ctx.arc(x,y,r,0,TAU);
+  if(fill){ctx.fillStyle=fill;ctx.fill();}
+  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();
+}
+function text(ctx,s,x,y,color=palette.soft){
+  ctx.font="10px system-ui,sans-serif";ctx.textAlign="left";ctx.textBaseline="middle";
+  ctx.fillStyle=color;ctx.fillText(s,x,y);
+}
+function background(ctx,w,h){
+  const g=ctx.createRadialGradient(w*.46,h*.46,0,w*.50,h*.50,Math.max(w,h)*.72);
+  g.addColorStop(0,"#172d38");g.addColorStop(1,palette.dark);
+  ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+}
+function position(p,i){
+  return [p[3*i],p[3*i+1],p[3*i+2]];
+}
+function arrow(ctx,a,b,color){
+  const x=b[0]-a[0],y=b[1]-a[1],d=Math.hypot(x,y);
+  if(d<3)return;
+  const k=Math.min(7,d*.4),u=x/d,v=y/d;
+  line(ctx,[a,b],color,1.55);
+  line(ctx,[[b[0]-k*u-k*.45*v,b[1]-k*v+k*.45*u],b,[b[0]-k*u+k*.45*v,b[1]-k*v-k*.45*u]],color,1.55);
+}
+function drawTrails(ctx,flock,project,is3D){
+  if(flock.historyUsed<2)return;
+  const data=flock.history,h=flock.headHistory;
+  for(let age=0;age<flock.historyUsed;age++){
+    const ahead=age===0?flock.p:data[(h-age+1+HISTORY)%HISTORY];
+    const behind=data[(h-age+HISTORY)%HISTORY];
+    ctx.beginPath();
+    ctx.strokeStyle=is3D?"#9789ec":"#58bda9";
+    ctx.globalAlpha=.36*(1-age/flock.historyUsed)**1.9;
+    ctx.lineWidth=is3D?1.05:1.1;
+    for(let i=0;i<flock.n;i++){
+      const j=3*i;
+      if(Math.abs(ahead[j]-behind[j])>.5||Math.abs(ahead[j+1]-behind[j+1])>.5||
+        Math.abs(ahead[j+2]-behind[j+2])>.5)continue;
+      const a=project(position(ahead,i)),b=project(position(behind,i));
+      ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);
+    }
+    ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+}
+function drawLinks(ctx,flock,info,projection,periodic){
+  if(!info)return;
+  const origin=position(flock.p,flock.pick),from=projection(origin);
+  for(const i of info.ids){
+    const other=position(flock.p,i);
+    if(periodic&&other.some((x,a)=>Math.abs(x-origin[a])>.5))continue;
+    line(ctx,[from,projection(other)],"#bc9567",.72,[3,3]);
+  }
+}
+function drawSteering(ctx,flock,info,projection){
+  if(!info)return;
+  const p=position(flock.p,flock.pick),from=projection(p);
+  const max=Math.max(...info.parts.map(norm));
+  const scaleFactor=Math.min(.15,.22/Math.max(1e-9,max));
+  info.parts.forEach((part,i)=>{
+    if(norm(part)<1e-7)return;
+    arrow(ctx,from,projection(plus(p,scale(part,scaleFactor))),CAST[i]);
+  });
+  ring(ctx,from[0],from[1],9,palette.gold,1.35);
+}
+function plane(flock,params,showTrails){
+  const f=frame("plane");
+  if(!f)return;
+  const {ctx,w,h}=f;
+  background(ctx,w,h);
+  const side=Math.min(w-25,h-24),left=(w-side)/2,top=(h-side)/2;
+  const project=p=>[left+side*p[0],top+side*(1-p[1])];
+  ctx.strokeStyle="#48717b";ctx.lineWidth=1;ctx.strokeRect(left,top,side,side);
+  for(let j=1;j<6;j++){
+    const s=side*j/6;
+    line(ctx,[[left+s,top],[left+s,top+side]],"#263e4b",1);
+    line(ctx,[[left,top+s],[left+side,top+s]],"#263e4b",1);
+  }
+  const info=flock.inspect(params);
+  const ids=new Set(info?.ids??[]);
+  ctx.save();ctx.beginPath();ctx.rect(left,top,side,side);ctx.clip();
+  if(info){
+    const p=project(position(flock.p,flock.pick)),v=position(flock.v,flock.pick);
+    const angle=Math.atan2(-v[1],v[0]),span=params.fov*Math.PI/360;
+    const rr=params.radius*side;
+    ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.arc(p[0],p[1],rr,angle-span,angle+span);
+    ctx.closePath();ctx.fillStyle="rgba(238,191,125,.075)";ctx.fill();
+    ctx.setLineDash([4,4]);ctx.strokeStyle="#a18564";ctx.lineWidth=1;ctx.stroke();ctx.setLineDash([]);
+    ring(ctx,p[0],p[1],.44*rr,"rgba(241,155,148,.35)",1);
+  }
+  if(showTrails)drawTrails(ctx,flock,project,false);
+  drawLinks(ctx,flock,info,project,params.boundary==="wrap");
+  flock.hitPoints=[];
+  for(let i=0;i<flock.n;i++){
+    const p=project(position(flock.p,i)),v=position(flock.v,i),fwd=unit([v[0],-v[1],0]);
+    const x=fwd[0],y=fwd[1],s=flock.n>205?5.3:6.25;
+    const nose=[p[0]+x*s,p[1]+y*s];
+    const left=[p[0]-.61*s*x-.48*s*y,p[1]-.61*s*y+.48*s*x];
+    const right=[p[0]-.61*s*x+.48*s*y,p[1]-.61*s*y-.48*s*x];
+    const tail=[p[0]-.28*s*x,p[1]-.28*s*y];
+    const selected=i===flock.pick||ids.has(i);
+    triangle(ctx,nose,left,tail,selected?palette.gold:palette.mint);
+    triangle(ctx,nose,tail,right,selected?"#c19154":"#489978");
+    flock.hitPoints.push({id:i,x:p[0],y:p[1]});
+  }
+  drawSteering(ctx,flock,info,project);
+  ctx.restore();
+  return info;
+}
+
+const cubePoints=Array.from({length:8},(_,i)=>[i&1,(i>>1)&1,(i>>2)&1]);
+const cubeEdges=cubePoints.flatMap((a,i)=>[1,2,4].filter(bit=>(i&bit)===0).map(bit=>[a,cubePoints[i|bit]]));
+
+function perspective(w,h){
+  const out=[Math.cos(camera.elevation)*Math.cos(camera.yaw),Math.cos(camera.elevation)*Math.sin(camera.yaw),Math.sin(camera.elevation)];
+  const right=unit(cross([0,0,1],out)),up=cross(out,right);
+  const factor=Math.min(w,h)*.54*camera.zoom,distance=2.9;
+  return p=>{
+    const off=[p[0]-.5,p[1]-.5,p[2]-.5];
+    const z=dot(out,off),weight=factor*distance/(distance-z);
+    return [w/2+weight*dot(off,right),h/2-weight*dot(off,up),z];
+  };
+}
+function drawSphereGuides(ctx,p,r,project){
+  for(const [i,j] of [[0,1],[0,2],[1,2]]){
+    const points=[];
+    for(let k=0;k<=36;k++){
+      const q=[...p],theta=TAU*k/36;
+      q[i]+=r*Math.cos(theta);q[j]+=r*Math.sin(theta);
+      points.push(project(q));
+    }
+    line(ctx,points,"#8d775e",.8,[3,4]);
+  }
+}
+function space(flock,params,showTrails){
+  const f=frame("space");
+  if(!f)return;
+  const {ctx,w,h}=f,project=perspective(w,h);
+  background(ctx,w,h);
+  for(let j=1;j<5;j++){
+    const x=j/5;
+    line(ctx,[[x,0,0],[x,1,0]].map(project),"#293f50");
+    line(ctx,[[0,x,0],[1,x,0]].map(project),"#293f50");
+  }
+  for(const [a,b] of cubeEdges){
+    const pair=[project(a),project(b)];
+    line(ctx,pair,(pair[0][2]+pair[1][2])>0?"#6d8298":"#3a5366",1);
+  }
+
+  const info=flock.inspect(params),ids=new Set(info?.ids??[]);
+  if(info)drawSphereGuides(ctx,position(flock.p,flock.pick),params.radius,project);
+  if(showTrails)drawTrails(ctx,flock,project,true);
+  drawLinks(ctx,flock,info,project,params.boundary==="wrap");
+  const birds=Array.from({length:flock.n},(_,i)=>{
+    const p=position(flock.p,i),pixel=project(p);
+    return {i,p,pixel,z:pixel[2]};
+  }).sort((a,b)=>a.z-b.z);
+  flock.hitPoints=[];
+  for(const {i,p,pixel,z} of birds){
+    const dir=unit(position(flock.v,i));
+    const lateral=unit(cross(dir,Math.abs(dir[2])>.93?[0,1,0]:[0,0,1]));
+    const s=flock.n>205?.020:.024;
+    const a=project(plus(p,scale(dir,s)));
+    const tail=plus(p,scale(dir,-s*.45));
+    const b=project(plus(tail,scale(lateral,s*.64)));
+    const c=project(plus(tail,scale(lateral,-s*.64)));
+    const fold=project(plus(p,scale(dir,-.19*s)));
+    const inspect=i===flock.pick||ids.has(i);
+    ctx.globalAlpha=inspect?1:clamp(.72+z*.37,.47,1);
+    const area=Math.abs((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]));
+    if(area<3)ring(ctx,pixel[0],pixel[1],1.3,inspect?palette.gold:palette.violet,.7);
+    else{
+      triangle(ctx,a,b,fold,inspect?palette.gold:palette.violet);
+      triangle(ctx,a,fold,c,inspect?"#ca9555":"#6f70b8");
+    }
+    flock.hitPoints.push({id:i,x:pixel[0],y:pixel[1]});
+  }
+  ctx.globalAlpha=1;
+  drawSteering(ctx,flock,info,project);
+  const origin=project([0,0,0]);
+  for(const [mark,point] of [["x",[.18,0,0]],["y",[0,.18,0]],["z",[0,0,.18]]]){
+    const end=project(point);
+    line(ctx,[origin,end],"#718aa3",1);
+    text(ctx,mark,end[0]+4,end[1]+3);
+  }
+  return info;
+}
+
+const params={...defaults,strength:{...defaults.strength},enabled:{...defaults.enabled}};
+let seed=207;
+let flock2,flock3;
+let running=!window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let accumulated=0,previous=null,elapsed=0,drawQueued=false,statsClock=-Infinity;
+let showTrails=true;
+
+function rebuild(){
+  flock2=new Flock(2,params,seed);
+  flock3=new Flock(3,params,seed);
+  elapsed=0;
+  accumulated=0;
+  statsClock=-Infinity;
+  syncInputs();
+  schedule();
+}
+function oneStep(){
+  flock2.step(params);
+  flock3.step(params);
+  elapsed+=DT;
+}
+function syncInputs(){
+  $("count").value=String(params.count);
+  $("range").value=String(params.radius);
+  $("fov").value=String(params.fov);
+  $("speed").value=String(params.speed);
+  $("boundary").value=params.boundary;
+  $("trails").checked=showTrails;
+  $("countOut").textContent=String(params.count);
+  $("rangeOut").textContent=Math.round(params.radius*100)+"% of width";
+  $("fovOut").textContent=params.fov+"°";
+  $("speedOut").textContent=params.speed.toFixed(2)+" widths/s";
+  for(const name of rules){
+    $(name).value=String(params.strength[name]);
+    $(name).disabled=!params.enabled[name];
+    $(name+"Out").textContent=params.strength[name].toFixed(2);
+    $(name+"Toggle").setAttribute("aria-pressed",String(params.enabled[name]));
+  }
+  $("play").textContent=running?"Pause":"Play";
+  $("step").disabled=running;
+}
+function draw(){
+  if(!flock2)return;
+  const a=plane(flock2,params,showTrails),b=space(flock3,params,showTrails);
+  $("key").hidden=!(a||b);
+  if(!running||elapsed-statsClock>=.15){
+    $("clock").textContent=elapsed.toFixed(1)+" s";
+    for(const [suffix,flock,info] of [[2,flock2,a],[3,flock3,b]]){
+      $("p"+suffix).textContent=flock.polarisation.toFixed(2);
+      $("n"+suffix).textContent=flock.meanNeighbors.toFixed(1);
+      $("i"+suffix).textContent=info?
+        "Boid "+(flock.pick+1)+" · "+info.ids.length+" neighbours":"Click a boid to inspect it";
+    }
+    statsClock=elapsed;
+  }
+}
+function schedule(){
+  if(drawQueued)return;
+  drawQueued=true;
+  requestAnimationFrame(()=>{drawQueued=false;draw();});
+}
+function animate(now){
+  if(running){
+    if(previous!==null)accumulated+=Math.min(.10,(now-previous)/1000);
+    let steps=0;
+    while(accumulated>=DT&&steps<6){oneStep();accumulated-=DT;steps++;}
+    if(steps)draw();
+    previous=now;
+  }else{
+    previous=null;accumulated=0;
+  }
+  requestAnimationFrame(animate);
+}
+function parametersChanged(){
+  syncInputs();
+  // Readouts and the inspected neighbourhood also respond while paused.
+  if(!running){
+    flock2.stats(params);flock3.stats(params);
+  }
+  statsClock=-Infinity;
+  schedule();
+}
+$("play").addEventListener("click",()=>{
+  running=!running;syncInputs();schedule();
+});
+$("step").addEventListener("click",()=>{if(!running){oneStep();schedule();}});
+$("reset").addEventListener("click",rebuild);
+$("shuffle").addEventListener("click",()=>{
+  seed=(Math.imul(1664525,seed)+1013904223)>>>0;rebuild();
+});
+$("trails").addEventListener("change",e=>{showTrails=e.target.checked;schedule();});
+$("count").addEventListener("input",e=>{params.count=e.target.valueAsNumber;rebuild();});
+for(const [id,key] of [["range","radius"],["fov","fov"],["speed","speed"]]){
+  $(id).addEventListener("input",e=>{params[key]=e.target.valueAsNumber;parametersChanged();});
+}
+$("boundary").addEventListener("change",e=>{params.boundary=e.target.value;parametersChanged();});
+for(const name of rules){
+  $(name+"Toggle").addEventListener("click",()=>{
+    params.enabled[name]=!params.enabled[name];parametersChanged();
+  });
+  $(name).addEventListener("input",e=>{params.strength[name]=e.target.valueAsNumber;parametersChanged();});
+}
+
+function inspectAt(flock,el,e){
+  const bounds=el.getBoundingClientRect(),x=e.clientX-bounds.left,y=e.clientY-bounds.top;
+  let d=13*13,pick=-1;
+  for(let i=flock.hitPoints.length-1;i>=0;i--){
+    const p=flock.hitPoints[i],d2=(x-p.x)**2+(y-p.y)**2;
+    if(d2<d){d=d2;pick=p.id;}
+  }
+  flock.pick=pick===flock.pick?-1:pick;
+  statsClock=-Infinity;
+  schedule();
+}
+$("plane").addEventListener("click",e=>inspectAt(flock2,$("plane"),e));
+const spaceCanvas=$("space");
+let drag=null;
+spaceCanvas.addEventListener("pointerdown",e=>{
+  if(e.button!==0||drag)return;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,distance:0};
+  spaceCanvas.setPointerCapture(e.pointerId);
+});
+spaceCanvas.addEventListener("pointermove",e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  drag.x=e.clientX;drag.y=e.clientY;
+  drag.distance+=Math.hypot(dx,dy);
+  if(drag.distance<4)return;
+  spaceCanvas.classList.add("dragging");
+  camera.yaw-=dx*.009;
+  camera.elevation=clamp(camera.elevation+dy*.008,-1.43,1.43);
+  schedule();
+});
+spaceCanvas.addEventListener("pointerup",e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const clicked=drag.distance<4;
+  drag=null;spaceCanvas.classList.remove("dragging");
+  if(clicked)inspectAt(flock3,spaceCanvas,e);
+});
+spaceCanvas.addEventListener("lostpointercapture",()=>{drag=null;spaceCanvas.classList.remove("dragging");});
+spaceCanvas.addEventListener("wheel",e=>{
+  e.preventDefault();
+  camera.zoom=clamp(camera.zoom*Math.exp(-e.deltaY*.0012),.63,1.55);
+  schedule();
+},{passive:false});
+spaceCanvas.addEventListener("keydown",e=>{
+  if(e.key==="ArrowLeft")camera.yaw+=.12;
+  else if(e.key==="ArrowRight")camera.yaw-=.12;
+  else if(e.key==="ArrowUp")camera.elevation=clamp(camera.elevation+.10,-1.43,1.43);
+  else if(e.key==="ArrowDown")camera.elevation=clamp(camera.elevation-.10,-1.43,1.43);
+  else if(e.key==="+"||e.key==="=")camera.zoom=clamp(camera.zoom*1.1,.63,1.55);
+  else if(e.key==="-")camera.zoom=clamp(camera.zoom/1.1,.63,1.55);
+  else if(e.key==="Home")Object.assign(camera,{yaw:.72,elevation:.48,zoom:1});
+  else return;
+  e.preventDefault();schedule();
+});
+
+new ResizeObserver(schedule).observe(document.querySelector("main"));
+rebuild();
+requestAnimationFrame(animate);
+
+</script>
+</body>
+</html>
