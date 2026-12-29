@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relativistic Predator and Rabbit Pursuit</title>
+<style>
+:root{color-scheme:dark;--paper:#11191e;--card:#17242b;--raised:#1e3038;--border:#38525e;--ink:#eaf2f2;--mute:#aebfc5;--mint:#77d9c6;--gold:#f6bc73;--lavender:#b5acfa;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink)}
+main{width:min(1240px,100%);margin:auto;padding:clamp(15px,3vw,37px)}
+h1,h2,p{margin:0}
+h1{font-size:clamp(32px,5vw,59px);line-height:1.025;letter-spacing:-.046em}
+h2{font-size:1.02rem;font-weight:680}
+header p{margin-top:12px;max-width:79ch;color:var(--mute);line-height:1.53}
+button,select,input{font:inherit}
+button,select{min-height:39px;padding:6px 9px;border:1px solid var(--border);border-radius:7px;color:var(--ink);background:var(--raised)}
+select{width:100%;min-width:0}
+button{cursor:pointer}
+:where(button,select):hover{border-color:var(--mint)}
+:where(button,select,input,summary):focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+#play{background:var(--mint);border-color:var(--mint);color:#112723;font-weight:700;min-width:82px}
+input[type=range]{min-height:34px;width:100%;margin:0;accent-color:var(--mint)}
+.controls{margin:20px 0 10px;display:grid;grid-template-columns:minmax(138px,1fr) minmax(197px,1.26fr) minmax(140px,1fr) minmax(130px,.92fr);gap:12px;align-items:end}
+.field{min-width:0;display:grid;gap:4px}
+.field>span{display:flex;justify-content:space-between;align-items:baseline;gap:5px;color:var(--mute);font-size:.82rem}
+output{font-family:ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;color:var(--ink)}
+.scrub{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:end;margin:12px 0}
+.scene-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.card{min-width:0;background:var(--card);border:1px solid var(--border);border-radius:11px;overflow:hidden}
+.head,.foot{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 8px;padding:10px 13px}
+.foot{border-top:1px solid var(--border);color:var(--mute);font-size:.78rem}
+.tag,.caption{font-size:.81rem;color:var(--mute)}
+canvas{width:100%;display:block}
+.map{height:clamp(225px,28vw,322px);background:#101b22}
+.eye{height:73px}
+.eye-title{font-size:.8rem;color:var(--mute);margin:9px 13px 0}
+.chart{margin-top:13px}
+#bearingPlot{height:175px}
+.legend{padding:0 14px 9px;display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:.77rem}
+.key{white-space:nowrap}
+.key::before{content:"";display:inline-block;vertical-align:middle;width:14px;margin-right:6px;border-top:2px solid currentColor}
+.key.ghost::before{border-top-style:dashed}
+.mint{color:var(--mint)}.gold{color:var(--gold)}.lavender{color:var(--lavender)}
+#modeNote{padding:8px 3px 0;color:var(--mute);font-size:.82rem;line-height:1.5}
+#resultNote{padding:8px 14px 11px;color:var(--ink);font-size:.86rem;line-height:1.45;border-top:1px solid var(--border)}
+details{margin-top:15px;color:var(--mute);line-height:1.55;font-size:.9rem}
+summary{cursor:pointer;color:var(--ink);font-weight:620}
+details p{margin-top:7px;max-width:99ch}
+details a{color:var(--mint)}
+@media(max-width:780px){.controls{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.scene-grid{grid-template-columns:1fr}.map{height:248px}.head,.foot{padding-inline:10px}}
+@media(max-width:342px){.controls{grid-template-columns:1fr}.scrub{gap:7px}#play{min-width:62px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Relativistic pursuit</h1>
+  <p>A predator chases a rabbit by steering towards its current ground-frame position. Compare the same chase at low and relativistic speeds, with separate readouts for the heading and the light that reaches the predator.</p>
+</header>
+
+<div class="controls" aria-label="Pursuit settings">
+  <label class="field" for="rabbitPath"><span>Rabbit path</span>
+    <select id="rabbitPath"><option value="straight">Straight run</option><option value="turn">One smooth turn</option><option value="weave">Sinusoidal weave</option><option value="circle">Circular run</option></select>
+  </label>
+  <label class="field" for="guidance"><span>Predator’s steering</span>
+    <select id="guidance"><option value="direct">Aim at current position</option><option value="optimal">Earliest interception</option><option value="hold">Hold initial visual angle</option><option value="aim">Aim at the rabbit’s image</option></select>
+  </label>
+  <label class="field" for="ratio"><span>Rabbit speed limit <output id="ratioOut">0.72 vₚ</output></span>
+    <input type="range" id="ratio" min=".35" max=".85" step=".01" value=".72">
+  </label>
+  <label class="field" for="speed"><span>Fast predator <output id="speedOut">0.95c</output></span>
+    <input type="range" id="speed" min=".25" max=".98" step=".01" value=".95">
+  </label>
+</div>
+<p id="modeNote"></p>
+<div class="scrub">
+  <button type="button" id="play">Play</button>
+  <label class="field" for="time"><span>Time in the ground frame <output id="timeOut">0.00 L/vₚ</output></span>
+    <input type="range" id="time" min="0" max="1000" step="1" value="0">
+  </label>
+</div>
+
+<div class="scene-grid">
+  <section class="card" aria-labelledby="slowHead">
+    <div class="head"><h2 id="slowHead">Non-relativistic</h2><span class="tag">Low-speed limit</span></div>
+    <canvas class="map" id="slowMap" role="img" aria-label="Classical ground-frame pursuit with the instantaneous direction to the rabbit."></canvas>
+    <div class="eye-title">Rabbit in the predator’s field of view</div>
+    <canvas class="eye" id="slowEye" role="img" aria-label="Classical bearing relative to the predator’s direction of travel."></canvas>
+    <div class="foot"><span>Ground bearing <output id="slowGround"></output></span><span>Visual bearing <output id="slowAngle"></output></span><span id="slowCatch"></span></div>
+  </section>
+  <section class="card" aria-labelledby="fastHead">
+    <div class="head"><h2 id="fastHead">Relativistic</h2><span class="tag" id="fastSpeed">Predator 0.95c · rabbit ≤ 0.68c</span></div>
+    <canvas class="map" id="fastMap" role="img" aria-label="Relativistic ground-frame pursuit showing positions at the same ground time and the earlier rabbit position that emitted the arriving light."></canvas>
+    <div class="eye-title">Rabbit in the predator’s field of view</div>
+    <canvas class="eye" id="fastEye" role="img" aria-label="Rabbit’s bearing in the instantaneous rest frame of the moving predator, including light-travel time and aberration."></canvas>
+    <div class="foot"><span>Ground bearing <output id="fastGround"></output></span><span>Visual bearing <output id="fastAngle"></output></span><span id="fastCatch"></span></div>
+  </section>
+</div>
+
+<section class="card chart" aria-labelledby="bearingHead">
+  <div class="head"><h2 id="bearingHead">Visual bearing during the chase</h2><span class="tag">Degrees from heading · positive on the left</span></div>
+  <canvas id="bearingPlot" role="img" aria-label="The visual bearing is plotted for both speed regimes. A vertical line marks the selected ground time."></canvas>
+  <div class="legend">
+    <span class="key mint">Rabbit track · classical bearing</span>
+    <span class="key gold">Relativistic bearing</span>
+    <span class="key lavender">Predator track · dashed for ideal lead</span>
+    <span class="key gold ghost">Arriving sightline in ground frame</span>
+  </div>
+  <p id="resultNote"></p>
+</section>
+
+<details>
+  <summary>Model and the fixed-bearing condition</summary>
+  <p>Both maps use the ground frame. Time is measured in L/vₚ, so the predator can advance one distance unit per time unit. The rabbit’s speed relative to the predator is the same in both panels. Steering is unrestricted, speeds are constant for the predator, and the rabbit follows a prescribed path. The low-speed panel takes the classical limit.</p>
+  <p>In direct pursuit, the velocity direction at time s is (r(s) − p(s))/|r(s) − p(s)|. This idealised controller is given the simultaneous ground-frame position. Because the two panels use the same speed ratio, this rule produces the same ground-frame paths and scaled capture time. Light-travel delay and aberration enter the visual bearing calculation.</p>
+  <p>For a known future rabbit path r(s), the earliest point interception satisfies |r(s) − p(0)| = s. The predator reaches it on a straight line because that is the shortest path to the intercept point. With a straight, constant-velocity rabbit, the relative position stays parallel to itself during this intercept, so the bearing remains constant. For the curved paths, the optimal lead may have a varying bearing.</p>
+  <p>The relativistic view solves s − sₑ = βₚ |r(sₑ) − p(s)|, where sₑ is the emission time and βₚ = vₚ/c. If α is the signed angle from the heading to that emission point, aberration gives cos α′ = (cos α + βₚ)/(1 + βₚ cos α). The field-of-view ruler uses the signed α′. The ruler’s hollow marker shows the direction to the rabbit’s current ground-frame position.</p>
+  <p>The fixed-angle controller starts at the predicted lead angle and steers to hold that apparent angle. The aim-at-image controller holds zero apparent angle. Feedback trajectories are integrated with adaptive steps near capture and stop within 10⁻⁵ L of the rabbit. The ideal point interception is solved directly.</p>
+  <p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4302165/">Constant bearing in animal pursuit</a> · <a href="https://www.mso.anu.edu.au/~geoff/HEA/8_Relativistic_Effects.pdf">Relativistic aberration</a></p>
+</details>
+</main>
+<script>
+"use strict";
+
+const TAU=2*Math.PI;
+const RAD_TO_DEG=180/Math.PI;
+const HIT_RADIUS=0.00001;
+const MAP_RABBIT=[3.05,1.48];
+const paths={
+  straight:{label:"Straight run",detail:"The rabbit keeps its velocity constant."},
+  turn:{label:"One smooth turn",detail:"The rabbit turns left, then runs straight again."},
+  weave:{label:"Sinusoidal weave",detail:"The rabbit advances while weaving from side to side."},
+  circle:{label:"Circular run",detail:"The rabbit runs round a circle at constant speed."}
+};
+const modes={
+  direct:{label:"Aim at current position",detail:"Steers towards the rabbit’s simultaneous position in the ground frame at every step."},
+  optimal:{label:"Earliest interception",detail:"Uses the rabbit’s full future path and heads straight to the earliest reachable point."},
+  hold:{label:"Hold initial visual angle",detail:"Starts with the predicted optimal heading, then steers to keep the rabbit at the same angle in its field of view."},
+  aim:{label:"Aim at the rabbit’s image",detail:"Steers directly towards the light arriving from the rabbit."}
+};
+
+const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
+const plus=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+const minus=(a,b)=>[a[0]-b[0],a[1]-b[1]];
+const scale=(a,k)=>[a[0]*k,a[1]*k];
+const length=a=>Math.hypot(a[0],a[1]);
+const direction=a=>Math.atan2(a[1],a[0]);
+const vector=a=>[Math.cos(a),Math.sin(a)];
+const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+const lerp=(a,b,f)=>a+(b-a)*f;
+
+function rabbitPath(name,k){
+  const origin=MAP_RABBIT;
+  let at,velocity;
+  if(name==="straight"){
+    const v=scale(vector(.22),k);
+    at=t=>plus(origin,scale(v,t));
+    velocity=()=>v;
+  }else if(name==="turn"){
+    const start=1.75,duration=2.7,omega=.61,heading=.22;
+    const initial=vector(heading),endHeading=heading+omega*duration;
+    const bend=u=>[
+      k*(Math.sin(heading+omega*u)-Math.sin(heading))/omega,
+      k*(Math.cos(heading)-Math.cos(heading+omega*u))/omega
+    ];
+    at=t=>{
+      if(t<start)return plus(origin,scale(initial,k*t));
+      const arc=plus(plus(origin,scale(initial,k*start)),bend(Math.min(t-start,duration)));
+      return plus(arc,scale(vector(endHeading),k*Math.max(0,t-start-duration)));
+    };
+    velocity=t=>scale(vector(heading+omega*clamp(t-start,0,duration)),k);
+  }else if(name==="weave"){
+    const drift=.63,freq=1.33,side=Math.sqrt(1-drift*drift);
+    at=t=>plus(origin,[k*drift*t,k*side*Math.sin(freq*t)/freq]);
+    velocity=t=>[k*drift,k*side*Math.cos(freq*t)];
+  }else{
+    const radius=2.05,phase=-1.18,omega=k/radius;
+    const centre=minus(origin,scale(vector(phase),radius));
+    at=t=>plus(centre,scale(vector(phase+omega*t),radius));
+    velocity=t=>scale(vector(phase+omega*t+Math.PI/2),k);
+  }
+  return {at,velocity,k};
+}
+
+function bisect(lo,hi,f,iterations=42){
+  // f is increasing and changes sign across the interval.
+  for(let i=0;i<iterations;i++){
+    const mid=(lo+hi)/2;
+    if(f(mid)<0)lo=mid;
+    else hi=mid;
+  }
+  return (lo+hi)/2;
+}
+
+function earliestIntercept(prey){
+  // In normalized time s the predator can reach a disk of radius s.
+  const horizon=length(prey.at(0))/(1-prey.k)+1;
+  const time=bisect(0,horizon,s=>s-length(prey.at(s)),47);
+  const point=prey.at(time);
+  return {time,point,heading:direction(point)};
+}
+
+function emission(prey,position,time,beta){
+  const rabbitNow=prey.at(time);
+  if(beta===0)return {time,point:rabbitNow};
+  const currentDistance=length(minus(rabbitNow,position));
+  const lower=time-beta*currentDistance/(1-beta*prey.k)-1e-10;
+  const emitted=bisect(lower,time,s=>s+beta*length(minus(prey.at(s),position))-time,32);
+  return {time:emitted,point:prey.at(emitted)};
+}
+
+function aberrate(alpha,beta){
+  // alpha is signed, from the velocity vector towards the light source.
+  return Math.atan2(Math.sqrt(1-beta*beta)*Math.sin(alpha),Math.cos(alpha)+beta);
+}
+
+function bearings(prey,position,time,heading,beta){
+  const sample=emission(prey,position,time,beta);
+  const ray=minus(sample.point,position);
+  const actual=minus(prey.at(time),position);
+  const rayAngle=wrap(direction(ray)-heading);
+  return {sample,visual:aberrate(rayAngle,beta),geometric:wrap(direction(actual)-heading)};
+}
+
+function simulate(prey,beta,mode,optimal){
+  const p0=[0,0];
+  const initialRay=emission(prey,p0,0,beta);
+  const fixedOffset=wrap(direction(initialRay.point)-optimal.heading);
+  const heading=(p,t)=>{
+    if(mode==="optimal")return optimal.heading;
+    if(mode==="direct")return direction(minus(prey.at(t),p));
+    const ray=emission(prey,p,t,beta);
+    return wrap(direction(minus(ray.point,p))-(mode==="hold"?fixedOffset:0));
+  };
+  // Define the constant photographed bearing from the initial lead.
+  const heldVisual=aberrate(fixedOffset,beta);
+  const horizon=Math.max(14,optimal.time*2.5);
+  const data=[];
+  let t=0,p=p0,captured=false;
+
+  function sample(position,time,atHit){
+    const a=heading(position,time);
+    const seen=bearings(prey,position,time,a,beta);
+    data.push({p:position,r:prey.at(time),e:seen.sample.point,te:seen.sample.time,t:time,
+      heading:a,visual:atHit&&mode==="optimal"?data[data.length-1]?.visual??seen.visual:seen.visual,
+      geometric:atHit&&mode==="optimal"?data[data.length-1]?.geometric??seen.geometric:seen.geometric});
+  }
+
+  if(mode==="optimal"){
+    const n=Math.ceil(optimal.time/.025);
+    for(let i=0;i<=n;i++){
+      const time=optimal.time*i/n;
+      sample(scale(vector(optimal.heading),time),time,i===n);
+    }
+    return {beta,data,time:optimal.time,captured:true,heldVisual};
+  }
+
+  function velocity(position,time){return vector(heading(position,time));}
+
+  while(true){
+    const gap=length(minus(prey.at(t),p));
+    sample(p,t,false);
+    if(gap<=HIT_RADIUS){captured=true;break;}
+    if(t>=horizon-1e-9)break;
+    // Shorten the steps near capture to resolve the rapidly changing bearing.
+    const h=Math.min(.019,.23*gap/(1+prey.k),horizon-t);
+    const k1=velocity(p,t);
+    const k2=velocity(plus(p,scale(k1,h/2)),t+h/2);
+    const k3=velocity(plus(p,scale(k2,h/2)),t+h/2);
+    const k4=velocity(plus(p,scale(k3,h)),t+h);
+    const mean=scale(plus(plus(k1,k4),scale(plus(k2,k3),2)),1/6);
+    p=plus(p,scale(mean,h));
+    t+=h;
+  }
+  return {beta,data,time:t,captured,heldVisual};
+}
+
+function atTime(data,t){
+  if(t<=data[0].t)return data[0];
+  if(t>=data[data.length-1].t)return data[data.length-1];
+  let lo=0,hi=data.length-1;
+  while(hi-lo>1){
+    const mid=(lo+hi)>>1;
+    if(data[mid].t<=t)lo=mid;
+    else hi=mid;
+  }
+  const a=data[lo],b=data[hi],f=(t-a.t)/(b.t-a.t);
+  const pair=key=>[lerp(a[key][0],b[key][0],f),lerp(a[key][1],b[key][1],f)];
+  const angle=key=>wrap(a[key]+f*wrap(b[key]-a[key]));
+  return {t,p:pair("p"),r:pair("r"),e:pair("e"),te:lerp(a.te,b.te,f),
+    heading:angle("heading"),visual:angle("visual"),geometric:angle("geometric")};
+}
+
+function createComparison(path,mode,ratio,beta){
+  const prey=rabbitPath(path,ratio);
+  const optimum=earliestIntercept(prey);
+  const classical=simulate(prey,0,mode,optimum),relativistic=simulate(prey,beta,mode,optimum);
+  return {prey,optimum,classical,relativistic,duration:Math.max(classical.time,relativistic.time)};
+}
+
+const $=id=>document.getElementById(id);
+const ink={mint:"#77d9c6",gold:"#f6bc73",lavender:"#b5acfa",fg:"#eaf2f2",mute:"#aebfc5",grid:"#29404a",rule:"#3e5b67",ground:"#101b22"};
+const settings={path:"straight",mode:"direct",ratio:.72,beta:.95,fraction:.25};
+let comparison=null,bounds=null,rabbitTrace=[];
+let playing=false,started=false,frameId=0,previous=null,needsBuild=false,drawQueued=false;
+
+function canvas(id){
+  const el=$(id),w=el.clientWidth,h=el.clientHeight;
+  if(w<1||h<1)return null;
+  const ratio=Math.min(window.devicePixelRatio||1,2);
+  const pw=Math.round(w*ratio),ph=Math.round(h*ratio);
+  if(el.width!==pw)el.width=pw;
+  if(el.height!==ph)el.height=ph;
+  const ctx=el.getContext("2d");
+  ctx.setTransform(pw/w,0,0,ph/h,0,0);ctx.clearRect(0,0,w,h);
+  return {ctx,w,h};
+}
+function stroke(ctx,points,color,width=1,dash=[]){
+  if(points.length<2)return;
+  ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineJoin="round";
+  ctx.lineCap="round";ctx.setLineDash(dash);
+  points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+  ctx.stroke();ctx.setLineDash([]);
+}
+function label(ctx,words,x,y,color=ink.mute,align="left",size=11){
+  ctx.font=size+"px system-ui,sans-serif";
+  ctx.textAlign=align;ctx.textBaseline="middle";ctx.fillStyle=color;ctx.fillText(words,x,y);
+}
+function dot(ctx,x,y,r,color,thickness=0){
+  ctx.beginPath();ctx.arc(x,y,r,0,TAU);
+  if(thickness){ctx.lineWidth=thickness;ctx.strokeStyle=color;ctx.stroke();}
+  else {ctx.fillStyle=color;ctx.fill();}
+}
+function arrow(ctx,p,q,color,width=1.4){
+  const [x,y]=q,[dx,dy]=minus(q,p),d=Math.hypot(dx,dy);
+  if(d<3)return;
+  const a=dx/d,b=dy/d,n=5;
+  stroke(ctx,[p,q],color,width);
+  stroke(ctx,[[x-n*a-n*.55*b,y-n*b+n*.55*a],q,[x-n*a+n*.55*b,y-n*b-n*.55*a]],color,width);
+}
+function drawAnimal(ctx,position,angle,isRabbit){
+  // Marks face along the velocity; their size is purely diagrammatic.
+  ctx.save();ctx.translate(position[0],position[1]);ctx.rotate(-angle);
+  ctx.fillStyle=isRabbit?ink.mint:ink.lavender;
+  ctx.beginPath();ctx.ellipse(-2,0,isRabbit?6:7,isRabbit?4.2:3.8,0,0,TAU);ctx.fill();
+  ctx.beginPath();ctx.arc(4.4,0,isRabbit?3.6:3.4,0,TAU);ctx.fill();
+  if(isRabbit){
+    for(const y of [-2.6,2.6]){
+      ctx.beginPath();ctx.ellipse(7,y,4.0,1.25,y<0?-.34:.34,0,TAU);ctx.fill();
+    }
+    dot(ctx,-8,0,2.2,ink.mint);
+  }else{
+    ctx.beginPath();ctx.moveTo(1,-2);ctx.lineTo(4,-6);ctx.lineTo(6,-2);
+    ctx.lineTo(9,0);ctx.lineTo(6,2);ctx.lineTo(4,6);ctx.lineTo(1,2);ctx.fill();
+    ctx.beginPath();ctx.ellipse(-10,1,4.9,2.4,-.26,0,TAU);ctx.fill();
+  }
+  dot(ctx,5.7,-1.0,1,ink.ground);
+  ctx.restore();
+}
+
+function computeBounds(c){
+  let loX=0,hiX=0,loY=0,hiY=0;
+  for(const run of [c.classical,c.relativistic])for(const frame of run.data)for(const p of [frame.p,frame.r,frame.e]){
+    loX=Math.min(loX,p[0]);hiX=Math.max(hiX,p[0]);loY=Math.min(loY,p[1]);hiY=Math.max(hiY,p[1]);
+  }
+  return {x:(loX+hiX)/2,y:(loY+hiY)/2,width:Math.max(4.05,hiX-loX),height:Math.max(2.9,hiY-loY)};
+}
+function worldMap(w,h){
+  const unit=Math.min((w-63)/bounds.width,(h-65)/bounds.height);
+  return {unit,point:p=>[w/2+unit*(p[0]-bounds.x),h/2-unit*(p[1]-bounds.y)]};
+}
+function grid(ctx,w,h,world){
+  const zero=world.point([0,0]);
+  const step=world.unit*(world.unit<24?2:1);
+  const mod=(x,d)=>((x%d)+d)%d;
+  for(let x=mod(zero[0],step);x<w;x+=step)stroke(ctx,[[x,0],[x,h]],ink.grid);
+  for(let y=mod(zero[1],step);y<h;y+=step)stroke(ctx,[[0,y],[w,y]],ink.grid);
+  const ruler=Math.ceil(25/world.unit);
+  const x=w-14-ruler*world.unit,y=h-16;
+  stroke(ctx,[[x,y],[w-14,y]],ink.mute,1.3);
+  label(ctx,ruler+" L",(x+w-14)/2,y-9,ink.mute,"center",10);
+}
+function decimate(points,max=500){
+  if(points.length<=max)return points;
+  return Array.from({length:max},(_,i)=>points[Math.round(i*(points.length-1)/(max-1))]);
+}
+function renderMap(id,run,f,isFast){
+  const s=canvas(id);
+  if(!s)return;
+  const {ctx,w,h}=s,world=worldMap(w,h),map=world.point;
+  grid(ctx,w,h,world);
+  const p=map(f.p),r=map(f.r),e=map(f.e);
+  stroke(ctx,rabbitTrace.map(map),"#396960",1.7);
+  const guide=decimate(run.data).map(d=>map(d.p));
+  if(settings.mode!=="optimal"){
+    stroke(ctx,[[0,0],comparison.optimum.point].map(map),"#787495",1.1,[4,4]);
+  }
+  stroke(ctx,guide,"#514b76",1.7);
+  const past=decimate(run.data.filter(x=>x.t<=f.t));
+  stroke(ctx,[...past.map(x=>map(x.r)),r],ink.mint,2.05);
+  stroke(ctx,[...past.map(x=>map(x.p)),p],ink.lavender,2.05);
+  if(length(minus(r,p))>11)stroke(ctx,[p,r],ink.mute,1,[2,4]);
+  if(isFast&&length(minus(e,r))>6){
+    stroke(ctx,[p,e],ink.gold,1.7,[6,4]);
+    dot(ctx,e[0],e[1],5.3,ink.gold,1.8);
+    if(length(minus(e,p))>46){
+      label(ctx,"Emission",clamp(e[0]+9,5,w-59),clamp(e[1]-12,9,h-9),ink.gold);
+    }
+  }
+  drawAnimal(ctx,r,direction(comparison.prey.velocity(f.t)),true);
+  drawAnimal(ctx,p,f.heading,false);
+  const head=plus(p,scale(vector(-f.heading),23));
+  if(length(minus(p,r))>20)arrow(ctx,plus(p,scale(vector(-f.heading),9)),head,ink.lavender);
+  if(length(minus(p,r))>36){
+    label(ctx,"Predator",clamp(p[0],25,w-26),p[1]+15,ink.lavender,"center");
+    label(ctx,"Rabbit",clamp(r[0],22,w-24),r[1]+15,ink.mint,"center");
+  }
+  if(f.t>=run.time-1e-7&&run.captured){
+    dot(ctx,p[0],p[1],15,ink.gold,1);
+    label(ctx,"Capture",clamp(p[0],25,w-26),clamp(p[1]-24,11,h-15),ink.gold,"center",12);
+  }
+}
+
+function renderField(id,f,color){
+  const lay=canvas(id);
+  if(!lay)return;
+  const {ctx,w,h}=lay,y=h*.50,half=(w-52)/2,c=w/2;
+  const X=a=>c-clamp(a/90,-1,1)*half;
+  stroke(ctx,[[X(90),y],[X(-90),y]],ink.rule,2);
+  for(const a of [-90,-45,0,45,90]){
+    const x=X(a);
+    stroke(ctx,[[x,y-5],[x,y+5]],ink.rule);
+    label(ctx,a===0?"0°":Math.abs(a)+"°",x,y+18,ink.mute,"center",10);
+  }
+  label(ctx,"Left",X(90),11,ink.mute,"left",10);
+  label(ctx,"Heading",c,11,ink.mute,"center",10);
+  label(ctx,"Right",X(-90),11,ink.mute,"right",10);
+  const visual=f.visual*RAD_TO_DEG, geometric=f.geometric*RAD_TO_DEG;
+  if(Math.abs(visual-geometric)>.45){
+    dot(ctx,X(geometric),y,5.2,ink.mute,1.1);
+  }
+  dot(ctx,X(visual),y,5.7,color);
+  if(Math.abs(visual)>90)label(ctx,"Behind",X(visual),y-12,color,"center",10);
+}
+
+function drawChart(time){
+  const lay=canvas("bearingPlot");
+  if(!lay)return;
+  const {ctx,w,h}=lay,left=41,right=w-17,top=14,bottom=h-30;
+  const X=t=>lerp(left,right,t/comparison.duration);
+  let magnitude=0;
+  for(const run of [comparison.classical,comparison.relativistic]){
+    for(const f of run.data)magnitude=Math.max(magnitude,Math.abs(f.visual*RAD_TO_DEG));
+  }
+  const bound=Math.max(10,Math.ceil(magnitude/10)*10);
+  const Y=angle=>lerp(bottom,top,(angle+bound)/(2*bound));
+  for(const y of [-bound,-bound/2,0,bound/2,bound]){
+    stroke(ctx,[[left,Y(y)],[right,Y(y)]],y===0?ink.rule:ink.grid);
+    label(ctx,(y<0?"−":"")+Math.abs(y)+"°",left-6,Y(y),ink.mute,"right",10);
+  }
+  for(let i=0;i<=5;i++){
+    const t=comparison.duration*i/5;
+    const x=X(t);
+    stroke(ctx,[[x,top],[x,bottom]],ink.grid);
+    label(ctx,t.toFixed(1),x,h-12,ink.mute,"center",10);
+  }
+  let seriesIndex=0;
+  for(const [run,color] of [[comparison.classical,ink.mint],[comparison.relativistic,ink.gold]]){
+    let points=[];
+    let previousAngle=null;
+    const dash=seriesIndex++===0?[]:[5,3];
+    for(const f of decimate(run.data)){
+      const angle=f.visual*RAD_TO_DEG;
+      if(previousAngle!==null&&Math.abs(previousAngle-angle)>180){
+        stroke(ctx,points,color,2.3,dash);points=[];
+      }
+      points.push([X(f.t),Y(angle)]);previousAngle=angle;
+    }
+    stroke(ctx,points,color,2.3,dash);
+    const mark=atTime(run.data,time);
+    if(time<=run.time+1e-7)dot(ctx,X(mark.t),Y(mark.visual*RAD_TO_DEG),3.4,color);
+  }
+  stroke(ctx,[[X(time),top],[X(time),bottom]],ink.fg,1,[3,4]);
+}
+
+function fmtAngle(a){
+  const deg=a*RAD_TO_DEG;
+  return (Math.abs(deg)<.005?"0.00":(deg<0?"−":"+")+Math.abs(deg).toFixed(2))+"°";
+}
+function summary(){
+  if(settings.mode==="direct"){
+    return "The predator points at the rabbit’s current ground-frame position. The paths and scaled capture times coincide. The relativistic predator can see the rabbit off-centre because the light was emitted earlier.";
+  }
+  if(settings.mode==="optimal"&&settings.path==="straight"){
+    return "The two paths and interception times coincide in the ground frame. Both visual bearings stay fixed, with the fast predator seeing the rabbit closer to its heading.";
+  }
+  if(settings.mode==="optimal"){
+    return "The predator heads straight to the earliest reachable point in both panels. The visual bearing varies along this rabbit path.";
+  }
+  if(settings.mode==="hold"&&settings.path==="straight"){
+    return "Holding the correctly chosen initial visual angle recovers the straight lead intercept in both panels.";
+  }
+  if(settings.mode==="hold"){
+    return "Each predator holds its initial visual bearing. The paths can diverge because the fast predator steers from an earlier sightline.";
+  }
+  return "Both predators keep the rabbit directly ahead in their own view. The fast predator aims along an earlier sightline and can follow a longer chase.";
+}
+function draw(){
+  const time=clamp(settings.fraction,0,1)*comparison.duration;
+  $("timeOut").textContent=time.toFixed(2)+" L/vₚ";
+  $("time").value=String(Math.round(clamp(settings.fraction,0,1)*1000));
+  const slow=atTime(comparison.classical.data,time),fast=atTime(comparison.relativistic.data,time);
+  $("slowAngle").textContent=fmtAngle(slow.visual);
+  $("fastAngle").textContent=fmtAngle(fast.visual);
+  $("slowGround").textContent=fmtAngle(slow.geometric);
+  $("fastGround").textContent=fmtAngle(fast.geometric);
+  renderMap("slowMap",comparison.classical,slow,false);
+  renderMap("fastMap",comparison.relativistic,fast,true);
+  renderField("slowEye",slow,ink.mint);
+  renderField("fastEye",fast,ink.gold);
+  drawChart(time);
+}
+function rebuild(){
+  comparison=createComparison(settings.path,settings.mode,settings.ratio,settings.beta);
+  bounds=computeBounds(comparison);
+  rabbitTrace=Array.from({length:240},(_,i)=>comparison.prey.at(comparison.duration*i/239));
+  $("ratioOut").textContent=settings.ratio.toFixed(2)+" vₚ";
+  $("speedOut").textContent=settings.beta.toFixed(2)+"c";
+  $("fastSpeed").textContent="Predator "+settings.beta.toFixed(2)+"c · rabbit ≤ "+(settings.beta*settings.ratio).toFixed(2)+"c";
+  $("modeNote").textContent=paths[settings.path].detail+" "+modes[settings.mode].detail;
+  $("resultNote").textContent=summary();
+  for(const [id,run] of [["slowCatch",comparison.classical],["fastCatch",comparison.relativistic]]){
+    $(id).textContent=run.captured?"Capture "+(settings.mode==="optimal"?"at ":"≈ ")+run.time.toFixed(2)+" L/vₚ":
+      "No capture by "+run.time.toFixed(1)+" L/vₚ";
+  }
+  draw();
+}
+function queue(recompute=false){
+  needsBuild=needsBuild||recompute;
+  if(drawQueued)return;
+  drawQueued=true;
+  requestAnimationFrame(()=>{
+    drawQueued=false;
+    if(needsBuild){needsBuild=false;rebuild();}
+    else draw();
+  });
+}
+
+function stop(){
+  playing=false;previous=null;cancelAnimationFrame(frameId);
+  $("play").textContent=settings.fraction>=1?"Replay":"Play";
+}
+function animate(now){
+  if(!playing)return;
+  if(previous===null||now-previous>=25){
+    if(previous!==null)settings.fraction=Math.min(1,settings.fraction+Math.min(now-previous,100)/10000);
+    previous=now;draw();
+  }
+  if(settings.fraction>=1)stop();
+  else frameId=requestAnimationFrame(animate);
+}
+$("play").addEventListener("click",()=>{
+  if(playing){stop();return;}
+  if(!started||settings.fraction>=1)settings.fraction=0;
+  playing=true;started=true;$("play").textContent="Pause";frameId=requestAnimationFrame(animate);
+});
+$("time").addEventListener("input",e=>{
+  settings.fraction=e.target.valueAsNumber/1000;started=true;stop();queue();
+});
+for(const [id,key,kind] of [["rabbitPath","path","change"],["guidance","mode","change"],["ratio","ratio","input"],["speed","beta","input"]]){
+  $(id).addEventListener(kind,e=>{
+    settings[key]=kind==="input"?e.target.valueAsNumber:e.target.value;
+    stop();settings.fraction=.20;started=false;queue(true);
+  });
+}
+new ResizeObserver(()=>queue()).observe(document.querySelector("main"));
+rebuild();
+
+</script>
+</body>
+</html>
