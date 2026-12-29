@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light"><title>Woodland strongholds</title><style>:root{color-scheme:light;--ink:#20332d;--sub:#4c615a;--line:#d5dfd5;--paper:#fafbf4;--back:#eaf0e7;--dark:#162c27;--teal:#18796e;--red:#b84e36;--grey:#526985;--gold:#a5791b;--radius:15px;font:15px/1.46 system-ui,-apple-system,BlinkMacSystemFont,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% -8%,#fbf7de,transparent 55%),var(--back);color:var(--ink)}
+main{max-width:1450px;margin:auto;padding:clamp(14px,3.2vw,44px)}h1,h2,h3,p,figure{margin:0}h1{font:400 clamp(2.45rem,6vw,5.35rem)/.94 Georgia,serif;letter-spacing:-.062em;max-width:17ch}h2{font-size:1.03rem;letter-spacing:-.018em}h3{font-size:.88rem}
+.lead{color:var(--sub);font-size:clamp(.9rem,2vw,1.12rem);max-width:68ch;margin-top:12px}.title{margin-bottom:20px}.title small{display:block;letter-spacing:.06em;font-size:.73rem;color:var(--teal);font-weight:750;margin-bottom:7px}
+a{color:#13685c;text-underline-offset:.19em}small{color:var(--sub)}button,input,select{font:inherit}
+button,select{border:1px solid #c0cfc4;min-height:35px;border-radius:8px;background:#f4f8ef;color:var(--ink)}
+button{font-weight:690;font-size:.82rem;padding:5px 11px;cursor:pointer}button:hover:enabled{background:#dcebe0;border-color:#7f9d89}button:disabled{opacity:.48;cursor:default}
+button[aria-pressed=true],button.primary{background:#245c4d;color:#fff;border-color:#245c4d}button[aria-pressed=true]:hover:enabled,button.primary:hover:enabled{background:#367761;color:white}
+select{padding:4px 7px;width:100%;font-size:.82rem}
+:focus-visible{outline:2px solid #9a4d24;outline-offset:3px}
+input[type=range]{width:100%;margin:0;accent-color:#2f806b;cursor:pointer}
+.card{border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);overflow:hidden}
+.controls{padding:13px}.controls h2{margin-bottom:6px}
+.control{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 6px;margin:9px 0}.control label{font-size:.84rem;font-weight:680}.control output{color:#1b6e60;font-size:.79rem;font-weight:700;font-variant-numeric:tabular-nums}.control input,.control select,.control small{grid-column:1/-1}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,265px);gap:14px;align-items:start}.experiment{min-width:0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:11px}.pair>*{min-width:0}.pair header{padding:8px 10px}.pair header small{display:block}
+.canvas{display:block;width:100%}.main-canvas{height:clamp(220px,31vw,401px);background:var(--dark)}.plot{height:172px}.plot-tall{height:clamp(251px,30vw,390px)}
+.bar{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-bottom:10px}.cardbar{padding:9px 11px;margin:0}.status{font-size:.78rem;color:var(--sub);font-variant-numeric:tabular-nums}
+.datum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}.datum div{padding:7px 8px}.datum div+div{border-left:1px solid var(--line)}.datum small{display:block;line-height:1.21;font-size:.7rem;min-height:2em}.datum output{font-size:clamp(.89rem,1.6vw,1.27rem);font-weight:760;font-variant-numeric:tabular-nums}
+.chart{padding:10px 11px}.charts{margin-top:11px}.chart p,.caption{font-size:.77rem;color:var(--sub)}.legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px;font-size:.75rem;color:var(--sub)}.legend i{display:inline-block;vertical-align:.2em;width:16px;height:3px;margin-right:5px;background:var(--swatch,#335846)}
+.notes{margin-top:12px;padding:0 12px}.notes summary{padding:10px 0;font-weight:680;cursor:pointer}.notes>div{display:grid;gap:8px;padding:0 0 12px;font-size:.87rem;color:var(--sub)}.math{font: .94em ui-monospace,SFMono-Regular,monospace;color:var(--ink)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:10px}.split>.control:first-child,.split>.control:nth-child(2){margin-top:4px}
+.stage-info{padding:5px 9px;min-height:35px;font-size:.76rem;color:var(--sub);display:flex;align-items:center}
+.selected{color:#136255}
+@media(max-width:815px){.layout{grid-template-columns:minmax(0,1fr) minmax(188px,220px)}}
+@media(max-width:665px){.layout{display:flex;flex-direction:column}.experiment,.controls{width:100%}.layout .controls{order:-1}.controls .control-list{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.controls .wide{grid-column:1/-1}.main-canvas{height:245px}.plot-tall{height:275px}}
+@media(max-width:450px){.pair.stacked{grid-template-columns:1fr}.main-canvas{height:247px}.pair:not(.stacked) .datum small{min-height:3.2em}.bar{gap:5px}button{padding-inline:7px}.chart{padding:8px}}
+</style></head>
+<body><main>
+<header class="title"><small>White, Jones, Lurz and Slade · 2025</small><h1>Woodland strongholds</h1><p class="lead">Compare two copies of a woodland as invasive grey squirrels spread. Change the habitat, connectivity and pine marten pressure in one copy.</p></header>
+<style>
+.yearbar{gap:8px 12px;margin-bottom:12px;padding:8px 10px;background:#fafbf4;border:1px solid #d5dfd5;border-radius:9px}
+.yearbar label{font-size:.82rem;font-weight:700}
+.yearbar input{flex:1;min-width:80px}
+.yearbar output{min-width:5.7em;text-align:right}
+#mapLegend{min-height:1.5em}
+#mapLegend i{height:6px}
+</style>
+<div class="layout">
+<div class="experiment" id="visual">
+ <div class="bar">
+  <button type="button" id="play" class="primary">Pause</button><button type="button" id="step">Advance one year</button><button type="button" id="reset">Restart</button>
+  <label for="view" class="status">Map layer</label><select id="view" style="width:auto"><option value="mix">Both squirrels</option><option value="red">Red density</option><option value="grey">Grey density</option><option value="change">Red change since year 0</option><option value="habitat">Habitat</option></select>
+ </div>
+ <div class="bar yearbar">
+  <label for="yearSlider">Model year</label>
+  <input id="yearSlider" type="range" min="0" max="55" step="1" value="0">
+  <output id="clock" for="yearSlider" class="status"></output>
+ </div>
+ <div class="pair stacked">
+  <section class="card"><header><h2>Reference woodland</h2><small>Original habitat and connectivity</small></header><canvas id="forestA" class="canvas main-canvas" role="img" aria-label="Schematic map of the woodland in the reference scenario"></canvas></section>
+  <section class="card"><header><h2>Managed woodland</h2><small>Apply the controls to this scenario</small></header><canvas id="forestB" class="canvas main-canvas" role="img" aria-label="Schematic map of the woodland with management"></canvas></section>
+ </div>
+ <div class="legend" id="mapLegend"></div>
+ <div id="patch" class="stage-info">Click a woodland cell to inspect its densities in both scenarios.</div>
+ <div class="pair charts stacked">
+  <section class="card chart"><h3 id="chartTitle">Abundance across the landscape</h3><canvas id="series" class="canvas plot" role="img" aria-label="Red and grey squirrel population histories in both scenarios"></canvas><p>Red and grey curves show species. Dashed curves show the reference. The vertical line marks the year on the maps.</p></section>
+  <section class="card chart"><h3>Red squirrel retention</h3>
+   <div class="datum">
+    <div><small>Reference</small><output id="totalA"></output></div><div><small>Managed</small><output id="totalB"></output></div><div><small>Difference</small><output id="gain"></output></div>
+   </div>
+   <p style="margin-top:7px">Abundance as a percentage of the shared initial red population.</p>
+  </section>
+ </div>
+</div>
+<aside class="card controls"><h2>Management scenario</h2><div class="control-list">
+ <div class="control wide"><label for="preset">Scenario</label><select id="preset"><option value="refuge">Conifer refuge</option><option value="predator">Pine marten recovery</option><option value="corridor">Connect the woods</option><option value="control">Same as reference</option><option value="custom">Custom</option></select></div>
+ <div class="control"><label for="refuge">Western conifer refuge</label><output id="refugeV" for="refuge"></output><input id="refuge" type="range" min="0" max="1" step=".01"><small>Changes the two species’ habitat capacities.</small></div>
+ <div class="control"><label for="corridor">Gap permeability</label><output id="corridorV" for="corridor"></output><input id="corridor" type="range" min="0" max="1" step=".01"><small>Affects dispersal in both directions for both species.</small></div>
+ <div class="control"><label for="martens">Pine marten pressure</label><output id="martensV" for="martens"></output><input id="martens" type="range" min="0" max="1" step=".01"><small>Predation builds over the first eight simulated years.</small></div>
+ <div class="control"><label for="preference">Grey-to-red predation ratio</label><output id="preferenceV" for="preference"></output><input id="preference" type="range" min="1" max="10" step=".1"><small>Higher values mean more selective predation on greys.</small></div>
+ </div></aside>
+</div>
+<details class="card notes"><summary>Model, scope and sources</summary><div>
+<p>Each cell has two competing populations with local logistic growth and symmetric movement between adjacent cells. The red equation is <span class="math">dRᵢ/dt = rᵣRᵢ[1 − (Rᵢ + αGᵢ)/Kᵣ,ᵢ] − mᵣ,ᵢ(t)Rᵢ + Dᵣ∑ⱼ wᵢⱼ(Rⱼ − Rᵢ)</span> and the grey equation has the corresponding grey parameters. Red growth is 0.58, grey growth 0.74, and the two competition coefficients (effect of grey on red and red on grey) are 1.45 and 0.43. Dispersal is 0.58 and 0.79 respectively. A western refuge changes local capacities, a corridor raises permeability across the central gap, and predator pressure adds mortality to both species with the indicated bias. Sliders and presets restart both scenarios.</p>
+<p>The map and parameters are schematic, population units are relative, and this teaching model uses continuous densities and omits squirrelpox. It illustrates mechanisms from the research programme without using the original habitat data. <a href="https://doi.org/10.1007/978-3-031-48683-8_24">White, Jones, Lurz &amp; Slade (2025)</a> · <a href="https://doi.org/10.1016/j.ecolmodel.2022.110216">Slade et al. (2023), pine marten recovery</a></p>
+</div></details>
+</main>
+<script>"use strict";
+const $=id=>document.getElementById(id);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const TAU=2*Math.PI;
+const col={red:"#b84e36",grey:"#526985",teal:"#18796e",gold:"#a5791b",pale:"#99ada5"};
+const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function rng(seed){
+  let state=seed>>>0;
+  return ()=>{
+    state=(state+0x6d2b79f5)|0;
+    let x=Math.imul(state^(state>>>15),1|state);
+    x^=x+Math.imul(x^(x>>>7),61|x);
+    return ((x^(x>>>14))>>>0)/4294967296;
+  };
+}
+function surface(canvas){
+  const {width:w,height:h}=canvas.getBoundingClientRect();
+  if(w<1||h<1)return null;
+  const ratio=Math.min(2,window.devicePixelRatio||1);
+  const pw=Math.round(w*ratio),ph=Math.round(h*ratio);
+  if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;}
+  const c=canvas.getContext("2d");
+  c.setTransform(pw/w,0,0,ph/h,0,0);
+  c.clearRect(0,0,w,h);
+  return {c,w,h};
+}
+function progress(button,value){button.setAttribute("aria-pressed",String(value));}
+function setupRanges(ranges,onInput){
+  for(const [id,format] of Object.entries(ranges)){
+    $(id).addEventListener("input",()=>{
+      const val=$(id).valueAsNumber;
+      $(id+"V").textContent=format(val);
+      onInput(id,val);
+    });
+  }
+  return settings=>{
+    for(const [id,format] of Object.entries(ranges)){
+      $(id).value=String(settings[id]);
+      $(id+"V").textContent=format(settings[id]);
+    }
+  };
+}
+function plot(canvas,opts){
+  const s=surface(canvas);
+  if(!s)return null;
+  const {c,w,h}=s, left=opts.left??42,right=w-13,top=12,bottom=h-32;
+  const {xmin=0,xmax=1,ymin=0,ymax=1}=opts;
+  const x=v=>left+(right-left)*(v-xmin)/(xmax-xmin);
+  const y=v=>bottom-(bottom-top)*(v-ymin)/(ymax-ymin);
+  c.font="10px system-ui";
+  c.lineWidth=1;
+  c.strokeStyle="#dce4d8";
+  for(let i=0;i<=4;i++){
+    const v=ymin+(ymax-ymin)*i/4,py=y(v);
+    c.beginPath();c.moveTo(left,py);c.lineTo(right,py);c.stroke();
+    c.fillStyle="#49645b";c.textAlign="right";
+    c.fillText(opts.yformat?opts.yformat(v):v.toFixed(1),left-5,py+3);
+  }
+  for(let i=0;i<=4;i++){
+    const v=xmin+(xmax-xmin)*i/4,px=x(v);
+    c.textAlign="center";c.fillStyle="#49645b";
+    c.fillText(opts.xformat?opts.xformat(v):v.toFixed(1),px,bottom+13);
+  }
+  if(opts.xlabel){c.textAlign="center";c.fillText(opts.xlabel,(left+right)/2,h-4);}
+  return {...s,left,right,top,bottom,x,y};
+}
+function polyline(plot,points,colour,dash=[],width=2){
+  const {c,x,y,left,right,top,bottom}=plot;
+  let started=false;
+  c.save();c.beginPath();c.rect(left-1,top-1,right-left+2,bottom-top+2);c.clip();
+  c.setLineDash(dash);c.strokeStyle=colour;c.lineWidth=width;c.beginPath();
+  for(const point of points){
+    if(!point||!Number.isFinite(point[0])||!Number.isFinite(point[1])){started=false;continue;}
+    if(started)c.lineTo(x(point[0]),y(point[1]));
+    else {c.moveTo(x(point[0]),y(point[1]));started=true;}
+  }
+  c.stroke();c.restore();
+}
+function marker(c,x,y,r,fill,line){
+  c.beginPath();c.arc(x,y,r,0,TAU);
+  c.fillStyle=fill;c.fill();
+  if(line){c.strokeStyle=line;c.lineWidth=1.5;c.stroke();}
+}
+function label(c,txt,x,y,fill="#49645b",align="left"){
+  c.font="11px system-ui";c.fillStyle=fill;c.textAlign=align;c.fillText(txt,x,y);
+}
+function animate(run,draw,element){
+  let pending=true,last=null;
+  new ResizeObserver(()=>{pending=true;}).observe(element);
+  document.addEventListener("visibilitychange",()=>{last=null;});
+  function frame(now){
+    const dt=last===null?0:Math.min(.10,(now-last)/1000);
+    last=now;
+    if(run(dt)||pending){pending=false;draw();}
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  return ()=>{pending=true;};
+}
+
+const W=34,H=20,N=W*H;
+const dt=.125, end=55, Dred=.58,Dgrey=.79;
+const preset={
+  refuge:{refuge:.83,corridor:0,martens:0,preference:6},
+  predator:{refuge:0,corridor:0,martens:.73,preference:6},
+  corridor:{refuge:0,corridor:.85,martens:0,preference:6},
+  control:{refuge:0,corridor:0,martens:0,preference:6}
+};
+const settings={...preset.refuge};
+const habitat=new Float64Array(N),conifer=new Float64Array(N),west=new Float64Array(N),corr=new Float64Array(N);
+const gridEdges=[];
+function grove(x,y,a,b,rx,ry){
+  return Math.exp(-(((x-a)/rx)**2+((y-b)/ry)**2));
+}
+for(let i=0;i<N;i++){
+  const x=(i%W+.5)/W,y=(Math.floor(i/W)+.5)/H;
+  const timber=Math.max(grove(x,y,.23,.39,.21,.23),grove(x,y,.29,.73,.15,.17));
+  const broad=Math.max(grove(x,y,.78,.5,.20,.32),grove(x,y,.91,.23,.15,.17),grove(x,y,.61,.76,.13,.16));
+  conifer[i]=clamp(timber/(timber+broad+.14),0,1);
+  habitat[i]=clamp(Math.max(timber,broad)*1.33+.11*Math.sin(35*x+9*y)*Math.sin(26*y),.035,1);
+  west[i]=timber;
+  corr[i]=Math.exp(-(((y-(.46+.075*Math.sin(x*9)))/.073)**2+((x-.50)/.24)**2));
+  if(i%W!==W-1)gridEdges.push([i,i+1]);
+  if(i+W<N)gridEdges.push([i,i+W]);
+}
+class Landscape{
+  constructor(s){
+    this.p=s;this.t=0;
+    this.r=new Float64Array(N);this.g=new Float64Array(N);
+    this.dr=new Float64Array(N);this.dg=new Float64Array(N);
+    this.kr=new Float64Array(N);this.kg=new Float64Array(N);this.pressure=new Float64Array(N);
+    this.edges=gridEdges.map(([i,j])=>{
+      const base=.055+.945*Math.min(habitat[i],habitat[j])**.72;
+      return [i,j,base+(1-base)*s.corridor*Math.min(corr[i],corr[j])];
+    });
+    for(let i=0;i<N;i++){
+      const x=(i%W+.5)/W,y=(Math.floor(i/W)+.5)/H;
+      this.kr[i]=.035+habitat[i]*(.68+.38*conifer[i]+.53*s.refuge*west[i]);
+      this.kg[i]=.032+habitat[i]*(1.09-.54*conifer[i])*(1-.65*s.refuge*west[i]);
+      this.pressure[i]=.8*s.martens*(.22+.78*habitat[i]);
+      this.r[i]=habitat[i]*(.61+.17*conifer[i]);
+      this.g[i]=.72*habitat[i]*grove(x,y,.92,.48,.088,.15);
+    }
+  }
+  step(){
+    const {r,g,dr,dg,kr,kg,pressure,p}=this;
+    const phase=clamp(this.t/8,0,1);
+    for(let i=0;i<N;i++){
+      const loss=pressure[i]*phase;
+      dr[i]=.58*r[i]*(1-(r[i]+1.45*g[i])/kr[i])-loss/p.preference*r[i];
+      dg[i]=.74*g[i]*(1-(g[i]+.43*r[i])/kg[i])-loss*g[i];
+    }
+    for(const [i,j,w] of this.edges){
+      const m=Dred*w*(r[j]-r[i]),v=Dgrey*w*(g[j]-g[i]);
+      dr[i]+=m;dr[j]-=m;dg[i]+=v;dg[j]-=v;
+    }
+    for(let i=0;i<N;i++){
+      r[i]=Math.max(0,r[i]+dt*dr[i]);
+      g[i]=Math.max(0,g[i]+dt*dg[i]);
+    }
+    this.t+=dt;
+  }
+  total(k){return this[k].reduce((a,b)=>a+b,0);}
+}
+const round=v=>v.toFixed(2), ratio=v=>v.toFixed(1)+"×";
+const writeControls=setupRanges({refuge:round,corridor:round,martens:round,preference:ratio},(key,v)=>{
+  settings[key]=v;$("preset").value="custom";requestReset=true;
+});
+let initial,records, current=0, running=!reduce, dirty=true, wait=0, picked=-1, requestReset=false;
+const boxes={};
+const legend={
+  mix:'<span><i style="--swatch:#f48654"></i>Red density</span><span><i style="--swatch:#6aaed1"></i>Grey density</span><span>Brighter colour means more squirrels in the cell.</span>',
+  red:'<span><i style="--swatch:#f48654"></i>Red density</span><span>Dark to bright · 0 to 1.2 density units.</span>',
+  grey:'<span><i style="--swatch:#6aaed1"></i>Grey density</span><span>Dark to bright · 0 to 1.2 density units.</span>',
+  change:'<span><i style="--swatch:#9369c8"></i>Red density fell</span><span><i style="--swatch:#e7a653"></i>Red density rose</span><span>Each cell is compared with year 0.</span>',
+  habitat:'<span><i style="--swatch:#94a68d"></i>Woodland</span><span><i style="--swatch:#93d4b3"></i>Added refuge</span><span><i style="--swatch:#edd17f"></i>Added connectivity</span><span>Habitat is fixed over time.</span>'
+};
+function capture(a,b){
+  records.push({t:a.t,r:a.total("r"),g:a.total("g"),mr:b.total("r"),mg:b.total("g"),
+    ar:a.r.slice(),ag:a.g.slice(),br:b.r.slice(),bg:b.g.slice()});
+}
+function reset(){
+  const a=new Landscape(preset.control), b=new Landscape({...settings});
+  initial=a.total("r");
+  records=[];
+  capture(a,b);
+  for(let year=1;year<=end;year++){
+    for(let i=0;i<1/dt;i++){a.step();b.step();}
+    capture(a,b);
+  }
+  current=0;wait=0;dirty=true;requestReset=false;
+}
+function seek(year){
+  current=clamp(year,0,end);
+  if(current===end)running=false;
+  dirty=true;
+}
+function cellShade(i){
+  const scale=habitat[i], pine=conifer[i];
+  return [22+29*scale-11*pine,38+63*scale,35+43*scale+8*pine].map(Math.round);
+}
+function populationColour(red,grey){
+  const total=red+grey;
+  if(total<1e-9)return "#182623";
+  const r=red/total, scale=Math.log1p(10*total)/Math.log1p(12);
+  const strength=clamp(scale,0,1);
+  return "rgb("+[
+    24+strength*(82+138*r),
+    38+strength*(136-40*r),
+    35+strength*(174-125*r)
+  ].map(Math.round).join(",")+")";
+}
+function changeColour(delta){
+  const strength=clamp(Math.sqrt(Math.abs(delta)/.9),0,1);
+  const target=delta>=0?[245,179,83]:[155,107,219];
+  return "rgb("+[24,38,35].map((v,i)=>Math.round(v+(target[i]-v)*strength)).join(",")+")";
+}
+function render(snapshot,key,type){
+  const s=surface($("forest"+key));if(!s)return;
+  const {c,w,h}=s;
+  const d=Math.min((w-14)/W,(h-16)/H),x0=(w-W*d)/2,y0=(h-H*d)/2;
+  boxes[key]={d,x0,y0};
+  const managed=key==="B";
+  const reds=managed?snapshot.br:snapshot.ar, greys=managed?snapshot.bg:snapshot.ag;
+  const first=managed?records[0].br:records[0].ar;
+  c.fillStyle="#142722";c.fillRect(0,0,w,h);
+  for(let i=0;i<N;i++){
+    const x=x0+(i%W)*d,y=y0+Math.floor(i/W)*d;
+    if(type==="habitat"){
+      c.fillStyle="rgb("+cellShade(i).join(",")+")";
+      c.fillRect(x,y,d+.15,d+.15);
+      if(managed&&settings.refuge*west[i]>.22){
+        c.fillStyle="rgba(147, 212, 179, "+(.54*settings.refuge*west[i])+")";
+        c.fillRect(x,y,d+.15,d+.15);
+      }
+      if(managed&&settings.corridor*corr[i]>.17){
+        c.fillStyle="rgba(237, 209, 127, "+(.60*settings.corridor*corr[i])+")";
+        c.fillRect(x,y,d+.15,d+.15);
+      }
+    }else{
+      c.fillStyle=type==="change"?changeColour(reds[i]-first[i])
+        :populationColour(type==="grey"?0:reds[i],type==="red"?0:greys[i]);
+      c.fillRect(x,y,Math.max(.2,d-.36),Math.max(.2,d-.36));
+    }
+  }
+  c.strokeStyle="rgba(207,224,201,.57)";c.lineWidth=.65;c.beginPath();
+  for(let i=0;i<N;i++){
+    if(habitat[i]<.49)continue;
+    const x=x0+(i%W)*d,y=y0+Math.floor(i/W)*d;
+    if(i%W===0||habitat[i-1]<.49){c.moveTo(x,y);c.lineTo(x,y+d);}
+    if(i%W===W-1||habitat[i+1]<.49){c.moveTo(x+d,y);c.lineTo(x+d,y+d);}
+    if(i<W||habitat[i-W]<.49){c.moveTo(x,y);c.lineTo(x+d,y);}
+    if(i>=N-W||habitat[i+W]<.49){c.moveTo(x,y+d);c.lineTo(x+d,y+d);}
+  }
+  c.stroke();
+  if(picked>=0){
+    c.strokeStyle="#fff0b9";c.lineWidth=2;
+    c.strokeRect(x0+(picked%W)*d,y0+Math.floor(picked/W)*d,d,d);
+  }
+  label(c,"W",10,15,"#d4e3d6");label(c,"E",w-10,15,"#d4e3d6","right");
+}
+function draw(){
+  const snapshot=records[current], type=$("view").value;
+  render(snapshot,"A",type);render(snapshot,"B",type);
+  $("mapLegend").innerHTML=legend[type];
+  $("play").textContent=running?"Pause":current===end?"Play again":"Play";
+  $("step").disabled=running||current>=end;
+  $("yearSlider").value=String(current);
+  $("clock").textContent=current+" / "+end;
+  const stats=[100*snapshot.r/initial,100*snapshot.mr/initial];
+  $("totalA").textContent=stats[0].toFixed(0)+"%";$("totalB").textContent=stats[1].toFixed(0)+"%";
+  const gain=stats[1]-stats[0];$("gain").textContent=(gain>=0?"+":"")+gain.toFixed(0)+" pp";
+  $("chartTitle").textContent=picked<0?"Abundance across the landscape":"Density in the selected cell";
+  $("patch").textContent=picked<0?"Click a woodland cell to compare its densities. Click again for the landscape totals."
+    :"Cell "+(1+picked%W)+", "+(1+Math.floor(picked/W))+" · red "+snapshot.ar[picked].toFixed(2)+" reference / "+snapshot.br[picked].toFixed(2)+" managed · grey "+snapshot.ag[picked].toFixed(2)+" / "+snapshot.bg[picked].toFixed(2);
+  const chartKeys=picked<0?["r","g","mr","mg"]:["ar","ag","br","bg"];
+  const lines=chartKeys.map(key=>records.map(p=>[p.t,picked<0?p[key]:p[key][picked]]));
+  const max=Math.max(picked<0?10:1,...lines.flat().map(p=>p[1]));
+  const chart=plot($("series"),{xmax:end,ymax:picked<0?Math.ceil(max/20)*20:Math.ceil(max*4)/4,
+    xformat:v=>v.toFixed(0),yformat:v=>v.toFixed(picked<0?0:2),xlabel:"Model years"});
+  if(chart){
+    lines.forEach((line,i)=>polyline(chart,line,i%2===0?col.red:col.grey,i<2?[5,3]:[]));
+    polyline(chart,[[current,0],[current,picked<0?Math.ceil(max/20)*20:Math.ceil(max*4)/4]],"#345e50",[],1);
+  }
+  dirty=false;
+}
+for(const k of ["A","B"]){
+  const canvas=$("forest"+k);
+  canvas.addEventListener("click",e=>{
+    const p=canvas.getBoundingClientRect(),b=boxes[k];if(!b)return;
+    const x=Math.floor((e.clientX-p.left-b.x0)/b.d),y=Math.floor((e.clientY-p.top-b.y0)/b.d);
+    if(x<0||x>=W||y<0||y>=H)return;
+    const i=y*W+x;picked=picked===i?-1:i;dirty=true;
+  });
+}
+$("preset").addEventListener("change",e=>{
+  if(!preset[e.target.value])return;
+  Object.assign(settings,preset[e.target.value]);writeControls(settings);reset();
+});
+$("view").addEventListener("change",()=>{dirty=true;});
+$("yearSlider").addEventListener("input",e=>{running=false;wait=0;seek(e.target.valueAsNumber);});
+$("play").addEventListener("click",()=>{
+  if(current>=end)seek(0);
+  running=!running;wait=0;dirty=true;
+});
+$("step").addEventListener("click",()=>{if(!running)seek(current+1);});
+$("reset").addEventListener("click",()=>{seek(0);wait=0;});
+writeControls(settings);reset();
+animate(dt=>{
+  if(requestReset)reset();
+  if(running){
+    wait+=dt;
+    if(wait>=.42){wait-=.42;seek(current+1);}
+  }
+  return dirty;
+},draw,$("visual"));
+</script></body></html>

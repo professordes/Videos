@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light"><title>Silent enemies</title><style>:root{color-scheme:light;--ink:#20332d;--sub:#4c615a;--line:#d5dfd5;--paper:#fafbf4;--back:#eaf0e7;--dark:#162c27;--teal:#18796e;--red:#b84e36;--grey:#526985;--gold:#a5791b;--radius:15px;font:15px/1.46 system-ui,-apple-system,BlinkMacSystemFont,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% -8%,#fbf7de,transparent 55%),var(--back);color:var(--ink)}
+main{max-width:1450px;margin:auto;padding:clamp(14px,3.2vw,44px)}h1,h2,h3,p,figure{margin:0}h1{font:400 clamp(2.45rem,6vw,5.35rem)/.94 Georgia,serif;letter-spacing:-.062em;max-width:17ch}h2{font-size:1.03rem;letter-spacing:-.018em}h3{font-size:.88rem}
+.lead{color:var(--sub);font-size:clamp(.9rem,2vw,1.12rem);max-width:68ch;margin-top:12px}.title{margin-bottom:20px}.title small{display:block;letter-spacing:.06em;font-size:.73rem;color:var(--teal);font-weight:750;margin-bottom:7px}
+a{color:#13685c;text-underline-offset:.19em}small{color:var(--sub)}button,input,select{font:inherit}
+button,select{border:1px solid #c0cfc4;min-height:35px;border-radius:8px;background:#f4f8ef;color:var(--ink)}
+button{font-weight:690;font-size:.82rem;padding:5px 11px;cursor:pointer}button:hover:enabled{background:#dcebe0;border-color:#7f9d89}button:disabled{opacity:.48;cursor:default}
+button[aria-pressed=true],button.primary{background:#245c4d;color:#fff;border-color:#245c4d}button[aria-pressed=true]:hover:enabled,button.primary:hover:enabled{background:#367761;color:white}
+select{padding:4px 7px;width:100%;font-size:.82rem}
+:focus-visible{outline:2px solid #9a4d24;outline-offset:3px}
+input[type=range]{width:100%;margin:0;accent-color:#2f806b;cursor:pointer}
+.card{border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);overflow:hidden}
+.controls{padding:13px}.controls h2{margin-bottom:6px}
+.control{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 6px;margin:9px 0}.control label{font-size:.84rem;font-weight:680}.control output{color:#1b6e60;font-size:.79rem;font-weight:700;font-variant-numeric:tabular-nums}.control input,.control select,.control small{grid-column:1/-1}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,265px);gap:14px;align-items:start}.experiment{min-width:0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:11px}.pair>*{min-width:0}.pair header{padding:8px 10px}.pair header small{display:block}
+.canvas{display:block;width:100%}.main-canvas{height:clamp(220px,31vw,401px);background:var(--dark)}.plot{height:172px}.plot-tall{height:clamp(251px,30vw,390px)}
+.bar{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-bottom:10px}.cardbar{padding:9px 11px;margin:0}.status{font-size:.78rem;color:var(--sub);font-variant-numeric:tabular-nums}
+.datum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}.datum div{padding:7px 8px}.datum div+div{border-left:1px solid var(--line)}.datum small{display:block;line-height:1.21;font-size:.7rem;min-height:2em}.datum output{font-size:clamp(.89rem,1.6vw,1.27rem);font-weight:760;font-variant-numeric:tabular-nums}
+.chart{padding:10px 11px}.charts{margin-top:11px}.chart p,.caption{font-size:.77rem;color:var(--sub)}.legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px;font-size:.75rem;color:var(--sub)}.legend i{display:inline-block;vertical-align:.2em;width:16px;height:3px;margin-right:5px;background:var(--swatch,#335846)}
+.notes{margin-top:12px;padding:0 12px}.notes summary{padding:10px 0;font-weight:680;cursor:pointer}.notes>div{display:grid;gap:8px;padding:0 0 12px;font-size:.87rem;color:var(--sub)}.math{font: .94em ui-monospace,SFMono-Regular,monospace;color:var(--ink)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:10px}.split>.control:first-child,.split>.control:nth-child(2){margin-top:4px}
+.stage-info{padding:5px 9px;min-height:35px;font-size:.76rem;color:var(--sub);display:flex;align-items:center}
+.selected{color:#136255}
+@media(max-width:815px){.layout{grid-template-columns:minmax(0,1fr) minmax(188px,220px)}}
+@media(max-width:665px){.layout{display:flex;flex-direction:column}.experiment,.controls{width:100%}.layout .controls{order:-1}.controls .control-list{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.controls .wide{grid-column:1/-1}.main-canvas{height:245px}.plot-tall{height:275px}}
+@media(max-width:450px){.pair.stacked{grid-template-columns:1fr}.main-canvas{height:247px}.pair:not(.stacked) .datum small{min-height:3.2em}.bar{gap:5px}button{padding-inline:7px}.chart{padding:8px}}
+</style></head>
+<body><main>
+<header class="title"><small>Romeo, Fesce, White and colleagues · NeoBiota · 2025</small><h1>Silent enemies</h1><p class="lead">Can a small additional mortality cost shift two competing species from coexistence to replacement?</p></header>
+<div class="layout">
+<div class="experiment" id="visual">
+ <div class="bar"><button type="button" id="play" class="primary">Pause</button><button type="button" id="reset">Replay</button><label for="time" class="status">Time</label><input id="time" type="range" min="0" max="100" step=".25" style="width:min(34%,240px)"><output id="clock" class="status" for="time"></output></div>
+ <section class="card chart">
+  <h2>Competition with and without the added cost</h2>
+  <canvas id="series" class="canvas plot-tall" role="img" aria-label="Red and grey squirrel population trajectories with and without a mortality cost"></canvas>
+  <div class="legend"><span><i style="--swatch:#b84e36"></i>Red squirrels</span><span><i style="--swatch:#526985"></i>Grey squirrels</span><span>Dashed · competition alone</span><span>Vertical line · selected time</span></div>
+ </section>
+ <div class="pair charts stacked">
+  <section class="card chart"><h3>Persistence boundary</h3><canvas id="regimes" class="canvas plot-tall" role="img" aria-label="Parameter plane. Click to set direct competition and extra grey-associated mortality." tabindex="0"></canvas><p>Click to change competition and mortality together. The boundary has zero red invasion growth.</p></section>
+  <section class="card chart"><h3>Phase plane</h3><canvas id="phase" class="canvas plot-tall" role="img" aria-label="Red and grey nullclines, direction field and paths with and without the added cost"></canvas><p>Thin lines are nullclines. The solid path includes the cost. Circle markers show the selected time.</p></section>
+ </div>
+</div>
+<aside class="card controls"><h2>Model controls</h2><div class="control-list">
+ <div class="control wide"><label for="preset">Scenario</label><select id="preset"><option value="tip">Cost tips the outcome</option><option value="coexist">Coexistence with a cost</option><option value="only">Competition alone</option><option value="custom">Custom</option></select></div>
+ <div class="control"><label for="alpha">Effect of grey competition α</label><output id="alphaV" for="alpha"></output><input id="alpha" type="range" min=".15" max=".98" step=".005"></div>
+ <div class="control"><label for="mu">Extra mortality μ at G = 1</label><output id="muV" for="mu"></output><input id="mu" type="range" min="0" max=".65" step=".005"></div>
+ <div class="control"><label for="seed">Initial grey density</label><output id="seedV" for="seed"></output><input id="seed" type="range" min=".005" max=".30" step=".005"></div>
+ <div class="control wide"><label>Red growth near grey-only state</label><output id="invasion"></output><small id="reading"></small></div>
+ <div class="control wide"><label>Red density at selected time</label><output id="current"></output><small id="equilib"></small></div>
+ </div></aside>
+</div>
+<details class="card notes"><summary>Equations and connection to the paper</summary><div>
+ <p>Host densities R and G are scaled to each species’ single-species carrying capacity. This reduction represents parasite-mediated harm as an extra red mortality proportional to grey density. It uses <span class="math">dR/dt = 0.65 R(1 − R − αG) − μRG</span> and <span class="math">dG/dt = 0.76 G(1 − G − 0.56R)</span>. All rates use model time. Grey-associated harm therefore raises effective competition from α to α + μ/0.65.</p>
+ <p>At the grey-only equilibrium (R,G) = (0,1), the per-capita growth rate of a rare red population is <span class="math">0.65(1 − α) − μ</span>. This gives the exact boundary displayed. On the boundary, linear growth is zero and red density can decay very slowly. Population trajectories are continuous, so replacement refers to the long-time equilibrium.</p>
+ <p>Romeo et al. modelled parasite load in each squirrel species, free-living stages and additional host mortality. This demonstration retains the mortality mechanism while collapsing the parasite state into an aggregate grey-associated cost. The sliders use illustrative values. <a href="https://doi.org/10.3897/neobiota.100.150832">Romeo et al. (2025), <em>NeoBiota</em></a></p>
+</div></details>
+</main>
+<script>"use strict";
+const $=id=>document.getElementById(id);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const TAU=2*Math.PI;
+const col={red:"#b84e36",grey:"#526985",teal:"#18796e",gold:"#a5791b",pale:"#99ada5"};
+const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function rng(seed){
+  let state=seed>>>0;
+  return ()=>{
+    state=(state+0x6d2b79f5)|0;
+    let x=Math.imul(state^(state>>>15),1|state);
+    x^=x+Math.imul(x^(x>>>7),61|x);
+    return ((x^(x>>>14))>>>0)/4294967296;
+  };
+}
+function surface(canvas){
+  const {width:w,height:h}=canvas.getBoundingClientRect();
+  if(w<1||h<1)return null;
+  const ratio=Math.min(2,window.devicePixelRatio||1);
+  const pw=Math.round(w*ratio),ph=Math.round(h*ratio);
+  if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;}
+  const c=canvas.getContext("2d");
+  c.setTransform(pw/w,0,0,ph/h,0,0);
+  c.clearRect(0,0,w,h);
+  return {c,w,h};
+}
+function progress(button,value){button.setAttribute("aria-pressed",String(value));}
+function setupRanges(ranges,onInput){
+  for(const [id,format] of Object.entries(ranges)){
+    $(id).addEventListener("input",()=>{
+      const val=$(id).valueAsNumber;
+      $(id+"V").textContent=format(val);
+      onInput(id,val);
+    });
+  }
+  return settings=>{
+    for(const [id,format] of Object.entries(ranges)){
+      $(id).value=String(settings[id]);
+      $(id+"V").textContent=format(settings[id]);
+    }
+  };
+}
+function plot(canvas,opts){
+  const s=surface(canvas);
+  if(!s)return null;
+  const {c,w,h}=s, left=opts.left??42,right=w-13,top=12,bottom=h-32;
+  const {xmin=0,xmax=1,ymin=0,ymax=1}=opts;
+  const x=v=>left+(right-left)*(v-xmin)/(xmax-xmin);
+  const y=v=>bottom-(bottom-top)*(v-ymin)/(ymax-ymin);
+  c.font="10px system-ui";
+  c.lineWidth=1;
+  c.strokeStyle="#dce4d8";
+  for(let i=0;i<=4;i++){
+    const v=ymin+(ymax-ymin)*i/4,py=y(v);
+    c.beginPath();c.moveTo(left,py);c.lineTo(right,py);c.stroke();
+    c.fillStyle="#49645b";c.textAlign="right";
+    c.fillText(opts.yformat?opts.yformat(v):v.toFixed(1),left-5,py+3);
+  }
+  for(let i=0;i<=4;i++){
+    const v=xmin+(xmax-xmin)*i/4,px=x(v);
+    c.textAlign="center";c.fillStyle="#49645b";
+    c.fillText(opts.xformat?opts.xformat(v):v.toFixed(1),px,bottom+13);
+  }
+  if(opts.xlabel){c.textAlign="center";c.fillText(opts.xlabel,(left+right)/2,h-4);}
+  return {...s,left,right,top,bottom,x,y};
+}
+function polyline(plot,points,colour,dash=[],width=2){
+  const {c,x,y,left,right,top,bottom}=plot;
+  let started=false;
+  c.save();c.beginPath();c.rect(left-1,top-1,right-left+2,bottom-top+2);c.clip();
+  c.setLineDash(dash);c.strokeStyle=colour;c.lineWidth=width;c.beginPath();
+  for(const point of points){
+    if(!point||!Number.isFinite(point[0])||!Number.isFinite(point[1])){started=false;continue;}
+    if(started)c.lineTo(x(point[0]),y(point[1]));
+    else {c.moveTo(x(point[0]),y(point[1]));started=true;}
+  }
+  c.stroke();c.restore();
+}
+function marker(c,x,y,r,fill,line){
+  c.beginPath();c.arc(x,y,r,0,TAU);
+  c.fillStyle=fill;c.fill();
+  if(line){c.strokeStyle=line;c.lineWidth=1.5;c.stroke();}
+}
+function label(c,txt,x,y,fill="#49645b",align="left"){
+  c.font="11px system-ui";c.fillStyle=fill;c.textAlign=align;c.fillText(txt,x,y);
+}
+function animate(run,draw,element){
+  let pending=true,last=null;
+  new ResizeObserver(()=>{pending=true;}).observe(element);
+  document.addEventListener("visibilitychange",()=>{last=null;});
+  function frame(now){
+    const dt=last===null?0:Math.min(.10,(now-last)/1000);
+    last=now;
+    if(run(dt)||pending){pending=false;draw();}
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  return ()=>{pending=true;};
+}
+
+const rRed=.65,rGrey=.76,beta=.56,end=100,dt=.25;
+const presets={tip:{alpha:.65,mu:.36,seed:.035},coexist:{alpha:.47,mu:.15,seed:.035},only:{alpha:.65,mu:0,seed:.035}};
+const settings={...presets.tip};
+const fmt=v=>v.toFixed(3);
+const write=setupRanges({alpha:fmt,mu:fmt,seed:fmt},(key,v)=>{
+  settings[key]=v;$("preset").value="custom";recompute();
+});
+let active=[],base=[],t=0,play=!reduce,dirty=true,phaseMap=null;
+function effective(opts){return opts.alpha+opts.mu/rRed;}
+function field(r,g,A){return [rRed*r*(1-r-A*g),rGrey*g*(1-g-beta*r)];}
+function path(opts){
+  let r=1,g=opts.seed;
+  const A=effective(opts),data=[{t:0,r,g}];
+  for(let i=1;i<=end/dt;i++){
+    const [kr,kg]=field(r,g,A);
+    const [lr,lg]=field(r+.5*dt*kr,g+.5*dt*kg,A);
+    const [mr,mg]=field(r+.5*dt*lr,g+.5*dt*lg,A);
+    const [nr,ng]=field(r+dt*mr,g+dt*mg,A);
+    r+=dt*(kr+2*lr+2*mr+nr)/6;g+=dt*(kg+2*lg+2*mg+ng)/6;
+    data.push({t:i*dt,r,g});
+  }
+  return data;
+}
+function recompute(){
+  active=path(settings);
+  base=path({...settings,mu:0});
+  dirty=true;
+}
+function phasePoint(A){
+  if(A>=1)return {r:0,g:1};
+  return {r:(1-A)/(1-A*beta),g:(1-beta)/(1-A*beta)};
+}
+function showSeries(now){
+  const w=plot($("series"),{xmax:end,ymax:1,xformat:v=>v.toFixed(0),xlabel:"Model time"});
+  if(!w)return;
+  for(const [data,dash] of [[base,[6,4]],[active,[]]]){
+    polyline(w,data.map(p=>[p.t,p.r]),col.red,dash);
+    polyline(w,data.map(p=>[p.t,p.g]),col.grey,dash);
+  }
+  const {c,x,y,bottom,top}=w;
+  c.beginPath();c.strokeStyle="#759b82";c.lineWidth=1;c.moveTo(x(now.t),top);c.lineTo(x(now.t),bottom);c.stroke();
+  marker(c,x(now.t),y(now.r),4,col.red,"#fafbf4");
+  marker(c,x(now.t),y(now.g),4,col.grey,"#fafbf4");
+}
+function showRegimes(){
+  const m=plot($("regimes"),{xmin:.15,xmax:.98,ymax:.65,yformat:v=>v.toFixed(2),xformat:v=>v.toFixed(2),xlabel:"Grey competition α"});
+  phaseMap=m;if(!m)return;
+  const {c,x,y,left,right,top,bottom}=m;
+  const ya=rRed*(1-.15),yb=rRed*(1-.98);
+  c.fillStyle="rgba(179, 85, 58, .15)";c.fillRect(left,top,right-left,bottom-top);
+  c.fillStyle="#dcebd9";c.beginPath();c.moveTo(left,bottom);c.lineTo(left,y(ya));c.lineTo(right,y(yb));c.lineTo(right,bottom);c.closePath();c.fill();
+  c.lineWidth=1;c.strokeStyle="rgba(80,110,82,.18)";
+  for(let i=0;i<=4;i++){const v=bottom+(top-bottom)*i/4;c.beginPath();c.moveTo(left,v);c.lineTo(right,v);c.stroke();}
+  polyline(m,[[.15,ya],[.98,yb]],"#49645b",[5,3],1.6);
+  label(c,"Grey replacement",x(.54),y(.56),"#844735","center");
+  label(c,"Coexistence",x(.38),y(.12),"#207360","center");
+  label(c,"Mortality μ",left+4,top+12,"#49645b");
+  marker(c,x(settings.alpha),y(settings.mu),6,"#233c31","#fafbf4");
+}
+function showPhase(now,then){
+  const m=plot($("phase"),{xmax:1,ymax:1,xlabel:"Red density R"});
+  if(!m)return;
+  const {c,x,y}=m,A=effective(settings);
+  for(let i=1;i<=11;i++)for(let j=1;j<=10;j++){
+    const r=i/12,g=j/11,[dr,dg]=field(r,g,A);
+    const norm=Math.hypot(dr,dg);if(norm<.003)continue;
+    const a=Math.atan2(-dg,dr),l=clamp(4+norm*17,4,9),px=x(r),py=y(g);
+    c.beginPath();c.strokeStyle="#9bb4a6";c.lineWidth=.8;
+    c.moveTo(px,py);c.lineTo(px+l*Math.cos(a),py+l*Math.sin(a));
+    c.lineTo(px+l*Math.cos(a)-3*Math.cos(a-.55),py+l*Math.sin(a)-3*Math.sin(a-.55));
+    c.moveTo(px+l*Math.cos(a),py+l*Math.sin(a));
+    c.lineTo(px+l*Math.cos(a)-3*Math.cos(a+.55),py+l*Math.sin(a)-3*Math.sin(a+.55));c.stroke();
+  }
+  polyline(m,[[1,0],[Math.max(0,1-A),Math.min(1,1/A)]],col.red,[],1);
+  polyline(m,[[0,1],[1,1-beta]],col.grey,[],1);
+  polyline(m,base.map(p=>[p.r,p.g]),"#717569",[5,4]);
+  polyline(m,active.map(p=>[p.r,p.g]),col.teal,[],2.2);
+  const eq=phasePoint(A);
+  marker(c,x(eq.r),y(eq.g),4.5,"#fafbf4",col.teal);
+  marker(c,x(then.r),y(then.g),3,"#717569","#fafbf4");
+  marker(c,x(now.r),y(now.g),4,col.teal,"#fafbf4");
+  label(c,"Grey density G",m.left+5,m.top+14,"#526985");
+}
+function draw(){
+  const i=Math.min(active.length-1,Math.round(t/dt)),now=active[i],then=base[i],A=effective(settings);
+  showSeries(now);showRegimes();showPhase(now,then);
+  $("time").value=t.toFixed(2);
+  $("clock").textContent=now.t.toFixed(1)+" / "+end;
+  $("play").textContent=play?"Pause":"Play";
+  const growth=rRed*(1-settings.alpha)-settings.mu, eq=phasePoint(A);
+  $("invasion").textContent=(growth>=0?"+":"")+growth.toFixed(3)+" / time";
+  $("reading").textContent=Math.abs(growth)<1e-10?"At the boundary":growth>0?"Reds can increase when rare.":"Reds decline when rare.";
+  $("current").textContent=now.r.toFixed(3)+" vs "+then.r.toFixed(3);
+  $("equilib").textContent="With cost vs competition alone. Long-run red density with cost "+eq.r.toFixed(3)+".";
+  dirty=false;
+}
+$("regimes").addEventListener("click",e=>{
+  if(!phaseMap)return;
+  const b=e.currentTarget.getBoundingClientRect(),{left,right,top,bottom}=phaseMap;
+  const x=e.clientX-b.left,y=e.clientY-b.top;
+  if(x<left||x>right||y<top||y>bottom)return;
+  settings.alpha=clamp(Math.round((.15+.83*(x-left)/(right-left))/.005)*.005,.15,.98);
+  settings.mu=clamp(Math.round((.65*(bottom-y)/(bottom-top))/.005)*.005,0,.65);
+  $("preset").value="custom";write(settings);recompute();
+});
+$("regimes").addEventListener("keydown",e=>{
+  const arrows={ArrowUp:["mu",.005],ArrowDown:["mu",-.005],ArrowRight:["alpha",.005],ArrowLeft:["alpha",-.005]};
+  const change=arrows[e.key];if(!change)return;
+  e.preventDefault();
+  const [key,delta]=change;
+  settings[key]=clamp(settings[key]+delta,key==="mu"?0:.15,key==="mu"?.65:.98);
+  $("preset").value="custom";write(settings);recompute();
+});
+$("preset").addEventListener("change",e=>{
+  if(!presets[e.target.value])return;
+  Object.assign(settings,presets[e.target.value]);write(settings);t=0;recompute();
+});
+$("play").addEventListener("click",()=>{if(t>=end)t=0;play=!play;dirty=true;});
+$("reset").addEventListener("click",()=>{t=0;dirty=true;});
+$("time").addEventListener("input",e=>{t=e.target.valueAsNumber;play=false;dirty=true;});
+write(settings);recompute();
+animate(seconds=>{
+  if(play){t=Math.min(end,t+seconds*6);if(t>=end)play=false;dirty=true;}
+  return dirty;
+},draw,$("visual"));
+</script></body></html>

@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light"><title>Animal social networks</title><style>:root{color-scheme:light;--ink:#20332d;--sub:#4c615a;--line:#d5dfd5;--paper:#fafbf4;--back:#eaf0e7;--dark:#162c27;--teal:#18796e;--red:#b84e36;--grey:#526985;--gold:#a5791b;--radius:15px;font:15px/1.46 system-ui,-apple-system,BlinkMacSystemFont,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% -8%,#fbf7de,transparent 55%),var(--back);color:var(--ink)}
+main{max-width:1450px;margin:auto;padding:clamp(14px,3.2vw,44px)}h1,h2,h3,p,figure{margin:0}h1{font:400 clamp(2.45rem,6vw,5.35rem)/.94 Georgia,serif;letter-spacing:-.062em;max-width:17ch}h2{font-size:1.03rem;letter-spacing:-.018em}h3{font-size:.88rem}
+.lead{color:var(--sub);font-size:clamp(.9rem,2vw,1.12rem);max-width:68ch;margin-top:12px}.title{margin-bottom:20px}.title small{display:block;letter-spacing:.06em;font-size:.73rem;color:var(--teal);font-weight:750;margin-bottom:7px}
+a{color:#13685c;text-underline-offset:.19em}small{color:var(--sub)}button,input,select{font:inherit}
+button,select{border:1px solid #c0cfc4;min-height:35px;border-radius:8px;background:#f4f8ef;color:var(--ink)}
+button{font-weight:690;font-size:.82rem;padding:5px 11px;cursor:pointer}button:hover:enabled{background:#dcebe0;border-color:#7f9d89}button:disabled{opacity:.48;cursor:default}
+button[aria-pressed=true],button.primary{background:#245c4d;color:#fff;border-color:#245c4d}button[aria-pressed=true]:hover:enabled,button.primary:hover:enabled{background:#367761;color:white}
+select{padding:4px 7px;width:100%;font-size:.82rem}
+:focus-visible{outline:2px solid #9a4d24;outline-offset:3px}
+input[type=range]{width:100%;margin:0;accent-color:#2f806b;cursor:pointer}
+.card{border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);overflow:hidden}
+.controls{padding:13px}.controls h2{margin-bottom:6px}
+.control{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 6px;margin:9px 0}.control label{font-size:.84rem;font-weight:680}.control output{color:#1b6e60;font-size:.79rem;font-weight:700;font-variant-numeric:tabular-nums}.control input,.control select,.control small{grid-column:1/-1}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,265px);gap:14px;align-items:start}.experiment{min-width:0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:11px}.pair>*{min-width:0}.pair header{padding:8px 10px}.pair header small{display:block}
+.canvas{display:block;width:100%}.main-canvas{height:clamp(220px,31vw,401px);background:var(--dark)}.plot{height:172px}.plot-tall{height:clamp(251px,30vw,390px)}
+.bar{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-bottom:10px}.cardbar{padding:9px 11px;margin:0}.status{font-size:.78rem;color:var(--sub);font-variant-numeric:tabular-nums}
+.datum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}.datum div{padding:7px 8px}.datum div+div{border-left:1px solid var(--line)}.datum small{display:block;line-height:1.21;font-size:.7rem;min-height:2em}.datum output{font-size:clamp(.89rem,1.6vw,1.27rem);font-weight:760;font-variant-numeric:tabular-nums}
+.chart{padding:10px 11px}.charts{margin-top:11px}.chart p,.caption{font-size:.77rem;color:var(--sub)}.legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px;font-size:.75rem;color:var(--sub)}.legend i{display:inline-block;vertical-align:.2em;width:16px;height:3px;margin-right:5px;background:var(--swatch,#335846)}
+.notes{margin-top:12px;padding:0 12px}.notes summary{padding:10px 0;font-weight:680;cursor:pointer}.notes>div{display:grid;gap:8px;padding:0 0 12px;font-size:.87rem;color:var(--sub)}.math{font: .94em ui-monospace,SFMono-Regular,monospace;color:var(--ink)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:10px}.split>.control:first-child,.split>.control:nth-child(2){margin-top:4px}
+.stage-info{padding:5px 9px;min-height:35px;font-size:.76rem;color:var(--sub);display:flex;align-items:center}
+.selected{color:#136255}
+@media(max-width:815px){.layout{grid-template-columns:minmax(0,1fr) minmax(188px,220px)}}
+@media(max-width:665px){.layout{display:flex;flex-direction:column}.experiment,.controls{width:100%}.layout .controls{order:-1}.controls .control-list{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.controls .wide{grid-column:1/-1}.main-canvas{height:245px}.plot-tall{height:275px}}
+@media(max-width:450px){.pair.stacked{grid-template-columns:1fr}.main-canvas{height:247px}.pair:not(.stacked) .datum small{min-height:3.2em}.bar{gap:5px}button{padding-inline:7px}.chart{padding:8px}}
+</style></head>
+<body><main>
+<header class="title"><small>Walker, White and colleagues · Ecology Letters · 2026</small><h1>How animal societies take shape</h1><p class="lead">Watch two populations form social ties while births and deaths continually remake their networks.</p></header>
+<div class="layout">
+<div class="experiment" id="visual">
+ <div class="bar">
+  <button type="button" id="play" class="primary">Pause</button><button type="button" id="step">One update</button><button type="button" id="skip">Advance 50</button><button type="button" id="reset">Restart</button><button type="button" id="seed">New seed</button>
+  <output id="clock" class="status"></output>
+ </div>
+ <div class="pair stacked">
+  <section class="card"><header><h2>Population A</h2><small id="Atitle"></small></header>
+   <canvas id="graphA" class="canvas main-canvas" role="img" aria-label="Directed network for population A. Click an individual to inspect its ties."></canvas>
+   <output id="Ainspect" class="stage-info"></output>
+   <div class="datum"><div><small>Individuals</small><output id="An"></output></div><div><small>Largest in-degree</small><output id="Amax"></output></div><div><small>Deaths this update</small><output id="Adeaths"></output></div></div>
+  </section>
+  <section class="card"><header><h2>Population B</h2><small id="Btitle"></small></header>
+   <canvas id="graphB" class="canvas main-canvas" role="img" aria-label="Directed network for population B. Click an individual to inspect its ties."></canvas>
+   <output id="Binspect" class="stage-info"></output>
+   <div class="datum"><div><small>Individuals</small><output id="Bn"></output></div><div><small>Largest in-degree</small><output id="Bmax"></output></div><div><small>Deaths this update</small><output id="Bdeaths"></output></div></div>
+  </section>
+ </div>
+ <div class="pair charts stacked">
+  <section class="card chart"><h3>In-degree centralisation</h3><canvas id="central" class="canvas plot" role="img" aria-label="In-degree centralisation over time for populations A and B"></canvas><p>Higher values mean more social choices concentrate on hubs.</p></section>
+  <section class="card chart"><h3>Mean trait gap along ties</h3><canvas id="gap" class="canvas plot" role="img" aria-label="Mean absolute trait difference across ties over time"></canvas><p>Lower values mean connected individuals are more alike.</p></section>
+ </div>
+ <div class="legend"><span><i style="--swatch:#18796e"></i>Population A</span><span><i style="--swatch:#b84e36"></i>Population B</span></div>
+</div>
+<aside class="card controls">
+ <h2>Compare two populations</h2>
+ <div class="control-list">
+ <div class="control"><label for="rateA">A · turnover c</label><output id="rateAV" for="rateA"></output><input id="rateA" type="range" min="0" max="1" step=".005"></div>
+ <div class="control"><label for="inheritA">A · inheritance</label><select id="inheritA"><option value="none">No ties</option><option value="parent">One tie to parent</option><option value="copy">Copy parent’s ties</option></select></div>
+ <div class="control"><label for="rateB">B · turnover c</label><output id="rateBV" for="rateB"></output><input id="rateB" type="range" min="0" max="1" step=".005"></div>
+ <div class="control"><label for="inheritB">B · inheritance</label><select id="inheritB"><option value="none">No ties</option><option value="parent">One tie to parent</option><option value="copy">Copy parent’s ties</option></select></div>
+ <div class="control wide"><label for="rule">Social preference</label><select id="rule"><option value="popular">Popularity</option><option value="near">Closeness</option><option value="similar">Similar trait · random encounters</option><option value="known">Similar trait · complete knowledge</option></select></div>
+ <div class="control wide"><label for="layout">Node layout</label><select id="layout"><option value="force">Network layout</option><option value="trait">Trait ring</option></select><small>Node area reflects incoming ties. Colour reflects the trait.</small></div>
+ </div>
+</aside>
+</div>
+<details class="card notes"><summary>Model and source</summary><div>
+<p>Directed ties represent social preferences. Each population starts with 100 individuals and five random outgoing ties per individual. Between social updates (one time unit apart), a Gillespie simulation uses total birth rate <span class="math">N max(0, c[10 − 9N/100])</span> and total death rate <span class="math">cN</span>. Death deletes every tie to or from that individual. The newborn inherits its parent's trait plus a reflected Gaussian perturbation of variance 0.25.</p>
+<p>At each social update, individuals keep up to three of their best existing ties and choose new ones to reach up to five, when enough individuals are available. They sample uniformly excluding just-dropped ties, except under complete knowledge, which chooses the nearest traits and can immediately reselect a dropped tie. Popularity is in-degree. Closeness ranks nodes by summed inverse directed distances, using distance N for unreachable targets as in the paper. The two panels start with identical seeded networks. The plots show individual stochastic runs.</p>
+<p>Centralisation is the directed in-degree Freeman index with denominator (N − 1)². It measures inequality in incoming ties. The browser diagnostics differ from the study’s aggregate statistics across replicate simulations. <a href="https://doi.org/10.1111/ele.70449">Walker, White, O’Neill, Fefferman &amp; Silk (2026)</a></p>
+</div></details>
+</main>
+<script>"use strict";
+const $=id=>document.getElementById(id);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const TAU=2*Math.PI;
+const col={red:"#b84e36",grey:"#526985",teal:"#18796e",gold:"#a5791b",pale:"#99ada5"};
+const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function rng(seed){
+  let state=seed>>>0;
+  return ()=>{
+    state=(state+0x6d2b79f5)|0;
+    let x=Math.imul(state^(state>>>15),1|state);
+    x^=x+Math.imul(x^(x>>>7),61|x);
+    return ((x^(x>>>14))>>>0)/4294967296;
+  };
+}
+function surface(canvas){
+  const {width:w,height:h}=canvas.getBoundingClientRect();
+  if(w<1||h<1)return null;
+  const ratio=Math.min(2,window.devicePixelRatio||1);
+  const pw=Math.round(w*ratio),ph=Math.round(h*ratio);
+  if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;}
+  const c=canvas.getContext("2d");
+  c.setTransform(pw/w,0,0,ph/h,0,0);
+  c.clearRect(0,0,w,h);
+  return {c,w,h};
+}
+function progress(button,value){button.setAttribute("aria-pressed",String(value));}
+function setupRanges(ranges,onInput){
+  for(const [id,format] of Object.entries(ranges)){
+    $(id).addEventListener("input",()=>{
+      const val=$(id).valueAsNumber;
+      $(id+"V").textContent=format(val);
+      onInput(id,val);
+    });
+  }
+  return settings=>{
+    for(const [id,format] of Object.entries(ranges)){
+      $(id).value=String(settings[id]);
+      $(id+"V").textContent=format(settings[id]);
+    }
+  };
+}
+function plot(canvas,opts){
+  const s=surface(canvas);
+  if(!s)return null;
+  const {c,w,h}=s, left=opts.left??42,right=w-13,top=12,bottom=h-32;
+  const {xmin=0,xmax=1,ymin=0,ymax=1}=opts;
+  const x=v=>left+(right-left)*(v-xmin)/(xmax-xmin);
+  const y=v=>bottom-(bottom-top)*(v-ymin)/(ymax-ymin);
+  c.font="10px system-ui";
+  c.lineWidth=1;
+  c.strokeStyle="#dce4d8";
+  for(let i=0;i<=4;i++){
+    const v=ymin+(ymax-ymin)*i/4,py=y(v);
+    c.beginPath();c.moveTo(left,py);c.lineTo(right,py);c.stroke();
+    c.fillStyle="#49645b";c.textAlign="right";
+    c.fillText(opts.yformat?opts.yformat(v):v.toFixed(1),left-5,py+3);
+  }
+  for(let i=0;i<=4;i++){
+    const v=xmin+(xmax-xmin)*i/4,px=x(v);
+    c.textAlign="center";c.fillStyle="#49645b";
+    c.fillText(opts.xformat?opts.xformat(v):v.toFixed(1),px,bottom+13);
+  }
+  if(opts.xlabel){c.textAlign="center";c.fillText(opts.xlabel,(left+right)/2,h-4);}
+  return {...s,left,right,top,bottom,x,y};
+}
+function polyline(plot,points,colour,dash=[],width=2){
+  const {c,x,y,left,right,top,bottom}=plot;
+  let started=false;
+  c.save();c.beginPath();c.rect(left-1,top-1,right-left+2,bottom-top+2);c.clip();
+  c.setLineDash(dash);c.strokeStyle=colour;c.lineWidth=width;c.beginPath();
+  for(const point of points){
+    if(!point||!Number.isFinite(point[0])||!Number.isFinite(point[1])){started=false;continue;}
+    if(started)c.lineTo(x(point[0]),y(point[1]));
+    else {c.moveTo(x(point[0]),y(point[1]));started=true;}
+  }
+  c.stroke();c.restore();
+}
+function marker(c,x,y,r,fill,line){
+  c.beginPath();c.arc(x,y,r,0,TAU);
+  c.fillStyle=fill;c.fill();
+  if(line){c.strokeStyle=line;c.lineWidth=1.5;c.stroke();}
+}
+function label(c,txt,x,y,fill="#49645b",align="left"){
+  c.font="11px system-ui";c.fillStyle=fill;c.textAlign=align;c.fillText(txt,x,y);
+}
+function animate(run,draw,element){
+  let pending=true,last=null;
+  new ResizeObserver(()=>{pending=true;}).observe(element);
+  document.addEventListener("visibilitychange",()=>{last=null;});
+  function frame(now){
+    const dt=last===null?0:Math.min(.10,(now-last)/1000);
+    last=now;
+    if(run(dt)||pending){pending=false;draw();}
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  return ()=>{pending=true;};
+}
+
+function gaussian(random){
+  return Math.cos(TAU*random())*Math.sqrt(-2*Math.log(1-random()));
+}
+function reflect(x){
+  const v=((x%2)+2)%2;
+  return v>1?2-v:v;
+}
+class Society{
+  constructor(seed){
+    this.r=rng(seed);
+    this.nodes=new Map();
+    this.count=0;
+    this.deaths=0;
+    this.births=0;
+    for(let i=0;i<100;i++){
+      let t;
+      do{t=.5+Math.sqrt(.1)*gaussian(this.r);}while(t<0||t>1);
+      this.add(t);
+    }
+    const ids=[...this.nodes.keys()];
+    for(const node of this.nodes.values())this.fill(node,ids,new Set(),false);
+  }
+  add(t,parent,inherit){
+    const id=this.count++;
+    const r=this.r;
+    const q={id,t,edges:new Set(),age:parent?0:30,x:parent?parent.x+(r()-.5)*.1:(r()-.5)*1.52,
+      y:parent?parent.y+(r()-.5)*.1:(r()-.5)*1.52,dx:0,dy:0};
+    if(parent&&inherit==="parent")q.edges.add(parent.id);
+    if(parent&&inherit==="copy")q.edges=new Set(parent.edges);
+    this.nodes.set(id,q);
+  }
+  fill(node,ids,removed,known){
+    const candidates=ids.filter(id=>id!==node.id&&!node.edges.has(id)&&(known||!removed.has(id)));
+    if(known)candidates.sort((a,b)=>Math.abs(this.nodes.get(b).t-node.t)-Math.abs(this.nodes.get(a).t-node.t));
+    while(node.edges.size<5&&candidates.length){
+      let i=known?candidates.length-1:Math.floor(this.r()*candidates.length);
+      node.edges.add(candidates[i]);
+      candidates[i]=candidates[candidates.length-1];candidates.pop();
+    }
+  }
+  degrees(){
+    const d=new Map([...this.nodes.keys()].map(id=>[id,0]));
+    for(const node of this.nodes.values())for(const j of node.edges)d.set(j,d.get(j)+1);
+    return d;
+  }
+  closeness(){
+    const scores=new Map(),n=this.nodes.size;
+    for(const node of this.nodes.values()){
+      const visited=new Set([node.id]),queue=[[node.id,0]];
+      let sum=0;
+      for(let i=0;i<queue.length;i++){
+        const [id,d]=queue[i];
+        for(const j of this.nodes.get(id).edges){
+          if(!visited.has(j)){visited.add(j);queue.push([j,d+1]);sum+=1/(d+1);}
+        }
+      }
+      scores.set(node.id,sum+(n-visited.size)/n);
+    }
+    return scores;
+  }
+  update(c,inherit,rule){
+    this.deaths=0;this.births=0;
+    for(const node of this.nodes.values())node.age++;
+    let time=0;
+    while(c>0&&this.nodes.size){
+      const n=this.nodes.size;
+      const b=Math.max(0,10-9*n/100)*c*n,d=c*n;
+      time+=-Math.log(1-this.r())/(b+d);
+      if(time>1)break;
+      const ids=[...this.nodes.keys()];
+      const birth=this.r()*(b+d)<b;
+      const id=ids[Math.floor(this.r()*n)];
+      if(birth){
+        const p=this.nodes.get(id);
+        this.add(reflect(p.t+.5*gaussian(this.r)),p,inherit);
+        this.births++;
+      }else{
+        this.nodes.delete(id);
+        for(const node of this.nodes.values())node.edges.delete(id);
+        this.deaths++;
+      }
+    }
+    const ids=[...this.nodes.keys()];
+    const scores=rule==="popular"?this.degrees():rule==="near"?this.closeness():null;
+    for(const q of this.nodes.values()){
+      const ordered=[...q.edges].sort((a,b)=>scores?
+        scores.get(b)-scores.get(a):Math.abs(this.nodes.get(a).t-q.t)-Math.abs(this.nodes.get(b).t-q.t));
+      const removed=new Set(ordered.slice(3));
+      q.edges=new Set(ordered.slice(0,3));
+      this.fill(q,ids,removed,rule==="known");
+    }
+  }
+  stats(){
+    const d=this.degrees();
+    const n=d.size,max=Math.max(0,...d.values());
+    let e=0,gap=0;
+    for(const node of this.nodes.values())for(const j of node.edges){e++;gap+=Math.abs(node.t-this.nodes.get(j).t);}
+    return {n,max,cent:n>1?(n*max-e)/(n-1)**2:0,gap:e?gap/e:NaN,d};
+  }
+}
+
+const settings={rateA:.015,rateB:.25,inheritA:"none",inheritB:"none",rule:"popular",layout:"force",seed:8182};
+const format=v=>v.toFixed(3);
+const writeControls=setupRanges({rateA:format,rateB:format},(k,v)=>{settings[k]=v;dirty=true;});
+let a,b,t=0,records=[],running=!reduce,wait=0,dirty=true;
+const picked={A:-1,B:-1},hits={A:[],B:[]};
+let focusA=null,focusB=null;
+function layout(soc,repeat){
+  const nodes=[...soc.nodes.values()];
+  for(let k=0;k<repeat;k++){
+    for(const q of nodes){q.dx=-.045*q.x;q.dy=-.045*q.y;}
+    for(let i=0;i<nodes.length;i++){
+      const a=nodes[i];
+      for(let j=i+1;j<nodes.length;j++){
+        const b=nodes[j],dx=a.x-b.x,dy=a.y-b.y;
+        const weight=.011/(.02+dx*dx+dy*dy);
+        a.dx+=dx*weight;a.dy+=dy*weight;b.dx-=dx*weight;b.dy-=dy*weight;
+      }
+      for(const id of a.edges){
+        const b=soc.nodes.get(id),dx=b.x-a.x,dy=b.y-a.y;
+        a.dx+=dx*.061;a.dy+=dy*.061;b.dx-=dx*.061;b.dy-=dy*.061;
+      }
+    }
+    for(const q of nodes){
+      q.x=clamp(q.x+.16*q.dx,-1.16,1.16);
+      q.y=clamp(q.y+.16*q.dy,-1.16,1.16);
+    }
+  }
+}
+function reset(){
+  a=new Society(settings.seed);b=new Society(settings.seed);
+  layout(a,75);layout(b,75);
+  t=0;records=[];picked.A=-1;picked.B=-1;wait=0;
+  record();dirty=true;
+}
+function record(){
+  const aa=a.stats(),bb=b.stats();
+  records.push({t,ca:aa.cent,cb:bb.cent,ga:aa.gap,gb:bb.gap});
+  if(records.length>161)records.shift();
+}
+function next(){
+  a.update(settings.rateA,settings.inheritA,settings.rule);
+  b.update(settings.rateB,settings.inheritB,settings.rule);
+  layout(a,8);layout(b,8);
+  t++;record();dirty=true;
+}
+function renderGraph(soc,key,stat){
+  const cv=$("graph"+key), s=surface(cv);if(!s)return;
+  const {c,w,h}=s, scale=Math.min(w,h)*.43;
+  const bg=c.createRadialGradient(w*.48,h*.52,0,w*.48,h*.52,Math.max(w,h)*.64);
+  bg.addColorStop(0,"#233e37");bg.addColorStop(1,"#132722");
+  c.fillStyle=bg;c.fillRect(0,0,w,h);
+  const visible=new Map();
+  for(const q of soc.nodes.values()){
+    const angle=TAU*(.86*q.t+.07);
+    const x=w/2+scale*(settings.layout==="trait"?Math.sin(angle)*.92:q.x/1.18);
+    const y=h/2+scale*(settings.layout==="trait"?-Math.cos(angle)*.92:q.y/1.18);
+    const r=2.5+.82*Math.sqrt(stat.d.get(q.id));
+    visible.set(q.id,{x,y,r,q});
+  }
+  const selection=visible.get(picked[key]);
+  c.lineWidth=.8;c.strokeStyle="rgba(186,220,200,.22)";c.beginPath();
+  for(const v of visible.values())for(const id of v.q.edges){
+    const z=visible.get(id);c.moveTo(v.x,v.y);c.lineTo(z.x,z.y);
+  }
+  c.stroke();
+  if(selection){
+    for(const v of visible.values()){
+      const outgoing=selection.q.edges.has(v.q.id),incoming=v.q.edges.has(selection.q.id);
+      if(!outgoing&&!incoming)continue;
+      c.strokeStyle=outgoing?"#f7ce77":"#8cf2dc";c.lineWidth=1.75;c.beginPath();
+      c.moveTo(selection.x,selection.y);c.lineTo(v.x,v.y);c.stroke();
+      const target=outgoing?v:selection,origin=outgoing?selection:v,dx=target.x-origin.x,dy=target.y-origin.y;
+      const angle=Math.atan2(dy,dx),x=target.x-(target.r+2)*Math.cos(angle),y=target.y-(target.r+2)*Math.sin(angle);
+      c.fillStyle=c.strokeStyle;c.beginPath();c.moveTo(x,y);
+      c.lineTo(x-5*Math.cos(angle-.55),y-5*Math.sin(angle-.55));
+      c.lineTo(x-5*Math.cos(angle+.55),y-5*Math.sin(angle+.55));c.closePath();c.fill();
+    }
+  }
+  for(const v of visible.values()){
+    marker(c,v.x,v.y,v.r,"hsl("+Math.round(36+182*v.q.t)+" 70% 68%)",v.q.age<2?"#ecf9e8":null);
+    if(v===selection)marker(c,v.x,v.y,v.r+3,"rgba(0,0,0,0)","#ffffff");
+  }
+  label(c,"Trait 0",13,h-12,"#f3c777");label(c,"Trait 1",w-13,h-12,"#a2cfff","right");
+  hits[key]=[...visible.values()];
+  const q=selection?.q;
+  $(key+"inspect").textContent=q?"Individual "+(q.id+1)+" · trait "+q.t.toFixed(2)+" · "+stat.d.get(q.id)+" in, "+q.edges.size+" out":"Click a node to inspect incoming and outgoing ties.";
+}
+function draw(){
+  focusA=a.stats();focusB=b.stats();
+  for(const [key,soc,d] of [["A",a,focusA],["B",b,focusB]]){
+    renderGraph(soc,key,d);
+    $(key+"n").textContent=d.n;$(key+"max").textContent=d.max;$(key+"deaths").textContent=soc.deaths;
+    $(key+"title").textContent="c = "+settings["rate"+key].toFixed(3)+" · "+$("inherit"+key).selectedOptions[0].text;
+  }
+  const min=Math.max(0,t-155),max=Math.max(min+20,t);
+  for(const [id,ka,kb,height] of [["central","ca","cb",.4],["gap","ga","gb",.5]]){
+    const largest=Math.max(height,...records.flatMap(p=>[p[ka],p[kb]].filter(Number.isFinite)));
+    const frame=plot($(id),{xmin:min,xmax:max,ymax:largest,yformat:v=>v.toFixed(2),xformat:v=>Math.round(v),xlabel:"Social updates"});
+    if(!frame)continue;
+    polyline(frame,records.map(p=>[p.t,p[ka]]),col.teal);
+    polyline(frame,records.map(p=>[p.t,p[kb]]),col.red,[5,3]);
+  }
+  $("clock").textContent="Update "+t+" · seed "+settings.seed;
+  $("play").textContent=running?"Pause":"Play";$("step").disabled=running;
+  dirty=false;
+}
+for(const key of ["inheritA","inheritB","rule","layout"]){
+  $(key).value=settings[key];
+  $(key).addEventListener("change",e=>{settings[key]=e.target.value;dirty=true;});
+}
+for(const key of ["A","B"]){
+  const cv=$("graph"+key);
+  cv.addEventListener("click",e=>{
+    const box=cv.getBoundingClientRect(),x=e.clientX-box.left,y=e.clientY-box.top;
+    let near=12**2,id=-1;
+    for(const q of hits[key]){
+      const distance=(x-q.x)**2+(y-q.y)**2;
+      if(distance<near){near=distance;id=q.q.id;}
+    }
+    picked[key]=picked[key]===id?-1:id;dirty=true;
+  });
+}
+$("play").addEventListener("click",()=>{running=!running;wait=0;dirty=true;});
+$("step").addEventListener("click",()=>{if(!running)next();});
+$("skip").addEventListener("click",()=>{for(let i=0;i<50;i++)next();});
+$("reset").addEventListener("click",reset);
+$("seed").addEventListener("click",()=>{settings.seed=(settings.seed+1013904223)>>>0;reset();});
+writeControls(settings);reset();
+animate(dt=>{
+  if(running){wait+=dt;if(wait>=.29){wait-=.29;next();}}
+  return dirty;
+},draw,$("visual"));
+</script></body></html>
