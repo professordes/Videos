@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crossing a Relativistic Stream</title>
+<style>
+:root{color-scheme:dark;--paper:#101a20;--card:#182831;--surface:#1e333d;--line:#3c5964;--ink:#edf4f2;--mute:#adc2c9;--teal:#7cdec6;--gold:#f7bd74;--pink:#f5a7a1;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink)}
+main{width:min(1210px,100%);margin:auto;padding:clamp(15px,3vw,38px)}
+h1,h2,p{margin:0}
+h1{font-size:clamp(29px,5.1vw,60px);letter-spacing:-.045em;line-height:1.03}
+h2{font-size:1rem;font-weight:650}
+header p{margin-top:10px;max-width:72ch;color:var(--mute);line-height:1.55}
+.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:end;margin:20px 0 12px}
+.field{display:grid;gap:4px;min-width:0}
+.field>span{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:3px 7px;color:var(--mute);font-size:.84rem}
+button,select,input{font:inherit}
+button,select{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;min-height:36px;padding:6px 10px}
+button{cursor:pointer}
+select{width:100%}
+button:hover,select:hover{border-color:var(--teal)}
+:where(button,select,input,summary):focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+input[type=range]{width:100%;min-height:33px;margin:0;accent-color:var(--teal)}
+output,.numbers{font-family:ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;color:var(--ink)}
+.scrub{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:end;gap:11px;margin:11px 0}
+#play{font-weight:700;background:var(--teal);color:#10251f;border-color:var(--teal);min-width:86px}
+.views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.card{min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.card-head,.card-foot{display:flex;align-items:baseline;justify-content:space-between;gap:5px 12px;flex-wrap:wrap;padding:10px 13px}
+.card-foot{border-top:1px solid var(--line)}
+.caption,.card-foot{font-size:.80rem;color:var(--mute)}
+.panel-values{display:flex;justify-content:space-between;flex-wrap:wrap;gap:5px 12px;padding:5px 13px 10px;color:var(--mute);font-size:.82rem}
+canvas{display:block;width:100%}
+.river{height:clamp(222px,25vw,312px)}
+.velocity{height:199px}
+.route-grid{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.route{padding:10px 12px;min-width:0}
+.route+.route{border-left:1px solid var(--line)}
+.route h3{display:flex;align-items:center;gap:7px;margin:0 0 6px;font-size:.91rem}
+.route h3::before{content:"";width:13px;height:3px;background:var(--route);border-radius:1px}
+.route:first-child{--route:var(--teal)}.route:last-child{--route:var(--gold)}
+.metrics{display:grid;gap:5px;margin-top:6px}
+.metrics>div{min-width:0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 6px}
+.metrics span,.route-condition{color:var(--mute);font-size:.78rem}
+.metrics output{font-size:.93rem;overflow-wrap:anywhere}
+.route-condition{margin-top:9px;line-height:1.46}
+[data-reachable=false]{color:var(--pink)}
+details{margin-top:16px;color:var(--mute);line-height:1.54;font-size:.9rem}
+details p{margin-top:8px;max-width:97ch}
+summary{cursor:pointer;color:var(--ink);font-weight:660}
+a{color:var(--teal)}
+.comparison-note{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;margin:3px 0 9px;color:var(--mute);font-size:.82rem}
+.comparison-note strong{color:var(--ink);font-weight:600}
+.velocity-panel{border-top:1px solid var(--line)}
+@media(max-width:740px){.views{grid-template-columns:1fr}.river{height:262px}}
+@media(max-width:560px){.scrub{grid-template-columns:auto 1fr}.scrub .preset{justify-self:start}.field>span{font-size:.79rem}}
+@media(max-width:340px){.controls{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Crossing a relativistic stream</h1>
+  <p>Compare the route directly opposite with the fastest route to anywhere on the far bank. The sliders link the two panels numerically, and each panel shows its own units.</p>
+</header>
+<div class="controls" aria-label="Stream and dog settings">
+  <label class="field" for="flow"><span>Stream speed setting <output id="flowOut">0.65</output></span><input type="range" id="flow" min="0" max=".98" step=".01" value=".65"></label>
+  <label class="field" for="swim"><span>Dog’s swimming speed setting <output id="swimOut">0.75</output></span><input type="range" id="swim" min=".03" max=".98" step=".01" value=".75"></label>
+</div>
+<div class="scrub">
+  <button type="button" id="play">Play</button>
+  <label class="field" for="time"><span>Playback position <output id="timeOut">0%</output></span><input id="time" type="range" min="0" max="1000" step="1" value="0"></label>
+  <button class="preset" type="button" id="dogFaster">Dog faster</button>
+  <button class="preset" type="button" id="currentFaster">Current faster</button>
+</div>
+<div class="comparison-note">
+  <strong id="speedRelation" aria-live="polite">Dog faster than current</strong>
+  <span id="scaleNote">Both maps use the same scale in stream widths</span>
+</div>
+<div class="views"><section class="card" aria-labelledby="classicHead">
+  <div class="card-head"><h2 id="classicHead">Non-relativistic</h2><span class="caption">1 m wide stream</span></div>
+  <div class="panel-values">
+    <span>Stream <output id="classicStreamSpeed">—</output></span>
+    <span>Dog relative to water <output id="classicDogSpeed">—</output></span>
+    <span>Bank clock <output id="classicTime">—</output></span>
+  </div>
+  <canvas class="river" id="classicRiver" role="img" aria-label="Non-relativistic routes from the bank. The teal route goes directly opposite. The gold route reaches the far bank as quickly as possible."></canvas>
+  <div class="route-grid">
+    <section class="route">
+      <h3>Directly opposite</h3>
+      <div class="metrics">
+        <div><span>Time</span><output id="classicDirectTime">—</output></div>
+        <div><span>Swim heading</span><output id="classicDirectHeading">—</output></div>
+        <div><span>Downstream drift</span><output id="classicDirectDrift">—</output></div>
+      </div>
+      <p id="classicDirectState" class="route-condition" data-reachable="true"></p>
+    </section>
+    <section class="route">
+      <h3>Fastest crossing</h3>
+      <div class="metrics">
+        <div><span>Time</span><output id="classicFastTime">—</output></div>
+        <div><span>Swim heading</span><output id="classicFastHeading">—</output></div>
+        <div><span>Downstream drift</span><output id="classicFastDrift">—</output></div>
+      </div>
+      <p id="classicFastState" class="route-condition"></p>
+    </section>
+  </div>
+  <div class="velocity-panel">
+    <div class="card-head"><h2>Reachable velocities</h2><span class="caption">Bank frame</span></div>
+    <canvas class="velocity" id="classicVelocity" role="img" aria-label="Non-relativistic bank-frame velocity region. Its highest point is the fastest crossing."></canvas>
+    <div class="card-foot"><span id="classicVelocityNote"></span></div>
+  </div>
+</section>
+<section class="card" aria-labelledby="relHead">
+  <div class="card-head"><h2 id="relHead">Relativistic</h2><span class="caption">Lorentz velocity addition</span></div>
+  <div class="panel-values">
+    <span>Stream <output id="relStreamSpeed">—</output></span>
+    <span>Dog relative to water <output id="relDogSpeed">—</output></span>
+    <span>Bank clock <output id="relTime">—</output></span>
+  </div>
+  <canvas class="river" id="relRiver" role="img" aria-label="Relativistic routes from the bank. The teal route goes directly opposite. The gold route reaches the far bank as quickly as possible."></canvas>
+  <div class="route-grid">
+    <section class="route">
+      <h3>Directly opposite</h3>
+      <div class="metrics">
+        <div><span>Time</span><output id="relDirectTime">—</output></div>
+        <div><span>Swim heading</span><output id="relDirectHeading">—</output></div>
+        <div><span>Downstream drift</span><output id="relDirectDrift">—</output></div>
+      </div>
+      <p id="relDirectState" class="route-condition" data-reachable="true"></p>
+    </section>
+    <section class="route">
+      <h3>Fastest crossing</h3>
+      <div class="metrics">
+        <div><span>Time</span><output id="relFastTime">—</output></div>
+        <div><span>Swim heading</span><output id="relFastHeading">—</output></div>
+        <div><span>Downstream drift</span><output id="relFastDrift">—</output></div>
+      </div>
+      <p id="relFastState" class="route-condition"></p>
+    </section>
+  </div>
+  <div class="velocity-panel">
+    <div class="card-head"><h2>Reachable velocities</h2><span class="caption">Bank frame</span></div>
+    <canvas class="velocity" id="relVelocity" role="img" aria-label="Relativistic bank-frame velocity region. Its highest point is the fastest crossing."></canvas>
+    <div class="card-foot"><span id="relVelocityNote"></span></div>
+  </div>
+</section>
+</div>
+<details>
+  <summary>Model and minimum-time calculation</summary>
+  <p>Take x downstream and y across the uniform stream. Measure the dog’s heading θ from straight across, with positive angles towards downstream. The fastest crossing maximises the bank-frame speed across the stream, shown at the top of the velocity diagram.</p>
+  <p><strong>Non-relativistic model.</strong> The stream is 1 m wide. Write U and S for the stream speed and the dog’s speed relative to the water, both in m/s. Ordinary velocity addition gives v<sub>x</sub> = U + S sin θ and v<sub>y</sub> = S cos θ. Landing directly opposite requires sin θ = −U/S and S &gt; U. For width W, that crossing takes W/√(S² − U²) seconds. The fastest heading is straight across, taking W/S seconds.</p>
+  <p><strong>Relativistic model.</strong> Write u and w for the corresponding speeds as fractions of c. Then v<sub>x</sub>/c = (u + w sin θ)/(1 + uw sin θ) and v<sub>y</sub>/c = w cos θ/[γ<sub>u</sub>(1 + uw sin θ)], with γ<sub>u</sub> = (1 − u²)<sup>−1/2</sup>. The opposite-bank heading satisfies sin θ = −u/w and requires w &gt; u. The fastest heading satisfies sin θ = −uw. Their bank times in units of W/c are √(1 − u²)/√(w² − u²) and γ<sub>u</sub>√(1 − u²w²)/w, respectively.</p>
+  <p><a href="https://users.physics.ox.ac.uk/~Steane/teaching/rel/rel_A.pdf">Relativistic velocity transformation, A. Steane</a></p>
+</details>
+</main>
+<script>
+"use strict";
+
+const TAU=2*Math.PI;
+const DEGREES=180/Math.PI;
+function clamp(x,lo,hi){return Math.max(lo,Math.min(hi,x));}
+function mix(a,b,t){return a+(b-a)*t;}
+function velocities(u,w,theta,rel){
+  const x=w*Math.sin(theta);
+  const y=w*Math.cos(theta);
+  if(!rel)return {x:u+x,y};
+  const denominator=1+u*x;
+  return {x:(u+x)/denominator,y:y*Math.sqrt(1-u*u)/denominator};
+}
+function crossing(u,w,rel){
+  const fastHeading=rel?Math.asin(-u*w):0;
+  const fastV=velocities(u,w,fastHeading,rel);
+  const fast={heading:fastHeading,v:fastV,time:1/fastV.y,drift:fastV.x/fastV.y};
+  let direct=null;
+  if(w>u){
+    const heading=Math.asin(-u/w);
+    const v=velocities(u,w,heading,rel);
+    direct={heading,v:{x:0,y:v.y},time:1/v.y,drift:0};
+  }
+  return {u,w,rel,fast,direct,end:direct?.time??fast.time};
+}
+function compareCrossings(u,w){
+  const classical=crossing(u,w,false);
+  const relativistic=crossing(u,w,true);
+  return {
+    classical,relativistic,
+    first:Math.min(classical.fast.time,relativistic.fast.time),
+    end:Math.max(classical.end,relativistic.end),
+    drift:Math.max(classical.fast.drift,relativistic.fast.drift)
+  };
+}
+function playbackTime(comparison,fraction){
+  const {first,end}=comparison;
+  // Give the early crossings screen time when the last arrival is much later.
+  if(end>1.8*first){
+    if(fraction<=.52)return first*fraction/.52;
+    return mix(first,end,(fraction-.52)/.48);
+  }
+  return end*fraction;
+}
+
+const $=id=>document.getElementById(id);
+const colors={teal:"#7cdec6",gold:"#f7bd74",ink:"#edf4f2",mute:"#adc2c9",grid:"#35515d",pink:"#f5a7a1"};
+const state={u:.65,w:.75,fraction:0};
+let comparison=compareCrossings(state.u,state.w);
+let playing=false,previous=null,animation=0,redrawPending=false;
+
+function surface(id){
+  const el=$(id),w=el.clientWidth,h=el.clientHeight;
+  if(w<1||h<1)return null;
+  const ratio=Math.min(window.devicePixelRatio||1,2);
+  const pw=Math.round(w*ratio),ph=Math.round(h*ratio);
+  if(el.width!==pw)el.width=pw;
+  if(el.height!==ph)el.height=ph;
+  const ctx=el.getContext("2d");
+  ctx.setTransform(pw/w,0,0,ph/h,0,0);ctx.clearRect(0,0,w,h);
+  return {ctx,w,h};
+}
+function path(ctx,points){
+  ctx.beginPath();
+  for(const [i,[x,y]] of points.entries())i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+}
+function line(ctx,points,color,width=1,dash=[]){
+  path(ctx,points);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineJoin="round";
+  ctx.lineCap="round";ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([]);
+}
+function text(ctx,message,x,y,color=colors.mute,align="left",size=11){
+  ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline="middle";
+  ctx.font=size+"px system-ui,sans-serif";ctx.fillText(message,x,y);
+}
+function dot(ctx,x,y,r,color,width=0){
+  ctx.beginPath();ctx.arc(x,y,r,0,TAU);
+  if(width){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();}
+  else{ctx.fillStyle=color;ctx.fill();}
+}
+function arrow(ctx,x,y,endX,endY,color,width=1.1){
+  const dist=Math.hypot(endX-x,endY-y);
+  if(dist<3)return;
+  const ux=(endX-x)/dist,uy=(endY-y)/dist,n=Math.min(6,dist*.35);
+  line(ctx,[[x,y],[endX,endY]],color,width);
+  line(ctx,[[endX-n*ux-n*.55*uy,endY-n*uy+n*.55*ux],[endX,endY],
+            [endX-n*ux+n*.55*uy,endY-n*uy-n*.55*ux]],color,width);
+}
+function pebble(ctx,x,y,r,color){
+  ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,r,r*.57,.38,0,TAU);ctx.fill();
+}
+function dog(ctx,x,y,heading,color){
+  // The nose points along the chosen swimming direction in the water frame.
+  ctx.save();ctx.translate(x,y);ctx.rotate(heading-Math.PI/2);
+  ctx.strokeStyle="#0d2025";ctx.lineWidth=1.1;
+  for(const [dx,dy] of [[-4,-3],[-4,3],[3,-3],[3,3]]){
+    ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(dx,dy,2.8,2,0,0,TAU);ctx.fill();ctx.stroke();
+  }
+  ctx.beginPath();ctx.ellipse(-.9,0,6.4,3.4,0,0,TAU);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.ellipse(4.6,0,3.7,3.1,0,0,TAU);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.ellipse(7.3,0,2.4,1.9,0,0,TAU);ctx.fill();ctx.stroke();
+  for(const dy of [-2.7,2.7]){
+    ctx.beginPath();ctx.ellipse(3.4,dy,2.4,1.3,dy>0?-.45:.45,0,TAU);
+    ctx.fillStyle="#23373a";ctx.fill();
+  }
+  line(ctx,[[-6,0],[-9,-1],[-10,-3]],color,1.6);
+  dot(ctx,9,0,1.05,"#0d2025");ctx.restore();
+}
+function fmt(x,places=2){
+  if(Math.abs(x)>=1000)return x.toExponential(2);
+  if(Math.abs(x)>0&&Math.abs(x)<.005&&places===2)return x.toPrecision(2);
+  return x.toFixed(places);
+}
+function riverScale(drift){
+  const w=Math.min($("classicRiver").clientWidth,$("relRiver").clientWidth);
+  const h=Math.min($("classicRiver").clientHeight,$("relRiver").clientHeight);
+  if(w<1||h<101)return null;
+  const top=54,bottom=h-46,scaleY=bottom-top;
+  const startX=Math.max(48,Math.min(80,.17*w));
+  const scaleX=Math.min(scaleY,Math.max(1,w-startX-38)/Math.max(drift,.001));
+  return {top,bottom,scaleY,startX,scaleX};
+}
+function plotRiver(prefix,model,t,geometry){
+  const frame=surface(prefix+"River");
+  if(!frame)return;
+  const {ctx,w,h}=frame;
+  const {top,bottom,scaleY,startX,scaleX}=geometry;
+  const point=(x,y)=>[startX+x*scaleX,bottom-y*scaleY];
+  const start=point(0,0),target=point(0,1),fast=point(model.fast.drift,1);
+
+  ctx.fillStyle="#25383a";ctx.fillRect(0,0,w,top);ctx.fillRect(0,bottom,w,h-bottom);
+  const gradient=ctx.createLinearGradient(0,top,0,bottom);
+  gradient.addColorStop(0,"#214955");gradient.addColorStop(.52,"#12313e");gradient.addColorStop(1,"#244b55");
+  ctx.fillStyle=gradient;ctx.fillRect(0,top,w,scaleY);
+  for(let i=0;i<26;i++){
+    const x=(i*63+13)%w;
+    const y1=12+(i*9)%26,y2=bottom+8+(i*7)%Math.max(1,h-bottom-12);
+    pebble(ctx,x,y1,1.3+i%3,"#36534c");
+    pebble(ctx,x,y2,1.2+(i+1)%3,"#36534c");
+  }
+  line(ctx,[[0,top],[w,top]],"#80a9a3",1.4);
+  line(ctx,[[0,bottom],[w,bottom]],"#80a9a3",1.4);
+  for(let j=1;j<5;j++){
+    const y=top+scaleY*j/5;
+    line(ctx,[[0,y],[w,y]],"#315661",.8,[3,8]);
+    for(let i=0;i<9;i++){
+      const phase=(i*108+j*32+(model.u*t*scaleX)%108)%(w+54)-25;
+      const extent=8+24*model.u;
+      if(model.u>.001&&phase>0&&phase+extent<w){
+        arrow(ctx,phase,y,phase+extent,y,"#53808a",.65);
+      }
+    }
+  }
+  line(ctx,[start,target],"#76969d",1,[4,5]);
+
+  const coincide=model.fast.drift<1e-10;
+  if(model.direct)line(ctx,[start,target],colors.teal,coincide?5:3.2);
+  line(ctx,[start,fast],colors.gold,2.5,coincide?[5,5]:[]);
+  dot(ctx,target[0],target[1],6,model.direct?colors.teal:colors.pink,1.6);
+  if(!model.direct){
+    line(ctx,[[target[0]-3,target[1]-3],[target[0]+3,target[1]+3]],colors.pink,1.2);
+    line(ctx,[[target[0]+3,target[1]-3],[target[0]-3,target[1]+3]],colors.pink,1.2);
+  }
+  if(!coincide)dot(ctx,fast[0],fast[1],4.6,colors.gold);
+  dot(ctx,start[0],start[1],4,colors.ink);
+
+  const fDirect=model.direct?Math.min(1,t/model.direct.time):0;
+  const fFast=Math.min(1,t/model.fast.time);
+  if(model.direct){
+    const [x,y]=point(0,fDirect);
+    dog(ctx,x,y,model.direct.heading,colors.teal);
+  }
+  if(!model.direct||!coincide){
+    const [x,y]=point(model.fast.drift*fFast,fFast);
+    dog(ctx,x,y,model.fast.heading,colors.gold);
+  }
+
+  text(ctx,coincide?"Both routes land here":"Opposite point",target[0],top-13,
+    model.direct?colors.teal:colors.pink,"center",11);
+  if(!coincide){
+    const near=Math.abs(fast[0]-target[0])<117;
+    const landX=clamp(fast[0],56,w-56);
+    text(ctx,"Fastest landing",landX,top-(near?34:13),colors.gold,"center",11);
+    if(near)line(ctx,[[fast[0],top-24],[fast[0],top-5]],colors.gold,.75,[2,3]);
+  }
+  text(ctx,"Start",start[0],bottom+18,colors.ink,"center",11);
+  const labelSize=10;
+  if(model.u>.001){
+    const x=w-103,y=h-13;
+    arrow(ctx,x,y,x+79,y,colors.mute);
+    text(ctx,"Downstream",x+39,y-10,colors.mute,"center",labelSize);
+  }
+  const lineX=14;
+  line(ctx,[[lineX,top+3],[lineX,bottom-3]],"#93b3b1",.8);
+  line(ctx,[[lineX-3,top+3],[lineX+3,top+3]],"#93b3b1",.8);
+  line(ctx,[[lineX-3,bottom-3],[lineX+3,bottom-3]],"#93b3b1",.8);
+  text(ctx,model.rel?"W":"1 m",lineX+5,(top+bottom)/2,colors.ink,"left",11);
+}
+function velocityLimitPair(pair){
+  const {classical,relativistic}=pair;
+  const models=[classical,relativistic];
+  const minX=Math.min(-.075,...models.map(m=>velocities(m.u,m.w,-Math.PI/2,m.rel).x-.07));
+  const maxX=Math.max(.23,...models.map(m=>velocities(m.u,m.w,Math.PI/2,m.rel).x+.085));
+  const maxY=Math.max(.09,...models.map(m=>m.fast.v.y*1.22));
+  return {minX,maxX,maxY};
+}
+function velocityDiagram(prefix,model,limits){
+  const frame=surface(prefix+"Velocity");
+  if(!frame)return;
+  const {ctx,w,h}=frame;
+  const N=150;
+  const curve=Array.from({length:N+1},(_,i)=>{
+    return velocities(model.u,model.w,-Math.PI/2+Math.PI*i/N,model.rel);
+  });
+  const left=43,right=w-18,top=18,bottom=h-39;
+  const {minX,maxX,maxY}=limits;
+  const X=x=>mix(left,right,(x-minX)/(maxX-minX));
+  const Y=y=>mix(bottom,top,y/maxY);
+  for(let i=0;i<=4;i++){
+    const y=maxY*i/4;
+    line(ctx,[[left,Y(y)],[right,Y(y)]],colors.grid);
+    text(ctx,y.toFixed(2),left-6,Y(y),colors.mute,"right",10);
+  }
+  for(let i=0;i<=4;i++){
+    const x=mix(minX,maxX,i/4);
+    line(ctx,[[X(x),top],[X(x),bottom]],colors.grid);
+    text(ctx,(x<0?"−":"")+Math.abs(x).toFixed(2),X(x),bottom+13,colors.mute,"center",10);
+  }
+  text(ctx,model.rel?"Downstream velocity / c":"Downstream velocity (m/s)",
+    (left+right)/2,h-10,colors.mute,"center",10);
+  text(ctx,model.rel?"Across / c":"Across (m/s)",left,8,colors.mute,"left",10);
+  const vertices=curve.map(v=>[X(v.x),Y(v.y)]);
+  path(ctx,vertices);ctx.closePath();ctx.fillStyle="#27515b";ctx.fill();
+  line(ctx,vertices,"#7caab4",1.5);
+  line(ctx,[[X(0),top],[X(0),bottom]],"#b1cad0",1,[4,4]);
+  const xx=X(model.fast.v.x), yy=Y(model.fast.v.y);
+  dot(ctx,xx,yy,4.8,colors.gold);
+  if(model.direct)dot(ctx,X(0),Y(model.direct.v.y),6.4,colors.teal,1.75);
+  text(ctx,"Fastest",clamp(xx,left+23,right-23),yy-12,colors.gold,"center",10);
+  if(model.direct&&Math.abs(X(0)-xx)>71){
+    text(ctx,"Opposite",clamp(X(0),left+22,right-22),Y(model.direct.v.y)-12,colors.teal,"center",10);
+  }
+}
+function headingLabel(theta){
+  if(Math.abs(theta)<1e-9)return "Straight across";
+  return fmt(Math.abs(theta)*DEGREES,1)+"° upstream";
+}
+function updateReadings(){
+  const {u,w}=state;
+  $("flowOut").textContent=u.toFixed(2);
+  $("swimOut").textContent=w.toFixed(2);
+  $("speedRelation").textContent=w>u?"Dog faster than current":w<u?"Current faster than dog":"Equal speeds";
+
+  for(const [prefix,model] of [["classic",comparison.classical],["rel",comparison.relativistic]]){
+    const {direct,fast,rel}=model;
+    const field=name=>$(prefix+name);
+    const speedUnit=rel?"c":" m/s";
+    const timeUnit=rel?" W/c":" s";
+    const distanceUnit=rel?" W":" m";
+    field("StreamSpeed").textContent=u.toFixed(2)+speedUnit;
+    field("DogSpeed").textContent=w.toFixed(2)+speedUnit;
+    field("DirectTime").textContent=direct?fmt(direct.time)+timeUnit:"Unreachable";
+    field("DirectHeading").textContent=direct?headingLabel(direct.heading):"—";
+    field("DirectDrift").textContent=direct?"0"+distanceUnit:"—";
+    field("DirectState").dataset.reachable=String(Boolean(direct));
+    field("DirectState").textContent=direct?"Reaches the point directly opposite.":
+      (w===u?"The only zero-drift heading also has zero crossing speed.":"Every heading drifts downstream.");
+    field("FastTime").textContent=fmt(fast.time)+timeUnit;
+    field("FastHeading").textContent=headingLabel(fast.heading);
+    field("FastDrift").textContent=fmt(fast.drift)+distanceUnit;
+    field("FastState").textContent=u===0?"The two routes coincide in still water.":
+      rel?"An upstream heading maximises speed across the stream.":
+          "A straight-across heading maximises speed across the stream.";
+    field("VelocityNote").textContent=direct?"The dashed line marks zero downstream velocity.":
+      (w===u?"The dashed line meets the region at zero crossing speed.":
+        "All reachable velocities have a downstream component.");
+  }
+}
+function draw(){
+  const t=playbackTime(comparison,state.fraction);
+  $("time").value=String(Math.round(state.fraction*1000));
+  $("timeOut").textContent=Math.round(state.fraction*100)+"%";
+  $("classicTime").textContent=fmt(t)+" s";
+  $("relTime").textContent=fmt(t)+" W/c";
+  const geometry=riverScale(comparison.drift);
+  if(geometry){
+    $("scaleNote").textContent=geometry.scaleX<.995*geometry.scaleY?
+      "Both maps use stream widths · downstream scale compressed":
+      "Both maps use the same scale in stream widths";
+    plotRiver("classic",comparison.classical,t,geometry);
+    plotRiver("rel",comparison.relativistic,t,geometry);
+  }
+  const limits=velocityLimitPair(comparison);
+  velocityDiagram("classic",comparison.classical,limits);
+  velocityDiagram("rel",comparison.relativistic,limits);
+}
+function queue(){
+  if(redrawPending)return;
+  redrawPending=true;
+  requestAnimationFrame(()=>{redrawPending=false;draw();});
+}
+function stop(){
+  playing=false;previous=null;
+  cancelAnimationFrame(animation);
+  $("play").textContent=state.fraction>=1?"Replay":"Play";
+}
+function animate(now){
+  if(!playing)return;
+  if(previous===null||now-previous>=24){
+    if(previous!==null)state.fraction=Math.min(1,state.fraction+Math.min(now-previous,100)/7500);
+    previous=now;draw();
+  }
+  if(state.fraction>=1)stop();
+  else animation=requestAnimationFrame(animate);
+}
+function resetModel(){
+  state.fraction=0;stop();
+  comparison=compareCrossings(state.u,state.w);
+  updateReadings();queue();
+}
+function preset(u,w){
+  state.u=u;state.w=w;
+  $("flow").value=String(u);$("swim").value=String(w);resetModel();
+}
+
+$("play").addEventListener("click",()=>{
+  if(playing){stop();return;}
+  if(state.fraction>=1)state.fraction=0;
+  playing=true;$("play").textContent="Pause";animation=requestAnimationFrame(animate);
+});
+$("time").addEventListener("input",e=>{
+  state.fraction=e.target.valueAsNumber/1000;stop();queue();
+});
+$("flow").addEventListener("input",e=>{state.u=e.target.valueAsNumber;resetModel();});
+$("swim").addEventListener("input",e=>{state.w=e.target.valueAsNumber;resetModel();});
+$("dogFaster").addEventListener("click",()=>preset(.35,.55));
+$("currentFaster").addEventListener("click",()=>preset(.78,.48));
+new ResizeObserver(queue).observe(document.querySelector("main"));
+updateReadings();draw();
+
+</script>
+</body>
+</html>
