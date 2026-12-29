@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doppler Colour and Relativistic Beaming</title>
+<style>
+:root{color-scheme:dark;--paper:#10191e;--card:#172329;--line:#38505a;--ink:#edf4f2;--muted:#aebfc3;--cyan:#76dac9;--gold:#f5bd76;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink)}
+main{width:min(1250px,100%);margin:auto;padding:clamp(15px,3vw,40px)}
+h1,h2,p{margin:0}
+h1{font-size:clamp(29px,5vw,62px);line-height:1.05;letter-spacing:-.045em}
+h2{font-size:1rem;font-weight:650}
+header p{margin-top:12px;max-width:78ch;color:var(--muted);line-height:1.55}
+button,select,input{font:inherit}
+button,select{min-height:37px;padding:6px 10px;border:1px solid var(--line);border-radius:7px;color:var(--ink);background:#1d2c34}
+button{cursor:pointer}
+select{width:100%;min-width:0}
+button:hover,select:hover{border-color:var(--cyan)}
+:where(button,select,input,summary):focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+#play{font-weight:680;background:var(--cyan);border-color:var(--cyan);color:#102220;white-space:nowrap}
+input[type=range]{width:100%;margin:0;min-height:34px;accent-color:var(--cyan)}
+input[type=checkbox]{accent-color:var(--cyan);width:1rem;height:1rem;vertical-align:middle}
+output,.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;color:var(--ink)}
+.controls{display:grid;grid-template-columns:auto minmax(155px,1.4fr) minmax(105px,.85fr) minmax(105px,.8fr) minmax(145px,1fr) minmax(155px,1.15fr);align-items:end;gap:13px;margin:22px 0 15px}
+.field{display:grid;gap:5px;min-width:0}
+.field>span{display:flex;justify-content:space-between;gap:4px}
+.field span,.caption,.card-foot{font-size:.81rem;color:var(--muted)}
+.views{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(285px,1fr);gap:14px;align-items:start}
+.card{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.card-head,.card-foot{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:7px;padding:11px 14px}
+.card-foot{border-top:1px solid var(--line)}
+.toggles,.presets,.legend{display:flex;flex-wrap:wrap;gap:7px 14px;padding:9px 13px;border-top:1px solid var(--line);align-items:center}
+.toggles label,.legend{font-size:.82rem;color:var(--muted)}
+.toggles label{display:inline-flex;align-items:center;gap:5px;min-height:27px}
+.presets button{font-size:.78rem;min-height:32px;padding:4px 8px}
+.presets button[aria-pressed=true]{border-color:var(--cyan);background:#244044}
+canvas{display:block;width:100%}
+#camera{height:clamp(260px,37vw,402px);background:#081116}
+#spectrum{height:216px}
+#path{height:123px}
+.probe{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;padding:8px 14px;border-top:1px solid var(--line)}
+.probe label{grid-column:1/-1;display:flex;align-items:center;gap:11px;font-size:.82rem;color:var(--muted)}
+.probe label select{flex:1}
+.metric{padding:8px 0;display:grid;gap:4px}
+.metric span{color:var(--muted);font-size:.77rem}
+.metric output{font-size:.97rem}
+.legend{font-size:.76rem}
+.key::before{content:"";display:inline-block;width:16px;margin-right:6px;vertical-align:middle;border-top:2px solid currentColor}
+.key.rest{color:var(--cyan)}.key.observed{color:var(--gold)}
+.key.rest::before{border-top-style:dashed}
+.track{margin-top:14px}
+details{margin-top:17px;line-height:1.55;color:var(--muted)}
+details p{margin-top:8px;max-width:100ch}
+summary{cursor:pointer;color:var(--ink);font-weight:590}
+a{color:var(--cyan)}
+@media(max-width:980px){.controls{grid-template-columns:auto 1fr 1fr}.views{grid-template-columns:minmax(0,1.25fr) minmax(270px,1fr)}}
+@media(max-width:650px){.views{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.time{grid-row:1;grid-column:1/-1}#camera{height:300px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Doppler colour and beaming</h1>
+  <p>Watch a sphere or the original rounded solid fly past a stationary observer. Switch shapes during the flypast and toggle Doppler colour and beaming independently. The spectrum shows what reaches the camera from the marked patch.</p>
+</header>
+<div class="controls" aria-label="Simulation controls">
+  <button id="play" type="button">Play flypast</button>
+  <label class="field time" for="position"><span>Reception time <output id="positionOut">0.75 R/c</output></span><input id="position" type="range" min="-3" max="12" step="0.01" value="0.75"></label>
+  <label class="field" for="speed"><span>Solid speed <output id="speedOut">0.95c</output></span><input id="speed" type="range" min="0" max="0.98" step="0.01" value="0.95"></label>
+  <label class="field" for="exposure"><span>Exposure <output id="exposureOut">0 EV</output></span><input id="exposure" type="range" min="-7" max="9" step="0.5" value="0"></label>
+  <label class="field" for="shape"><span>Object shape</span><select id="shape"><option value="solid">Constant-width solid</option><option value="sphere">Sphere</option></select></label>
+  <label class="field" for="source"><span>Emitted spectrum</span><select id="source"><option value="bands">Three wavelength bands</option><option value="thermal">5800 K thermal continuum</option></select></label>
+</div>
+
+<div class="views">
+  <section class="card" aria-labelledby="cameraTitle">
+    <div class="card-head"><h2 id="cameraTitle">Stationary observer’s camera</h2><span class="caption">Tracking lens · auto magnification</span></div>
+    <div class="toggles">
+      <label><input id="shift" type="checkbox" checked> Doppler colour</label>
+      <label><input id="beam" type="checkbox" checked> Beaming</label>
+      <label><input id="outline" type="checkbox" checked> Outline guide</label>
+    </div>
+    <canvas id="camera" role="img" aria-label="Tracking view of a moving non-spherical constant-width solid. A cross marks the surface patch sampled in the spectrum."></canvas>
+    <div class="presets" aria-label="Flypast positions">
+      <button id="approach" type="button" aria-pressed="false">Approach</button>
+      <button id="closest" type="button" aria-pressed="false">Closest passage</button>
+      <button id="transition" type="button" aria-pressed="true">Colour sweep</button>
+      <button id="sideOn" type="button" aria-pressed="false">Looks abeam</button>
+      <button id="recede" type="button" aria-pressed="false">Receding</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="spectrumTitle">
+    <div class="card-head"><h2 id="spectrumTitle">Spectrum at the marked patch</h2><span class="caption">Each curve scaled to its peak</span></div>
+    <canvas id="spectrum" role="img" aria-label="Rest and camera spectra plotted against wavelength on a logarithmic axis. The shaded strip shows 380 to 780 nanometres."></canvas>
+    <div class="legend"><span class="key rest">Rest spectrum</span><span class="key observed">Camera spectrum</span><span>Shaded · visible band</span></div>
+    <div class="probe">
+      <label for="probe">Sample <select id="probe"><option value="auto">Nearest image centre</option><option value="blue">460 nm band</option><option value="green">550 nm band</option><option value="red">640 nm band</option></select></label>
+      <div class="metric"><span>Doppler factor D</span><output id="dopplerOut">—</output></div>
+      <div class="metric"><span>Rest → camera peak</span><output id="peakOut">—</output></div>
+      <div class="metric"><span>Bolometric radiance factor</span><output id="beamOut">—</output></div>
+      <div class="metric"><span>Visible radiance vs rest</span><output id="visibleOut">—</output></div>
+    </div>
+    <div class="card-foot"><span id="sampleNote">The cross follows the sampled patch.</span></div>
+  </section>
+</div>
+
+<section class="card track" aria-labelledby="trackTitle">
+  <div class="card-head"><h2 id="trackTitle">Flypast from above</h2><span class="caption">Observer frame · R is half the solid’s rest width</span></div>
+  <canvas id="path" role="img" aria-label="The fixed camera is shown beside the track. The solid’s centre now and the earlier centre from which light is arriving are marked separately."></canvas>
+  <div class="card-foot">
+    <span>Centre now <output id="nowOut">—</output></span>
+    <span>Centre when light left <output id="emissionOut">—</output></span>
+    <span>Centre light delay <output id="delayOut">—</output></span>
+  </div>
+</section>
+
+<details>
+  <summary>Radiometry and colour model</summary>
+  <p>Both objects have rest width 2R and use the same surface markings. The sphere has radius R. Its outline stays circular in this camera’s stereographic projection, while the visible markings, colour and brightness change through the flypast.</p>
+  <p>For each arriving ray, D = ν<sub>camera</sub>/ν<sub>rest</sub>. From invariance of I<sub>ν</sub>/ν³, the wavelength spectrum transforms as I<sub>λ,camera</sub>(λ) = D⁵ I<sub>λ,rest</sub>(Dλ). The integrated radiance along that ray scales as D⁴. This is a surface-brightness factor per unit solid angle.</p>
+  <p>The colour-only switch moves the spectrum while holding bolometric radiance fixed, using D I<sub>λ,rest</sub>(Dλ). The beaming switch multiplies by D⁴. Both switches together give the physical D⁵ law. The visible-radiance readout integrates 380–780 nm before screen exposure and tone mapping. The probe’s D remains the physical frequency ratio when the colour switch is off.</p>
+  <p>The narrow bands are Gaussian with 14 nm standard deviation in the rest frame. Colours use approximate CIE 1931 colour matching, converted to sRGB and tone mapped at the selected exposure. The thin outline marks geometry when the surface goes dark. The camera tracks and magnifies the profile independently of radiance.</p>
+  <p><a href="https://www.ccs.tsukuba.ac.jp/wp-content/uploads/sites/14/2016/12/GRRHD_Umemura.pdf">Invariant specific intensity</a> · <a href="https://www.jcgt.org/published/0002/02/01/">CIE colour-matching approximation</a></p>
+</details>
+</main>
+<script>
+"use strict";
+const get = id => document.getElementById(id);
+const palette = {ink:"#edf4f2", muted:"#acbec3", line:"#39515b", aqua:"#76dac9", gold:"#f5bd76", bg:"#081116"};
+const state = {time:.75,beta:.95,exposure:0,shape:"solid",source:"bands",probe:"auto",shift:true,beam:true,outline:true};
+const shapeEpsilon = {solid:.18,sphere:0};
+const firstTime=-3, lastTime=12, impact=2.75;
+const axis=unit([.18,.87,.46]);
+const side=unit(cross(axis,[1,0,0]));
+const third=cross(axis,side);
+const tau=2*Math.PI;
+const limCount=240;
+let playing=false, playedOnce=false, animation=0, previousTime=null, redrawQueued=false;
+
+function add(a,b){return [a[0]+b[0],a[1]+b[1],a[2]+b[2]];}
+function sub(a,b){return [a[0]-b[0],a[1]-b[1],a[2]-b[2]];}
+function scale(a,c){return [a[0]*c,a[1]*c,a[2]*c];}
+function dot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
+function cross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
+function unit(a){return scale(a,1/Math.sqrt(dot(a,a)));}
+function lerp(a,b,t){return a+(b-a)*t;}
+function support(mu,epsilon){return 1+epsilon*(5*mu**3-3*mu)/2;}
+function boundary(n,epsilon){
+  // A constant support function of 1 gives the unit sphere.
+  const mu=dot(n,axis);
+  const deriv=epsilon*(15*mu*mu-3)/2;
+  return add(scale(n,support(mu,epsilon)-deriv*mu),scale(axis,deriv));
+}
+function aberration(n,beta,invGamma){
+  const d=1+beta*n[2];
+  return [n[0]*invGamma/d,n[1]*invGamma/d,(n[2]+beta)/d];
+}
+function cameraBasis(forward){
+  const right=unit(cross([0,1,0],forward));
+  return {right,up:cross(forward,right),forward};
+}
+function project(point,scene){
+  const d=aberration(unit(sub(point,scene.eye)),-scene.beta,scene.invGamma);
+  const denominator=1+dot(d,scene.basis.forward);
+  return [dot(d,scene.basis.right)/denominator,dot(d,scene.basis.up)/denominator];
+}
+function tangentContour(scene){
+  // In each plane through the eye and origin, locate the supporting plane
+  // whose outward normal n satisfies n·eye = h(n).
+  const normalAxis=unit(scene.eye);
+  const first=unit(cross([0,1,0],normalAxis));
+  const second=cross(normalAxis,first);
+  const distance=Math.sqrt(dot(scene.eye,scene.eye));
+  const result=[];
+  for(let k=0;k<limCount;k++){
+    const phi=tau*k/limCount;
+    const tangent=add(scale(first,Math.cos(phi)),scale(second,Math.sin(phi)));
+    const a=dot(axis,normalAxis), b=dot(axis,tangent);
+    let lo=0,hi=Math.PI/2;
+    for(let j=0;j<34;j++){
+      const mid=(lo+hi)/2, c=Math.cos(mid), s=Math.sin(mid);
+      if(distance*c>support(a*c+b*s,scene.epsilon))lo=mid;
+      else hi=mid;
+    }
+    const theta=(lo+hi)/2;
+    const normal=add(scale(normalAxis,Math.cos(theta)),scale(tangent,Math.sin(theta)));
+    result.push(project(boundary(normal,scene.epsilon),scene));
+  }
+  return result;
+}
+function sceneAt(time,beta,epsilon){
+  const invGamma=Math.sqrt(1-beta*beta);
+  const now=beta*time;
+  // The fixed observer's reception event in the solid's rest frame.
+  const eye=[impact,0,-now/invGamma];
+  const centre=aberration(unit(scale(eye,-1)),-beta,invGamma);
+  const basis=cameraBasis(centre);
+  // Positive solution of delay² = impact² + (now − beta·delay)².
+  const delay=(impact*impact+now*now)/(Math.hypot(now,invGamma*impact)+beta*now);
+  return {eye,beta,invGamma,epsilon,centre,basis,now,delay,emitted:now-beta*delay};
+}
+function calipers(outline,angle){
+  const a=Math.cos(angle), b=Math.sin(angle);
+  let min=Infinity,max=-Infinity;
+  for(const [x,y] of outline){
+    const d=a*x+b*y;
+    min=Math.min(min,d);
+    max=Math.max(max,d);
+  }
+  return {min,max,width:max-min};
+}
+function frameFor(canvas){
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  if(w<1||h<1)return null;
+  const pixelRatio=Math.min(window.devicePixelRatio||1,2);
+  canvas.width===Math.round(w*pixelRatio)||(canvas.width=Math.round(w*pixelRatio));
+  canvas.height===Math.round(h*pixelRatio)||(canvas.height=Math.round(h*pixelRatio));
+  const ctx=canvas.getContext("2d");
+  ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
+  ctx.clearRect(0,0,w,h);
+  return {ctx,w,h};
+}
+function line(ctx,coords,color,width=1,dash=[]){
+  ctx.beginPath();ctx.setLineDash(dash);ctx.strokeStyle=color;ctx.lineWidth=width;
+  coords.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+  ctx.stroke();ctx.setLineDash([]);
+}
+function polygon(ctx,coords){
+  ctx.beginPath();
+  coords.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+  ctx.closePath();
+}
+function label(ctx,str,x,y,color=palette.muted,align="left",size=11){
+  ctx.font=size+"px system-ui,sans-serif";ctx.textAlign=align;ctx.textBaseline="middle";
+  ctx.fillStyle=color;ctx.fillText(str,x,y);
+}
+function circle(ctx,x,y,r,color){
+  ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fillStyle=color;ctx.fill();
+}
+
+const bands={blue:460,green:550,red:640};
+const thermalTemperature=5800;
+const sigma=14;
+const planckScale=1.438776877e7/thermalTemperature;
+const materials=["blue","green","red","thermal"];
+const lowWavelength=380,highWavelength=780,wavelengthStep=4;
+
+function restSpectrum(lambda,material){
+  if(material==="thermal"){
+    const x=planckScale/lambda;
+    return x>700?0:(15/Math.PI**4)*x**4/(lambda*Math.expm1(x));
+  }
+  const x=(lambda-bands[material])/sigma;
+  return Math.exp(-.5*x*x)/(sigma*Math.sqrt(2*Math.PI));
+}
+function peakWavelength(material){
+  return material==="thermal"?2.897771955e6/thermalTemperature:bands[material];
+}
+function spectralRadiance(lambda,material,doppler,shift,beam){
+  const wavelengthFactor=shift?doppler:1;
+  return wavelengthFactor*(beam?doppler**4:1)*restSpectrum(lambda*wavelengthFactor,material);
+}
+function cie(lambda){
+  function lobe(centre,left,right){
+    const t=(lambda-centre)*(lambda<centre?left:right);
+    return Math.exp(-.5*t*t);
+  }
+  // Multi-lobe Gaussian fit by Wyman, Sloan and Shirley (2013).
+  return [
+    .362*lobe(442,.0624,.0374)+1.056*lobe(599.8,.0264,.0323)-.065*lobe(501.1,.049,.0382),
+    .821*lobe(568.8,.0213,.0247)+.286*lobe(530.9,.0613,.0322),
+    1.217*lobe(437,.0845,.0278)+.681*lobe(459,.0385,.0725)
+  ];
+}
+const matching=Array.from({length:1+(highWavelength-lowWavelength)/wavelengthStep},(_,i)=>{
+  const lambda=lowWavelength+i*wavelengthStep;
+  const weight=wavelengthStep*(lambda===lowWavelength||lambda===highWavelength ? .5 : 1);
+  return {lambda,weight,xyz:cie(lambda)};
+});
+function integrateVisible(material,doppler){
+  let x=0,y=0,z=0,visible=0;
+  for(const {lambda,weight,xyz} of matching){
+    const v=weight*spectralRadiance(lambda,material,doppler,true,false);
+    x+=v*xyz[0];y+=v*xyz[1];z+=v*xyz[2];visible+=v;
+  }
+  return [x,y,z,visible];
+}
+
+const lutCount=640, logDMin=Math.log(.098), logDMax=Math.log(10.3);
+const spectralLookup=Object.fromEntries(materials.map(material=>[
+  material,Array.from({length:lutCount+1},(_,i)=>
+    integrateVisible(material,Math.exp(lerp(logDMin,logDMax,i/lutCount))))
+]));
+function lookup(material,doppler){
+  const t=Math.max(0,Math.min(lutCount,(Math.log(doppler)-logDMin)/(logDMax-logDMin)*lutCount));
+  const i=Math.min(lutCount-1,Math.floor(t));
+  const rows=spectralLookup[material],a=rows[i],b=rows[i+1];
+  return a.map((v,k)=>lerp(v,b[k],t-i));
+}
+function srgb(x){
+  return x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055;
+}
+function displayColour(xyz,gain){
+  const [x,y,z]=xyz;
+  const r=Math.max(0,3.2406*x-1.5372*y-.4986*z)*gain;
+  const g=Math.max(0,-.9689*x+1.8758*y+.0415*z)*gain;
+  const b=Math.max(0,.0557*x-.2040*y+1.0570*z)*gain;
+  const rolloff=1+Math.max(r,g,b);
+  return "rgb("+[r,g,b].map(v=>Math.round(255*srgb(v/rolloff))).join(",")+")";
+}
+function patchDoppler(point,scene){
+  const sightline=unit(sub(point,scene.eye));
+  return (1-scene.beta*sightline[2])/scene.invGamma;
+}
+function patchMaterial(normal){
+  const mu=dot(normal,axis);
+  if(mu>.29)return "blue";
+  if(mu<-.30)return "red";
+  return "green";
+}
+const light=unit([.53,.73,-.43]);
+function restRadianceTexture(normal){
+  const mu=dot(normal,axis);
+  const phi=Math.atan2(dot(normal,third),dot(normal,side));
+  const grooves=(Math.abs(Math.sin(phi*5))<.10||Math.abs(Math.sin(mu*13))<.09);
+  return (grooves ? .64 : 1)*(.52+.48*Math.max(0,dot(normal,light)));
+}
+
+function sphereNormal(lat,phi){
+  return add(scale(axis,Math.cos(lat)),
+             add(scale(side,Math.sin(lat)*Math.cos(phi)),scale(third,Math.sin(lat)*Math.sin(phi))));
+}
+let cachedMesh=null;
+function meshFor(epsilon){
+  if(cachedMesh?.epsilon===epsilon)return cachedMesh;
+  const nLat=40,nLon=72;
+  const vertices=[],faces=[];
+  for(let i=0;i<=nLat;i++){
+    for(let j=0;j<nLon;j++)vertices.push(boundary(sphereNormal(Math.PI*i/nLat,tau*j/nLon),epsilon));
+  }
+  for(let i=0;i<nLat;i++)for(let j=0;j<nLon;j++){
+    const a=i*nLon+j,b=i*nLon+(j+1)%nLon;
+    const normal=sphereNormal(Math.PI*(i+.5)/nLat,tau*(j+.5)/nLon);
+    faces.push({indices:[a,a+nLon,b+nLon,b],normal,p:boundary(normal,epsilon),material:patchMaterial(normal),radiance:restRadianceTexture(normal)});
+  }
+  cachedMesh={epsilon,vertices,faces};
+  return cachedMesh;
+}
+
+function renderCamera(scene,outline){
+  const layer=frameFor(get("camera"));
+  if(!layer)return null;
+  const {ctx,w,h}=layer;
+  const xb=calipers(outline,0),yb=calipers(outline,Math.PI/2);
+  const centre=[(xb.min+xb.max)/2,(yb.min+yb.max)/2];
+  const zoom=Math.min(w*.69/xb.width,h*.69/yb.width);
+  const toScreen=([x,y])=>[w/2+zoom*(x-centre[0]),h/2-zoom*(y-centre[1])];
+  const grad=ctx.createRadialGradient(w/2,h/2,0,w/2,h/2,Math.max(w,h)*.70);
+  grad.addColorStop(0,"#192e36");grad.addColorStop(1,palette.bg);
+  ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
+  for(const r of [.14,.27,.42]){
+    ctx.beginPath();ctx.arc(w/2,h/2,h*r,0,tau);ctx.strokeStyle="#29414b";ctx.stroke();
+  }
+  const limb=outline.map(toScreen);
+  const mesh=meshFor(scene.epsilon);
+  const points=mesh.vertices.map(p=>toScreen(project(p,scene)));
+  const exposure=3.1*2**state.exposure;
+  let nearest=null, matchingBand=null;
+  ctx.save();
+  polygon(ctx,limb);ctx.clip();
+  ctx.fillStyle="#080b0e";ctx.fillRect(0,0,w,h);
+  for(const face of mesh.faces){
+    const facing=dot(face.normal,sub(scene.eye,face.p));
+    if(facing<-.016)continue;
+    const d=patchDoppler(face.p,scene);
+    const material=state.source==="thermal"?"thermal":face.material;
+    const intensity=exposure*face.radiance*(state.beam?d**4:1);
+    const color=displayColour(lookup(material,state.shift?d:1),intensity);
+    polygon(ctx,face.indices.map(i=>points[i]));
+    ctx.fillStyle=color;ctx.strokeStyle=color;ctx.lineWidth=.77;ctx.fill();ctx.stroke();
+
+    if(facing<=0)continue;
+    const screen=toScreen(project(face.p,scene));
+    const distance=(screen[0]-w/2)**2+(screen[1]-h/2)**2;
+    const patch={screen,distance,material,d};
+    if(!nearest||distance<nearest.distance)nearest=patch;
+    if(material===state.probe&&(!matchingBand||distance<matchingBand.distance))matchingBand=patch;
+  }
+  ctx.restore();
+  if(state.outline){
+    polygon(ctx,limb);
+    ctx.strokeStyle="#6c959c";ctx.lineWidth=1.15;ctx.setLineDash([4,4]);
+    ctx.stroke();ctx.setLineDash([]);
+  }
+  const probe=matchingBand||nearest;
+  if(probe){
+    const [x,y]=probe.screen;
+    ctx.beginPath();ctx.arc(x,y,6.5,0,tau);ctx.strokeStyle="#09161a";ctx.lineWidth=3.3;ctx.stroke();
+    ctx.strokeStyle=palette.ink;ctx.lineWidth=1.05;ctx.stroke();
+    line(ctx,[[x-10,y],[x-7,y]],palette.ink);
+    line(ctx,[[x+7,y],[x+10,y]],palette.ink);
+  }
+  label(ctx,"Exposure changes display brightness only",13,h-14,palette.muted);
+  return probe;
+}
+
+function renderSpectrum(material,doppler){
+  const layer=frameFor(get("spectrum"));
+  if(!layer)return;
+  const {ctx,w,h}=layer;
+  const low=45,high=8500,left=43,right=w-13,top=28,bottom=h-44;
+  const X=lambda=>lerp(left,right,Math.log(lambda/low)/Math.log(high/low));
+  const Y=v=>lerp(bottom,top,v);
+  const visibleGradient=ctx.createLinearGradient(X(lowWavelength),0,X(highWavelength),0);
+  for(const [lambda,color] of [[380,"#6c45c2"],[458,"#376fe3"],[530,"#49ab63"],[580,"#d7b051"],[655,"#b84c48"],[780,"#872a39"]]){
+    visibleGradient.addColorStop((X(lambda)-X(lowWavelength))/(X(highWavelength)-X(lowWavelength)),color);
+  }
+  ctx.save();ctx.globalAlpha=.28;ctx.fillStyle=visibleGradient;
+  ctx.fillRect(X(lowWavelength),top,X(highWavelength)-X(lowWavelength),bottom-top);ctx.restore();
+  for(const f of [0,.5,1]){
+    line(ctx,[[left,Y(f)],[right,Y(f)]],palette.line);
+    label(ctx,f.toFixed(1),left-7,Y(f),palette.muted,"right");
+  }
+  const ticks=w>390?[50,100,200,380,780,1600,4000,8000]:[50,150,380,780,2200,8000];
+  for(const nm of ticks){
+    const x=X(nm);
+    line(ctx,[[x,bottom],[x,bottom+4]],palette.line);
+    label(ctx,String(nm),Math.min(w-16,Math.max(14,x)),bottom+14,palette.muted,"center",10);
+  }
+  label(ctx,"Wavelength · nm (log scale)",(left+right)/2,h-9,palette.muted,"center");
+  label(ctx,"UV",X(125),15,palette.muted,"center",10);
+  label(ctx,"VISIBLE",(X(lowWavelength)+X(highWavelength))/2,15,palette.ink,"center",9);
+  label(ctx,"IR",X(2500),15,palette.muted,"center",10);
+  const peak=peakWavelength(material);
+  const peakIntensity=restSpectrum(peak,material);
+  const d=state.shift?doppler:1;
+  const curve=shift=>{
+    const wavelengths=Array.from({length:501},(_,i)=>low*(high/low)**(i/500));
+    return wavelengths.map(lambda=>[X(lambda),Y(Math.min(1,restSpectrum(lambda*shift,material)/peakIntensity))]);
+  };
+  line(ctx,curve(d),palette.gold,2.5);
+  line(ctx,curve(1),palette.aqua,1.7,[4,4]);
+}
+
+function renderPath(scene){
+  const layer=frameFor(get("path"));
+  if(!layer)return;
+  const {ctx,w,h}=layer;
+  const lo=-19,hi=17;
+  const map=z=>lerp(19,w-19,(Math.max(lo,Math.min(hi,z))-lo)/(hi-lo));
+  const y=h*.39, eyeY=h*.78;
+  const x0=map(0), x=map(scene.now), e=map(scene.emitted);
+  const xEnd=map(hi);
+  line(ctx,[[map(lo),y],[xEnd,y]],palette.line,2);
+  line(ctx,[[xEnd-7,y-4],[xEnd,y],[xEnd-7,y+4]],palette.muted,1.4);
+  label(ctx,"Flight direction",xEnd-1,y-20,palette.muted,"right");
+  line(ctx,[[x0,y-14],[x0,eyeY+5]],palette.line,1,[3,4]);
+  line(ctx,[[e,y],[x0,eyeY]],palette.gold,1.25,[5,3]);
+  circle(ctx,x0,eyeY,5,palette.ink);
+  label(ctx,"Fixed camera",x0+11,eyeY,palette.ink);
+  if(Math.abs(e-x)>4){
+    if(scene.emitted<lo){
+      line(ctx,[[e+5,y-5],[e,y],[e+5,y+5]],palette.gold,2);
+      label(ctx,"Emission off scale",e,y-20,palette.gold);
+    }else{
+      circle(ctx,e,y,6,palette.gold);
+    }
+  }
+  circle(ctx,x,y,6,palette.aqua);
+  if(Math.abs(e-x)<=4){
+    ctx.beginPath();ctx.arc(e,y,9,0,tau);ctx.strokeStyle=palette.gold;ctx.lineWidth=1.5;ctx.stroke();
+  }
+}
+
+function formatSigned(x,digits=2){
+  return (x<-.005?"−":"")+Math.abs(x).toFixed(digits);
+}
+function formatFactor(x){
+  if(x<1e-12)return "<10⁻¹²×";
+  if(x<.01||x>=10000)return x.toExponential(2).replace("e-","e−")+"×";
+  return (x<1?x.toFixed(3):x.toFixed(2))+"×";
+}
+const keyframes=[["approach",-1.5],["closest",0],["transition",.75],["sideOn",impact],["recede",7.5]];
+function draw(){
+  const scene=sceneAt(state.time,state.beta,shapeEpsilon[state.shape]);
+  const outline=tangentContour(scene);
+  const probe=renderCamera(scene,outline);
+  get("position").value=state.time.toFixed(2);
+  get("positionOut").textContent=formatSigned(state.time)+" R/c";
+  get("speedOut").textContent=state.beta.toFixed(2)+"c";
+  get("exposureOut").textContent=formatSigned(state.exposure,state.exposure%1?1:0)+" EV";
+  get("nowOut").textContent=formatSigned(scene.now)+" R";
+  get("emissionOut").textContent=formatSigned(scene.emitted)+" R";
+  get("delayOut").textContent=scene.delay.toFixed(2)+" R/c";
+  for(const [id,t] of keyframes)get(id).setAttribute("aria-pressed",String(Math.abs(state.time-t)<.015));
+  renderPath(scene);
+  if(!probe)return;
+
+  const {material,d}=probe;
+  const q=state.shift?d:1, gain=state.beam?d**4:1;
+  const peak=peakWavelength(material);
+  get("dopplerOut").textContent=d.toFixed(3);
+  get("peakOut").textContent=Math.round(peak)+" → "+Math.round(peak/q)+" nm";
+  get("beamOut").textContent=formatFactor(gain);
+  const visible=lookup(material,q)[3]*gain/lookup(material,1)[3];
+  get("visibleOut").textContent=formatFactor(visible);
+  const materialLabel=material==="thermal"?"5800 K continuum":bands[material]+" nm rest band";
+  const fallback=state.probe!=="auto"&&state.probe!==material;
+  get("sampleNote").textContent=(fallback?"Selected band hidden. Showing ":"Sampled patch · ")+materialLabel;
+  renderSpectrum(material,d);
+}
+function schedule(){
+  if(redrawQueued)return;
+  redrawQueued=true;
+  requestAnimationFrame(()=>{redrawQueued=false;draw();});
+}
+function stop(){
+  playing=false;previousTime=null;cancelAnimationFrame(animation);
+  get("play").textContent=state.time>=lastTime?"Replay flypast":"Play flypast";
+}
+function animate(now){
+  if(!playing)return;
+  if(previousTime===null||now-previousTime>=25){
+    if(previousTime!==null){
+      // Slow playback around the short interval in which the visible bands cross.
+      const focus=Math.exp(-.5*((state.time-1)/1.12)**2);
+      const playbackRate=lerp(1.9,.68,focus);
+      state.time=Math.min(lastTime,state.time+Math.min(now-previousTime,100)*playbackRate/1000);
+    }
+    previousTime=now;draw();
+  }
+  if(state.time>=lastTime)stop();
+  else animation=requestAnimationFrame(animate);
+}
+get("play").addEventListener("click",()=>{
+  if(playing){stop();return;}
+  if(!playedOnce||state.time>=lastTime)state.time=firstTime;
+  playedOnce=true;playing=true;get("play").textContent="Pause";animation=requestAnimationFrame(animate);
+});
+function setTime(time){
+  playedOnce=true;state.time=time;stop();schedule();
+}
+get("position").addEventListener("input",e=>setTime(e.target.valueAsNumber));
+get("speed").addEventListener("input",e=>{state.beta=e.target.valueAsNumber;schedule();});
+get("exposure").addEventListener("input",e=>{state.exposure=e.target.valueAsNumber;schedule();});
+for(const id of ["shift","beam","outline"]){
+  get(id).addEventListener("change",e=>{state[id]=e.target.checked;schedule();});
+}
+get("shape").addEventListener("change",e=>{
+  state.shape=e.target.value;
+  const object=state.shape==="sphere"?"sphere":"non-spherical constant-width solid";
+  get("camera").setAttribute("aria-label",`Tracking view of a moving ${object}. A cross marks the surface patch sampled in the spectrum.`);
+  schedule();
+});
+get("source").addEventListener("change",e=>{
+  state.source=e.target.value;state.probe="auto";
+  get("probe").value="auto";get("probe").disabled=state.source==="thermal";schedule();
+});
+get("probe").addEventListener("change",e=>{state.probe=e.target.value;schedule();});
+for(const [id,t] of keyframes)get(id).addEventListener("click",()=>setTime(t));
+new ResizeObserver(schedule).observe(document.querySelector("main"));
+draw();
+
+</script>
+</body>
+</html>
