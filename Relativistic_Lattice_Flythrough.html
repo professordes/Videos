@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Relativistic Lattice Flythrough</title>
+<style>
+:root{--bg:#101821;--panel:#182530;--edge:#344650;--text:#edf4f5;--muted:#afc1c9;--cyan:#85e8e6;--amber:#f2c78c;--ink:#0d1922}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse 920px 370px at 13% 0,#223744,transparent 85%),var(--bg);color:var(--text);font:15px/1.45 "Avenir Next",system-ui,sans-serif}
+main{width:min(100%,1350px);margin:auto;padding:clamp(15px,3vw,42px) clamp(12px,3.3vw,46px) 48px}
+header{padding-bottom:20px}h1,h2,p{margin:0}h1{font:500 clamp(38px,6.3vw,74px)/1 Georgia,serif;letter-spacing:-.055em;margin:0 0 10px}
+header p{font-size:1rem;color:var(--muted);max-width:68ch}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,292px);align-items:start;gap:14px}.panel{border:1px solid var(--edge);border-radius:15px;background:var(--panel);overflow:hidden;min-width:0}
+.head,.foot{display:flex;align-items:center;gap:8px 12px;padding:11px 13px;flex-wrap:wrap}.head{justify-content:space-between;border-bottom:1px solid var(--edge)}.foot{border-top:1px solid var(--edge)}
+h2{font-size:1rem;font-weight:720}.flight-head{display:flex;gap:7px 10px;align-items:baseline;flex-wrap:wrap}.reading{color:var(--muted);font-size:.82rem;font-variant-numeric:tabular-nums}
+button,select{font:inherit;color:var(--text);font-size:.85rem;border:1px solid #506571;border-radius:7px;background:#233541;min-height:35px;padding:6px 9px}button{cursor:pointer;touch-action:manipulation}button:hover,button[aria-pressed=true]{border-color:var(--cyan);background:#2d4755}.primary{background:var(--cyan);border-color:var(--cyan);color:#10252c;font-weight:800;min-width:73px}.primary:hover,.primary[aria-pressed=true]{background:#aaf3f1;color:#10252c}button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+select{width:100%}.views,.presets,.actions,.key{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.views button{white-space:nowrap}.key{gap:12px;margin-left:auto;color:var(--muted);font-size:.80rem}.symbol{display:inline-block;vertical-align:middle;margin-right:6px;background:var(--cyan)}.symbol.node{width:6px;height:6px;border-radius:50%;background:#e2fffd}.symbol.bond{width:16px;height:1px}
+#flight{display:block;width:100%;aspect-ratio:16/10;min-height:320px;max-height:650px;background:#0d1922;cursor:grab;touch-action:none}#flight:active{cursor:grabbing}
+aside{display:grid;gap:14px}.settings{padding:13px}.field+.field{margin-top:11px}.field label{display:block;font-size:.85rem;font-weight:680;margin-bottom:4px}output{float:right;color:var(--cyan);font-variant-numeric:tabular-nums}.field input{display:block;width:100%;min-height:23px;margin:4px 0 5px;accent-color:var(--cyan)}.presets button{font-size:.77rem;padding:4px 7px;min-height:30px}.hint,.shape-note{color:var(--muted);font-size:.81rem}.shape-note{padding:10px 13px 12px}
+#cell{display:block;width:100%;height:155px;background:linear-gradient(143deg,#182936,#12212b)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:0;padding:9px 13px;border-top:1px solid var(--edge);border-bottom:1px solid var(--edge)}.stats dt{font-size:.77rem;color:var(--muted)}.stats dd{margin:1px 0 0;font-weight:700;font-variant-numeric:tabular-nums}.stats em{font-weight:500}
+details{margin-top:14px}summary{padding:11px 13px;font-size:.9rem;font-weight:700;cursor:pointer}.explain{padding:0 13px 13px;color:var(--muted);max-width:83ch}.explain p+p{margin-top:8px}.math{color:#e8f6fa;font-family:Georgia,serif;font-size:1.02rem}
+@media(max-width:850px){.layout{grid-template-columns:1fr}aside{grid-template-columns:1.15fr 1fr}#flight{min-height:285px}}
+@media(max-width:540px){aside{grid-template-columns:1fr}.settings{display:grid;gap:10px;grid-template-columns:1fr 1fr}.field+.field{margin:0}.settings h2{grid-column:1/-1}.foot .key{margin-left:0}#flight{min-height:285px}.head,.foot{padding:9px 10px}main{padding-top:17px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Through the lattice</h1>
+<p>Fly through regular three-dimensional lattices and compare the view from a moving camera with the geometry on an equal-time slice.</p>
+</header>
+<div class="layout">
+<section class="panel" aria-label="Interactive flythrough">
+<div class="head">
+<div class="flight-head"><h2>Flythrough</h2><span class="reading" id="distance"></span></div>
+<div class="views" role="group" aria-label="View">
+<button type="button" data-view="optical" aria-pressed="true">Camera</button>
+<button type="button" data-view="slice" aria-pressed="false">Equal time</button>
+<button type="button" data-view="rest" aria-pressed="false">Lattice rest frame</button>
+</div>
+</div>
+<canvas id="flight" width="880" height="550" tabindex="0" role="img" aria-label="Three-dimensional lattice flythrough. Drag or use the arrow keys to look around." aria-describedby="viewNote"></canvas>
+<div class="foot">
+<div class="actions"><button class="primary" type="button" id="play" aria-pressed="false">Play</button><button type="button" id="forward">Look ahead</button><button type="button" id="restart">Restart flight</button></div>
+<div class="key" aria-label="Legend"><span><i class="symbol node"></i>Vertex</span><span><i class="symbol bond"></i>Nearest-neighbour edge</span></div>
+</div>
+<div class="shape-note" id="viewNote">Camera view with relativistic aberration. Drag to look around.</div>
+</section>
+<aside aria-label="Lattice and flight settings">
+<section class="panel settings">
+<h2>Flight settings</h2>
+<div class="field"><label for="lattice">Lattice</label><select id="lattice"></select></div>
+<div class="field"><label for="speed">Speed <output id="speedOut" for="speed"></output></label><input id="speed" type="range" min="0" max=".995" step=".001" value=".65">
+<div class="presets" role="group" aria-label="Speed presets"><button type="button" data-speed="0">Rest</button><button type="button" data-speed=".5">0.5c</button><button type="button" data-speed=".9">0.9c</button><button type="button" data-speed=".99">0.99c</button></div></div>
+<div class="field"><label for="heading">Flight direction</label><select id="heading"><option value="001">[001] · cell axis</option><option value="110">[110] · face diagonal</option><option value="111">[111] · cell diagonal</option><option value="123">[123] · oblique</option></select></div>
+<div class="field"><label for="depth">Visible radius <output id="depthOut" for="depth"></output></label><input id="depth" type="range" min="2.5" max="6.5" step=".1" value="4.5"><div class="hint">Lower the radius to see fewer layers.</div></div>
+</section>
+<section class="panel" aria-labelledby="cellTitle">
+<div class="head"><h2 id="cellTitle">Unit cell</h2><span class="reading">Lattice rest frame</span></div>
+<canvas id="cell" width="290" height="155" role="img" aria-labelledby="cellTitle"></canvas>
+<dl class="stats"><div><dt>Neighbours per vertex</dt><dd id="coordination"></dd></div><div><dt>Lorentz factor γ</dt><dd id="gamma"></dd></div></dl>
+<p class="shape-note" id="cellNote"></p>
+</section>
+</aside>
+</div>
+<details class="panel">
+<summary>Relativistic geometry</summary>
+<div class="explain">
+<p>Let <span class="math">r</span> run from the camera’s current position to a vertex in the lattice rest frame. The lattice is stationary in that frame. In the camera view, the sightline after aberration is proportional to <span class="math">(r<sub>⊥</sub>, γ[r<sub>∥</sub> + β|r|])</span>, with <span class="math">β = v/c</span> and <span class="math">γ = 1/√(1−β²)</span>. Each edge is sampled along its length and projected using the same rule.</p>
+<p><strong>Equal time</strong> instead projects <span class="math">(r<sub>⊥</sub>, r<sub>∥</sub>/γ)</span>, the spatial displacement on a single slice in the traveller’s frame. <strong>Lattice rest frame</strong> projects <span class="math">r</span> from the same camera position. At β = 0 the three views agree.</p>
+<p>Edges join nearest neighbours in the lattice rest frame. Headings [uvw] are given in the displayed cell basis. Brightness fades with rest-frame distance. The camera view emphasises nearer layers more strongly at high speeds. Playback uses a scaled lattice-frame clock, with <span class="math">c</span> set to 1.8 cell lengths per playback second.</p>
+</div>
+</details>
+</main>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const flight = byId("flight"), cellCanvas = byId("cell");
+const latticeInput = byId("lattice"), speedInput = byId("speed");
+const depthInput = byId("depth"), headingInput = byId("heading");
+const playButton = byId("play");
+const MAX_DEPTH = 6.5;
+const CELL_LENGTH_PER_SECOND = 1.8;
+const PHASE_START = [.31,.58,.19];
+const s3 = Math.sqrt(3);
+const unitBasis = [[1,0,0],[0,1,0],[0,0,1]];
+const fccSites = [[0,0,0],[0,.5,.5],[.5,0,.5],[.5,.5,0]];
+const lattices = {
+  sc: {name:"Simple cubic", basis:unitBasis, sites:[[0,0,0]], depth:4.5,
+    note:"Sites at the cube corners form a network of square faces."},
+  bcc: {name:"Body-centred cubic", basis:unitBasis, sites:[[0,0,0],[.5,.5,.5]], depth:4.0,
+    note:"The body-centred site connects to the eight cube corners."},
+  fcc: {name:"Face-centred cubic", basis:unitBasis, sites:fccSites, depth:3.5,
+    note:"Sites lie at the cube corners and face centres. Each vertex has twelve nearest neighbours."},
+  hex: {name:"Simple hexagonal", basis:[[1,0,0],[-.5,s3/2,0],[0,0,1]], sites:[[0,0,0]], depth:4.1,
+    note:"Triangular layers stack directly above one another. The layer spacing equals the in-plane bond length."},
+  dia: {name:"Diamond cubic", basis:unitBasis, sites:fccSites.concat(fccSites.map(p=>p.map(x=>x+.25))), depth:3.8,
+    note:"Two displaced face-centred sublattices form a four-connected tetrahedral network."}
+};
+const viewNotes = {
+  optical:"Camera view with relativistic aberration. Drag to look around.",
+  slice:"Simultaneous positions in the traveller’s frame. Drag to look around.",
+  rest:"Lattice-frame geometry from the same position. Drag to look around."
+};
+const colours = {
+  bonds:["#3e7889","#488d9f","#53a1b1","#64b6c2","#72ccd0","#8edbdd","#a7e8e4"],
+  points:["#6199a6","#75acb9","#8abfca","#a2d6d9","#bce9e6","#d2f6ed","#e3fff3"]
+};
+let layout = "sc", lattice = lattices.sc, geometry;
+let view = "optical", beta = Number(speedInput.value), gamma = 1/Math.sqrt(1-beta*beta);
+let direction = [0,0,1], track, right, up, trackLength;
+let phaseDistance = 0, totalDistance = 0, yaw = 0, pitch = 0;
+let running = false, lastTick = null, requested = false, pointer = null;
+let cellDirty = true;
+
+const dot = (a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const sub = (a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const cross = (a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const unit = a=>{const l=Math.hypot(...a);return [a[0]/l,a[1]/l,a[2]/l];};
+const clamp = (x,a,b)=>Math.min(b,Math.max(a,x));
+const frac = x=>x-Math.floor(x);
+function position(basis,x,y,z) {
+  return [
+    basis[0][0]*x+basis[1][0]*y+basis[2][0]*z,
+    basis[0][1]*x+basis[1][1]*y+basis[2][1]*z,
+    basis[0][2]*x+basis[1][2]*y+basis[2][2]*z
+  ];
+}
+function nearestNeighbours(spec) {
+  const groups = spec.sites.map(a=>{
+    const offsets=[];
+    for(let dz=-1;dz<=1;dz++) for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++) {
+      spec.sites.forEach((b,to)=>{
+        const displacement=position(spec.basis,dx+b[0]-a[0],dy+b[1]-a[1],dz+b[2]-a[2]);
+        const squared=dot(displacement,displacement);
+        if(squared>1e-10) offsets.push({dx,dy,dz,to,squared});
+      });
+    }
+    return offsets;
+  });
+  const min=Math.min(...groups.flat().map(link=>link.squared));
+  return groups.map(links=>links.filter(link=>Math.abs(link.squared-min)<1e-9));
+}
+
+function buildGeometry(spec) {
+  const neighbours=nearestNeighbours(spec);
+  const count=spec.sites.length, bound=11, n=2*bound+1;
+  const index=(x,y,z,k)=>(((z+bound)*n+(y+bound))*n+x+bound)*count+k;
+  const nodes=[];
+  const grid=new Int32Array(n*n*n*count).fill(-1);
+  // The catalogue extends beyond the fade radius for every position in a cell.
+  const cornerLengths=Array.from({length:8},(_,i)=>Math.hypot(...position(spec.basis,i&1,(i>>1)&1,(i>>2)&1)));
+  const limit=MAX_DEPTH+Math.max(...cornerLengths)+1.1;
+  for(let z=-bound;z<=bound;z++) for(let y=-bound;y<=bound;y++) for(let x=-bound;x<=bound;x++) {
+    spec.sites.forEach((p,k)=>{
+      const v=position(spec.basis,x+p[0],y+p[1],z+p[2]);
+      if(dot(v,v)>limit*limit) return;
+      grid[index(x,y,z,k)]=nodes.length;
+      nodes.push({v,x,y,z,k,edges:[]});
+    });
+  }
+  const inside=(x,y,z)=>Math.max(Math.abs(x),Math.abs(y),Math.abs(z))<=bound;
+  for(const [i,node] of nodes.entries()) {
+    for(const {dx,dy,dz,to} of neighbours[node.k]) {
+      const x=node.x+dx,y=node.y+dy,z=node.z+dz;
+      if(!inside(x,y,z)) continue;
+      const j=grid[index(x,y,z,to)];
+      if(j>i) node.edges.push(j);
+    }
+  }
+  // Cache projected data in reusable typed storage for the animation loop.
+  return {nodes, neighbours, projection:new Float64Array(nodes.length*7), visits:new Uint32Array(nodes.length), frame:0, active:[]};
+}
+
+function setHeading() {
+  direction=[...headingInput.value].map(Number);
+  const vector=position(lattice.basis,...direction);
+  trackLength=Math.hypot(...vector);
+  track=unit(vector);
+  right=unit(cross(Math.abs(track[1])>.96?[0,0,1]:[0,1,0],track));
+  up=cross(track,right);
+  resetPosition();
+}
+
+function resetPosition() {
+  phaseDistance=totalDistance=0;
+  yaw=pitch=0;
+  requestDraw();
+}
+
+function setLattice(id) {
+  layout=id;
+  lattice=lattices[layout];
+  geometry=buildGeometry(lattice);
+  depthInput.value=lattice.depth;
+  byId("coordination").textContent=geometry.neighbours[0].length;
+  byId("cellNote").textContent=lattice.note;
+  cellDirty=true;
+  setHeading();
+  updateReadouts();
+}
+
+function setSpeed() {
+  const previous=beta;
+  beta=Number(speedInput.value);
+  if(previous===0||beta===0) lastTick=null;
+  gamma=1/Math.sqrt((1-beta)*(1+beta));
+  updateReadouts();
+  requestDraw();
+}
+
+function updateReadouts() {
+  const radius=Number(depthInput.value);
+  byId("speedOut").textContent=beta===0?"0 c":`${beta.toFixed(3).replace(/0+$/,"").replace(/\.$/,"")} c`;
+  speedInput.setAttribute("aria-valuetext",beta+" times the speed of light");
+  byId("depthOut").textContent=radius.toFixed(1)+" a";
+  depthInput.setAttribute("aria-valuetext",radius+" cell lengths");
+  byId("gamma").textContent=gamma.toFixed(3);
+}
+
+function eyePosition() {
+  const k=phaseDistance/trackLength;
+  const p=PHASE_START.map((d,i)=>frac(d+k*direction[i]));
+  return position(lattice.basis,...p);
+}
+
+function orientation() {
+  const sy=Math.sin(yaw),cy=Math.cos(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch);
+  return {sy,cy,sp,cp};
+}
+
+function cameraPoint(buffer,i,x,y,z,d,o) {
+  const longitudinal=view==="optical" ? gamma*(z+beta*d) : view==="slice" ? z/gamma : z;
+  const forward=x*o.sy+longitudinal*o.cy;
+  buffer[i]=x*o.cy-longitudinal*o.sy;
+  buffer[i+1]=y*o.cp-forward*o.sp;
+  buffer[i+2]=y*o.sp+forward*o.cp;
+}
+
+function smoothstep(a,b,x) {
+  const k=clamp((x-a)/(b-a),0,1);
+  return k*k*(3-2*k);
+}
+
+function makeSurface(canvas) {
+  const bounds=canvas.getBoundingClientRect();
+  const w=bounds.width||canvas.width,h=bounds.height||canvas.height;
+  const dpr=Math.min(2.25,window.devicePixelRatio||1);
+  const width=Math.round(w*dpr),height=Math.round(h*dpr);
+  const resized=canvas.width!==width||canvas.height!==height;
+  if(resized){canvas.width=width;canvas.height=height;}
+  const ctx=canvas.getContext("2d");
+  ctx.setTransform(width/w,0,0,height/h,0,0);
+  return {ctx,w,h,resized};
+}
+
+// Clip at the front of the camera before dividing by depth. Canvas clips the view's sides.
+function appendLine(path,screen,ax,ay,az,bx,by,bz) {
+  const {x,y,f,hx,hy}=screen;
+  const near=.032;
+  if(az<near&&bz<near) return;
+  if((ax>hx*az&&bx>hx*bz)||(ax<-hx*az&&bx<-hx*bz)||
+     (ay>hy*az&&by>hy*bz)||(ay<-hy*az&&by<-hy*bz)) return;
+  if(az<near){const k=(near-az)/(bz-az);ax+=(bx-ax)*k;ay+=(by-ay)*k;az=near;}
+  if(bz<near){const k=(near-bz)/(az-bz);bx+=(ax-bx)*k;by+=(ay-by)*k;bz=near;}
+  path.push(x+f*ax/az,y-f*ay/az,x+f*bx/bz,y-f*by/bz);
+}
+
+const layerCount=colours.bonds.length;
+const pathBuckets=Array.from({length:layerCount},()=>[]);
+const pointBuckets=Array.from({length:layerCount},()=>[]);
+const samples=new Float64Array(3);
+let sky;
+let skyWidth=0,skyHeight=0;
+function drawFlight() {
+  const {ctx,w,h}=makeSurface(flight);
+  if(w!==skyWidth||h!==skyHeight) {
+    skyWidth=w;skyHeight=h;
+    sky=ctx.createRadialGradient(w*.51,h*.50,0,w*.51,h*.5,Math.hypot(w,h)*.54);
+    sky.addColorStop(0,"#203d49");sky.addColorStop(.53,"#142c39");sky.addColorStop(1,"#0b1722");
+  }
+  ctx.fillStyle=sky;
+  ctx.fillRect(0,0,w,h);
+  const focal=h/(2*Math.tan(Math.PI*35/180));
+  const screen={x:w/2,y:h/2,f:focal,hx:w/(2*focal),hy:h/(2*focal)};
+  for(let i=0;i<layerCount;i++){pathBuckets[i].length=0;pointBuckets[i].length=0;}
+
+  const o=orientation(), eye=eyePosition(), radius=Number(depthInput.value), sampleEdge=view==="optical"&&beta!==0;
+  const {nodes,projection,visits,active}=geometry,frame=++geometry.frame;
+  const far2=(radius+1.04)**2;
+  const depthPower=sampleEdge?1+1.7*smoothstep(.73,.995,beta):1;
+  const detailedCurves=sampleEdge&&beta>.9;
+  active.length=0;
+  for(let i=0;i<nodes.length;i++) {
+    const p=nodes[i].v;
+    const x=p[0]-eye[0],y=p[1]-eye[1],z=p[2]-eye[2];
+    const d2=x*x+y*y+z*z;
+    if(d2>far2) continue;
+    const k=i*7, a=x*right[0]+y*right[1]+z*right[2], b=x*up[0]+y*up[1]+z*up[2], c=x*track[0]+y*track[1]+z*track[2],d=Math.sqrt(d2);
+    projection[k]=a;projection[k+1]=b;projection[k+2]=c;projection[k+3]=d;
+    cameraPoint(projection,k+4,a,b,c,d,o);
+    visits[i]=frame;
+    active.push(i);
+    const px=projection[k+4],py=projection[k+5],pz=projection[k+6];
+    if(d>=radius || pz<.032 || Math.abs(px)>pz*screen.hx*1.03 || Math.abs(py)>pz*screen.hy*1.03) continue;
+    const fade=(1-d/radius)**depthPower*smoothstep(.11,.48,d);
+    if(fade<.035) continue;
+    const layer=Math.min(layerCount-1,Math.floor(fade*layerCount));
+    pointBuckets[layer].push(screen.x+focal*px/pz,screen.y-focal*py/pz);
+  }
+
+  for(const i of active) {
+    const k=i*7,d0=projection[k+3];
+    for(const j of nodes[i].edges) {
+      if(visits[j]!==frame) continue;
+      const l=j*7,d1=projection[l+3];
+      const distance=(d0+d1)*.5;
+      if(distance>=radius) continue;
+      const nearDistance=Math.min(d0,d1);
+      const fade=(1-distance/radius)**depthPower*smoothstep(.09,.37,nearDistance);
+      if(fade<.025) continue;
+      const layer=Math.min(layerCount-1,Math.floor(fade*layerCount));
+      const path=pathBuckets[layer];
+      let ax=projection[k+4], ay=projection[k+5], az=projection[k+6];
+      const bx=projection[l+4], by=projection[l+5], bz=projection[l+6];
+      if(sampleEdge) {
+        const steps=nearDistance<1.35?(detailedCurves?20:12):nearDistance<2.6?(detailedCurves?9:6):4;
+        const x=projection[k],y=projection[k+1],z=projection[k+2];
+        const dx=(projection[l]-x)/steps,dy=(projection[l+1]-y)/steps,dz=(projection[l+2]-z)/steps;
+        for(let m=1;m<steps;m++) {
+          const a=x+m*dx,b=y+m*dy,c=z+m*dz;
+          cameraPoint(samples,0,a,b,c,Math.sqrt(a*a+b*b+c*c),o);
+          appendLine(path,screen,ax,ay,az,samples[0],samples[1],samples[2]);
+          ax=samples[0];ay=samples[1];az=samples[2];
+        }
+      }
+      appendLine(path,screen,ax,ay,az,bx,by,bz);
+    }
+  }
+  ctx.lineCap="round";
+  for(let i=0;i<layerCount;i++) {
+    const k=(i+.48)/layerCount;
+    const lines=pathBuckets[i],points=pointBuckets[i];
+    if(lines.length) {
+      ctx.strokeStyle=colours.bonds[i];ctx.globalAlpha=.032+.65*k**1.55;ctx.lineWidth=.62+.76*k;
+      ctx.beginPath();
+      for(let j=0;j<lines.length;j+=4){ctx.moveTo(lines[j],lines[j+1]);ctx.lineTo(lines[j+2],lines[j+3]);}
+      ctx.stroke();
+    }
+    if(points.length) {
+      const r=1.0+1.85*k;
+      ctx.globalAlpha=.10+.83*k**1.35;ctx.fillStyle=colours.points[i];
+      ctx.beginPath();
+      for(let j=0;j<points.length;j+=2){ctx.moveTo(points[j]+r,points[j+1]);ctx.arc(points[j],points[j+1],r,0,2*Math.PI);}
+      ctx.fill();
+    }
+  }
+  ctx.globalAlpha=1;
+  byId("distance").textContent=totalDistance.toFixed(2)+" a travelled";
+}
+
+function insetGeometry() {
+  const points=[];
+  for(let x=-1;x<=1;x++) for(let y=-1;y<=1;y++) for(let z=-1;z<=1;z++) {
+    for(const p of lattice.sites) {
+      const u=x+p[0],v=y+p[1],w=z+p[2];
+      if(Math.min(u,v,w)>=0&&Math.max(u,v,w)<=1) points.push(position(lattice.basis,u,v,w));
+    }
+  }
+  const edgeSquared=geometry.neighbours[0][0].squared;
+  const bonds=[];
+  points.forEach((p,i)=>{
+    for(let j=i+1;j<points.length;j++){
+      const d=sub(p,points[j]);
+      if(Math.abs(dot(d,d)-edgeSquared)<1e-9) bonds.push([i,j]);
+    }
+  });
+  const corners=[];
+  const outline=[];
+  for(let i=0;i<8;i++){
+    corners.push(position(lattice.basis,i&1,(i>>1)&1,(i>>2)&1));
+    for(const axis of [1,2,4]) if(!(i&axis)) outline.push([i,i|axis]);
+  }
+  return {points,bonds,corners,outline};
+}
+
+function drawCell() {
+  const {ctx,w,h,resized}=makeSurface(cellCanvas);
+  if(!cellDirty&&!resized) return;
+  cellDirty=false;
+  ctx.clearRect(0,0,w,h);
+  const {points,bonds,corners,outline}=insetGeometry();
+  const centre=position(lattice.basis,.5,.5,.5);
+  const normal=unit([1.48,.90,1.80]), side=unit(cross([0,1,0],normal)), vertical=cross(normal,side);
+  const scale=Math.min(w/2.35,h/2.20);
+  const project=p=>{
+    const q=sub(p,centre);
+    return [w/2+scale*dot(q,side),h/2-scale*dot(q,vertical),dot(q,normal)];
+  };
+  const locations=points.map(project), box=corners.map(project);
+  function line(a,b){
+    ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+  }
+  ctx.strokeStyle="#e1b57b";ctx.globalAlpha=.56;ctx.lineWidth=1;
+  ctx.setLineDash([4,4]);
+  for(const [a,b] of outline) line(box[a],box[b]);
+  ctx.setLineDash([]);
+  ctx.strokeStyle="#81d9de";
+  for(const [i,j] of bonds) {
+    const a=locations[i],b=locations[j];
+    const depth=clamp(.60+(a[2]+b[2])*.22,.27,.90);
+    ctx.globalAlpha=depth;ctx.lineWidth=1.1+depth*.67;
+    line(a,b);
+  }
+  for(const [x,y,z] of locations.sort((a,b)=>a[2]-b[2])) {
+    ctx.globalAlpha=clamp(.68+z*.35,.34,1);
+    ctx.fillStyle="#d9fffa";ctx.beginPath();ctx.arc(x,y,2.55+clamp(z,-.7,.7),0,2*Math.PI);ctx.fill();
+  }
+  ctx.globalAlpha=1;
+}
+
+function requestDraw() {
+  if(requested) return;
+  requested=true;
+  requestAnimationFrame(tick);
+}
+
+function tick(now) {
+  requested=false;
+  if(running&&lastTick!==null) {
+    const delta=CELL_LENGTH_PER_SECOND*beta*Math.min(.065,(now-lastTick)/1000);
+    phaseDistance=(phaseDistance+delta)%trackLength;
+    totalDistance+=delta;
+  }
+  lastTick=running?now:null;
+  drawFlight();
+  drawCell();
+  if(running&&beta>0) requestDraw();
+}
+
+function setRunning(on) {
+  running=on;
+  lastTick=null;
+  playButton.textContent=on?"Pause":"Play";
+  playButton.setAttribute("aria-pressed",String(on));
+  requestDraw();
+}
+
+function turn(dx,dy) {
+  yaw=(yaw+dx)%(2*Math.PI);
+  pitch=clamp(pitch+dy,-1.30,1.30);
+  requestDraw();
+}
+flight.addEventListener("pointerdown",e=>{
+  if(e.button!==0) return;
+  pointer={id:e.pointerId,x:e.clientX,y:e.clientY};
+  flight.setPointerCapture(e.pointerId);
+});
+flight.addEventListener("pointermove",e=>{
+  if(pointer?.id!==e.pointerId) return;
+  turn((pointer.x-e.clientX)*.006,(e.clientY-pointer.y)*.006);
+  pointer.x=e.clientX;pointer.y=e.clientY;
+});
+for(const event of ["pointerup","pointercancel","lostpointercapture"]) {
+  flight.addEventListener(event,e=>{if(pointer?.id===e.pointerId) pointer=null;});
+}
+flight.addEventListener("keydown",e=>{
+  const amount=.10;
+  const change={ArrowLeft:[-amount,0],ArrowRight:[amount,0],ArrowUp:[0,amount],ArrowDown:[0,-amount]}[e.key];
+  if(!change) return;
+  e.preventDefault();turn(...change);
+});
+
+for(const [id,spec] of Object.entries(lattices)) {
+  const option=document.createElement("option");option.value=id;option.textContent=spec.name;
+  latticeInput.append(option);
+}
+latticeInput.value=layout;
+latticeInput.addEventListener("change",()=>setLattice(latticeInput.value));
+headingInput.addEventListener("change",setHeading);
+speedInput.addEventListener("input",setSpeed);
+depthInput.addEventListener("input",()=>{updateReadouts();requestDraw();});
+playButton.addEventListener("click",()=>setRunning(!running));
+byId("restart").addEventListener("click",resetPosition);
+byId("forward").addEventListener("click",()=>{yaw=pitch=0;requestDraw();});
+for(const button of document.querySelectorAll("[data-speed]")) {
+  button.addEventListener("click",()=>{speedInput.value=button.dataset.speed;setSpeed();});
+}
+const viewButtons=[...document.querySelectorAll("[data-view]")];
+for(const button of viewButtons) {
+  button.addEventListener("click",()=>{
+    view=button.dataset.view;
+    for(const b of viewButtons) b.setAttribute("aria-pressed",String(b===button));
+    byId("viewNote").textContent=viewNotes[view];
+    requestDraw();
+  });
+}
+window.addEventListener("resize",requestDraw);
+if(typeof ResizeObserver==="function") {
+  const layouts=new ResizeObserver(requestDraw);
+  layouts.observe(flight);layouts.observe(cellCanvas);
+}
+setLattice(layout);
+</script>
+</body>
+</html>
