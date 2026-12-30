@@ -1,0 +1,972 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Penrose Tiling Explorer</title>
+<style>
+:root{color-scheme:light;--paper:#f4f1e9;--ink:#172e30;--muted:#506461;--line:#d7ded4;--soft:#e6ece3;--teal:#176e6a;--dark:#122a30;--gold:#e6b96b;--white:#fdfbf5;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.48 system-ui,-apple-system,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,canvas:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #278d85;outline-offset:3px}
+[hidden]{display:none!important}
+.wrap{width:min(1320px,100% - 64px);margin:auto}
+header{padding:36px 0 24px}
+.kicker,.eyebrow{color:var(--teal);font:700 11px/1.4 var(--mono);letter-spacing:.15em;text-transform:uppercase}
+h1,h2,h3,p{margin:0}
+h1{font:400 clamp(46px,6.45vw,91px)/.98 Georgia,serif;letter-spacing:-.06em;margin:.1em 0 .15em}
+header p{max-width:630px;color:var(--muted);font-size:clamp(14px,1.6vw,17px)}
+.examples{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 15px}
+.examples button,.seg button,.corners button,.layer button,.plain{border:1px solid var(--line);background:var(--white);color:var(--ink);border-radius:8px;padding:7px 11px;font-size:13px}
+.examples button{padding:9px 14px;font-weight:650}
+.examples button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
+.seg button:hover,.corners button:hover,.layer button:hover,.plain:hover,.examples button:hover{border-color:#43847d}
+.seg button[aria-pressed=true],.corners button[aria-pressed=true],.layer button[aria-pressed=true]{background:#dfece4;border-color:#74a59a;color:#164e49}
+.layout{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(324px,1fr);gap:15px;align-items:start;grid-template-areas:"projection side" "controls side"}
+.projection{grid-area:projection}
+.panel{border:1px solid var(--line);border-radius:16px;background:var(--white);overflow:hidden}
+.panel-head{padding:16px 18px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h2{font:400 26px/1.05 Georgia,serif;letter-spacing:-.025em}
+.panel-head .eyebrow{margin-bottom:3px}
+.seg,.corners,.layer{display:flex;gap:5px;flex-wrap:wrap}
+.seg button{padding:6px 8px}
+.stage{position:relative;background:var(--dark)}
+canvas{display:block;width:100%}
+#mainPlot{height:clamp(365px,43vw,570px);touch-action:pan-y;cursor:crosshair}
+#windowPlot{height:220px}
+.canvas-tip{position:absolute;left:14px;top:13px;pointer-events:none;background:#122a30e8;border:1px solid #436064;border-radius:5px;padding:4px 8px;color:#edf4e9;font:11px/1.45 var(--mono)}
+.foot{min-height:46px;padding:11px 17px;display:flex;justify-content:space-between;align-items:center;gap:8px 14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend{display:flex;gap:8px 14px;flex-wrap:wrap}
+.swatch{display:inline-block;width:10px;height:10px;background:var(--chip);border:1px solid #46625d;transform:rotate(45deg);border-radius:1px;margin-right:7px}
+.swatch.dot{transform:none;border-radius:10px}
+.side{display:grid;gap:15px;grid-area:side}
+.side .panel-head{padding-bottom:10px}
+.layer{padding:0 18px 12px;align-items:center}
+.layer span{color:var(--muted);font-size:12px;margin-right:3px}
+.layer button,.corners button{font:12px/1.3 var(--mono);padding:4px 8px}
+.window-rotation{padding:0 17px 10px}
+.window-rotation label{display:block;color:var(--muted);font-size:12px}
+.layer #windowMode{margin-left:auto}
+.window-note{padding:9px 17px 12px;font-size:12px;color:var(--muted);min-height:40px}
+.inspect{padding:0 18px 14px;font-size:13px;color:var(--muted)}
+.inspect dl{display:grid;grid-template-columns: minmax(87px,auto) 1fr;gap:4px 10px;margin:9px 0 0}
+.inspect dt{color:var(--muted)}
+.inspect dd{margin:0;font:12px/1.6 var(--mono);color:var(--ink);overflow-wrap:anywhere}
+.inspect strong{color:var(--ink);font-weight:650}
+.controls{grid-area:controls;padding:15px 18px;display:grid;grid-template-columns:1.15fr 1fr auto;gap:15px;align-items:center}
+.control label{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:650}
+.control output{font:12px/1.6 var(--mono);color:var(--teal)}
+input[type=range]{display:block;width:100%;margin:7px 0 0;accent-color:var(--teal)}
+.action{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-start}
+.action label{font-size:12px;display:flex;align-items:center;gap:4px;white-space:nowrap}
+input[type=checkbox]{accent-color:var(--teal);width:15px;height:15px;margin:0}
+.notes{display:grid;grid-template-columns:1.56fr 1fr;gap:15px;margin:15px 0}
+.article{padding:18px}
+.article h2{margin:4px 0 10px}
+.article p,.article li{font-size:14px;color:var(--muted)}
+.article li+li{margin-top:6px}
+.article ol{margin:8px 0 0;padding-left:22px}
+.article strong{color:var(--ink)}
+details{margin-top:13px;border-top:1px solid var(--line);padding-top:11px}
+summary{color:var(--teal);cursor:pointer;font-weight:650}
+.equation{display:block;overflow-wrap:anywhere;background:#edf1e9;color:var(--ink);border-radius:6px;padding:8px 10px;margin:8px 0;font:13px/1.55 var(--mono)}
+.counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:13px 0 10px}
+.counts strong{display:block;font:400 clamp(24px,3.1vw,39px)/1 Georgia,serif}
+.counts span{font-size:12px;color:var(--muted)}
+.bar{display:flex;height:8px;border-radius:5px;overflow:hidden;margin:10px 0}
+.bar span{background:#53a79a}
+.bar span+span{background:var(--gold);flex:1}
+footer{margin:0 0 24px;color:var(--muted);font-size:12px}
+a{color:#176e6a;text-underline-offset:2px}
+@media(max-width:960px){.wrap{width:calc(100% - 34px)}.layout{grid-template-columns:minmax(0,1.55fr) minmax(286px,1fr)}.controls{grid-template-columns:1fr 1fr}.action{grid-column:1/-1}}
+@media(max-width:710px){header{padding-top:24px}.wrap{width:calc(100% - 24px)}.layout,.notes{grid-template-columns:1fr}.layout{grid-template-areas:"projection" "controls" "side"}.side{grid-template-columns:1fr}#mainPlot{height:clamp(285px,91vw,440px)}#windowPlot{height:195px}.panel-head{padding:13px 12px 10px}.foot{padding:9px 12px}.controls{padding:12px}.canvas-tip{left:8px;top:8px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header>
+  <div class="kicker">Cut-and-project geometry</div>
+  <h1>Penrose Tiling Explorer</h1>
+  <p>Slice a periodic lattice in higher dimensions to make an aperiodic pattern. Follow an individual tile from a grid crossing to its integer coordinates and acceptance window.</p>
+</header>
+<nav class="examples" id="examples" aria-label="Choose a lattice cut">
+  <button type="button" data-example="penrose">Penrose</button>
+  <button type="button" data-example="singular">Near-singular Penrose</button>
+  <button type="button" data-example="octagonal">Ammann–Beenker</button>
+  <button type="button" data-example="fibonacci">Fibonacci chain</button>
+</nav>
+<div class="layout">
+  <section class="panel projection" aria-labelledby="mainTitle">
+    <div class="panel-head">
+      <div><div class="eyebrow" id="dimension"></div><h2 id="mainTitle">Projected tiling</h2></div>
+      <div class="seg" id="views" role="group" aria-label="Choose a view"></div>
+    </div>
+    <div class="stage">
+      <canvas id="mainPlot" tabindex="0" aria-label="Interactive plot" aria-describedby="plotHint"></canvas>
+      <div class="canvas-tip" id="plotBadge" aria-hidden="true"></div>
+    </div>
+    <div class="foot"><div class="legend" id="mainLegend"></div><span id="plotHint"></span></div>
+  </section>
+<section class="panel controls" aria-label="Cut controls">
+  <div class="control"><label for="offset"><span id="offsetLabel">Phason offset</span><output id="offsetValue" for="offset"></output></label><input id="offset" type="range" min="-1" max="1" value="0" step="0.005"></div>
+  <div class="control"><label for="radius"><span id="radiusLabel">Patch radius</span><output id="radiusValue" for="radius"></output></label><input id="radius" type="range" min="4" max="30" value="10" step="1"></div>
+  <div class="action">
+    <button type="button" class="plain" id="play" aria-pressed="false">Play sweep</button>
+    <button type="button" class="plain" id="reset">Reset</button>
+    <label id="changeLabel"><input type="checkbox" id="changes"> Show new tiles</label>
+    <span class="seg" id="flipActions" hidden><button type="button" data-flip="-.005">Before flip</button><button type="button" data-flip=".005">After flip</button></span>
+    <label hidden id="rationalLabel"><input type="checkbox" id="rational"> Use slope 3/5</label>
+  </div>
+</section>
+  <aside class="side">
+    <section class="panel" aria-labelledby="windowTitle">
+      <div class="panel-head"><div><div class="eyebrow">Internal space</div><h2 id="windowTitle">Acceptance window</h2></div></div>
+      <div class="layer" id="layers" role="group" aria-label="Window layer"></div>
+      <canvas id="windowPlot" role="img" aria-label="Acceptance window and projected points"></canvas>
+      <p class="window-note" id="windowNote"></p>
+      <div class="window-rotation" id="rotationControl" hidden><label for="rotation">Rotate window</label><input id="rotation" type="range" min="0" max="360" step="1" value="28"></div>
+    </section>
+    <section class="panel" aria-labelledby="inspectTitle">
+      <div class="panel-head"><div><div class="eyebrow">Lattice coordinates</div><h2 id="inspectTitle">Inspect a tile</h2></div></div>
+      <div class="inspect" id="inspect"></div>
+    </section>
+  </aside>
+</div>
+<div class="notes">
+  <section class="panel article" aria-labelledby="constructionTitle">
+    <div class="eyebrow">Construction</div>
+    <h2 id="constructionTitle"></h2>
+    <div id="lesson"></div>
+    <details><summary>Equations and boundary convention</summary><div id="math"></div></details>
+  </section>
+  <section class="panel article" aria-labelledby="statsTitle">
+    <div class="eyebrow">Measured in this view</div>
+    <h2 id="statsTitle">Tile frequencies</h2>
+    <div class="counts" id="counts"></div>
+    <div class="bar" aria-hidden="true"><span id="barFirst"></span><span></span></div>
+    <p id="statsNote"></p>
+    <p id="difference" hidden></p>
+  </section>
+</div>
+<footer>Further reading · <a href="https://tilings.math.uni-bielefeld.de/glossary/cut-and-project/">Tilings Encyclopedia</a> · <a href="https://www.mdpi.com/2073-4352/7/10/304">Penrose projection and pentagonal slices</a> · <a href="https://journals.iucr.org/b/issues/2014/04/00/dq5009/">Fibonacci chains and superspace</a></footer>
+</main>
+<script>
+"use strict";
+
+const $ = (id) => document.getElementById(id);
+const TAU = 2 * Math.PI;
+const PHI = (1 + Math.sqrt(5)) / 2;
+const EPS = 1e-9;
+const edge = "#142d33";
+const typeColors = ["#5cb3a2", "#e4b565"];
+const familyColors = ["#86c8ad", "#eac17f", "#90b3e5", "#db9ab1", "#beaddd"];
+const palettes = [
+  ["#4ca998", "#57a6a0", "#6abdac", "#308982", "#7bb9a1"],
+  ["#e8bd71", "#cf9e58", "#f0c784", "#d7ad72", "#edab67"]
+];
+const presets = {
+  penrose: {d:5, a:0.223, b:0.174, sweep:0.58, radius:10, layer:2},
+  singular: {d:5, a:0.003, b:0.005, sweep:0.3, radius:9, layer:3},
+  octagonal: {d:4, a:0.173, b:0.285, sweep:0.52, radius:11, layer:0},
+  fibonacci: {d:2, radius:10, layer:0}
+};
+const state = {
+  example:"penrose", view:"tiles", offset:0, radius:10, layer:2, changes:false,
+  rational:false, playing:false, selected:null, corner:0, data:null, baseline:null, window3D:false
+};
+const main = $("mainPlot");
+const windowPlot = $("windowPlot");
+const num = (x, n=3) => (Math.abs(x)<0.5*10**(-n) ? 0 : x).toFixed(n);
+const dot = (a,b) => a[0]*b[0]+a[1]*b[1];
+const cross = (a,b) => a[0]*b[1]-a[1]*b[0];
+const subtract = (a,b) => [a[0]-b[0],a[1]-b[1]];
+const length = (a) => Math.hypot(...a);
+const tuple = (a, n) => "(" + a.map(x => n == null ? x : num(x,n)).join(", ") + ")";
+const isChain = () => state.example === "fibonacci";
+const preset = () => presets[state.example];
+const polar = angle => [Math.cos(angle),Math.sin(angle)];
+const basis = (d) => {
+  const angle = d===5 ? TAU/5 : TAU/8;
+  return {
+    parallel: Array.from({length:d},(_,j)=>polar(angle*j)),
+    internal: Array.from({length:d},(_,j)=>polar(angle*j*(d===5 ? 2 : 3)))
+  };
+};
+
+function project(n, vectors) {
+  return n.reduce(([x,y], k,j)=>[x+k*vectors[j][0],y+k*vectors[j][1]],[0,0]);
+}
+function hull(points) {
+  const sorted = [...points].sort((a,b)=>a[0]-b[0] || a[1]-b[1]);
+  function half(order) {
+    const result = [];
+    for (const p of order) {
+      while (result.length>1 && cross(subtract(result.at(-1),result.at(-2)),subtract(p,result.at(-1)))<=EPS) result.pop();
+      result.push(p);
+    }
+    return result.slice(0,-1);
+  }
+  return [...half(sorted),...half(sorted.reverse())];
+}
+function inside(poly,p) {
+  return poly.every((a,i)=>cross(subtract(poly[(i+1)%poly.length],a),subtract(p,a)) >= -EPS);
+}
+function canonicalWindows(d, internal) {
+  const cube = Array.from({length:1<<d},(_,mask)=>Array.from({length:d},(_,j)=>(mask>>j)&1));
+  if (d===4) return [hull(cube.map(n=>project(n,internal)))];
+  return Array.from({length:6},(_,k)=>k===0 || k===5 ? [] :
+    hull(cube.filter(n=>n.reduce((a,b)=>a+b,0)===k).map(n=>project(n,internal))));
+}
+const geometries = Object.fromEntries([4,5].map(d=>{
+  const b=basis(d);
+  return [d,{...b,windows:canonicalWindows(d,b.internal)}];
+}));
+
+function makeRhombs(config,t,r) {
+  const {d,a,b,sweep} = config;
+  const {parallel,internal,windows} = geometries[d];
+  const eta = [a+t*sweep,b+t*sweep*0.36];
+  // The tiny fixed internal displacement breaks numerical ties at singular grid crossings.
+  // Construct gamma in the orthogonal complement and keep its coordinate sum zero in 5D.
+  const gamma = internal.map(w=>dot(w,eta)+1e-8*dot(w,[0.613,0.917]));
+  const shift = project(gamma,internal);
+  const vertices = new Map(), tiles = [], tileMap = new Map();
+  function vertex(n) {
+    const key = n.join(",");
+    if (!vertices.has(key)) {
+      const p = project(n,parallel);
+      const w = subtract(project(n,internal),shift);
+      vertices.set(key,{key,n,p,w,k:d===5?n.reduce((sum,v)=>sum+v,0):0});
+    }
+    return vertices.get(key);
+  }
+  // P(ceil(g)) = (d/2)r + P(ceil(g)-g), where rounding moves the
+  // position by at most d unit vectors. This bounds the required grid lines.
+  const reach = (r+d+2)*2/d;
+  const bound = Math.ceil(reach+Math.max(...gamma.map(Math.abs)))+1;
+  for (let i=0;i<d;i++) {
+    for (let j=i+1;j<d;j++) {
+      const u=parallel[i], v=parallel[j], det=cross(u,v);
+      const type = Math.abs(det)>0.9 ? 0 : 1;
+      for (let mi=-bound;mi<=bound;mi++) {
+        const ai=mi-gamma[i];
+        for (let mj=-bound;mj<=bound;mj++) {
+          const aj=mj-gamma[j];
+          const g=[(ai*v[1]-u[1]*aj)/det,(u[0]*aj-ai*v[0])/det];
+          if (length(g)>reach) continue;
+          const n=parallel.map((w,k)=>Math.ceil(dot(w,g)+gamma[k]));
+          n[i]=mi; n[j]=mj;
+          const p=project(n,parallel);
+          const center=[p[0]+(u[0]+v[0])/2,p[1]+(u[1]+v[1])/2];
+          const grid=[g[0]*d/2,g[1]*d/2];
+          if (length(center)>r+1.25 && length(grid)>r+0.5) continue;
+          const ni=[...n], nj=[...n], nij=[...n];
+          ni[i]++; nj[j]++; nij[i]++; nij[j]++;
+          const key=i+";"+j+";"+n.join(",");
+          const tile={key,i,j,type,center,grid,g,vs:[vertex(n),vertex(ni),vertex(nij),vertex(nj)]};
+          tiles.push(tile); tileMap.set(key,tile);
+        }
+      }
+    }
+  }
+  return {d,parallel,internal,windows,gamma,shift,vertices,tiles,tileMap};
+}
+function makeChain(t,r,rational) {
+  const slope=rational ? 3/5 : 1/PHI;
+  const theta=Math.atan(slope), c=Math.cos(theta), s=Math.sin(theta);
+  const u=[c,s], v=[-s,c], width=c+s, lo=-0.287+t*0.8+1e-8;
+  const reach=Math.ceil(r+4), sites=[], accepted=[], gaps=[];
+  for(let x=-reach;x<=reach;x++) {
+    for(let y=-reach;y<=reach;y++) {
+      const n=[x,y], p=dot(u,n), w=dot(v,n);
+      if(Math.abs(p)>r+2 || Math.abs(w-lo-width/2)>4.1) continue;
+      const site={n,p,w,key:n.join(","),accepted:w>=lo && w<lo+width};
+      sites.push(site);
+      if(site.accepted) accepted.push(site);
+    }
+  }
+  accepted.sort((a,b)=>a.p-b.p);
+  for(let i=1;i<accepted.length;i++) {
+    const a=accepted[i-1], b=accepted[i];
+    gaps.push({a,b,type:b.p-a.p>(s+c)/2 ? 0 : 1,center:(a.p+b.p)/2});
+  }
+  return {u,v,width,lo,sites,accepted,gaps,slope};
+}
+
+function surface(canvas) {
+  const {width:w,height:h}=canvas.getBoundingClientRect();
+  const dpr=Math.min(devicePixelRatio||1,2);
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
+    canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr);
+  }
+  const ctx=canvas.getContext("2d");
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx,w,h};
+}
+function path(ctx,points,close=true) {
+  ctx.beginPath();
+  points.forEach(([x,y],i)=>i ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
+  if(close) ctx.closePath();
+}
+function line(ctx,a,b,stroke,width=1) {
+  path(ctx,[a,b],false); ctx.strokeStyle=stroke; ctx.lineWidth=width; ctx.stroke();
+}
+function circle(ctx,p,r,fill,stroke,width=1) {
+  ctx.beginPath(); ctx.arc(p[0],p[1],r,0,TAU);
+  if(fill){ctx.fillStyle=fill;ctx.fill();}
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke();}
+}
+function label(ctx,text,[x,y],color="#bacac5",align="left",size=11) {
+  ctx.fillStyle=color; ctx.font=size+"px ui-monospace, monospace"; ctx.textAlign=align;ctx.fillText(text,x,y);
+}
+function backdrop(ctx,w,h) {
+  ctx.fillStyle="#132c32";ctx.fillRect(0,0,w,h);
+  const glow=ctx.createRadialGradient(w/2,h/2,20,w/2,h/2,Math.max(w,h)*0.65);
+  glow.addColorStop(0,"#24484a"); glow.addColorStop(1,"#11282f");
+  ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
+  ctx.fillStyle="#e0f3e51e";
+  for(let x=14;x<w;x+=15)for(let y=14;y<h;y+=15)ctx.fillRect(x,y,1,1);
+}
+function fillTile(ctx,transform,tile,fill,stroke,width=1) {
+  path(ctx,tile.vs.map(v=>transform(v.p)));
+  if(fill){ctx.fillStyle=fill;ctx.fill();}
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke();}
+}
+function getRhombGeometry(w,h) {
+  const disk=Math.min(w-32,h-42)/2;
+  const scale=disk/state.radius;
+  return {disk,scale,to:([x,y])=>[w/2+x*scale,h/2-y*scale],
+    from:([x,y])=>[(x-w/2)/scale,(h/2-y)/scale]};
+}
+function atFlip() {
+  return state.example==="singular" && Math.abs(state.offset)<=0.0051;
+}
+function localFlipTiles(data) {
+  return data.tiles.filter(t=>t.j<3 && t.vs[0].n[t.i]===0 && t.vs[0].n[t.j]===0);
+}
+function drawRhombs(ctx,w,h) {
+  const {data,view}=state;
+  const {disk,to}=getRhombGeometry(w,h);
+  const origin=to([0,0]);
+  const current=resolveSelection();
+  const tile=current?.tile, vertex=current?.vertex;
+  const flipTiles=atFlip()?localFlipTiles(data):[];
+  ctx.save();
+  circle(ctx,origin,disk,"#193a40");ctx.clip();
+  if(view==="grid"){
+    const factor=data.d/2;
+    for(let j=0;j<data.d;j++){
+      const u=data.parallel[j], tangent=[-u[1],u[0]];
+      const bound=Math.ceil(state.radius/factor+Math.abs(data.gamma[j]))+1;
+      for(let m=-bound;m<=bound;m++){
+        const a=(m-data.gamma[j])*factor, center=[u[0]*a,u[1]*a];
+        const extent=state.radius+1;
+        line(ctx,to([center[0]-extent*tangent[0],center[1]-extent*tangent[1]]),
+          to([center[0]+extent*tangent[0],center[1]+extent*tangent[1]]),familyColors[j]+"a8",1);
+      }
+    }
+    if(flipTiles.length){
+      const center=flipTiles.reduce((sum,t)=>[sum[0]+t.grid[0]/3,sum[1]+t.grid[1]/3],[0,0]);
+      circle(ctx,to(center),10,null,"#f8e8a8",1.4);
+    }
+    if(tile)circle(ctx,to(tile.grid),6,"#fff1ad","#162c31",1.6);
+  } else {
+    if(view==="tiles"){
+      for(const t of data.tiles){
+        if(length(t.center)>state.radius+1.15)continue;
+        const added=state.changes && !state.baseline.tileMap.has(t.key);
+        const fill=palettes[t.type][(t.i*2+t.j)%5];
+        fillTile(ctx,to,t,state.changes ? (added ? "#f6da90" : fill+"62") : fill,edge,0.78);
+      }
+      if(tile)fillTile(ctx,to,tile,null,"#fff3bf",2.5);
+      if(flipTiles.length){
+        const boundary=hull(flipTiles.flatMap(t=>t.vs.map(v=>v.p)));
+        path(ctx,boundary.map(to));
+        ctx.strokeStyle="#fff3bf";ctx.lineWidth=2;ctx.stroke();
+        const interior=flipTiles[0].vs.find(v=>flipTiles.every(t=>t.vs.includes(v)));
+        if(interior)circle(ctx,to(interior.p),4.2,"#fff3bf","#193a40",1.3);
+      }
+    } else {
+      for(const v of data.vertices.values()){
+        if(length(v.p)>state.radius)continue;
+        circle(ctx,to(v.p),state.radius>19?1.7:2.7,dotColor(v,data),"#172e30",0.65);
+      }
+    }
+    if(vertex)circle(ctx,to(vertex.p),5.1,"#fff3bf","#183136",1.8);
+  }
+  ctx.restore();
+  circle(ctx,origin,disk,null,"#8aa5a280",1);
+  const y=h-12, x=w/2+disk;
+  const dx=Math.min(36,disk/state.radius);
+  line(ctx,[x-dx,y],[x,y],"#b3cac5",1.2);
+  line(ctx,[x-dx,y-3],[x-dx,y+3],"#b3cac5");
+  line(ctx,[x,y-3],[x,y+3],"#b3cac5");
+  label(ctx,num(dx/(disk/state.radius),dx===36?1:0)+" edge units",[x-dx-6,y+4],"#bed0cb","right",10);
+}
+
+function chainGeometry(w,h){
+  const scale=Math.min((w-28)/(2*state.radius),(h-66)/8.25);
+  const mid=state.data.lo+state.data.width/2;
+  return {scale,mid,to:([p,q])=>[w/2+p*scale,h*0.44-(q-mid)*scale]};
+}
+function drawChain(ctx,w,h){
+  const {data,view}=state;
+  const {to,scale,mid}=chainGeometry(w,h);
+  const r=state.radius, left=to([-r,mid])[0], right=to([r,mid])[0];
+  const y=view==="strip" ? h*0.84 : h*.52;
+  const selected=resolveSelection()?.site;
+  const pos=p=>to([p,mid])[0];
+  ctx.save();
+  ctx.beginPath();ctx.rect(left,0,right-left,h);ctx.clip();
+  if(view==="strip"){
+    const yTop=to([0,data.lo+data.width])[1], yBottom=to([0,data.lo])[1];
+    ctx.fillStyle="#66b6a32c";ctx.fillRect(left,yTop,right-left,yBottom-yTop);
+    ctx.setLineDash([5,5]);
+    line(ctx,[left,yTop],[right,yTop],"#7bb8a8");line(ctx,[left,yBottom],[right,yBottom],"#7bb8a8");
+    ctx.setLineDash([]);
+    for(const site of data.sites){
+      const p=to([site.p,site.w]);
+      if(p[1]<h*.11||p[1]>h*.72) continue;
+      // Each square-lattice edge is drawn once, in its positive direction.
+      for(const [dp,dq] of [[data.u[0],data.v[0]],[data.u[1],data.v[1]]]){
+        const b=to([site.p+dp,site.w+dq]);
+        if(b[1]>=h*.11&&b[1]<=h*.72)line(ctx,p,b,"#a0c1bf36");
+      }
+    }
+    line(ctx,[left,to([0,mid])[1]],[right,to([0,mid])[1]],"#a6d9ca99");
+    for(const site of data.accepted){
+      const p=to([site.p,site.w]);
+      ctx.setLineDash([3,4]);
+      line(ctx,p,[p[0],y],site===selected?"#fff3bf":"#9abbba70",site===selected?1.8:0.9);
+      ctx.setLineDash([]);
+    }
+    for(const site of data.sites){
+      const p=to([site.p,site.w]);
+      if(p[1]<h*.11||p[1]>h*.72) continue;
+      circle(ctx,p,site===selected?5:site.accepted?3.4:2.4,
+        site===selected?"#fff3bf":site.accepted?"#b5e1cc":"#849995",null);
+    }
+  }
+  for(const gap of data.gaps){
+    const a=pos(gap.a.p), b=pos(gap.b.p);
+    line(ctx,[a,y],[b,y],typeColors[gap.type],view==="strip"?6:10);
+    if(b-a>14) label(ctx,gap.type===0?"L":"S",[(a+b)/2,y+21],"#e3ece5","center");
+  }
+  for(const site of data.accepted){
+    circle(ctx,[pos(site.p),y],site===selected?5:2.7,site===selected?"#fff3bf":"#edf2db",edge,0.7);
+  }
+  ctx.restore();
+  label(ctx,"Physical line",[left,y-12],"#d0e3da","left");
+  if(view==="strip")label(ctx,"Acceptance strip",[left+5,to([0,data.lo+data.width])[1]-8],"#a7d4c6","left");
+  if(view==="chain"){
+    const repeats=state.rational?"Period = √34 lattice units along the line":"Irrational slope 1/φ";
+    label(ctx,repeats,[w/2,y+59],"#c4d6ce","center");
+    line(ctx,[w/2-scale/2,y+83],[w/2+scale/2,y+83],"#a7beba");
+    label(ctx,"1 lattice unit",[w/2,y+100],"#bdceca","center",10);
+  }
+}
+function drawMain() {
+  const {ctx,w,h}=surface(main);
+  backdrop(ctx,w,h);
+  if(isChain())drawChain(ctx,w,h);
+  else drawRhombs(ctx,w,h);
+}
+
+function dotColor(vertex,data) {
+  return data.d===5 ? familyColors[vertex.k-1] || "#bad8ce" : "#87c9ba";
+}
+function drawRhombWindow(ctx,w,h) {
+  const {data,layer}=state;
+  const polygon=data.windows[layer];
+  const extent=Math.max(...data.windows.flat().map(length))+0.35;
+  const scale=Math.min(w-58,h-34)/(2*extent);
+  const to=([x,y])=>[w/2+scale*x,h/2-scale*y];
+  line(ctx,to([-extent,0]),to([extent,0]),"#bdc9be");
+  line(ctx,to([0,-extent]),to([0,extent]),"#bdc9be");
+  label(ctx,"w₁",to([extent+.05,-.10]),"#526962");
+  label(ctx,"w₂",to([.09,extent]),"#526962");
+  path(ctx,polygon.map(to));ctx.fillStyle="#d8eee1";ctx.fill();
+  ctx.strokeStyle="#438f81";ctx.lineWidth=1.5;ctx.stroke();
+
+  const visible=[...data.vertices.values()].filter(v=>length(v.p)<=state.radius);
+  const rejected=new Map();
+  for(const v of visible){
+    if(data.d===5 && Math.abs(v.k-layer)!==1)continue;
+    for(let j=0;j<data.d;j++){
+      for(const sign of [-1,1]){
+        if(data.d===5 && v.k+sign!==layer)continue;
+        const n=[...v.n];n[j]+=sign;
+        const key=n.join(",");
+        if(rejected.has(key))continue;
+        const p=[v.w[0]+sign*data.internal[j][0],v.w[1]+sign*data.internal[j][1]];
+        if(length(p)<extent && !inside(polygon,p))rejected.set(key,p);
+      }
+    }
+  }
+  for(const p of rejected.values())circle(ctx,to(p),1.45,"#a28c7b87");
+  for(const v of visible){
+    if(v.k===layer)circle(ctx,to(v.w),state.radius>17?1.45:2.35,"#287e72b5");
+  }
+  const selected=resolveSelection();
+  if(selected?.tile){
+    for(const v of selected.tile.vs){
+      if(v.k===layer && v!==selected.vertex)circle(ctx,to(v.w),4.2,"#f5f4e7","#315e56",1.25);
+    }
+  }
+  if(selected?.vertex?.k===layer)circle(ctx,to(selected.vertex.w),5.1,"#f7cc75","#243c3b",1.4);
+}
+function drawChainWindow(ctx,w,h) {
+  const {data}=state;
+  const min=-1.35, max=2.6, left=26, right=w-26;
+  const to=q=>left+(q-min)/(max-min)*(right-left);
+  const center=h/2;
+  ctx.fillStyle="#dfede2";
+  ctx.fillRect(to(data.lo),center-27,to(data.lo+data.width)-to(data.lo),54);
+  line(ctx,[left,center],[right,center],"#a6b6a9");
+  for(const q of [-1,0,1,2]){
+    line(ctx,[to(q),center-4],[to(q),center+4],"#9caf9f");
+    label(ctx,String(q),[to(q),center+53],"#526962","center");
+  }
+  for(const q of [data.lo,data.lo+data.width]){
+    line(ctx,[to(q),center-27],[to(q),center+27],"#438f81",1.4);
+    label(ctx,num(q,2),[to(q),center-40],"#526962","center");
+  }
+  for(const site of data.sites){
+    if(site.w<min||site.w>max||Math.abs(site.p)>state.radius)continue;
+    circle(ctx,[to(site.w),center],site.accepted?2.65:1.7,site.accepted?"#287e72a8":"#a28c7b98");
+  }
+  const site=resolveSelection()?.site;
+  if(site)circle(ctx,[to(site.w),center],5.3,"#f7cc75","#243c3b",1.4);
+  label(ctx,"perpendicular coordinate w",[w/2,h-12],"#526962","center",10);
+}
+function zonotopeFaces(){
+  const vectors=geometries[5].internal.map(([x,y])=>[x,y,1/Math.sqrt(2)]);
+  const faces=[];
+  for(let i=0;i<5;i++)for(let j=i+1;j<5;j++){
+    const [a,b,c]=vectors[i], [d,e,f]=vectors[j];
+    const normal=[b*f-c*e,c*d-a*f,a*e-b*d];
+    for(const sign of [1,-1]){
+      const base=[0,0,-2.5/Math.sqrt(2)];
+      for(let k=0;k<5;k++){
+        if(k===i||k===j)continue;
+        if(sign*vectors[k].reduce((sum,value,axis)=>sum+value*normal[axis],0)>0){
+          for(let axis=0;axis<3;axis++)base[axis]+=vectors[k][axis];
+        }
+      }
+      faces.push([base,base.map((x,k)=>x+vectors[i][k]),
+        base.map((x,k)=>x+vectors[i][k]+vectors[j][k]),base.map((x,k)=>x+vectors[j][k])]);
+    }
+  }
+  return faces;
+}
+const windowFaces=zonotopeFaces();
+
+function drawSpatialWindow(ctx,w,h) {
+  const angle=Number($("rotation").value)*TAU/360, elevation=0.32;
+  const c=Math.cos(angle),s=Math.sin(angle),u=Math.cos(elevation),v=Math.sin(elevation);
+  const scale=Math.min(w,h)/5.75;
+  const height=k=>(k-2.5)/Math.sqrt(2);
+  function point([x,y,z]){
+    const depth=s*x+c*y;
+    return [w/2+scale*(c*x-s*y),h/2-scale*(u*z-v*depth),u*depth+v*z];
+  }
+  function plane(polygon,k,fill,stroke,width){
+    return {points:polygon.map(([x,y])=>point([x,y,height(k)])),fill,stroke,width};
+  }
+  const surfaces=windowFaces.map(face=>({points:face.map(point),fill:"#e2eae327",stroke:"#93a69c96",width:0.8}));
+  for(const k of [1,2,3,4]){
+    const selected=k===state.layer;
+    surfaces.push(plane(state.data.windows[k],k,selected?"#8ac8b891":"#96bdb923",
+      selected?"#1c7166":"#628e8690",selected?1.6:0.85));
+  }
+  const depth=points=>points.reduce((sum,p)=>sum+p[2],0)/points.length;
+  surfaces.sort((a,b)=>depth(a.points)-depth(b.points));
+  for(const face of surfaces){
+    path(ctx,face.points);ctx.fillStyle=face.fill;ctx.fill();
+    ctx.lineWidth=face.width;ctx.strokeStyle=face.stroke;ctx.stroke();
+  }
+  const vertex=resolveSelection()?.vertex;
+  if(vertex)circle(ctx,point([...vertex.w,height(vertex.k)]),4.5,"#f7cc75","#243c3b",1.3);
+  label(ctx,"k = 5",[w/2+13,point([0,0,height(5)])[1]+3],"#526962");
+  label(ctx,"k = 0",[w/2+13,point([0,0,height(0)])[1]+3],"#526962");
+}
+function drawWindow(){
+  const {ctx,w,h}=surface(windowPlot);
+  ctx.fillStyle="#f1f3ea";ctx.fillRect(0,0,w,h);
+  if(isChain())drawChainWindow(ctx,w,h);
+  else if(state.window3D)drawSpatialWindow(ctx,w,h);
+  else drawRhombWindow(ctx,w,h);
+}
+
+function resolveSelection(){
+  const {data,selected}=state;
+  if(isChain()){
+    const site=data.accepted.find(s=>s.key===selected);
+    return site?{site}:null;
+  }
+  if(state.view==="vertices"){
+    const vertex=data.vertices.get(selected);
+    return vertex?{vertex}:null;
+  }
+  const tile=data.tileMap.get(selected);
+  return tile?{tile,vertex:tile.vs[state.corner]}:null;
+}
+function selectionLayer(){
+  const vertex=resolveSelection()?.vertex;
+  if(vertex && vertex.k>0 && vertex.k<5)state.layer=vertex.k;
+}
+function closest(list,position,getPoint,allow=()=>true){
+  let best=null, bestDistance=Infinity;
+  for(const item of list){
+    const p=getPoint(item);
+    if(!allow(p))continue;
+    const distance=length(subtract(p,position));
+    if(distance<bestDistance){best=item;bestDistance=distance;}
+  }
+  return best;
+}
+function visibleSelection(){
+  const result=resolveSelection();
+  if(!result)return false;
+  if(result.site)return Math.abs(result.site.p)<=state.radius;
+  if(result.tile && state.view==="grid")return length(result.tile.grid)<=state.radius;
+  return length(result.tile?.center||result.vertex.p)<=state.radius;
+}
+function selectDefault(){
+  const {data,view}=state;
+  state.corner=0;
+  if(isChain())state.selected=closest(data.accepted,[0,0],s=>[s.p,0])?.key;
+  else if(view==="vertices")state.selected=closest(data.vertices.values(),[0,0],v=>v.p)?.key;
+  else state.selected=closest(data.tiles,[0,0],t=>view==="grid"?t.grid:t.center)?.key;
+  selectionLayer();
+}
+function renderInspector(){
+  const result=resolveSelection();
+  const target=$("inspect");
+  const hadCornerFocus=target.contains(document.activeElement) && document.activeElement.dataset.corner!==undefined;
+  if(!result){target.textContent="Select a mark to see its lattice coordinates.";return;}
+  if(result.site){
+    const {site}=result;
+    $("inspectTitle").textContent="Inspect a lattice point";
+    target.innerHTML="<strong>Accepted point on the square lattice</strong><dl><dt>Lattice (m, n)</dt><dd>"
+      +tuple(site.n)+"</dd><dt>Along the cut</dt><dd>"+num(site.p)+"</dd><dt>Across the cut</dt><dd>"
+      +num(site.w)+"</dd></dl>";
+    return;
+  }
+  const {tile,vertex}=result;
+  const names=typeNames();
+  const title=tile ? names[tile.type] +" · directions "+(tile.i+1)+" and "+(tile.j+1) : "Accepted vertex";
+  $("inspectTitle").textContent=tile?"Inspect a tile":"Inspect a vertex";
+  target.innerHTML="<strong>"+title+"</strong>"+(tile?'<div class="corners" role="group" aria-label="Choose a tile corner" style="margin-top:7px">'
+    +tile.vs.map((_,i)=>'<button type="button" data-corner="'+i+'" aria-pressed="'+(state.corner===i)+'">Corner '+(i+1)+'</button>').join("")
+    +"</div>":"")+"<dl><dt>Lattice n</dt><dd>"+tuple(vertex.n)+"</dd><dt>Physical Pn</dt><dd>"+tuple(vertex.p,3)
+    +"</dd><dt>Internal w</dt><dd>"+tuple(vertex.w,3)+(state.data.d===5?" · k="+vertex.k:"")
+    +(tile && state.view==="grid"?"</dd><dt>Grid crossing r</dt><dd>"+tuple(tile.g,3):"")+"</dd></dl>";
+  if(hadCornerFocus)target.querySelector('[data-corner="'+state.corner+'"]')?.focus({preventScroll:true});
+}
+function typeNames(){
+  return isChain()?["Long gap","Short gap"]:preset().d===5?["Thick rhomb","Thin rhomb"]:["Square","45° rhomb"];
+}
+function chip(color,name,round=false){
+  return '<span><i aria-hidden="true" class="swatch'+(round?' dot':'')+'" style="--chip:'+color+'"></i>'+name+'</span>';
+}
+function renderStats(){
+  const {data,radius}=state;
+  const items=isChain()?data.gaps.filter(g=>Math.abs(g.center)<=radius):
+    data.tiles.filter(t=>length(t.center)<=radius);
+  const n0=items.reduce((sum,t)=>sum+(t.type===0?1:0),0);
+  const n1=items.length-n0;
+  const names=typeNames();
+  $("counts").innerHTML="<div><strong>"+n0+"</strong><span>"+names[0]+"</span></div><div><strong>"+n1
+    +"</strong><span>"+names[1]+"</span></div><div><strong>"+(n1?num(n0/n1,3):"—")+"</strong><span>Count ratio</span></div>";
+  $("barFirst").style.width=(items.length?100*n0/items.length:0)+"%";
+  const ratio=isChain()?(state.rational?"5/3 ≈ 1.667":"φ ≈ 1.618"): data.d===5?"φ ≈ 1.618":"1/√2 ≈ 0.707";
+  $("statsNote").textContent="Counts include "+(isChain()?"gaps":"tiles")+" whose centres lie within the selected radius. The limiting ratio is "+ratio+".";
+  $("difference").hidden=isChain()||!state.changes;
+  if(!isChain()&&state.changes){
+    const added=items.filter(t=>!state.baseline.tileMap.has(t.key)).length;
+    const removed=state.baseline.tiles.filter(t=>length(t.center)<=radius&&!data.tileMap.has(t.key)).length;
+    $("difference").textContent=added+" new and "+removed+" removed since offset "+num(startOffset(),3)+".";
+  }
+}
+
+function renderWindowControls(){
+  const d=preset().d;
+  $("layers").hidden=d!==5;
+  $("rotationControl").hidden=!state.window3D;
+  $("windowMode").setAttribute("aria-pressed",state.window3D);
+  for(const button of $("layers").querySelectorAll("[data-layer]")){
+    button.setAttribute("aria-pressed",Number(button.dataset.layer)===state.layer);
+  }
+  $("windowNote").textContent=state.window3D
+    ? "Projected five-cube with four pentagonal slices. Layer "+state.layer+" is highlighted; the gold dot marks the selected vertex."
+    : d===5 ? "Slice k = "+state.layer+" of the projected five-cube. Green dots are accepted vertices; grey dots are nearby rejected candidates."
+    : d===4 ? "An octagonal projection of the four-cube. Green dots are accepted; grey dots are nearby rejected candidates."
+    : "The strip becomes an interval in the perpendicular coordinate. The gold dot marks the selected lattice point.";
+  windowPlot.setAttribute("aria-label",state.window3D ? "Three-dimensional acceptance window with highlighted layer "+state.layer
+    : d===5 ? "Pentagonal acceptance window at layer "+state.layer:
+    d===4 ? "Octagonal acceptance window":"Interval acceptance window for the square lattice");
+}
+function renderMode(){
+  const d=preset().d;
+  $("dimension").textContent=d+"D lattice → "+(d===2?1:2)+"D pattern";
+  const names=typeNames();
+  const labels={
+    tiles:["Projected tiling",state.changes?"Gold marks new tiles":atFlip()?"Phason flip · outlined hexagon":"Unit edge length","Select a tile"],
+    vertices:["Projected vertices","Accepted vertices","Select a vertex"],
+    grid:[d===5?"Pentagrid":"Four-family grid","Dual construction","Select a crossing"],
+    strip:["Square lattice cut","Unit square lattice","Select an accepted point"],
+    chain:["Projected chain","Two gap lengths","Select a point on the line"]
+  };
+  const [title,badge,hint]=labels[state.view];
+  $("mainTitle").textContent=title;
+  $("plotBadge").textContent=badge;
+  $("plotHint").textContent=hint+" · Arrow keys to browse";
+  main.setAttribute("aria-label",title);
+  for(const btn of $("views").querySelectorAll("button"))btn.setAttribute("aria-pressed",btn.dataset.view===state.view);
+  let legend=chip(typeColors[0],names[0])+chip(typeColors[1],names[1]);
+  if(state.view==="grid")legend=familyColors.slice(0,d).map((color,i)=>chip(color,"Family "+(i+1))).join("");
+  if(state.view==="vertices")legend=d===5?familyColors.map((color,i)=>i<4?chip(color,"k = "+(i+1),true):"").join("")
+    :chip("#87c9ba","Accepted vertex",true);
+  if(state.view==="strip")legend+=chip("#b5e1cc","Accepted lattice point",true);
+  $("mainLegend").innerHTML=legend;
+  $("offsetLabel").textContent=d===2?"Strip offset":"Phason offset";
+  $("radiusLabel").textContent=d===2?"Chain half-length":"Patch radius";
+  $("changeLabel").hidden=d===2;
+  $("rationalLabel").hidden=d!==2;
+  $("flipActions").hidden=state.example!=="singular";
+}
+function renderLesson(){
+  const d=preset().d;
+  if(d===2){
+    $("constructionTitle").textContent="From a square lattice to a line";
+    $("lesson").innerHTML="<ol><li><strong>Cut a strip.</strong> Keep square-lattice points inside a band of fixed width. Slide the band to change which points are retained.</li><li><strong>Project along the strip.</strong> The retained points are separated by one horizontal or one vertical lattice step. The projected lengths are L = cos θ and S = sin θ.</li><li><strong>Compare slopes.</strong> With slope 1/φ the chain is aperiodic. At slope 3/5 the pattern repeats under the lattice translation (5, 3), giving five long and three short gaps per period.</li></ol>";
+    $("math").innerHTML='<div class="equation">p = m cos θ + n sin θ<br>w = −m sin θ + n cos θ<br>keep when a ≤ w &lt; a + cos θ + sin θ</div><p>Here θ is the strip angle and a its lower internal boundary. The half-open interval gives a consistent rule at exact endpoints. In the irrational case, both L/S and the limiting count ratio N<sub>L</sub>/N<sub>S</sub> equal φ.</p>';
+    return;
+  }
+  const penrose=d===5;
+  $("constructionTitle").textContent=penrose?"From a five-cube to Penrose rhombs":"From a four-cube to eightfold order";
+  const gridName=penrose?"pentagrid":"four-family grid";
+  const geometry=penrose?"The four nondegenerate slices at k = 1, 2, 3, 4 are pentagons. The middle two are φ times larger in linear scale than the outer two.":"The projected four-cube gives a single regular octagonal window.";
+  const experiment=state.example==="singular"
+    ? "<li><strong>Cross a phason flip.</strong> Use Before and After to pass through a triple crossing near the centre. Three rhombs in the outlined hexagon exchange one interior vertex for another. The same cut can trigger other flips in the patch.</li>"
+    : "<li><strong>Slide the cut.</strong> Vary the phason offset with Show new tiles enabled. The edge directions stay fixed while window-boundary crossings change the local patch.</li>";
+  $("lesson").innerHTML="<ol><li><strong>Slice the lattice.</strong> Intersect the translated plane with unit cubes in ℤ"+(penrose?"⁵":"⁴")
+    +". Keep the upper integer corner n of each intersected cube. Use the window to see the equivalent test in internal space.</li>"
+    +"<li><strong>Dualise the "+gridName+".</strong> Each two-line crossing borders four cells with labels n, n+eᵢ, n+eⱼ, n+eᵢ+eⱼ. Project their corners to form a "
+    +(penrose?"thick (72°) or thin (36°) rhomb.":"square or 45° rhomb.")+"</li>"+experiment+"</ol>";
+  $("math").innerHTML='<div class="equation">uⱼ = (cos θⱼ, sin θⱼ), θⱼ = '+(penrose?"2πj/5":"πj/4")
+    +'<br>gⱼ(r) = uⱼ·r + γⱼ, nⱼ = ⌈gⱼ(r)⌉<br>Pn = ∑ nⱼuⱼ<br>w = ∑ (nⱼ − γⱼ)(cos '+(penrose?"2":"3")+'θⱼ, sin '+(penrose?"2":"3")+'θⱼ)'
+    +(penrose?"<br>k = ∑ nⱼ, with ∑ γⱼ = 0":"")+'</div><p>The acceptance window is the internal projection of [0,1]<sup>'+d
+    +"</sup>. "+geometry+" Projection coordinates are scaled so a tile edge has length 1. A tiny internal displacement regularises numerical ties at a singular cut. Grid lines are shown at a common scale so grid crossings and their dual tiles occupy comparable regions of the plot.</p>"
+    +"<p>For equal-spacing grid families i and j, crossings have areal density |det(uᵢ, uⱼ)|. "
+    +(penrose?"There are five family pairs of each kind, giving the limiting thick-to-thin count ratio sin 72° / sin 36° = φ."
+    :"There are two perpendicular pairs and four pairs meeting at 45° or 135°, giving the limiting square-to-rhomb count ratio 2 / (4 sin 45°) = 1/√2.")+"</p>";
+}
+
+let framePending=false, rebuildPending=false;
+function schedule(needsRebuild=false){
+  rebuildPending ||= needsRebuild;
+  if(framePending)return;
+  framePending=true;
+  requestAnimationFrame(()=>{
+    framePending=false;
+    if(rebuildPending){rebuildPending=false;rebuild();}
+    drawMain();drawWindow();
+  });
+}
+function startOffset(){
+  return state.example==="singular"?-.005:0;
+}
+function rebuild(){
+  const {offset,radius}=state;
+  state.data=isChain()?makeChain(offset,radius,state.rational):makeRhombs(preset(),offset,radius);
+  if(!isChain()&&state.changes && state.baseline?.radius!==radius){
+    state.baseline={...makeRhombs(preset(),startOffset(),radius),radius};
+  }
+  if(!visibleSelection())selectDefault();
+  $("offsetValue").value=(offset>=0?"+":"")+num(offset,3);
+  $("radiusValue").value=radius+" units";
+  renderMode();renderWindowControls();renderInspector();renderStats();
+}
+function selectExample(example){
+  setPlaying(false);
+  state.example=example;
+  state.view=isChain()?"strip":"tiles";
+  state.offset=startOffset();
+  state.radius=preset().radius;
+  state.layer=preset().layer;
+  state.selected=null;
+  state.corner=0;
+  state.changes=false;
+  state.rational=false;
+  state.window3D=false;
+  $("rotation").value=28;
+  state.baseline=null;
+  $("changes").checked=state.changes;
+  $("rational").checked=false;
+  $("offset").value=state.offset;
+  $("radius").min=isChain()?6:4;
+  $("radius").max=isChain()?24:30;
+  $("radius").value=state.radius;
+  for(const btn of $("examples").querySelectorAll("button"))btn.setAttribute("aria-pressed",btn.dataset.example===example);
+  const modes=isChain()?[["strip","Lattice cut"],["chain","Chain only"]]:
+    [["tiles","Tiles"],["vertices","Vertices"],["grid",preset().d===5?"Pentagrid":"Four-family grid"]];
+  $("views").innerHTML=modes.map(([view,name])=>'<button type="button" data-view="'+view+'">'+name+"</button>").join("");
+  renderLesson();
+  schedule(true);
+}
+function setView(view){
+  if(view===state.view)return;
+  const current=resolveSelection();
+  state.view=view;
+  if(view==="vertices" && current?.vertex)state.selected=current.vertex.key;
+  if((view==="tiles"||view==="grid") && current?.vertex && !current.tile){
+    state.selected=state.data.tiles.find(t=>t.vs.includes(current.vertex) &&
+      length(view==="grid"?t.grid:t.center)<=state.radius)?.key;
+    state.corner=state.data.tileMap.get(state.selected)?.vs.indexOf(current.vertex) ?? 0;
+  }
+  if(!visibleSelection())selectDefault();
+  renderMode();renderWindowControls();renderInspector();
+  schedule();
+}
+function choose(item){
+  if(!item)return;
+  state.selected=item.key;
+  state.corner=0;
+  selectionLayer();
+  renderWindowControls();renderInspector();
+  schedule();
+}
+function selectOnPlot(event){
+  if(!state.data)return;
+  const box=main.getBoundingClientRect();
+  const pos=[event.clientX-box.left,event.clientY-box.top];
+  if(isChain()){
+    const {to}=chainGeometry(box.width,box.height);
+    const chainY=state.view==="strip"?box.height*.84:box.height*.52;
+    const onChain=Math.abs(pos[1]-chainY)<25;
+    if(!onChain && state.view==="chain")return;
+    const at=site=>onChain?[to([site.p,site.w])[0],chainY]:to([site.p,site.w]);
+    const item=closest(state.data.accepted,pos,at,p=>p[0]>=14&&p[0]<=box.width-14);
+    if(item && length(subtract(pos,at(item)))<25 && Math.abs(item.p)<=state.radius)choose(item);
+    return;
+  }
+  const {from,scale}=getRhombGeometry(box.width,box.height);
+  const p=from(pos);
+  if(length(p)>state.radius)return;
+  if(state.view==="tiles"){
+    const match=state.data.tiles.find(tile=>{
+      const points=tile.vs.map(v=>v.p);
+      if(cross(subtract(points[1],points[0]),subtract(points[2],points[1]))<0)points.reverse();
+      return inside(points,p);
+    });
+    if(match && length(match.center)<=state.radius+1.15)choose(match);
+    return;
+  }
+  const vertices=state.view==="vertices";
+  const location=item=>vertices?item.p:item.grid;
+  const item=closest(vertices?state.data.vertices.values():state.data.tiles,p,location,q=>length(q)<=state.radius);
+  if(item && length(subtract(p,location(item)))*scale<26)choose(item);
+}
+function keyboardPlot(event){
+  const directions={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]};
+  const direction=directions[event.key], match=resolveSelection();
+  if(!direction || !match)return;
+  event.preventDefault();
+  if(isChain()){
+    const list=state.data.accepted.filter(s=>Math.abs(s.p)<=state.radius);
+    const index=list.indexOf(match.site);
+    choose(list[index+(direction[0]||direction[1])]);
+    return;
+  }
+  const vertexView=state.view==="vertices";
+  const at=item=>vertexView?item.p:state.view==="grid"?item.grid:item.center;
+  const origin=at(vertexView?match.vertex:match.tile);
+  const items=vertexView?state.data.vertices.values():state.data.tiles;
+  let best=null, bestScore=Infinity;
+  for(const item of items){
+    const p=at(item), delta=subtract(p,origin), forward=dot(delta,direction);
+    if(forward<=0.04||length(p)>state.radius)continue;
+    const score=length(delta)+2.1*Math.abs(cross(delta,direction));
+    if(score<bestScore){best=item;bestScore=score;}
+  }
+  choose(best);
+}
+
+let animation=0, sweepDirection=1, lastFrame=0;
+function animate(time){
+  if(!state.playing)return;
+  if(!lastFrame)lastFrame=time;
+  if(time-lastFrame>=65){
+    let value=state.offset+Math.min(time-lastFrame,120)*0.00026*sweepDirection;
+    if(value>1||value< -1){sweepDirection*=-1;value=Math.min(1,Math.max(-1,value));}
+    setOffset(Math.round(value*200)/200);
+    lastFrame=time;
+  }
+  animation=requestAnimationFrame(animate);
+}
+function setPlaying(playing){
+  state.playing=playing;
+  cancelAnimationFrame(animation);
+  $("play").textContent=playing?"Pause sweep":"Play sweep";
+  $("play").setAttribute("aria-pressed",playing);
+  if(playing){lastFrame=0;animation=requestAnimationFrame(animate);}
+}
+function setOffset(value){
+  state.offset=value;
+  $("offset").value=value;
+  schedule(true);
+}
+function setupNearSingular(){
+  const {parallel,internal}=geometries[5];
+  function residual(eta){
+    const [u,v,w]=parallel, gamma=internal.map(q=>dot(q,eta));
+    const a=-gamma[0], b=-gamma[1], det=cross(u,v);
+    const r=[(a*v[1]-u[1]*b)/det,(u[0]*b-a*v[0])/det];
+    return dot(w,r)+gamma[2];
+  }
+  const config=presets.singular;
+  config.a=0.211;
+  config.b=-config.a*residual([1,0])/residual([0,1]);
+}
+setupNearSingular();
+$("examples").addEventListener("click",event=>{
+  const example=event.target.dataset.example;
+  if(example && example!==state.example)selectExample(example);
+});
+$("views").addEventListener("click",event=>{if(event.target.dataset.view)setView(event.target.dataset.view);});
+$("layers").innerHTML='<span>Layer k</span>'+[1,2,3,4].map(k=>'<button type="button" data-layer="'+k+'">'+k+"</button>").join("")+'<button type="button" id="windowMode" aria-pressed="false">3D window</button>';
+$("layers").addEventListener("click",event=>{
+  if(event.target.id==="windowMode")state.window3D=!state.window3D;
+  else if(event.target.dataset.layer)state.layer=Number(event.target.dataset.layer);
+  else return;
+  renderWindowControls();schedule();
+});
+$("rotation").addEventListener("input",()=>schedule());
+$("inspect").addEventListener("click",event=>{
+  if(event.target.dataset.corner===undefined)return;
+  state.corner=Number(event.target.dataset.corner);
+  selectionLayer();renderWindowControls();renderInspector();schedule();
+});
+$("offset").addEventListener("input",()=>{setPlaying(false);setOffset(Number($("offset").value));});
+$("radius").addEventListener("input",()=>{state.radius=Number($("radius").value);schedule(true);});
+$("changes").addEventListener("change",()=>{state.changes=$("changes").checked;schedule(true);});
+$("rational").addEventListener("change",()=>{state.rational=$("rational").checked;schedule(true);});
+$("play").addEventListener("click",()=>setPlaying(!state.playing));
+$("reset").addEventListener("click",()=>selectExample(state.example));
+$("flipActions").addEventListener("click",event=>{
+  if(!event.target.dataset.flip)return;
+  setPlaying(false);setOffset(Number(event.target.dataset.flip));
+});
+main.addEventListener("click",selectOnPlot);
+main.addEventListener("keydown",keyboardPlot);
+const observer=new ResizeObserver(()=>schedule());
+observer.observe(main);observer.observe(windowPlot);
+selectExample("penrose");
+</script>
+</body>
+</html>
