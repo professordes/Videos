@@ -1,0 +1,1220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>The rod and the barn</title>
+<style>
+:root{--bg:#101720;--card:#18222e;--inset:#0f1822;--line:#314355;--muted:#adbbca;--paper:#f2f6fb;--cyan:#73dce5;--amber:#ffcd85;--violet:#c2a8ff;--rose:#ffa3a5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse 1000px 580px at 15% 0%,#203141,transparent 68%),var(--bg);color:var(--paper);font:15px/1.5 "Avenir Next",system-ui,sans-serif}
+main{max-width:1320px;margin:auto;padding:30px clamp(12px,3vw,42px) 54px}header{padding:0 0 23px}.series{display:inline-block;color:var(--cyan);font-size:.87rem;letter-spacing:.13em;text-transform:uppercase;font-weight:700}
+h1,h2,h3,p{margin:0}h1{font:500 clamp(38px,6.4vw,76px)/1.02 Georgia,serif;letter-spacing:-.055em;margin:5px 0 12px}header p{max-width:68ch;color:var(--muted);font-size:clamp(.98rem,2.2vw,1.12rem)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;min-width:0;overflow:hidden}.controls{padding:16px;display:grid;grid-template-columns:1.22fr 1fr 1fr;gap:14px 22px}.timing{grid-column:1/-1;border-top:1px solid var(--line);padding-top:12px;display:grid;grid-template-columns:minmax(240px,1.22fr) minmax(180px,1fr) minmax(180px,1fr);gap:12px 22px;align-items:start}
+label,.label{font-weight:680;font-size:.88rem;display:block;margin-bottom:4px}output,.data{color:var(--cyan);font-variant-numeric:tabular-nums}output{float:right;margin-left:5px}input[type=range]{width:100%;margin:5px 0 2px;accent-color:var(--cyan);display:block;min-height:24px}
+select,button{color:var(--paper);font:inherit;font-size:.84rem;padding:7px 10px;border:1px solid #506175;background:#202e3d;border-radius:7px;min-height:34px}select{width:100%;padding-right:24px}button{cursor:pointer;touch-action:manipulation}button:hover,button[aria-pressed=true]{background:#2c4657;border-color:var(--cyan)}button:disabled{cursor:default;opacity:.5}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px}button.primary{background:var(--cyan);color:#10222d;border-color:var(--cyan);font-weight:800;min-width:78px}button.primary:hover{background:#b0f5fa}
+.buttons{display:flex;flex-wrap:wrap;gap:5px}.hint{display:block;font-size:.8rem;color:var(--muted);margin-top:5px}.notice{grid-column:1/-1;color:var(--rose);background:#37282f;padding:11px 13px;border-radius:8px}.notice[hidden],.visuals[hidden]{display:none}
+.visuals{margin-top:14px}.stages,.lower{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.lower{margin-top:14px;grid-template-columns:1.3fr 1fr}
+.panelhead{padding:13px 15px 10px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:4px 9px;flex-wrap:wrap}h2{font-size:1rem;letter-spacing:-.01em}.panelhead span,.caption{font-size:.79rem;color:var(--muted)}.caption{display:block;padding:8px 15px 10px;border-top:1px solid var(--line);min-height:38px}canvas{width:100%;display:block;background:var(--inset);height:auto}canvas.scene{aspect-ratio:41/22}canvas.strip{aspect-ratio:58/10;border-top:1px solid var(--line)}canvas.chart{aspect-ratio:63/29}.guide{padding:13px 15px}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:0 15px;column-gap:15px}.metric{padding:10px 0;border-bottom:1px solid var(--line);min-width:0}.metric dt{font-size:.8rem;color:var(--muted);margin:0}.metric dd{margin:1px 0 0;color:var(--paper);font-weight:650;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.details{margin-top:14px}.details summary{padding:13px 15px;cursor:pointer;font-weight:680}.bodycopy{margin:0;padding:0 15px 15px;color:var(--muted)}.bodycopy p+p{margin-top:9px}a{color:var(--cyan)}.equations{color:var(--paper);font-family:Georgia,serif;font-size:1.04rem;margin-bottom:8px}.amber{color:var(--amber)}.violet{color:var(--violet)}.cyan{color:var(--cyan)}.rose{color:var(--rose)}.chips{display:flex;gap:8px 15px;flex-wrap:wrap}
+@media(max-width:870px){.controls,.timing{grid-template-columns:1fr 1fr}.lower{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){main{padding-top:18px}.stages,.lower{grid-template-columns:1fr}.controls,.timing{gap:9px}.controls{padding:12px}.controls>div:first-child,.timing>div:first-child{grid-column:1/-1}.panelhead span{font-size:.74rem}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<span class="series">Lorentz limits</span>
+<h1>The rod and the barn</h1>
+<p>Pass an 18 m rod through a 10 m barn. Vary c to see when it fits and how the two frames order the gate closures.</p>
+</header>
+<section class="controls card" aria-label="Simulation controls">
+<div>
+<label for="light">Speed of light <output id="lightOut" for="light"></output></label>
+<input id="light" type="range" min="-3" max="3" value="0" step=".001" aria-label="Logarithm base 10 of c over c zero">
+<div class="buttons" aria-label="Speed of light presets">
+<button type="button" data-exp="-3" title="Set c to 0.001 c₀">Near 0</button>
+<button type="button" data-exp="0">c₀</button>
+<button type="button" data-exp="3" title="Set c to 1000 c₀">Large c</button>
+</div>
+</div>
+<div>
+<label for="law">Speed scaling</label>
+<select id="law"><option value="fixed">Fixed v · Galilean at large c</option><option value="carroll">v ∝ c² at small c · Carroll</option><option value="beta">Fixed v/c · same rapidity</option></select>
+<small class="hint" id="lawInfo"></small>
+</div>
+<div>
+<label for="reference">Reference speed <output id="referenceOut" for="reference"></output></label>
+<input id="reference" type="range" min=".05" max=".99" value=".95" step=".005">
+<small class="hint">All three scalings agree at c = c₀.</small>
+</div>
+<div class="timing">
+<div>
+<label for="time" id="timeLabel">Flypast position <output id="timeOut" for="time"></output></label>
+<input id="time" type="range" min="-1" max="1" step="any" value="0">
+<div class="buttons"><button class="primary" type="button" id="play" aria-pressed="false">Play</button><button type="button" id="centre">Centres align</button><button type="button" id="special" hidden></button><button type="button" id="rodClear">Show rod clear</button></div>
+</div>
+<div>
+<label for="clock">When changing c</label>
+<select id="clock"><option value="position">Hold passage position</option><option value="time">Hold clock time</option></select>
+<small class="hint" id="clockInfo"></small>
+</div>
+<div><span class="label">Gate pulse</span><span class="hint">Both gates are prescribed closed from −5 to +5 ns in the barn frame.</span></div>
+</div>
+<div class="notice" id="invalid" role="status" hidden></div>
+</section>
+<section id="visuals" class="visuals" aria-label="Simulation views">
+<div class="stages">
+<section class="card">
+<div class="panelhead"><h2 id="titleA">Barn frame</h2><span id="tagA">Barn stationary</span></div>
+<canvas class="scene" id="viewA" width="410" height="220" role="img" aria-labelledby="titleA"></canvas>
+<canvas class="strip" id="stripA" width="580" height="100" role="img" aria-label="Simultaneous positions in frame A, measured in metres"></canvas>
+<small class="caption" id="captionA"></small>
+</section>
+<section class="card">
+<div class="panelhead"><h2 id="titleB">Rod frame</h2><span id="tagB">Rod stationary</span></div>
+<canvas class="scene" id="viewB" width="410" height="220" role="img" aria-labelledby="titleB"></canvas>
+<canvas class="strip" id="stripB" width="580" height="100" role="img" aria-label="Simultaneous positions in frame B, measured in metres"></canvas>
+<small class="caption" id="captionB"></small>
+</section>
+</div>
+<div class="lower">
+<section class="card">
+<div class="panelhead"><h2 id="diagramTitle">Gate and rod worldlines</h2><select id="vertical" aria-label="Vertical axis" style="width:auto"><option value="clock">Vertical axis · t</option><option value="scaled">Vertical axis · ct</option></select></div>
+<canvas class="chart" id="chart" width="630" height="290" role="img" aria-labelledby="diagramTitle"></canvas>
+<div class="caption chips"><span class="violet">Moving-frame slice (dashed)</span><span class="cyan">Rest-frame slice (dashed)</span><span>Light cone (dotted)</span><span class="cyan">Rod ends</span><span class="amber">Gate positions</span><span class="rose">Closed pulses and their centres</span></div>
+</section>
+<section class="card">
+<div class="panelhead"><h2>Measurements</h2><span>c₀ = 0.299792458 m/ns</span></div>
+<dl class="metrics" id="metrics"></dl>
+<p class="guide hint" id="finding"></p>
+</section>
+</div>
+</section>
+<details class="card details">
+<summary>Equations and limits</summary>
+<div class="bodycopy">
+<div class="equations">x′ = γ(x − vt), &nbsp; t′ = γ(t − vx/c²), &nbsp; γ = (1 − β²)<sup>−1/2</sup>, &nbsp; β = v/c.</div>
+<p><strong>Fixed v.</strong> For c → ∞, γ → 1, x′ → x − vt and t′ → t. A Lorentz boost at this v requires c &gt; v.</p>
+<p><strong>Carroll scaling.</strong> The slider uses s = c/c₀ and v = 2v₀s²/(1 + s²). Thus v/c² → κ = 2v₀/c₀² as c → 0, so x′ → x and t′ → t − κx. At large c the same path approaches a Galilean boost with speed 2v₀.</p>
+<p><strong>Fixed β.</strong> The transformation in (x, ct) stays the same. At fixed ordinary t, v = βc tends to zero as c → 0, but the simultaneity coefficient v/c² diverges. At c → ∞ this path keeps its contraction because v grows with c.</p>
+<p><strong>Camera.</strong> The pinhole collects past-directed rays. For a sightline n from (t, r), the emission event lies at (t − ℓ/c, r + ℓn). Each ray intersects the surfaces in their rest coordinates. Geometry extends through the simulated past. For c → 0 a finite-distance delay diverges, and the exact endpoint supplies no propagating image at a finite elapsed time.</p>
+<p>The cameras have a cutaway view of the barn. The strips show equal-time positions. Long vertical gate marks indicate closure, with a red mark for an intersection. At the pulse centres, Δt′ = −γv(10 m)/c² for exit minus entry, so the exit gate closes first in the rod frame. A rod fits at centre crossing if 18 m/γ ≤ 10 m. To clear the entire pulse it also needs room for the displacement to either side, so 18 m/γ + v(10 ns) ≤ 10 m. Gate states and rod motion are prescribed, including cases where they intersect.</p><p>The rear-end crossing reaches each camera one light-travel time after the local crossing event. As that light arrives, the cameras pan and widen their view while staying in the same locations. Use <strong>Show rod clear</strong> to jump to a reception time when both cameras show the rod beyond the exit.</p>
+<p><a href="https://arxiv.org/abs/1402.0657">Duval, Gibbons, Horvathy and Zhang on Galilean and Carroll limits</a></p>
+</div>
+</details>
+</main>
+<script>
+"use strict";
+const mode = "barn";
+const get = id => document.getElementById(id);
+const byId = Object.fromEntries(["light","law","reference","time","clock","play","centre","special","rodClear","option",
+  "vertical","timeLabel","visuals","viewA","viewB","stripA","stripB","chart","lightOut","referenceOut","timeOut","lawInfo",
+  "clockInfo","invalid","captionA","captionB","metrics","finding"].map(id=>[id,get(id)]));
+const solid = mode === "solids";
+const barn = mode === "barn";
+const c0 = 0.299792458;
+const tau = 5;
+const travel = solid ? 11 : barn ? 16 : 27;
+const barnEnd = 34;
+const barnEye = [-7.2,5.6,11.7];
+const barnAim = [-1.05,1.22,0];
+const palette = {cyan:"#73dce5",amber:"#ffcd85",violet:"#c2a8ff",muted:"#b8c8d7",faint:"#35495a",rose:"#ffa3a5"};
+const rayColours = {cyan:[75,189,208], amber:[224,144,69], blue:[93,134,222], white:[223,232,241], dark:[33,53,73], wood:[156,104,69]};
+const fmt = value => {
+  const a = Math.abs(value);
+  if (a < 1e-11) return "0";
+  if (a < .01 || a >= 10000) return value.toExponential(2).replace("e-","e−").replace("e+","e+").replace(/^-_?/,"−");
+  return value.toLocaleString("en-GB",{maximumSignificantDigits:4,useGrouping:false}).replace(/^-/,"−");
+};
+const meters = value => fmt(value) + " m";
+const ns = value => fmt(value) + " ns";
+const gamma = beta => 1 / Math.sqrt((1-beta)*(1+beta));
+let playing = false;
+let framePending = false;
+let playhead = 0;
+let motionQuality = 1;
+let cadence = 16;
+let lastTick = 0;
+let focus = null;
+let savedTime = 0;
+
+function exitReception(st,moving) {
+  const crossingX=moving ? -9 : 5;
+  const crossingTime=moving ? (9+5/st.g)/st.v : (5+9/st.g)/st.v;
+  const distance=Math.hypot(crossingX-barnEye[0],.33-barnEye[1],barnEye[2]);
+  return crossingTime+distance/st.c;
+}
+
+function barnRange(st,phase) {
+  const scale=st.timeMode==="time" && st.valid ? travel/(st.v*st.clockRange) : 1;
+  const low=Math.min(-scale,phase);
+  const high=Math.max(scale*barnEnd/travel,phase);
+  if(Number(byId.time.min)!==low) byId.time.min=low;
+  if(Number(byId.time.max)!==high) byId.time.max=high;
+}
+
+function seekPhase(st,phase) {
+  if(!Number.isFinite(phase)) return;
+  if(barn) barnRange(st,phase);
+  byId.time.value=barn ? phase : Math.max(-1,Math.min(1,phase));
+  playhead=Number(byId.time.value);
+}
+
+function readState() {
+  const s = 10 ** Number(byId.light.value);
+  const c = c0*s;
+  const beta0 = Number(byId.reference.value);
+  const law = byId.law.value;
+  const beta = law === "fixed" ? beta0/s : law === "beta" ? beta0 : 2*beta0*s/(1+s*s);
+  const valid = beta < 1;
+  const g = valid ? gamma(beta) : NaN;
+  const v = beta*c;
+  const shear = g*beta/c;
+  const timeMode = byId.clock.value;
+  const clockRange = travel/(beta0*c0);
+  const phase = playing ? playhead : Number(byId.time.value);
+  let t = timeMode === "time" ? phase*clockRange : phase*travel/v;
+  if (focus === "abeam" && solid) t = Math.hypot(2.8-1.08,6.2)/c;
+  if (focus === "exit" && barn && valid) t = -shear*5;
+  if (focus === "rodClear" && barn && valid) {
+    const state={c,v,g};
+    t=Math.max(exitReception(state,false),exitReception(state,true))+5/v;
+  }
+  return {s,c,beta0,beta,g,v,shear,law,valid,t,d:v*t,timeMode,clockRange};
+}
+
+function updateFocus(focusTarget) {
+  focus = focusTarget;
+  const st = readState();
+  const value = st.timeMode === "time" ? st.t/st.clockRange : st.d/travel;
+  seekPhase(st,value);
+  draw();
+}
+
+function setPlaying(on) {
+  playing = on;
+  lastTick = 0;
+  playhead = Number(byId.time.value);
+  byId.play.textContent = on ? "Pause" : "Play";
+  byId.play.setAttribute("aria-pressed",on);
+  if (on && focus) focus = null;
+  requestDraw();
+}
+
+function requestDraw() {
+  if (framePending) return;
+  framePending = true;
+  requestAnimationFrame(tick);
+}
+
+function tick(now) {
+  framePending = false;
+  if (!playing) { draw(); return; }
+  const elapsed=lastTick ? now-lastTick : 0;
+  lastTick=now;
+  if(elapsed>0 && elapsed<140) {
+    cadence=0.93*cadence+0.07*elapsed;
+    if(cadence>24) motionQuality=Math.max(.68,motionQuality-.018);
+    else if(cadence<18) motionQuality=Math.min(1,motionQuality+.005);
+  }
+  // Preserve sub-slider increments and wrap without losing elapsed time.
+  const lo=barn?Number(byId.time.min):-1, hi=barn?Number(byId.time.max):1;
+  const span=hi-lo;
+  const pace=barn?span/(1+barnEnd/travel):1;
+  playhead+=2*Math.min(elapsed,100)*pace/10500;
+  if(playhead>hi) playhead-=span;
+  byId.time.value=playhead;
+  draw();
+  if (playing) requestDraw();
+}
+
+function metrics(entries) {
+  byId.metrics.innerHTML = entries.map(([name,value])=>"<div class='metric'><dt>"+name+"</dt><dd>"+value+"</dd></div>").join("");
+}
+
+function updateControls(st) {
+  byId.lightOut.textContent = fmt(st.s)+" c₀";
+  byId.light.setAttribute("aria-valuetext",fmt(st.s)+" times c zero");
+  byId.referenceOut.textContent = fmt(st.beta0)+" c₀";
+  byId.reference.setAttribute("aria-valuetext",fmt(st.beta0)+" times c zero");
+  byId.lawInfo.textContent = {
+    fixed:"v = v₀ at every c.",
+    carroll:"v = 2v₀s²/(1 + s²), where s = c/c₀.",
+    beta:"v = β₀c at every c."
+  }[st.law];
+  const timeHold = st.timeMode === "time";
+  byId.timeLabel.firstChild.nodeValue = timeHold ? "Clock time " : "Passage position ";
+  byId.timeOut.textContent = st.valid ? (timeHold ? ns(st.t) : meters(st.d)) : "Unavailable";
+  byId.time.setAttribute("aria-valuetext",byId.timeOut.textContent);
+  byId.clockInfo.textContent = timeHold ? (barn ? "Keep the local clock reading when c changes." : "A fixed range of local clock readings.") :
+    "Hold d = vt. Small v can imply a very long wait.";
+  byId.invalid.hidden = st.valid;
+  byId.visuals.hidden = !st.valid;
+  byId.time.disabled = byId.play.disabled = byId.centre.disabled = byId.special.disabled = !st.valid;
+  if(barn) byId.rodClear.disabled=!st.valid;
+  if (!st.valid) {
+    if (playing) setPlaying(false);
+    byId.invalid.textContent = "Here c ≤ v₀ ("+fmt(st.beta0)+" c₀). A real inertial Lorentz boost requires v < c. Use Carroll scaling or fixed v/c to explore smaller c.";
+  }
+}
+
+const vec = (x,y,z) => [x,y,z];
+const add = (a,b) => a.map((x,i)=>x+b[i]);
+const sub = (a,b) => a.map((x,i)=>x-b[i]);
+const mul = (a,k) => a.map(x=>x*k);
+const dot = (a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross = (a,b) => [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const unit = a => mul(a,1/Math.hypot(...a));
+const light = unit([-0.47,0.84,0.55]);
+
+function body(kind,centre,beta,half,material,yaw=0,roll=0,rounding=0) {
+  return {kind,centre,beta,g:gamma(beta),half,material,rounding,
+    ca:Math.cos(yaw),sa:Math.sin(yaw),cr:Math.cos(roll),sr:Math.sin(roll)};
+}
+function rotate(a,ca,sa) {
+  return [ca*a[0]-sa*a[2],a[1],sa*a[0]+ca*a[2]];
+}
+function restDirection(a,obj) {
+  const b=obj.sa===0 ? a : rotate(a,obj.ca,obj.sa);
+  return obj.sr===0 ? b : [b[0],obj.cr*b[1]-obj.sr*b[2],obj.sr*b[1]+obj.cr*b[2]];
+}
+function restOrigin(obj,eye,q) {
+  return restDirection([obj.g*(eye[0]-obj.centre[0]-obj.beta*q),eye[1]-obj.centre[1],eye[2]-obj.centre[2]],obj);
+}
+const vertexSource = `#version 300 es
+void main() {
+  vec2 corner=vec2(float((gl_VertexID << 1) & 2),float(gl_VertexID & 2));
+  gl_Position=vec4(corner*2.0-1.0,0,1);
+}`;
+const fragmentSource = `#version 300 es
+precision highp float;
+precision highp int;
+
+const int MAX_BODIES = 16;
+uniform vec2 size;
+uniform vec3 eye, forward, right, up;
+uniform float lens, q, lightSpeed, gateHalf;
+uniform int optical, scene, samples, bodyCount;
+
+// Origin and directions are expressed in each object's own rest coordinates.
+uniform vec4 origin[MAX_BODIES];        // eye xyz, shape
+uniform vec4 halfSize[MAX_BODIES];      // half extents xyz, rounding radius
+uniform vec4 properties[MAX_BODIES];    // gamma, beta, material, fixed x offset
+uniform vec4 orientation[MAX_BODIES];   // cos/sin yaw, cos/sin roll
+
+out vec4 pixel;
+
+const float FAR = 1.0e12;
+const vec3 sunlight = vec3(-0.405, 0.777, 0.482);
+const vec3 blue = vec3(0.12, 0.55, 0.67);
+const vec3 gold = vec3(0.83, 0.43, 0.17);
+const vec3 pale = vec3(0.82, 0.89, 0.91);
+const vec3 dark = vec3(0.077, 0.109, 0.145);
+
+vec3 localVector(vec3 d, vec4 a) {
+    vec3 v = vec3(a.x*d.x-a.y*d.z, d.y, a.y*d.x+a.x*d.z);
+    return vec3(v.x, a.z*v.y-a.w*v.z, a.w*v.y+a.z*v.z);
+}
+
+vec3 worldVector(vec3 d, vec4 a) {
+    vec3 v = vec3(d.x, a.z*d.y+a.w*d.z, -a.w*d.y+a.z*d.z);
+    return vec3(a.x*v.x+a.y*v.z, v.y, -a.y*v.x+a.x*v.z);
+}
+
+float lineCoverage(float distanceToLine, float halfWidth, float filterWidth) {
+    return 1.0-smoothstep(max(0.0,halfWidth-filterWidth), halfWidth+filterWidth, distanceToLine);
+}
+
+float interval(float x, float lo, float hi, float filterWidth) {
+    return smoothstep(lo-filterWidth,lo+filterWidth,x)*(1.0-smoothstep(hi-filterWidth,hi+filterWidth,x));
+}
+
+float roundedRect(vec2 p, vec2 inner, float radius) {
+    vec2 d=abs(p)-inner;
+    return length(max(d,0.0))+min(max(d.x,d.y),0.0)-radius;
+}
+
+vec4 boxHit(vec3 o, vec3 d, vec3 h, float rounding, float best) {
+    vec3 safeD=mix(vec3(1.0e-12),d,greaterThan(abs(d),vec3(1.0e-12)));
+    vec3 l=(-h-o)/safeD, r=(h-o)/safeD;
+    vec3 lo=min(l,r), hi=max(l,r);
+    float start=max(max(lo.x,lo.y),lo.z);
+    float finish=min(min(hi.x,hi.y),min(hi.z,best));
+    if(finish<max(start,0.0) || start>=best) return vec4(FAR);
+    if(rounding==0.0) {
+        if(start<=0.0) return vec4(FAR);
+        vec3 n=start==lo.x ? vec3(-sign(d.x),0,0) : start==lo.y ? vec3(0,-sign(d.y),0) : vec3(0,0,-sign(d.z));
+        return vec4(n,start);
+    }
+
+    // Refine only the portion of the ray inside the enclosing box.
+    vec3 inner=h-rounding;
+    float t=max(start,0.0), inverseSpeed=1.0/length(d);
+    for(int i=0;i<24;i++) {
+        vec3 p=o+d*t;
+        vec3 edge=abs(p)-inner;
+        vec3 outside=max(edge,0.0);
+        float distanceToSurface=length(outside)+min(max(edge.x,max(edge.y,edge.z)),0.0)-rounding;
+        if(abs(distanceToSurface)<0.00045 && t>0.0) return vec4(normalize(outside)*sign(p),t);
+        t+=max(abs(distanceToSurface),0.00025)*inverseSpeed;
+        if(t>=finish) break;
+    }
+    return vec4(FAR);
+}
+
+vec4 sphereHit(vec3 o, vec3 d, float radius, float best) {
+    float speed2=dot(d,d);
+    float midpoint=-dot(o,d)/speed2;
+    vec3 nearest=o+d*midpoint;
+    float reach=radius*radius-dot(nearest,nearest);
+    if(reach<0.0) return vec4(FAR);
+    float t=midpoint-sqrt(reach/speed2);
+    return (t>0.0 && t<best) ? vec4(normalize(o+d*t),t) : vec4(FAR);
+}
+
+vec4 cylinderHit(vec3 o, vec3 d, vec3 h, float best) {
+    vec2 sideO=o.yz, sideD=d.yz;
+    float speed2=dot(sideD,sideD);
+    float radius2=h.y*h.y;
+    vec4 hit=vec4(FAR);
+    if(speed2>1.0e-15) {
+        float midpoint=-dot(sideO,sideD)/speed2;
+        vec2 nearest=sideO+sideD*midpoint;
+        float reach=radius2-dot(nearest,nearest);
+        if(reach>=0.0) {
+            float delta=sqrt(reach/speed2);
+            float t=midpoint-delta;
+            if(t>0.0 && t<best && abs(o.x+d.x*t)<=h.x) {
+                best=t; hit=vec4(0.0,normalize(sideO+sideD*t),t);
+            }
+        }
+    }
+    if(abs(d.x)>1.0e-10) {
+        float face=-sign(d.x);
+        float t=(face*h.x-o.x)/d.x;
+        vec2 p=sideO+sideD*t;
+        if(t>0.0 && t<best && dot(p,p)<=radius2) hit=vec4(face,0,0,t);
+    }
+    return hit;
+}
+
+vec4 gateHit(vec3 o, vec3 d, vec3 h, vec4 state, float best) {
+    if(abs(d.x)<1.0e-10) return vec4(FAR);
+    float t=-o.x/d.x;
+    if(t<=0.0 || t>=best || any(greaterThan(abs(o.yz+d.yz*t),h.yz))) return vec4(FAR);
+    float eventQ=q-(optical==1 ? t : 0.0);
+    float gateTime=(eventQ/state.x-state.y*state.x*state.w)/lightSpeed;
+    return abs(gateTime)<=gateHalf ? vec4(-sign(d.x),0,0,t) : vec4(FAR);
+}
+
+vec3 sky(vec3 ray) {
+    float horizon=exp(-max(0.0,ray.y)*9.0);
+    float canopy=pow(max(0.0,dot(ray,vec3(-0.64,0.45,-0.62))),4.0);
+    return mix(vec3(0.062,0.108,0.177),vec3(0.29,0.38,0.47),horizon)+vec3(0.13,0.13,0.12)*canopy;
+}
+
+vec3 floorColour(vec3 point, float distance, float footprint) {
+    float x=point.x,z=point.z;
+    float shade=1.0;
+    float gridWidth=max(0.006,footprint*0.30);
+    float falloff=1.0-smoothstep(0.055,0.38,gridWidth);
+    float seams=max(lineCoverage(abs(fract(x*0.25+0.5)-0.5)*4.0,0.018,gridWidth),
+                    lineCoverage(abs(fract(z*0.25+0.5)-0.5)*4.0,0.018,gridWidth))*falloff;
+    vec3 base=mix(vec3(0.136,0.187,0.238),vec3(0.177,0.234,0.279),seams*0.56);
+    if(scene==1) {
+        float track=abs(abs(z)-1.62);
+        float iron=lineCoverage(abs(track-0.66),0.039,gridWidth)*falloff;
+        float lineBed=1.0-smoothstep(0.81,1.15,track);
+        float beam=lineCoverage(abs(fract(x/0.68+0.5)-0.5)*0.68,0.085,gridWidth)*(1.0-smoothstep(0.89,1.02,track))*falloff;
+        float grit=0.5+0.5*sin(169.0*z+57.0*x)*sin(113.0*x-125.0*z);
+        base=mix(base,vec3(0.197,0.220,0.232)+0.043*grit*(1.0-smoothstep(0.005,0.045,footprint)),lineBed);
+        base=mix(base,vec3(0.32,0.260,0.214),beam*0.82);
+        base=mix(base,vec3(0.55,0.65,0.71),iron*0.88);
+    } else if (scene==0) {
+        float dash=lineCoverage(abs(z),0.031,gridWidth)*interval(fract(x*0.35),0.04,0.55,gridWidth)*falloff;
+        base=mix(base,vec3(0.29,0.41,0.47),dash*0.65);
+    } else {
+        float lane=1.0-smoothstep(0.85,1.9,abs(z));
+        base=mix(base,vec3(0.22,0.23,0.23),lane*0.67);
+    }
+    for (int i=0;i<3;i++) {
+        if(i>=bodyCount) break;
+        float material=properties[i].z;
+        if(!(material<2.5 || material==3.0 || material==5.0)) continue;
+        vec4 state=properties[i];
+        float xRelative=x-state.w-state.y*(q-(optical==1 ? distance:0.0));
+        float gx=xRelative*state.x+0.12;
+        if(i==0 && scene==0) {
+            shade*=1.0-0.50*exp(-0.63*gx*gx-1.20*(z+0.20)*(z+0.20));
+        } else {
+            float gz=scene==1 ? z-(material==1.0 ? -1.62 : 1.62) : z;
+            vec2 d=max(abs(vec2(gx,gz-0.05))-vec2(halfSize[i].x*0.93,scene==1 ? 0.55 : 0.30),0.0);
+            shade*=1.0-(material==3.0 ? 0.23 : 0.43)*exp(-dot(d,d)*4.8);
+        }
+    }
+    float mist=1.0-exp(-distance*0.009);
+    return mix(base*shade,vec3(0.28,0.37,0.45),mist*0.82);
+}
+
+vec3 surface(vec3 p, vec3 n, vec3 rayLocal, int i, float footprint) {
+    vec3 albedo=blue;
+    float gloss=0.15, shininess=42.0, glow=0.0;
+    float filterWidth=clamp(footprint*0.43,0.0015,0.17);
+    int material=int(properties[i].z);
+    if(material==0) {
+        if(origin[i].w==0.0) {
+            albedo=mix(blue,vec3(0.40,0.69,0.74),max(0.0,n.y));
+            albedo=mix(albedo,gold,max(0.0,n.x));
+            albedo=mix(albedo,vec3(0.17,0.27,0.58),max(0.0,-n.x));
+            vec2 uv=abs(n.x)>.5 ? p.zy : abs(n.y)>.5 ? p.xz : p.xy;
+            float border=lineCoverage(abs(max(abs(uv.x),abs(uv.y))-0.85),0.016,filterWidth);
+            float guide=lineCoverage(abs(uv.x+0.28),0.013,filterWidth);
+            float dotMark=1.0-smoothstep(0.055-filterWidth,0.055+filterWidth,length(uv-vec2(0.29,0.30)));
+            albedo=mix(albedo,pale,max(border*0.55,dotMark*0.95));
+            albedo=mix(albedo,dark,guide*0.54);
+        } else {
+            float phi=atan(p.y,p.z);
+            float curve=0.5+0.5*cos(2.0*phi-0.6);
+            albedo=mix(vec3(0.20,0.38,0.70),vec3(0.046,0.61,0.65),curve);
+            float parallel=max(lineCoverage(abs(p.x+0.40),0.012,filterWidth),lineCoverage(abs(p.x-0.59),0.012,filterWidth));
+            float equator=max(lineCoverage(abs(p.x-0.27),0.028,filterWidth),lineCoverage(abs(sin(phi-0.44)),0.022,filterWidth)*step(0.0,cos(phi-0.44)));
+            albedo=mix(albedo,pale,parallel*0.52);
+            albedo=mix(albedo,vec3(0.98,0.68,0.30),equator*0.93);
+            if(origin[i].w==2.0 && abs(n.x)>0.9) {
+                float radial=length(p.yz);
+                albedo=mix(blue*0.74,pale,lineCoverage(abs(radial-0.78),0.025,filterWidth)*0.80);
+                albedo=mix(albedo,gold,lineCoverage(abs(radial-0.24),0.032,filterWidth)*0.85);
+            }
+        }
+        gloss=0.34;
+    } else if(material==1 || material==2) {
+        vec3 paint=material==1 ? blue : gold;
+        albedo=mix(paint,pale,0.09+0.56*smoothstep(0.56,0.79,p.y));
+        float skirt=1.0-smoothstep(-0.40,-0.35,p.y);
+        albedo=mix(albedo,dark,skirt);
+        float glazing=interval(p.y,0.01,0.46,filterWidth);
+        if(abs(n.z)>0.55) {
+            float windowX=mod(p.x+12.65,2.02)-1.01;
+            float cutout=1.0-smoothstep(-filterWidth,filterWidth,roundedRect(vec2(windowX,p.y-0.25),vec2(0.54,0.12),0.07));
+            float cabin=0.45+0.55*smoothstep(10.7,11.5,abs(p.x));
+            albedo=mix(albedo,dark,glazing*cabin*0.69);
+            vec3 glass=mix(vec3(0.075,0.13,0.18),vec3(0.31,0.51,0.61),smoothstep(0.22,0.45,p.y));
+            albedo=mix(albedo,glass,cutout*interval(p.x,-11.5,11.5,filterWidth));
+            float door=interval(p.y,-0.32,0.54,filterWidth)*lineCoverage(abs(abs(p.x)-8.7),0.022,filterWidth);
+            albedo=mix(albedo,dark,door*0.55);
+        }
+        if(abs(n.x)>0.55) {
+            float glass=1.0-smoothstep(-filterWidth,filterWidth,roundedRect(vec2(p.z,p.y-0.27),vec2(0.47,0.09),0.14));
+            albedo=mix(albedo,vec3(0.088,0.165,0.22),glass);
+            float lamp=1.0-smoothstep(0.045-filterWidth,0.082+filterWidth,length(vec2(abs(p.z)-0.58,p.y+0.12)));
+            albedo=mix(albedo,n.x>0.0 ? vec3(1.0,0.87,0.60) : vec3(1.0,0.17,0.11),lamp);
+            glow=lamp*0.54;
+        }
+        albedo=mix(albedo,pale*0.85,lineCoverage(abs(p.y+0.31),0.023,filterWidth)*0.81);
+        gloss=0.27;
+    } else if(material==3) {
+        albedo=mix(blue,vec3(0.20,0.70,0.76),0.33);
+        float ring=lineCoverage(abs(fract((p.x+0.2)*0.50+0.5)-0.5)*2.0,0.035,filterWidth);
+        albedo=mix(albedo,pale,ring*0.74);
+        albedo=mix(albedo,vec3(0.97,0.69,0.34),smoothstep(8.72,8.92,abs(p.x)));
+        gloss=0.42;
+    } else if(material==4 || material==5) {
+        float seam=lineCoverage(abs(fract(p.x/0.33+0.5)-0.5)*0.33,0.010,filterWidth);
+        float grain=(sin(p.x*17.0+sin(p.y*3.26)*0.6)+cos(p.x*29.0+p.y*1.65))*0.035;
+        albedo=mix(vec3(0.56,0.38,0.245)+grain,vec3(0.28,0.19,0.135),seam*(material==5 ? 0.72 : 0.22));
+        gloss=0.045;
+    } else if(material==6) {
+        float ridge=lineCoverage(abs(fract(p.x*2.8+0.5)-0.5)/2.8,0.020,filterWidth);
+        albedo=mix(vec3(0.16,0.23,0.27),vec3(0.34,0.43,0.46),ridge*0.71);
+        gloss=0.23;
+    } else if(material==7) {
+        float groove=lineCoverage(abs(fract(p.y*3.25+0.5)-0.5)/3.25,0.012,filterWidth);
+        albedo=mix(vec3(0.82,0.50,0.25),vec3(0.45,0.25,0.14),groove*0.55);
+        float guard=interval(p.y,-1.04,-0.82,filterWidth);
+        float hatching=0.5+0.5*cos(15.5*(p.z+p.y));
+        albedo=mix(albedo,mix(dark,vec3(0.95,0.70,0.29),smoothstep(0.25,0.75,hatching)),guard);
+        gloss=0.10;
+    } else if(material==8) {
+        float r=length(p.yz);
+        albedo=mix(vec3(0.21,0.24,0.26),dark,smoothstep(0.19,0.26,r));
+        albedo=mix(albedo,vec3(0.50,0.56,0.57),lineCoverage(abs(r-0.245),0.02,filterWidth)*0.66);
+        albedo=mix(albedo,vec3(0.52,0.58,0.59),(1.0-smoothstep(0.055,0.095,r))*step(0.5,abs(n.x)));
+        gloss=0.29;
+    } else {
+        albedo=dark;
+        gloss=0.07;
+    }
+
+    vec3 nn=worldVector(n,orientation[i]);
+    vec3 lightLocal=localVector(sunlight,orientation[i]);
+    vec3 view=-normalize(rayLocal);
+    vec3 halfVector=normalize(lightLocal+view);
+    float direct=max(0.0,dot(nn,sunlight));
+    float diffuse=(0.39+0.67*direct+0.17*max(0.0,nn.y));
+    float rim=pow(1.0-max(0.0,dot(n,view)),2.7);
+    float highlight=gloss*pow(max(0.0,dot(n,halfVector)),shininess);
+    return albedo*diffuse+highlight*vec3(1.0,0.92,0.76)+rim*vec3(0.085,0.13,0.17)+glow*albedo;
+}
+
+vec3 trace(vec2 xy) {
+    vec2 uv=(2.0*xy-size)*lens/size.y;
+    vec3 ray=normalize(forward+uv.x*right+uv.y*up);
+    float ground=ray.y<-1.0e-6 ? -eye.y/ray.y : FAR;
+    float best=ground;
+    int elected=-1;
+    vec3 chosenN=vec3(0.0), chosenD=vec3(0.0);
+    for(int i=0;i<MAX_BODIES;i++) {
+        if(i>=bodyCount) break;
+        vec4 state=properties[i], angle=orientation[i];
+        vec3 o=origin[i].xyz;
+        vec3 d=localVector(vec3((ray.x+(optical==1 ? state.y:0.0))*state.x,ray.yz),angle);
+        vec3 h=halfSize[i].xyz;
+        float shape=origin[i].w;
+        vec4 hit;
+        if(shape==0.0) hit=boxHit(o,d,h,halfSize[i].w,best);
+        else if(shape==1.0) hit=sphereHit(o,d,h.y,best);
+        else if(shape==2.0) hit=cylinderHit(o,d,h,best);
+        else hit=gateHit(o,d,h,state,best);
+        if(hit.w<best) {
+            best=hit.w; elected=i;
+            chosenN=hit.xyz; chosenD=d;
+        }
+    }
+    float footprint=best*2.0*lens/size.y;
+    if(elected>=0) {
+        vec3 p=origin[elected].xyz+chosenD*best;
+        vec3 objectColour=surface(p,chosenN,chosenD,elected,footprint);
+        return mix(objectColour,sky(ray),min(0.40,best*0.0016));
+    }
+    if(ground<FAR) return floorColour(eye+ray*ground,ground,footprint*(1.0+0.33/max(0.025,abs(ray.y))));
+    return sky(ray);
+}
+
+void main() {
+    vec2 p=gl_FragCoord.xy;
+    vec3 colour;
+    if(samples==4) {
+        colour=0.25*(trace(p+vec2(-0.33,-0.09))+trace(p+vec2(0.09,-0.33))+
+                     trace(p+vec2(-0.09,0.33))+trace(p+vec2(0.33,0.09)));
+    } else if(samples==2) {
+        colour=0.5*(trace(p+vec2(-0.24,0.24))+trace(p+vec2(0.24,-0.24)));
+    } else {
+        colour=trace(p);
+    }
+    vec2 position=p/size-0.5;
+    float vignette=1.0-dot(position,position)*0.26;
+    pixel=vec4(colour*vignette,1.0);
+}
+`;
+const maxBodies = 16;
+const gpuSurfaces = new WeakMap();
+const shapeIds = {box:0,sphere:1,tube:2,gate:3};
+const materialIds = {solid:0,trainA:1,trainB:2,rod:3,wood:4,wall:5,roof:6,gate:7,wheel:8,chassis:9};
+const glSettings = {alpha:false, antialias:false, depth:false, stencil:false};
+
+function useSoftware(canvas) {
+  // A canvas that has held a WebGL context cannot switch directly to 2D.
+  const replacement=canvas.cloneNode(false);
+  gpuSurfaces.set(replacement,null);
+  canvas.replaceWith(replacement);
+  byId[replacement.id]=replacement;
+  return replacement;
+}
+
+function makeRenderer(canvas,gl) {
+  const compile=(type,source)=>{
+    const shader=gl.createShader(type);
+    gl.shaderSource(shader,source);
+    gl.compileShader(shader);
+    if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)) {
+      const log=gl.getShaderInfoLog(shader);
+      gl.deleteShader(shader);
+      throw Error(log || "Camera shader compilation failed.");
+    }
+    return shader;
+  };
+  const vertex=compile(gl.VERTEX_SHADER,vertexSource);
+  const fragment=compile(gl.FRAGMENT_SHADER,fragmentSource);
+  const program=gl.createProgram();
+  gl.attachShader(program,vertex);
+  gl.attachShader(program,fragment);
+  gl.linkProgram(program);
+  gl.deleteShader(vertex);
+  gl.deleteShader(fragment);
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+  gl.useProgram(program);
+  gl.bindVertexArray(gl.createVertexArray());
+  const names=["size","eye","forward","right","up","lens","q","lightSpeed","gateHalf","optical","scene",
+    "samples","bodyCount","origin[0]","halfSize[0]","properties[0]","orientation[0]"];
+  const u=Object.fromEntries(names.map(name=>[name,gl.getUniformLocation(program,name)]));
+  const packed=Array.from({length:4},()=>new Float32Array(4*maxBodies));
+
+  canvas.addEventListener("webglcontextlost",()=>{
+    useSoftware(canvas);
+    requestDraw();
+  });
+
+  return (camera,objects,q,c,optical,lens)=>{
+    const displayWidth=canvas.clientWidth || 580;
+    const density=window.devicePixelRatio || 1;
+    const targetWidth=playing ? Math.min(1250,displayWidth*Math.min(1.75,density)*motionQuality) :
+      Math.min(1560,displayWidth*Math.max(1.45,Math.min(2.25,density)));
+    // Small increments keep backing-store changes infrequent while resolution adapts.
+    const width=Math.max(256,Math.round(targetWidth/32)*32);
+    const height=Math.round(width*220/410);
+    if(canvas.width!==width || canvas.height!==height) {
+      canvas.width=width; canvas.height=height;
+    }
+    gl.viewport(0,0,width,height);
+    gl.uniform2f(u.size,width,height);
+    gl.uniform3fv(u.eye,camera.eye);
+    gl.uniform3fv(u.forward,camera.forward);
+    gl.uniform3fv(u.right,camera.right);
+    gl.uniform3fv(u.up,camera.up);
+    gl.uniform1f(u.lens,lens);
+    gl.uniform1f(u.q,q);
+    gl.uniform1f(u.lightSpeed,c);
+    gl.uniform1f(u.gateHalf,tau);
+    gl.uniform1i(u.optical,Number(optical));
+    gl.uniform1i(u.scene,solid?0:barn?2:1);
+    gl.uniform1i(u.samples,playing ? (motionQuality<0.82 ? 1 : 2) : 4);
+    gl.uniform1i(u.bodyCount,objects.length);
+    objects.forEach((object,i)=>{
+      const p=restOrigin(object,camera.eye,q);
+      packed[0].set([...p,shapeIds[object.kind]],i*4);
+      packed[1].set([...object.half,object.rounding],i*4);
+      packed[2].set([object.g,object.beta,materialIds[object.material],object.centre[0]],i*4);
+      packed[3].set([object.ca,object.sa,object.cr,object.sr],i*4);
+    });
+    ["origin[0]","halfSize[0]","properties[0]","orientation[0]"].forEach((name,i)=>gl.uniform4fv(u[name],packed[i]));
+    gl.drawArrays(gl.TRIANGLES,0,3);
+  };
+}
+
+function renderScene(canvas,eye,target,objects,q,c,optical,lens,rails) {
+  const forward=unit(sub(target,eye)), right=unit(cross(forward,[0,1,0]));
+  const camera={eye,forward,right,up:cross(right,forward)};
+  if(!gpuSurfaces.has(canvas)) {
+    let gl=null;
+    try {
+      // The typeof guard also lets the scene run in a non-browser maths harness.
+      gl=typeof window==="undefined" ? null : canvas.getContext("webgl2",glSettings);
+      gpuSurfaces.set(canvas,gl ? makeRenderer(canvas,gl) : null);
+    } catch(error) {
+      if(gl) canvas=useSoftware(canvas);
+      else gpuSurfaces.set(canvas,null);
+      console.warn("Using software camera rendering.",error);
+    }
+  }
+  const paint=gpuSurfaces.get(canvas);
+  if(paint) paint(camera,objects,q,c,optical,lens);
+  else paintSoftware(canvas,camera,objects,q,c,optical,lens,rails);
+}
+
+function retarded(eye, obj, q) {
+  const centre = [obj.centre[0]+obj.beta*q,obj.centre[1],obj.centre[2]];
+  const rel = sub(centre,eye);
+  const dx = rel[0], beta = obj.beta;
+  const a = (1-beta)*(1+beta);
+  const root = Math.hypot(dx, Math.sqrt(a)*Math.hypot(rel[1],rel[2]));
+  const r = beta*dx > 0 ? dot(rel,rel)/(root+beta*dx) : (root-beta*dx)/a;
+  return {centre, past:[centre[0]-beta*r,centre[1],centre[2]],r};
+}
+
+function boxHit(o,d,half,best,rounding=0) {
+  let lo = 0, hi = best, face = -1;
+  for (let k=0;k<3;k++) {
+    if (Math.abs(d[k])<1e-14) {
+      if (Math.abs(o[k])>half[k]) return null;
+      continue;
+    }
+    let a = (-half[k]-o[k])/d[k], b = (half[k]-o[k])/d[k];
+    if (a>b) [a,b]=[b,a];
+    if (a>lo) { lo=a; face=k; }
+    hi=Math.min(hi,b);
+    if (hi<lo) return null;
+  }
+  if (face<0 || lo>=best) return null;
+  if(rounding>0) {
+    const inverseSpeed=1/Math.hypot(...d);
+    let t=lo;
+    for(let step=0;step<24 && t<hi;step++) {
+      const p=[o[0]+d[0]*t,o[1]+d[1]*t,o[2]+d[2]*t];
+      const ax=Math.abs(p[0])-half[0]+rounding;
+      const ay=Math.abs(p[1])-half[1]+rounding;
+      const az=Math.abs(p[2])-half[2]+rounding;
+      const positive=[Math.max(0,ax),Math.max(0,ay),Math.max(0,az)];
+      const norm=Math.hypot(...positive);
+      const distance=norm+Math.min(0,Math.max(ax,ay,az))-rounding;
+      if(Math.abs(distance)<.00045) return [t,positive.map((v,i)=>v*Math.sign(p[i])/norm)];
+      t+=Math.max(.00025,Math.abs(distance))*inverseSpeed;
+    }
+    return null;
+  }
+  const n = [0,0,0];
+  n[face] = -Math.sign(d[face]);
+  return [lo,n];
+}
+
+function radialHit(o,d,half,best,kind) {
+  const sphere = kind==="sphere";
+  const start = sphere ? 0 : 1;
+  const radius = half[1];
+  let a=0,b=0,k=-radius*radius,hit=null;
+  for(let i=start;i<3;i++) { a+=d[i]*d[i];b+=o[i]*d[i];k+=o[i]*o[i]; }
+  const discriminant = b*b-a*k;
+  if (a>1e-16 && discriminant>=0) {
+    const root = Math.sqrt(discriminant);
+    const first=(-b-root)/a, second=(-b+root)/a;
+    for (const s of [first,second]) {
+      if (s<=0 || s>=best || (!sphere && Math.abs(o[0]+s*d[0])>half[0])) continue;
+      hit=[s,[(sphere?o[0]+s*d[0]:0)/radius,(o[1]+s*d[1])/radius,(o[2]+s*d[2])/radius]];
+      best=s;
+    }
+  }
+  if (!sphere && Math.abs(d[0])>1e-14) {
+    for (const sign of [-1,1]) {
+      const s=(sign*half[0]-o[0])/d[0];
+      if (s>0 && s<best && Math.hypot(o[1]+s*d[1],o[2]+s*d[2])<=radius) {
+        hit=[s,[sign,0,0]];
+        best=s;
+      }
+    }
+  }
+  return hit;
+}
+
+function gateHit(o,d,half,best,obj,q,c,optical) {
+  if (Math.abs(d[0])<1e-14) return null;
+  const x=-o[0]/d[0];
+  if (x<=0 || x>=best || Math.abs(o[1]+x*d[1])>half[1] || Math.abs(o[2]+x*d[2])>half[2]) return null;
+  const eventQ = optical ? q-x : q;
+  const barnTime = (eventQ/obj.g - obj.beta*obj.g*obj.centre[0])/c;
+  return Math.abs(barnTime)<=tau+1e-10 ? [x,[-Math.sign(d[0]),0,0]] : null;
+}
+
+function shade(obj,p,n) {
+  const type = obj.material;
+  let rgb = rayColours[type] || rayColours.cyan;
+  const brighter = rayColours.white;
+  if (type==="solid") {
+    rgb = n[0]>.85 ? rayColours.amber : n[0]<-.85 ? rayColours.blue : rayColours.cyan;
+    if (obj.kind==="box") {
+      const face = n.findIndex(value=>value!==0);
+      const edges = p.filter((_,i)=>i!==face);
+      if (edges.some(w=>Math.abs(w)>.969) || edges.every(w=>Math.abs(w-.33)<.14)) rgb = brighter;
+      else if (edges.some(w=>Math.abs(w+.33)<.018)) rgb = rayColours.dark;
+    } else {
+      const phi = Math.atan2(p[1],p[2]);
+      rgb = Math.cos(3*phi)>0 ? rayColours.cyan : rayColours.blue;
+      if (Math.abs(p[0]-.31)<.041 || Math.abs(phi-.42)<.065) rgb = rayColours.amber;
+      if (Math.abs(Math.cos(3*phi))<.052 || (obj.kind==="tube" && Math.abs(p[0])>obj.half[0]-.05)) rgb=brighter;
+    }
+  }
+  if (type==="trainA" || type==="trainB") {
+    rgb = type==="trainA" ? rayColours.cyan : rayColours.amber;
+    if (p[1]<-.43) rgb=rayColours.dark;
+    if (Math.abs(n[2])>.9 && p[1]>.08 && p[1]<.55 && Math.abs((p[0]+30)%2.3-1.15)<.80) rgb=rayColours.dark;
+    if (Math.abs(p[1]+.29)<.047) rgb=brighter;
+    if (Math.abs(n[0])>.9 && Math.abs(p[2])>.48 && p[1]<-.05 && p[1]>-.23) rgb=brighter;
+  }
+  if (type==="rod") rgb=Math.abs(p[0])>8.72 ? rayColours.amber :
+    Math.abs((p[0]+30.2)%2-1)<.032 ? brighter : rayColours.cyan;
+  if (type==="gate") rgb = p[1]<-.82 && p[1]>-1.04 && Math.cos((p[1]+p[2])*15)>0 ?
+    rayColours.dark : rayColours.amber;
+  if (type==="roof") rgb=[65,87,99];
+  if (type==="wheel") rgb=Math.hypot(p[1],p[2])<.095 ? [124,143,150] : rayColours.dark;
+  if (type==="chassis") rgb=rayColours.dark;
+  if (type==="wall") rgb=Math.abs((p[0]+21)%0.33-.165)<.013 ? [93,66,50] : rayColours.wood;
+  if (type==="wood" && Math.abs(((p[0]+21)%1.25)-.625)<.026) rgb=[99,70,57];
+  const level=.47+.51*Math.max(0,dot(n,restDirection(light,obj)))+.13*Math.max(0,n[1]);
+  const sheen=type==="solid"||type==="rod"||type==="trainA"||type==="trainB" ?
+    38*Math.pow(Math.max(0,dot(n,restDirection([-0.22,.52,.82],obj))),24) : 0;
+  return [rgb[0]*level+sheen,rgb[1]*level+sheen*.94,rgb[2]*level+sheen*.83];
+}
+
+function paintSoftware(canvas,camera,objects,q,c,optical,lens,railTracks) {
+  const ctx=canvas.getContext("2d");
+  const displayWidth=canvas.clientWidth||410;
+  const width=playing ? Math.max(230,Math.round(Math.min(410,displayWidth)*motionQuality)) :
+    Math.min(780,Math.max(410,Math.round(displayWidth*1.20)));
+  const height=Math.round(width*220/410);
+  if(canvas.width!==width || canvas.height!==height) { canvas.width=width; canvas.height=height; }
+  const {eye,forward,right,up}=camera;
+  const picture=ctx.createImageData(width,height);
+  const pixels=picture.data;
+  const cam=objects.map(obj=>[obj,restOrigin(obj,eye,q)]);
+  const invF=2*lens/height;
+  for(let row=0,j=0;row<height;row++) {
+    const v=(height/2-row-.5)*invF;
+    for(let col=0;col<width;col++,j+=4) {
+      const u=(col-width/2+.5)*invF;
+      const invLength=1/Math.sqrt(1+u*u+v*v);
+      const dx=(forward[0]+u*right[0]+v*up[0])*invLength;
+      const dy=(forward[1]+u*right[1]+v*up[1])*invLength;
+      const dz=(forward[2]+u*right[2]+v*up[2])*invLength;
+      let best=dy<-.00001 ? -eye[1]/dy : Infinity;
+      let selected=null;
+      for(const [obj,o] of cam) {
+        const x=obj.g*(dx+(optical ? obj.beta : 0));
+        const d=restDirection([x,dy,dz],obj);
+        const hit=obj.kind==="gate" ? gateHit(o,d,obj.half,best,obj,q,c,optical) :
+          obj.kind==="box" ? boxHit(o,d,obj.half,best,obj.rounding) : radialHit(o,d,obj.half,best,obj.kind);
+        if(hit){best=hit[0];selected=[obj,o,d,hit[1]];}
+      }
+      let colour;
+      if(selected) {
+        const [obj,o,d,n]=selected;
+        colour=shade(obj,add(o,mul(d,best)),n);
+      } else if(best<Infinity) {
+        const x=eye[0]+best*dx,z=eye[2]+best*dz;
+        const fog=1-Math.exp(-best*.009);
+        const filter=Math.min(.48,best*invF*.7);
+        let rail=0,bedding=0,sleeper=0;
+        for(const trackPosition of railTracks) {
+          const track=Math.abs(z-trackPosition);
+          rail=Math.max(rail,Math.max(0,1-Math.abs(track-.66)/(.035+filter))*(1-2*filter));
+          if(railTracks.length===2) {
+            bedding=Math.max(bedding,Math.max(0,Math.min(1,(1.14-track)*4)));
+            sleeper=Math.max(sleeper,Math.max(0,1-Math.abs(x/.68-Math.round(x/.68))/(.14+filter))*bedding);
+          }
+        }
+        const shade=31+24*rail+12*bedding+15*sleeper;
+        colour=[shade*(1-fog)+62*fog,(shade+13)*(1-fog)+81*fog,(shade+24)*(1-fog)+101*fog];
+      } else {
+        const glow=Math.exp(-Math.max(0,dy)*8);
+        colour=[18+49*glow,29+56*glow,45+62*glow];
+      }
+      const vignette=1-.24*((col/width-.5)**2+(row/height-.5)**2);
+      pixels[j]=colour[0]*vignette;
+      pixels[j+1]=colour[1]*vignette;
+      pixels[j+2]=colour[2]*vignette;
+      pixels[j+3]=255;
+    }
+  }
+  ctx.putImageData(picture,0,0);
+}
+
+function line(ctx,x1,y1,x2,y2,color,width=1,dash=[]) {
+  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);
+}
+function word(ctx,text,x,y,color=palette.muted,align="left",size=13) {
+  ctx.fillStyle=color;ctx.textAlign=align;ctx.font=size+"px system-ui";
+  ctx.fillText(text,x,y);
+}
+function dotMark(ctx,x,y,color,size=4) {
+  ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,size,0,2*Math.PI);ctx.fill();
+}
+function paper(canvas,width,height) {
+  const ctx=canvas.getContext("2d");
+  const density=typeof window==="undefined" ? 1 : Math.min(2.25,window.devicePixelRatio||1);
+  const w=Math.round(width*density), h=Math.round(height*density);
+  if(canvas.width!==w || canvas.height!==h) { canvas.width=w; canvas.height=h; }
+  ctx.setTransform(w/width,0,0,h/height,0,0);
+  ctx.fillStyle="#0f1822";ctx.fillRect(0,0,width,height);
+  return ctx;
+}
+function rulerStep(range) {
+  const raw=range/5;
+  const pow=10**Math.floor(Math.log10(raw));
+  return ([1,2,2.5,5,10].find(k=>k*pow>=raw) || 10)*pow;
+}
+
+const solidCamera = vec(0,2.8,6.2);
+const solidTypes = {
+  cube:{kind:"box",half:[.96,.96,.96],yaw:Math.PI/7},
+  sphere:{kind:"sphere",half:[1,1,1],yaw:0},
+  cylinder:{kind:"tube",half:[1.41,.90,.90],yaw:0}
+};
+
+function solidDiagram(ret) {
+  const ctx=paper(byId.chart,630,290);
+  const span=Math.max(8,Math.abs(ret.centre[0])+1,Math.abs(ret.past[0])+1);
+  const sx=x=>315+x*276/span;
+  const sz=z=>214-z*24;
+  line(ctx,37,sz(0),593,sz(0),palette.faint,2);
+  line(ctx,sx(0),31,sx(0),247,palette.faint,1,[4,5]);
+  const dx=rulerStep(span);
+  for(let x=-Math.floor(span/dx)*dx;x<=span+.00001;x+=dx) {
+    line(ctx,sx(x),sz(0)-4,sx(x),sz(0)+5,palette.muted);
+    word(ctx,fmt(x),sx(x),sz(0)+25,palette.muted,"center",12);
+  }
+  line(ctx,sx(ret.past[0]),sz(0),sx(0),sz(solidCamera[2]),palette.amber,1.7);
+  line(ctx,sx(ret.centre[0]),sz(0),sx(0),sz(solidCamera[2]),palette.cyan,1,[5,5]);
+  dotMark(ctx,sx(ret.centre[0]),sz(0),palette.cyan,7);
+  if(Math.abs(sx(ret.centre[0])-sx(ret.past[0]))<9) {
+    ctx.strokeStyle=palette.amber;ctx.lineWidth=1.4;ctx.beginPath();
+    ctx.arc(sx(ret.past[0]),sz(0),9,0,2*Math.PI);ctx.stroke();
+  } else dotMark(ctx,sx(ret.past[0]),sz(0),palette.amber,5);
+  dotMark(ctx,sx(0),sz(solidCamera[2]),palette.muted,4);
+  word(ctx,"Camera",sx(0)+10,sz(solidCamera[2])-6);
+  word(ctx,"x (m)",594,258,palette.muted,"right",12);
+}
+
+function drawSolid(st) {
+  const chosen=solidTypes[byId.option.value];
+  const moving=body(chosen.kind,[0,1.08,0],st.beta,chosen.half,"solid",chosen.yaw);
+  const q=st.c*st.t;
+  const ret=retarded(solidCamera,moving,q);
+  const oRest=vec(st.g*(solidCamera[0]-ret.centre[0]),solidCamera[1]-ret.centre[1],solidCamera[2]-ret.centre[2]);
+  const n=unit(sub(ret.past,solidCamera));
+  const aberration=st.g*(1+st.beta*n[0]);
+  const locked=byId.option.dataset.lens === "fixed";
+  const opticalLens=Math.max(.006,Math.min(.85,2.8*aberration/Math.hypot(...oRest)));
+  const sliceLens=Math.max(.006,Math.min(.85,2.8/Math.hypot(...sub(ret.centre,solidCamera))));
+  renderScene(byId.viewA,solidCamera,locked ? moving.centre : ret.past,[moving],q,st.c,true,locked ? .48 : opticalLens,[0]);
+  renderScene(byId.viewB,solidCamera,locked ? moving.centre : ret.centre,[moving],q,st.c,false,locked ? .48 : sliceLens,[0]);
+  byId.captionA.textContent=(locked?"Fixed side-on lens":"Tracks emission centre · auto zoom")+" · reception at "+ns(st.t);
+  byId.captionB.textContent=(locked?"Fixed side-on lens":"Tracks current centre · auto zoom")+" · slice at "+ns(st.t);
+  solidDiagram(ret);
+  const width=2*(chosen.half[0]*Math.abs(moving.ca)+(chosen.kind==="box" ? chosen.half[2]*Math.abs(moving.sa):0));
+  metrics([["Speed v/c",fmt(st.beta)],["Lorentz factor γ",fmt(st.g)],["Centre now",meters(ret.centre[0])],
+    ["Centre at emission",meters(ret.past[0])],["Centre light delay",ns(ret.r/st.c)],
+    ["Longitudinal width",meters(width/st.g)+" / "+meters(width)],
+    ["Centre looks abeam at",ns(Math.hypot(2.8-1.08,6.2)/st.c)],["Time shear γv/c²",fmt(st.shear)+" ns/m"]]);
+  byId.finding.textContent="The width is measured at one observer time. The camera uses a different emission event for each visible point.";
+}
+
+function labObjects(st,movingFrame) {
+  const a=movingFrame ? -st.beta : 0;
+  const b=movingFrame ? 0 : st.beta;
+  if(!barn) {
+    const trains=[[a,-1.62,"trainA"],[b,1.62,"trainB"]];
+    const result=trains.map(([beta,z,paint])=>body("box",[0,1.17,z],beta,[12,.78,.90],paint,0,0,.29));
+    for(const [beta,z] of trains) {
+      result.push(body("box",[0,.46,z],beta,[11.45,.10,.65],"chassis",0,0,.07));
+      for(const x of [-7.55,-6.22,6.22,7.55]) {
+        result.push(body("tube",[x/gamma(beta),.28,z],beta,[.80,.27,.27],"wheel",Math.PI/2));
+      }
+    }
+    return result;
+  }
+  const shift=x=>x/gamma(a);
+  const structures=[
+    body("tube",[0,.33,0],b,[9,.17,.17],"rod"),
+    body("box",[0,1.40,-1.52],a,[5,1.4,.075],"wall"),
+    body("box",[0,3.04,-.80],a,[5.29,.065,.83],"roof",0,.30),
+    body("box",[0,3.16,.34],a,[5.29,.065,.35],"roof",0,-.30),
+    body("box",[0,2.84,1.48],a,[5,.075,.085],"wood"),
+    body("box",[0,2.74,-1.45],a,[5,.11,.12],"wood"),
+    body("box",[0,3.25,0],a,[5.29,.06,.095],"wood"),
+  ];
+  for(const sign of [-1,1]) {
+    const x=shift(sign*4.93);
+    structures.push(
+      body("box",[x,1.4,1.49],a,[.07,1.4,.09],"wood"),
+      body("box",[x,1.4,-1.45],a,[.07,1.4,.09],"wood"),
+      body("box",[x,2.75,0],a,[.07,.085,1.54],"wood"),
+      body("gate",[shift(sign*5),1.33,0],a,[0,1.33,1.42],"gate")
+    );
+  }
+  return structures;
+}
+
+function overlap(rodX,rodHalf,gateX) {
+  return Math.abs(rodX-gateX)<rodHalf-1e-10;
+}
+
+function strip(canvas,st,movingFrame) {
+  const w=580,ctx=paper(canvas,w,100);
+  const half=Math.max(barn?12:16,Math.abs(st.d)+(barn?10:13));
+  const px=x=>w/2+x*(w/2-22)/half;
+  line(ctx,px(0),7,px(0),77,palette.faint,1,[4,4]);
+  const bar=(x,h,y,color)=>{
+    line(ctx,px(x-h),y,px(x+h),y,color,7);
+    for(const end of [x-h,x+h])line(ctx,px(end),y-6,px(end),y+6,color,1.5);
+  };
+  if(!barn) {
+    bar(movingFrame?-st.d:0,movingFrame?12/st.g:12,26,palette.cyan);
+    bar(movingFrame?0:st.d,movingFrame?12:12/st.g,57,palette.amber);
+  } else {
+    const bx=movingFrame?-st.d:0, bh=movingFrame?5/st.g:5;
+    const rx=movingFrame?0:st.d, rh=movingFrame?9:9/st.g;
+    bar(bx,bh,25,palette.amber);
+    bar(rx,rh,60,palette.cyan);
+    for(const sign of [-1,1]) {
+      const localTime=movingFrame ? st.t/st.g+st.beta*sign*5/st.c : st.t;
+      const closed=Math.abs(localTime)<=tau+1e-10;
+      const gx=bx+sign*bh;
+      const collision=closed&&overlap(rx,rh,gx);
+      const color=collision ? palette.rose : palette.amber;
+      line(ctx,px(gx),17,px(gx),closed?73:34,color,closed?3:1.5,closed?[]:[3,2]);
+    }
+  }
+  const step=rulerStep(half);
+  for(let x=-Math.floor(half/step)*step;x<=half+1e-9;x+=step) word(ctx,fmt(x),px(x),93,palette.muted,"center",12);
+  word(ctx,"m",w-8,93,palette.muted,"right",12);
+}
+
+function spacetime(st) {
+  const ctx=paper(byId.chart,630,290);
+  const X=barn?16:31;
+  const left=69,right=609,top=33,bottom=253;
+  const properMark=barn?5:12;
+  const clockAxis=byId.vertical.value==="clock";
+  const scale=clockAxis?1:st.c;
+  const qLabel=clockAxis?"t (ns)":"ct (m)";
+  const tWindow=Math.max(6 / scale,barn?tau*1.15:0,st.beta*X/st.c*1.28,Math.abs(st.t)*1.16);
+  const xmax=x=>left+(x+X)*(right-left)/(2*X);
+  const ymax=t=>top+(tWindow-t)*(bottom-top)/(2*tWindow);
+  word(ctx,qLabel,14,20);
+  word(ctx,"x (m)",right,280,palette.muted,"right");
+  const stepX=rulerStep(X),stepT=rulerStep(tWindow*scale);
+  for(let i=-Math.floor(X/stepX);i<=Math.floor(X/stepX);i++) {
+    const x=i*stepX;
+    line(ctx,xmax(x),top,xmax(x),bottom,palette.faint,x===0?1.4:.7);
+    word(ctx,fmt(x),xmax(x),273,palette.muted,"center",11);
+  }
+  for(let i=-Math.floor(tWindow*scale/stepT);i<=Math.floor(tWindow*scale/stepT);i++) {
+    const t=i*stepT/scale;
+    line(ctx,left,ymax(t),right,ymax(t),palette.faint,t===0?1.4:.7);
+    word(ctx,fmt(i*stepT),left-7,ymax(t)+4,palette.muted,"right",11);
+  }
+  ctx.save();ctx.beginPath();ctx.rect(left,top,right-left,bottom-top);ctx.clip();
+  for(const sign of [-1,1]) {
+    line(ctx,xmax(-st.c*tWindow*sign),ymax(-tWindow),xmax(st.c*tWindow*sign),ymax(tWindow),palette.muted,1,[3,6]);
+    const xa=sign*properMark, xb=sign*(barn?9:12)/st.g;
+    line(ctx,xmax(xa),ymax(-tWindow),xmax(xa),ymax(tWindow),barn?palette.amber:palette.cyan,1.8);
+    line(ctx,xmax(xb-st.v*tWindow),ymax(-tWindow),xmax(xb+st.v*tWindow),ymax(tWindow),barn?palette.cyan:palette.amber,1.8);
+    if(barn) line(ctx,xmax(xa),ymax(-tau),xmax(xa),ymax(tau),palette.rose,4);
+  }
+  line(ctx,left,ymax(st.t),right,ymax(st.t),palette.cyan,1,[5,4]);
+  const base=st.t/st.g;
+  const tilt=st.beta/st.c;
+  line(ctx,left,ymax(base-tilt*X),right,ymax(base+tilt*X),palette.violet,1.8,[7,4]);
+  for(const sign of [-1,1]) dotMark(ctx,xmax(sign*properMark),ymax(0),palette.rose,4.8);
+  ctx.restore();
+  word(ctx,barn?"entry":"rear flash",xmax(-properMark)-7,ymax(0)-8,palette.rose,"right",11);
+  word(ctx,barn?"exit":"front flash",xmax(properMark)+7,ymax(0)-8,palette.rose,"left",11);
+}
+
+function barnCamera(st,moving) {
+  const received=exitReception(st,moving);
+  const progress=Math.max(0,Math.min(1,(st.t/received-.52)/.42));
+  const blend=progress*progress*(3-2*progress);
+  if(blend===0) return {target:barnAim,lens:.52};
+  const q=st.c*st.t;
+  const barnSpeed=moving?-st.beta:0, rodSpeed=moving?0:st.beta;
+  const past=(x,y,z,beta)=>retarded(barnEye,{centre:[x/gamma(beta),y,z],beta},q).past;
+  const guides=[];
+  for(const x of [-5.3,5.3]) {
+    for(const z of [-1.58,1.58]) {
+      for(const y of [0,3.35]) guides.push(past(x,y,z,barnSpeed));
+    }
+  }
+  for(const x of [-9,9]) guides.push(past(x,.33,0,rodSpeed));
+  const bearings=guides.map(p=>Math.atan2(p[0]-barnEye[0],barnEye[2]-p[2]));
+  const midpoint=(Math.min(...bearings)+Math.max(...bearings))/2;
+  const initial=Math.atan2(barnAim[0]-barnEye[0],barnEye[2]);
+  const aim=initial+(midpoint-initial)*blend;
+  const target=[barnEye[0]+barnEye[2]*Math.tan(aim),barnAim[1],0];
+  const forward=unit(sub(target,barnEye)),right=unit(cross(forward,[0,1,0])),up=cross(right,forward);
+  const extents=guides.map(p=>{
+    const d=sub(p,barnEye), depth=Math.max(.01,dot(d,forward));
+    return Math.max(Math.abs(dot(d,up)),Math.abs(dot(d,right))*220/410)/depth;
+  });
+  const need=Math.max(...extents)*1.16;
+  return {target,lens:.52+Math.max(0,need-.52)*blend};
+}
+
+function drawExamples(st) {
+  const eye=barn?barnEye:vec(-8,6.5,21);
+  const q=st.c*st.t;
+  const at=ns(st.t);
+  for(const [moving,canvas,bar,caption] of [[false,byId.viewA,byId.stripA,byId.captionA],[true,byId.viewB,byId.stripB,byId.captionB]]) {
+    const camera=barn?barnCamera(st,moving):{target:vec(0,1.06,0),lens:.41};
+    renderScene(canvas,eye,camera.target,labObjects(st,moving),q,st.c,true,camera.lens,barn?[]:[-1.62,1.62]);
+    strip(bar,st,moving);
+    if(barn) {
+      const received=exitReception(st,moving);
+      const status=st.t>=received?"Rear end clear in camera":"Camera sees rear-end exit at "+ns(received);
+      caption.textContent="Reception at "+at+" · "+status;
+    } else {
+      caption.textContent="Camera reception and simultaneous positions at "+at+(moving?" in this frame":"");
+    }
+  }
+  const fit=18/st.g<=10+1e-10;
+  const clear=18/st.g+2*st.v*tau<=10+1e-10;
+  const lag=-st.shear*(barn?10:24);
+  spacetime(st);
+  if(barn) {
+    const closedAt = x => Math.abs(st.t/st.g+st.beta*x/st.c)<=tau+1e-10;
+    const status = (closed,gx,rx,rh)=>!closed?"open":overlap(rx,rh,gx)?"closed · intersects rod":"closed";
+    const barnClosed = Math.abs(st.t)<=tau+1e-10;
+    const aStatuses=[-5,5].map(x=>status(barnClosed,x,st.d,9/st.g));
+    const bStatuses=[-5,5].map(x=>status(closedAt(x),x/st.g-st.d,0,9));
+    metrics([["Speed v/c",fmt(st.beta)],["Lorentz factor γ",fmt(st.g)],["Rod length in barn frame",meters(18/st.g)],
+      ["Barn length in rod frame",meters(10/st.g)],["Exit − entry pulse centres in rod frame",ns(lag)],
+      ["Fit at centre crossing",fit?"Yes":"No"],["Barn frame · entry / exit",aStatuses.join(" / ")],
+      ["Rod frame · entry / exit",bStatuses.join(" / ")]]);
+    byId.finding.textContent=clear ? "The rod clears both gates throughout the 10 ns pulse in the barn frame."
+      : fit ? "The rod fits at centre crossing. A gate intersects the rod during part of the prescribed pulse."
+      : "The rod is longer than the barn on a barn-frame slice. The prescribed gate pulse intersects the rod.";
+  } else {
+    metrics([["Speed v/c",fmt(st.beta)],["Lorentz factor γ",fmt(st.g)],["Each train at rest","24 m"],
+      ["Passing train in either frame",meters(24/st.g)],["Front − rear flash in A","0 ns"],
+      ["Front − rear flash in B",ns(lag)],["Front flash in B",ns(lag/2)],["Rear flash in B",ns(-lag/2)]]);
+    byId.finding.textContent="Two marker flashes at the ends of Train A define simultaneous events in A. Train B assigns the earlier time to the front flash.";
+  }
+}
+
+function draw() {
+  const st=readState();
+  if(barn && st.valid) {
+    if(focus) seekPhase(st,st.timeMode==="time"?st.t/st.clockRange:st.d/travel);
+    else barnRange(st,playing?playhead:Number(byId.time.value));
+  }
+  updateControls(st);
+  if (!st.valid) return;
+  savedTime=st.t;
+  if(solid) drawSolid(st);
+  else drawExamples(st);
+}
+
+for (const button of document.querySelectorAll("[data-exp]")) {
+  button.addEventListener("click",()=>{byId.light.value=button.dataset.exp;requestDraw();});
+}
+for (const id of ["light","reference","law","option","vertical"]) {
+  byId[id]?.addEventListener("input",requestDraw);
+  if(id==="option"||id==="law"||id==="vertical")byId[id]?.addEventListener("change",requestDraw);
+}
+byId.time.addEventListener("input",()=>{focus=null;playhead=Number(byId.time.value);requestDraw();});
+byId.clock.addEventListener("change",()=>{
+  if(!focus){
+    const st=readState();
+    const sliderValue=st.timeMode==="time"?savedTime/st.clockRange:savedTime*st.v/travel;
+    seekPhase(st,sliderValue);
+  }
+  requestDraw();
+});
+byId.centre.addEventListener("click",()=>{focus=null;byId.time.value=0;setPlaying(false);draw();});
+byId.play.addEventListener("click",()=>setPlaying(!playing));
+if(solid||barn) {
+  byId.special.hidden=false;
+  byId.special.textContent=solid?"Looks abeam":"Exit pulse in rod frame";
+  byId.special.addEventListener("click",()=>{setPlaying(false);updateFocus(solid?"abeam":"exit");});
+}
+if(barn) {
+  byId.rodClear.addEventListener("click",()=>{setPlaying(false);updateFocus("rodClear");});
+  byId.reference.addEventListener("input",()=>{
+    const st=readState();
+    if(st.valid && st.timeMode==="time" && !focus) seekPhase(st,savedTime/st.clockRange);
+  });
+}
+if(typeof window!=="undefined") window.addEventListener("resize",requestDraw);
+if(solid) {
+  get("lens").addEventListener("click",event=>{
+    const locked=byId.option.dataset.lens!=="fixed";
+    byId.option.dataset.lens=locked?"fixed":"tracking";
+    event.target.setAttribute("aria-pressed",String(locked));
+    requestDraw();
+  });
+}
+draw();
+
+</script>
+</body>
+</html>
