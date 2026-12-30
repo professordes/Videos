@@ -20,7 +20,7 @@ a{color:var(--mint);text-underline-offset:3px}a:hover{color:#fff}button,input,se
 @media(max-width:460px){.stat{padding:7px}.stat strong{font-size:1.39rem}.timeline input[type=range]{flex-basis:100%;order:1}.stat span{font-size:.68rem}}
 </style></head>
 <body><main>
-<header><p>Des Johnston · Heriot-Watt University</p><h1>Collaboration graph</h1><p>Explore the cumulative co-authorship network from 1985 to the present.</p></header>
+<header><p>Des Johnston · Heriot-Watt University</p><h1>Collaboration graph</h1><p>Explore the cumulative co-authorship network from 1985 to the present. <a href="#structure-title">Compare multigraph and paper-team models</a>.</p></header>
 <div class="controls">
 <div class="timeline">
  <button id="play" type="button">▶ Play</button><button type="button" id="prev" aria-label="Previous year">‹</button><button type="button" id="next" aria-label="Next year">›</button>
@@ -37,7 +37,7 @@ a{color:var(--mint);text-underline-offset:3px}a:hover{color:#fff}button,input,se
 <section class="stats" id="stats" aria-label="Graph statistics"></section>
 <div class="graph-grid">
 <section class="card" aria-labelledby="network-head">
- <div class="bar"><h2 id="network-head">Network</h2><label>Size nodes by <select id="scale"><option value="degree">Degree</option><option value="between">Betweenness</option><option value="core">Core number</option><option value="uniform">Uniform</option></select></label></div>
+ <div class="bar"><h2 id="network-head">Network</h2><div class="diag-controls"><label>Size nodes by <select id="scale"><option value="degree">Degree</option><option value="between">Betweenness</option><option value="core">Core number</option><option value="uniform">Uniform</option></select></label><label><input type="checkbox" id="weight-edges">Show edge weights</label></div></div>
  <div class="graph-stage"><svg id="drawing" viewBox="0 0 720 512" role="group" aria-label="Interactive co-authorship graph"></svg></div>
  <p class="caption">Click a node or edge for details. An amber ring marks an articulation point. Positions are fixed across years.</p>
 </section>
@@ -68,15 +68,28 @@ a{color:var(--mint);text-underline-offset:3px}a:hover{color:#fff}button,input,se
  <div class="diag-key"><span><i></i>Observed</span><span><i></i>Simulated mean</span><span><i></i>Central 95% of simulations</span></div>
  <p class="caption" id="null-status"></p>
 </section>
+<section class="card diagnostics" aria-labelledby="structure-title">
+ <div class="bar"><h2 id="structure-title">Multigraph and paper-team models</h2><div class="diag-controls">
+ <label>Chart model <select id="structure-model"></select></label><label>Measure <select id="structure-metric"></select></label>
+ </div></div>
+ <p class="diag-lead" id="structure-summary"></p>
+ <div class="table-scroll" tabindex="0" role="region" aria-label="Multigraph model comparison for the selected year"><table class="compare" id="structure-table"></table></div>
+ <div class="plot-inner diag-plot"><svg id="structure-trend" viewBox="0 0 680 212" role="img"></svg></div>
+ <div class="diag-key"><span><i></i>Observed</span><span><i></i>Simulated mean</span><span><i></i>Central 95% of simulations</span></div>
+ <p class="caption" id="structure-status"></p>
+</section>
 <details class="method">
  <summary>Graph definitions and data coverage</summary>
- <p>Each year is a cumulative snapshot of a simple, undirected, unweighted graph. A paper with Des creates an edge for every pair of credited authors in this dataset. The independent layer uses the earliest documented work found for each pair on a publication without Des. When a pair has evidence in both layers it still counts as one edge. Evidence is dated by publication year.</p>
+ <p>Each year is a cumulative snapshot. The standard graph diagnostics use a simple, undirected graph. A paper with Des creates an edge for every pair of credited authors in this dataset. The independent layer uses the earliest documented work found for each pair on a publication without Des. When a pair has evidence in both layers it still counts as one edge in the simple graph. Evidence is dated by publication year.</p>
  <p>People enter when first documented in either layer. Hiding a link type keeps the dated roster, so some nodes can become isolated. Removing Des deletes one vertex and its incident edges. Distances count edges. Diameter and mean distance are measured within the largest connected component, with ties broken by the lowest author ID in the dataset. Density is edges divided by possible pairs; transitivity is the fraction of length-two wedges closed into triangles.</p>
  <p>Degree counts neighbours. Normalised betweenness is the fraction of shortest paths through a vertex, summed over all unordered endpoint pairs and divided by the maximum possible number of such pairs. An articulation point is a vertex whose removal increases the number of components. Core number is the largest k for which the vertex survives iterative pruning of vertices with degree less than k.</p>
  <p>Raw betweenness credits a person with σ(s,t|v)/σ(s,t) for each reachable pair of other people. Normalised betweenness divides the sum by (n−1)(n−2)/2. Harmonic centrality averages reciprocal distances to all other vertices, with unreachable vertices contributing zero. Local clustering is the fraction of possible edges among a person’s neighbours that exist, shown as zero for degrees below two. Ranks use the current roster and share rank when scores tie.</p>
  <p>The fixed-edge Erdős–Rényi model G(n,m) draws uniformly from simple labelled graphs with the same counts of vertices and edges. The regular model uses the nearest feasible integer degree k to 2m/n, choosing the lower k if tied. Its edge count can differ. The degree-preserving model keeps every observed degree, including zeros.</p>
  <p>Each null model uses 128 seeded samples per distinct graph. The regular and degree-preserving models use degree-preserving edge swaps with rejected proposals retained as steps. Their samples are approximate and can be correlated. The table shows the simulated mean and central empirical 95% interval. These are comparisons of individual statistics. A graph can be typical on one measure and unusual on another.</p>
  <p>Degree spread is the population standard deviation of degrees. Degree assortativity is the Pearson correlation of degrees at opposite ends of an undirected edge. It is undefined when all incident degrees are equal or there are no edges. Reported averages and intervals for assortativity omit undefined samples. The random models operate on the projected graph. Co-author teams naturally create triangles when a paper contributes an edge for every pair.</p>
+ <p>In the multigraph, each documented shared paper contributes one unit to each pair’s weight. Each enabled independent link contributes one unit because only its earliest supporting paper is recorded. Strength is the sum of edge weights at a vertex. A repeated pair has weight at least two. Weighted transitivity gives each wedge a weight equal to the sum of its two edge weights and measures the fraction of that weight belonging to closed wedges.</p>
+ <p>The pair multigraph model rewires the individual collaborator-pair events on Des’s papers. It preserves each collaborator’s number of endpoints in that layer. It allows parallel edges and rejects self-loops. The paper-team model rewires the bipartite author–paper network. It preserves each collaborator’s paper count and every paper’s team size, then projects each simulated team into a clique of co-authors. Both models hold the enabled edges involving Des and the enabled independent links fixed.</p>
+ <p>Both structural models use 128 seeded edge-swap samples. The intervals show the central range of the samples. Swaps preserve the stated constraints, so samples may be correlated. Compare fit statistic by statistic. A closer match can point to an informative constraint, such as paper team sizes.</p>
  <p>This uses the December 2026 collaboration-network snapshot, covering 112 works with Des and 52 documented independent pairs. The latest works with Des in these records are dated 2025. The 2026 view includes the records available in that snapshot. It carries forward the graph where no later evidence is present. Independent co-authorship coverage is partial.</p>
 </details>
 <p id="announce" class="sr" role="status"></p>
@@ -145,7 +158,9 @@ function graphAt(at,f){
     if(!included.has(edge.a)||!included.has(edge.b))continue;
     const types=layers(edge,at,f);
     if(types.length){
-      adj[edge.a].add(edge.b);adj[edge.b].add(edge.a);active.push({...edge,types});
+      const weight=(types.includes('peer')?1:0)
+        +(types.some(type=>type!=='peer')?edge.works.filter(id=>papers[id].year<=at).length:0);
+      adj[edge.a].add(edge.b);adj[edge.b].add(edge.a);active.push({...edge,types,weight});
     }
   }
   const n=ids.length,m=active.length,degree=adj.map(row=>row.size),core=degree.slice(),pending=new Set(ids);
@@ -191,7 +206,7 @@ function graphAt(at,f){
   }
   if(largest.length>1)average=lengthSum/(largest.length*(largest.length-1));
   const denominator=n>2?(n-1)*(n-2):1;
-  return {ids,included,adj,active,degree,core,routes,cuts,largest,average,
+  return {at,teamLayer:f.team,ids,included,adj,active,degree,core,routes,cuts,largest,average,
     between:between.map(score=>score/denominator),triangles:closed/3,
     n,m,components:components.length,density:n>1?2*m/(n*(n-1)):0,
     transitivity:wedges?closed/wedges:0,diameter,maxCore,articulations:cuts.length};
@@ -222,6 +237,7 @@ function interactive(node,label,onSelect){
 function edgeKey(a,b){return Math.min(a,b)+'-'+Math.max(a,b);}
 function drawGraph(path){
   const drawing=$('drawing'),mode=$('scale').value;
+  const weighted=$('weight-edges').checked;
   const person=selected?.kind==='person'?selected.id:null;
   const chosen=selected?.kind==='edge'?selected.id:null;
   const routeKeys=new Set(path?path.slice(1).map((v,i)=>edgeKey(path[i],v)):[]);
@@ -234,13 +250,15 @@ function drawGraph(path){
     const {a,b,types}=edge,key=edgeKey(a,b),[x1,y1]=people[a].xy,[x2,y2]=people[b].xy;
     const active=key===chosen||routeKeys.has(key),related=active||!path&&(a===person||b===person);
     const g=svg('g',{class:'edge','data-edge':key});
+    const stroke=related?(active?3:2):1.15;
+    const thickness=weighted?stroke+Math.min(4,Math.log2(edge.weight)):stroke;
     const ink=(type,dashed)=>svg('line',{class:'edge-ink',x1,y1,x2,y2,stroke:colours[type],
       opacity:related?1:hot.size?.12:.59,'stroke-dasharray':dashed?'4 4':'none',
-      style:related?'stroke-width:'+(active?3:2):''});
+      style:related||weighted?'stroke-width:'+thickness:''});
     g.append(ink(types[0],types[0]==='peer'));
     if(types.length===2)g.append(ink('peer',true));
     g.append(svg('line',{class:'edge-hit',x1,y1,x2,y2}));
-    interactive(g,people[a].name+' and '+people[b].name,()=>select('edge',key,true));
+    interactive(g,people[a].name+' and '+people[b].name+', weight '+edge.weight,()=>select('edge',key,true));
     if(related)highlights.push(g);else lineLayer.append(g);
   }
   lineLayer.append(...highlights);
@@ -293,7 +311,8 @@ function inspector(path){
     const id=selected.id,p=people[id];
     heading(p.name);
     paragraph(p.city+' · first recorded link '+(id===0?'1986':entries[id]));
-    paragraph('Degree '+current.degree[id]+' · core '+current.core[id]+' · reaches '+nodeValue(current,id,'reachable')+' others');
+    const strength=current.active.reduce((total,e)=>total+(e.a===id||e.b===id?e.weight:0),0);
+    paragraph('Degree '+current.degree[id]+' · strength '+strength+' · core '+current.core[id]+' · reaches '+nodeValue(current,id,'reachable')+' others');
     paragraph('Betweenness '+percent(current.between[id])+' · rank '+metricRank(current,id,'between')+' of '+current.n+' · raw score '+fmt(nodeValue(current,id,'raw')));
     paragraph('Harmonic centrality '+percent(nodeValue(current,id,'harmonic'))+' · local clustering '+percent(nodeValue(current,id,'local')));
     if(current.cuts.includes(id))paragraph('Articulation point in this snapshot.');
@@ -321,6 +340,7 @@ function inspector(path){
     const edge=current.active.find(e=>edgeKey(e.a,e.b)===selected.id);
     heading(people[edge.a].name+' + '+people[edge.b].name);
     paragraph('First visible evidence in '+Math.min(...edge.types.map(type=>type==='peer'?edge.peerYear:edge.sharedYear)));
+    paragraph('Edge weight '+edge.weight+' · '+(edge.types.includes('peer')?'includes one documented independent link.':'counts shared papers in this snapshot.'));
     if(edge.types.some(type=>type!=='peer')){
       subheading('Shared works with Des');
       detailList(references(edge.works.map(k=>papers[k]).filter(p=>p.year<=year)));
@@ -426,7 +446,7 @@ for(const [id,pick] of [['prev',()=>year-1],['next',()=>year+1],['latest',()=>en
   $(id).addEventListener('click',()=>{stop();choose(pick());});
 }
 for(const id of ['direct','team','peer','without'])$(id).addEventListener('change',()=>{series=null;render();});
-$('scale').addEventListener('change',()=>drawGraph(routeTarget===null?null:routeBetween(selected.id,routeTarget)));
+for(const id of ['scale','weight-edges'])$(id).addEventListener('change',()=>drawGraph(routeTarget===null?null:routeBetween(selected.id,routeTarget)));
 $('person').addEventListener('change',()=>{
   if($('person').value===''){selected=null;routeTarget=null;render();}else select('person',Number($('person').value));
 });
@@ -614,15 +634,16 @@ function simulate(desc){
       const stats=measures(n,draw[id]());
       for(const [metric] of comparisonMetrics)if(stats[metric]!==null)values[metric].push(stats[metric]);
     }
-    models[id]={};
-    for(const [metric] of comparisonMetrics){
-      const points=values[metric].sort((a,b)=>a-b),count=points.length;
-      if(!count){models[id][metric]=null;continue;}
-      const at=q=>points[Math.max(0,Math.ceil(q*count)-1)];
-      models[id][metric]={low:at(.025),high:at(.975),count,mean:points.reduce((a,b)=>a+b,0)/count};
-    }
+    models[id]=Object.fromEntries(Object.entries(values).map(([metric,points])=>[metric,summarizeSamples(points)]));
   }
   return {models,k,observed:measures(n,pairs)};
+}
+function summarizeSamples(points){
+  points.sort((a,b)=>a-b);
+  const count=points.length;
+  if(!count)return null;
+  const at=q=>points[Math.max(0,Math.ceil(q*count)-1)];
+  return {low:at(.025),high:at(.975),count,mean:points.reduce((a,b)=>a+b,0)/count};
 }
 function baseline(graph){
   const desc=describe(graph);
@@ -677,20 +698,19 @@ function drawNodeDiagnostics(){
     person+' · '+year+' · '+name+' '+format(value)+' · rank '+metricRank(current,diagnosticPerson,metric)+' of '+current.n;
   comparativeChart('node-trend',values,format,person+' · '+name);
 }
-function drawNullComparison(){
-  const now=baseline(current);
+function comparisonTable(table,now,metrics,headings){
   const thead=el('thead'),labels=el('tr');
-  for(const text of ['Statistic','Observed',...nullModels.map(row=>row[0]==='regular'?'Regular (k='+now.k+')':row[1])]){
+  for(const text of ['Statistic','Observed',...headings.map(([,label])=>label)]){
     const cell=el('th',text);cell.scope='col';labels.append(cell);
   }
   thead.append(labels);
   const body=el('tbody');
-  for(const [key,label,format] of comparisonMetrics){
+  for(const [key,label,format] of metrics){
     const tr=el('tr'),head=el('th',label);head.scope='row';
     const observed=now.observed[key];
     tr.append(head,el('td',observed===null?'—':format(observed)));
-    for(const [id] of nullModels){
-      const sample=now.models[id][key],td=el('td');
+    for(const [id] of headings){
+      const sample=now.models[id]?.[key]??null,td=el('td');
       if(sample===null)td.textContent='—';
       else{
         const marker=observed===null?'':observed<sample.low-1e-12?' ↓':observed>sample.high+1e-12?' ↑':'';
@@ -702,7 +722,11 @@ function drawNullComparison(){
     }
     body.append(tr);
   }
-  $('null-table').replaceChildren(thead,body);
+  $(table).replaceChildren(thead,body);
+}
+function drawNullComparison(){
+  const now=baseline(current);
+  comparisonTable('null-table',now,comparisonMetrics,nullModels.map(([id,label])=>[id,id==='regular'?'Regular (k='+now.k+')':label]));
   const regularEdges=now.k*current.n/2;
   $('null-summary').textContent=year+' · observed '+current.n+' people and '+current.m+
     ' edges · regular reference has '+regularEdges+' edges. Cells show simulated means and 95% intervals. Arrows mark observations above or below an interval.';
@@ -726,6 +750,7 @@ function observedMetric(g,metric){
 function updateDiagnostics(){
   $('diagnostic-person').value=diagnosticPerson;
   drawNodeDiagnostics();drawNullComparison();drawNullTrend();
+  drawStructureComparison();drawStructureTrend();
   if(queuedSeries===series)return;
   queuedSeries=series;
   const token=++nullQueueToken,working=series;
@@ -733,11 +758,15 @@ function updateDiagnostics(){
   function nextChunk(){
     if(token!==nullQueueToken)return;
     let computed=0;
-    while(index<working.length&&computed<3){
+    while(index<working.length&&computed<2){
       const g=working[index++];
-      if(!nullCache.has(describe(g).key)){baseline(g);computed++;}
+      const missingSimple=!nullCache.has(describe(g).key);
+      const missingStructure=!structureCache.has(structureInput(g).key);
+      if(missingSimple)baseline(g);
+      if(missingStructure)structureBaseline(g);
+      if(missingSimple||missingStructure)computed++;
     }
-    drawNullTrend();
+    drawNullTrend();drawStructureTrend();
     if(index<working.length)setTimeout(nextChunk,0);
   }
   setTimeout(nextChunk,0);
@@ -763,5 +792,179 @@ $('node-metric').addEventListener('change',drawNodeDiagnostics);
 $('null-metric').addEventListener('change',drawNullTrend);
 $('null-model').addEventListener('change',drawNullTrend);
 for(const id of ['node-trend','null-trend'])$(id).addEventListener('click',choosePlotYear);
+
+const structureMetrics=[
+  ['unique','Unique pairs',fmt],['repeatShare','Pairs with weight ≥ 2',percent],
+  ['strongest','Largest edge weight',fmt],['transitivity','Transitivity',percent],
+  ['weightedClosure','Weighted transitivity',percent]
+];
+const structureModels=[['pairs','Pair multigraph'],['teams','Paper-team model']];
+const structureCache=new Map();
+const structureInputs=new WeakMap();
+const recordedTeams=new Map(Object.keys(papers).map(id=>[id,[]]));
+for(let id=1;id<people.length;id++){
+  for(const paper of Object.keys(people[id].works))recordedTeams.get(paper).push(id);
+}
+
+function structureInput(graph){
+  if(structureInputs.has(graph))return structureInputs.get(graph);
+  const label=new Map(graph.ids.map((id,i)=>[id,i]));
+  const fixed=[];
+  for(const edge of graph.active){
+    const count=edge.a===0?edge.weight:Number(edge.types.includes('peer'));
+    for(let i=0;i<count;i++)fixed.push([label.get(edge.a),label.get(edge.b)]);
+  }
+  const teams=[];
+  if(graph.teamLayer){
+    for(const [paper,authors] of recordedTeams){
+      if(papers[paper].year<=graph.at)teams.push(authors.map(id=>label.get(id)));
+    }
+  }
+  const key=JSON.stringify([graph.n,graph.teamLayer,fixed,teams]);
+  const input={n:graph.n,fixed,teams,key,enabled:graph.teamLayer};
+  structureInputs.set(graph,input);
+  return input;
+}
+function projectedPairs(teams){
+  const edges=[];
+  for(const authors of teams){
+    for(let i=0;i<authors.length;i++)for(let j=i+1;j<authors.length;j++){
+      edges.push([authors[i],authors[j]]);
+    }
+  }
+  return edges;
+}
+function weightedMeasures(n,events){
+  const weights=new Uint16Array(n*n);
+  const neighbours=Array.from({length:n},()=>[]);
+  let unique=0,repeated=0,strongest=0;
+  for(const [a,b] of events){
+    const weight=++weights[a*n+b];
+    weights[b*n+a]=weight;
+    if(weight===1){unique++;neighbours[a].push(b);neighbours[b].push(a);}
+    if(weight===2)repeated++;
+    if(weight>strongest)strongest=weight;
+  }
+  let totalWedges=0,closedWedges=0,totalWeight=0,closedWeight=0;
+  for(let v=0;v<n;v++){
+    const row=neighbours[v];
+    for(let i=0;i<row.length;i++)for(let j=i+1;j<row.length;j++){
+      const a=row[i],b=row[j],w=weights[v*n+a]+weights[v*n+b];
+      totalWedges++;totalWeight+=w;
+      if(weights[a*n+b]){closedWedges++;closedWeight+=w;}
+    }
+  }
+  return {unique,repeatShare:unique?repeated/unique:0,strongest,
+    transitivity:totalWedges?closedWedges/totalWedges:0,weightedClosure:totalWeight?closedWeight/totalWeight:0};
+}
+function multigraphChain(source,rng){
+  const edges=source.map(pair=>pair.slice());
+  const count=edges.length;
+  function advance(steps){
+    if(count<2)return edges;
+    for(let i=0;i<steps;i++){
+      const first=Math.floor(rng()*count);
+      let second=Math.floor(rng()*(count-1));
+      if(second>=first)second++;
+      const [a,b]=edges[first],pair=edges[second];
+      const flip=rng()<.5?0:1,c=pair[flip],d=pair[1-flip];
+      if(a===c||b===d)continue;
+      edges[first][1]=c;pair[flip]=b;
+    }
+    return edges;
+  }
+  advance(30*count);
+  return ()=>advance(Math.max(24,4*count));
+}
+function teamChain(n,source,rng){
+  const teams=source.map(row=>row.slice()),slots=[];
+  const membership=new Uint8Array(teams.length*n);
+  for(let p=0;p<teams.length;p++){
+    teams[p].forEach((person,i)=>{
+      slots.push([p,i]);membership[p*n+person]=1;
+    });
+  }
+  const count=slots.length;
+  function advance(steps){
+    if(count<2)return teams;
+    for(let i=0;i<steps;i++){
+      const first=Math.floor(rng()*count);
+      let second=Math.floor(rng()*(count-1));
+      if(second>=first)second++;
+      const [p,r]=slots[first],[q,s]=slots[second];
+      if(p===q)continue;
+      const a=teams[p][r],b=teams[q][s];
+      if(membership[p*n+b]||membership[q*n+a])continue;
+      membership[p*n+a]=0;membership[p*n+b]=1;
+      membership[q*n+b]=0;membership[q*n+a]=1;
+      teams[p][r]=b;teams[q][s]=a;
+    }
+    return teams;
+  }
+  advance(30*count);
+  return ()=>advance(Math.max(24,4*count));
+}
+function structureObserved(input){
+  if(!input.observed){
+    input.pairs=projectedPairs(input.teams);
+    input.observed=weightedMeasures(input.n,input.fixed.concat(input.pairs));
+  }
+  return input.observed;
+}
+function structureBaseline(graph){
+  const input=structureInput(graph),{n,fixed,teams,key,enabled}=input;
+  const observed=structureObserved(input);
+  if(structureCache.has(key))return structureCache.get(key);
+  const models={};
+  if(enabled){
+    const seed=hash(key);
+    const drawPairs=multigraphChain(input.pairs,randomGenerator(seed^0x78567f2b));
+    const drawTeams=teamChain(n,teams,randomGenerator(seed^0x82e3917d));
+    const draws={pairs:drawPairs,teams:()=>projectedPairs(drawTeams())};
+    for(const [id] of structureModels){
+      const values=Object.fromEntries(structureMetrics.map(([metric])=>[metric,[]]));
+      for(let i=0;i<sampleCount;i++){
+        const stats=input.pairs.length?weightedMeasures(n,fixed.concat(draws[id]())):observed;
+        for(const [metric] of structureMetrics)values[metric].push(stats[metric]);
+      }
+      models[id]=Object.fromEntries(Object.entries(values).map(([metric,points])=>[metric,summarizeSamples(points)]));
+    }
+  }
+  const result={observed,models};
+  structureCache.set(key,result);
+  return result;
+}
+function drawStructureComparison(){
+  const input=structureInput(current),now=structureBaseline(current);
+  comparisonTable('structure-table',now,structureMetrics,structureModels);
+  const count=input.pairs.length,events=input.fixed.length+count;
+  const note=!input.enabled?
+    ' Enable co-authors on Des’s papers to compare the two models.':
+    count===0?' No collaborator-pair events on Des’s papers to rewire this year.':
+    ' Both models rewire the '+count+' pair events among co-authors on Des’s papers. The other '+input.fixed.length+' events stay fixed.';
+  $('structure-summary').textContent=year+' · '+events+' recorded pair events across '+now.observed.unique+' pairs.'+note;
+}
+function drawStructureTrend(){
+  const metric=$('structure-metric').value,model=$('structure-model').value;
+  const [,label,format]=structureMetrics.find(row=>row[0]===metric);
+  const inputs=series.map(structureInput);
+  const values=inputs.map(input=>structureObserved(input)[metric]);
+  const references=inputs.map(input=>structureCache.get(input.key)??null);
+  const benchmarks=references.map(result=>result?.models[model]?.[metric]??null);
+  const ready=references.filter(Boolean).length;
+  comparativeChart('structure-trend',values,format,label,benchmarks);
+  $('structure-status').textContent=!current.teamLayer?'The chart shows observed values for the enabled link layers.':
+    (ready<years.length?'Computing references · '+ready+' of '+years.length+' years ready. ':'')+
+    sampleCount+' simulations per model. Arrows mark observations above or below the central 95% interval. Click the chart to change year.';
+}
+
+$('structure-model').append(...structureModels.map(([id,label])=>option(id,label)));
+$('structure-model').value='teams';
+$('structure-metric').append(...structureMetrics.map(([id,label])=>option(id,label)));
+$('structure-metric').value='weightedClosure';
+$('structure-model').addEventListener('change',drawStructureTrend);
+$('structure-metric').addEventListener('change',drawStructureTrend);
+$('structure-trend').addEventListener('click',choosePlotYear);
+
 render();
 </script></body></html>
